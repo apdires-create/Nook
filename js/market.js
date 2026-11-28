@@ -20,9 +20,9 @@ const ThemeMarket = {
                 id: 'obsidian-minimal',
                 name: 'Obsidian Minimal',
                 description: 'Mat siyah zemin, monokrom tipografi, keskin hatlar ve lüks editoryal kart estetiği.',
-                price_cents: 500,
+                price_cents: 0,
                 is_active: true,
-                checkout_url: 'https://apdires.gumroad.com/l/obsidian-minimal',
+                checkout_url: 'https://nooknotify.gumroad.com/l/rqteqh',
                 banner_icon: '🖤',
                 font: 'Cormorant Garamond & Plus Jakarta Sans',
                 font_url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap'
@@ -444,7 +444,7 @@ const ThemeMarket = {
         }
 
         if (claimBtn) {
-            claimBtn.onclick = () => this.ucretsizAl(theme, { btnEl: claimBtn });
+            claimBtn.onclick = () => this.satinAl(theme);
         }
 
         if (buyBtn) {
@@ -574,7 +574,7 @@ const ThemeMarket = {
                 } else if (isFree) {
                     actionBtn.textContent = 'Ücretsiz Al';
                     actionBtn.className = 'theme-preview-btn is-action';
-                    actionBtn.onclick = () => this.ucretsizAl(theme, { fromPreview: true, btnEl: actionBtn });
+                    actionBtn.onclick = () => this.satinAl(theme);
                 } else {
                     actionBtn.textContent = `Satın Al ($${(Number(theme.price_cents || 0) / 100).toFixed(2)})`;
                     actionBtn.className = 'theme-preview-btn is-action';
@@ -641,85 +641,16 @@ const ThemeMarket = {
     },
 
     /**
-     * Ücretsiz Temayı Supabase RPC ile Kullanıcı Envanterine Ekler
+     * Gumroad Satın Alma / $0 Sipariş Yönlendirmesi
      */
-    async ucretsizAl(theme, options = {}) {
-        if (!theme?.id) return;
-
-        const client = (typeof supabaseClient !== 'undefined' && supabaseClient) || null;
-        const userId = (typeof aktifKullaniciOturumu !== 'undefined') ? aktifKullaniciOturumu?.user?.id : null;
-
-        if (!client || !userId) {
+    satinAl(theme) {
+        if (!theme?.checkout_url) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('Ücretsiz temayı eklemek için önce giriş yapmalısın.', 3000, 'info');
-            }
-            if (typeof AuthManager !== 'undefined' && typeof AuthManager.ac === 'function') {
-                AuthManager.ac('login');
-            } else {
-                const authModal = document.getElementById('auth-modal');
-                if (authModal) authModal.classList.add('is-open');
+                window.toastBildirimiGoster('Bu tema için ödeme bağlantısı henüz tanımlanmamış.', 3500, 'warning');
             }
             return;
         }
-
-        const btn = options.btnEl || null;
-        const prevText = btn ? btn.textContent : '';
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'Ekleniyor...';
-        }
-
-        try {
-            const { error } = await client.rpc('claim_free_theme', { p_theme_id: theme.id });
-            if (error) throw error;
-
-            this.userInventory.add(theme.id);
-            if (this.gridEl) {
-                this.katalogCiz();
-            }
-
-            if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster(`"${theme.name}" teması kütüphanene eklendi!`, 3000, 'success');
-            }
-
-            if (options.fromPreview) {
-                const chosen = this._previewState ? { ...this._previewState } : null;
-                await this.onizlemeyiBitir(false);
-                if (typeof EditManager !== 'undefined' && EditManager.Appearance) {
-                    EditManager.Appearance.ac();
-                    EditManager.Appearance.temaSec(theme.id);
-                    if (chosen) {
-                        EditManager.Appearance.modSec(chosen.mode, true);
-                        EditManager.Appearance.renkSec(chosen.color, null, true);
-                    }
-                }
-            } else {
-                const isUserOwner = typeof isOwner !== 'undefined' && isOwner;
-                if (isUserOwner && typeof EditManager !== 'undefined' && EditManager.Appearance) {
-                    this.kapat();
-                    EditManager.Appearance.ac();
-                    EditManager.Appearance.temaSec(theme.id);
-                } else {
-                    this.detayGoster(theme);
-                }
-            }
-        } catch (err) {
-            console.error('[ThemeMarket] Ücretsiz tema eklenemedi:', err);
-            if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('Tema eklenemedi: ' + (err.message || 'Bir hata oluştu'), 4000, 'error');
-            }
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = prevText || 'Ücretsiz Al';
-            }
-        }
-    },
-
-    /**
-     * Gumroad Satın Alma Yönlendirmesi
-     */
-    satinAl(theme) {
-        const checkoutUrl = this.satinAlmaLinkiniUret(theme.checkout_url || 'https://apdires.gumroad.com/l/obsidian-minimal', theme.id);
+        const checkoutUrl = this.satinAlmaLinkiniUret(theme.checkout_url, theme.id);
         if (checkoutUrl) {
             window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
         }

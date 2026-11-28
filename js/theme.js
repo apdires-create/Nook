@@ -31,7 +31,8 @@ const ThemeManager = {
             font: 'Cormorant Garamond & Plus Jakarta Sans',
             font_url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
             price_cents: 0,
-            is_active: true
+            is_active: true,
+            checkout_url: 'https://nooknotify.gumroad.com/l/rqteqh'
         },
         'paper-minimal': {
             id: 'paper-minimal',
@@ -41,7 +42,8 @@ const ThemeManager = {
             font: 'Lora & DM Sans',
             font_url: 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap',
             price_cents: 0,
-            is_active: true
+            is_active: true,
+            checkout_url: 'https://nooknotify.gumroad.com/l/jacovu'
         },
         'grid-minimal': {
             id: 'grid-minimal',
@@ -51,7 +53,8 @@ const ThemeManager = {
             font: 'Space Grotesk & JetBrains Mono',
             font_url: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap',
             price_cents: 0,
-            is_active: true
+            is_active: true,
+            checkout_url: 'https://nooknotify.gumroad.com/l/vewkar'
         }
     },
 
