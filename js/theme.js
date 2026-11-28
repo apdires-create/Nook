@@ -30,9 +30,8 @@ const ThemeManager = {
             banner_icon: '🖤',
             font: 'Cormorant Garamond & Plus Jakarta Sans',
             font_url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
-            price_cents: 500,
-            is_active: true,
-            checkout_url: 'https://apdires.gumroad.com/l/obsidian-minimal'
+            price_cents: 0,
+            is_active: true
         },
         'paper-minimal': {
             id: 'paper-minimal',

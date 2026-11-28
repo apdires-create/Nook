@@ -337,9 +337,9 @@ const ThemeMarket = {
                 if (!theme) return;
 
                 const isUserOwner = typeof isOwner !== 'undefined' && isOwner;
-                const isOwned = this.userInventory.has(theme.id) || theme.price_cents === 0;
+                const isOwned = this.userInventory.has(theme.id);
 
-                // Kullanıcı sahip olduğu bir temaya tıkladığında market detayını açma, doğrudan Görünüm & Tema pop-up'ına yönlendir
+                // Kullanıcı envanterinde sahip olduğu bir temaya tıkladığında doğrudan Görünüm & Tema pop-up'ına yönlendir
                 if (isUserOwner && isOwned) {
                     this.kapat();
                     if (typeof EditManager !== 'undefined' && EditManager.Appearance) {
@@ -359,7 +359,8 @@ const ThemeMarket = {
 
         const isUserOwner = typeof isOwner !== 'undefined' && isOwner;
         const isLanding = typeof KULLANICI_ADI === 'undefined' || !KULLANICI_ADI;
-        const isOwned = this.userInventory.has(theme.id) || theme.price_cents === 0;
+        const isOwned = this.userInventory.has(theme.id);
+        const isFree = Number(theme.price_cents || 0) === 0;
 
         // Kullanıcı sahip olduğu bir temada detay açmak isterse Görünüm modalına yönlendir
         if (isUserOwner && isOwned) {
@@ -384,6 +385,8 @@ const ThemeMarket = {
             actionBtnHtml = `<button type="button" class="theme-detail-btn" style="background: rgba(255,255,255,0.08); color: var(--text-tertiary); cursor: default;" disabled>Kullanımda</button>`;
         } else if (isOwned) {
             actionBtnHtml = `<button type="button" class="theme-detail-btn" style="background: rgba(255,255,255,0.08); color: var(--text-tertiary); cursor: default;" disabled>Sahipsin</button>`;
+        } else if (isFree) {
+            actionBtnHtml = `<button type="button" class="theme-detail-btn is-buy" id="theme-btn-claim">Ücretsiz Al</button>`;
         } else {
             actionBtnHtml = `<button type="button" class="theme-detail-btn is-buy" id="theme-btn-buy">Satın Al — $${(theme.price_cents / 100).toFixed(2)}</button>`;
         }
@@ -403,8 +406,8 @@ const ThemeMarket = {
             </div>
             <div class="theme-detail-meta">
                 <h3 class="theme-detail-title">${safeName}</h3>
-                <span class="theme-card-price ${isOwned ? 'is-free' : ''}">
-                    ${isCurrentActive ? 'Kullanımda' : (isOwned ? 'Sahipsin' : `$${(Number(theme.price_cents || 0) / 100).toFixed(2)}`)}
+                <span class="theme-card-price ${isOwned || isFree ? 'is-free' : ''}">
+                    ${isCurrentActive ? 'Kullanımda' : (isOwned ? 'Sahipsin' : (isFree ? 'Ücretsiz' : `$${(Number(theme.price_cents || 0) / 100).toFixed(2)}`))}
                 </span>
             </div>
             <p class="theme-detail-desc">${safeDesc}</p>
@@ -416,6 +419,7 @@ const ThemeMarket = {
 
         // Aksiyon Butonları Bağlantıları
         const previewBtn = document.getElementById('theme-btn-preview');
+        const claimBtn = document.getElementById('theme-btn-claim');
         const buyBtn = document.getElementById('theme-btn-buy');
 
         if (previewBtn) {
@@ -437,6 +441,10 @@ const ThemeMarket = {
                 }
                 this.onizlemeBaslat(theme);
             };
+        }
+
+        if (claimBtn) {
+            claimBtn.onclick = () => this.ucretsizAl(theme, { btnEl: claimBtn });
         }
 
         if (buyBtn) {
@@ -546,7 +554,8 @@ const ThemeMarket = {
             }
 
             if (actionBtn) {
-                const isOwned = this.userInventory.has(theme.id) || theme.price_cents === 0;
+                const isOwned = this.userInventory.has(theme.id);
+                const isFree = Number(theme.price_cents || 0) === 0;
                 if (isOwned) {
                     actionBtn.textContent = 'Görünümde Düzenle';
                     actionBtn.className = 'theme-preview-btn is-apply-action';
@@ -562,6 +571,10 @@ const ThemeMarket = {
                             }
                         }
                     };
+                } else if (isFree) {
+                    actionBtn.textContent = 'Ücretsiz Al';
+                    actionBtn.className = 'theme-preview-btn is-action';
+                    actionBtn.onclick = () => this.ucretsizAl(theme, { fromPreview: true, btnEl: actionBtn });
                 } else {
                     actionBtn.textContent = `Satın Al ($${(Number(theme.price_cents || 0) / 100).toFixed(2)})`;
                     actionBtn.className = 'theme-preview-btn is-action';
@@ -625,6 +638,81 @@ const ThemeMarket = {
         }
 
         this.originalThemeId = null;
+    },
+
+    /**
+     * Ücretsiz Temayı Supabase RPC ile Kullanıcı Envanterine Ekler
+     */
+    async ucretsizAl(theme, options = {}) {
+        if (!theme?.id) return;
+
+        const client = (typeof supabaseClient !== 'undefined' && supabaseClient) || null;
+        const userId = (typeof aktifKullaniciOturumu !== 'undefined') ? aktifKullaniciOturumu?.user?.id : null;
+
+        if (!client || !userId) {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster('Ücretsiz temayı eklemek için önce giriş yapmalısın.', 3000, 'info');
+            }
+            if (typeof AuthManager !== 'undefined' && typeof AuthManager.ac === 'function') {
+                AuthManager.ac('login');
+            } else {
+                const authModal = document.getElementById('auth-modal');
+                if (authModal) authModal.classList.add('is-open');
+            }
+            return;
+        }
+
+        const btn = options.btnEl || null;
+        const prevText = btn ? btn.textContent : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Ekleniyor...';
+        }
+
+        try {
+            const { error } = await client.rpc('claim_free_theme', { p_theme_id: theme.id });
+            if (error) throw error;
+
+            this.userInventory.add(theme.id);
+            if (this.gridEl) {
+                this.katalogCiz();
+            }
+
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster(`"${theme.name}" teması kütüphanene eklendi!`, 3000, 'success');
+            }
+
+            if (options.fromPreview) {
+                const chosen = this._previewState ? { ...this._previewState } : null;
+                await this.onizlemeyiBitir(false);
+                if (typeof EditManager !== 'undefined' && EditManager.Appearance) {
+                    EditManager.Appearance.ac();
+                    EditManager.Appearance.temaSec(theme.id);
+                    if (chosen) {
+                        EditManager.Appearance.modSec(chosen.mode, true);
+                        EditManager.Appearance.renkSec(chosen.color, null, true);
+                    }
+                }
+            } else {
+                const isUserOwner = typeof isOwner !== 'undefined' && isOwner;
+                if (isUserOwner && typeof EditManager !== 'undefined' && EditManager.Appearance) {
+                    this.kapat();
+                    EditManager.Appearance.ac();
+                    EditManager.Appearance.temaSec(theme.id);
+                } else {
+                    this.detayGoster(theme);
+                }
+            }
+        } catch (err) {
+            console.error('[ThemeMarket] Ücretsiz tema eklenemedi:', err);
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster('Tema eklenemedi: ' + (err.message || 'Bir hata oluştu'), 4000, 'error');
+            }
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = prevText || 'Ücretsiz Al';
+            }
+        }
     },
 
     /**
