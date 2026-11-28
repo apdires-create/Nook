@@ -146,10 +146,12 @@ const ThemeMarket = {
         this.katalogGoster();
         this.modalEl.classList.add('is-open');
 
-        // Veritabanından güncel temaları ve kullanıcının envanterini yükle
+        // Veritabanından güncel temaları ve kullanıcının envanterini paralel yükle
         try {
-            await this.temalariVeritabanindanYukle();
-            await this.kullaniciEnvanteriniYukle();
+            await Promise.all([
+                this.temalariVeritabanindanYukle(),
+                this.kullaniciEnvanteriniYukle()
+            ]);
             this.katalogCiz();
         } catch (e) {
             console.warn('[ThemeMarket] Katalog/Envanter yükleme hatası:', e);
@@ -653,6 +655,69 @@ const ThemeMarket = {
         const checkoutUrl = this.satinAlmaLinkiniUret(theme.checkout_url, theme.id);
         if (checkoutUrl) {
             window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+            this._bekleyenOdemeTakibiBaslat(theme);
+        }
+    },
+
+    _bekleyenOdemeTakibiBaslat(theme) {
+        if (!theme?.id) return;
+        this._bekleyenOdemeTakibiTemizle();
+        this._pendingCheckoutTheme = theme;
+
+        let retryTimer = null;
+        let checking = false;
+
+        const kontrolEt = async (allowRetry = true) => {
+            if (!this._pendingCheckoutTheme || checking) return;
+            if (document.visibilityState === 'hidden') return;
+            checking = true;
+            try {
+                await this.kullaniciEnvanteriniYukle();
+                if (this.userInventory.has(theme.id)) {
+                    this._bekleyenOdemeTakibiTemizle();
+                    this.katalogCiz();
+                    if (this.detailViewEl && this.detailViewEl.style.display !== 'none' && this.selectedTheme?.id === theme.id) {
+                        this.detayGoster(theme);
+                    }
+                    if (typeof window.toastBildirimiGoster === 'function') {
+                        window.toastBildirimiGoster(`"${theme.name}" teması envanterine eklendi!`, 3500, 'success');
+                    }
+                    return;
+                }
+                if (allowRetry && !retryTimer) {
+                    retryTimer = setTimeout(() => {
+                        retryTimer = null;
+                        kontrolEt(false);
+                    }, 2500);
+                }
+            } finally {
+                checking = false;
+            }
+        };
+
+        const onReturn = () => kontrolEt(true);
+        const onVisibility = () => {
+            if (document.visibilityState === 'visible') kontrolEt(true);
+        };
+
+        window.addEventListener('focus', onReturn);
+        document.addEventListener('visibilitychange', onVisibility);
+
+        this._cleanupCheckoutListeners = () => {
+            window.removeEventListener('focus', onReturn);
+            document.removeEventListener('visibilitychange', onVisibility);
+            if (retryTimer) {
+                clearTimeout(retryTimer);
+                retryTimer = null;
+            }
+        };
+    },
+
+    _bekleyenOdemeTakibiTemizle() {
+        this._pendingCheckoutTheme = null;
+        if (typeof this._cleanupCheckoutListeners === 'function') {
+            this._cleanupCheckoutListeners();
+            this._cleanupCheckoutListeners = null;
         }
     },
 
