@@ -872,8 +872,8 @@ EditManager.Appearance = {
             inventory.add(currentSavedTheme);
         }
 
-        // Kullanıcının sahip olduğu temaları filtrele (default her zaman vardır)
-        const userThemes = this.availableThemes.filter(t => t.id === 'default' || inventory.has(t.id));
+        // Kullanıcının sahip olduğu veya ücretsiz (price_cents === 0) temaları filtrele
+        const userThemes = this.availableThemes.filter(t => t.id === 'default' || t.price_cents === 0 || inventory.has(t.id));
 
         this.themeCardsEl.innerHTML = userThemes.map(t => {
             const isSelected = (t.id === this.tempState.themeId);

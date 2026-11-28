@@ -1,0 +1,499 @@
+/* ==========================================================================
+   NOOK — GRID MINIMAL TEMA PAKETİ
+   Karakter: Teknik & mimari estetik, iki kademeli blueprint/koordinat ızgarası,
+             keskin endüstriyel geometri, Space Grotesk + JetBrains Mono tipografi
+   ========================================================================== */
+
+/* 1. KÖK DEĞİŞKENLER & POLARİTE (KARANLIK MOD: TEKNİK GRAFİT) */
+[data-theme="grid-minimal"],
+:root[data-theme="grid-minimal"],
+[data-theme="grid-minimal"][data-mode="dark"],
+:root[data-theme="grid-minimal"][data-mode="dark"] {
+    /* ----------------------------------------------------
+       1. TİPOGRAFİ (SPACE GROTESK & JETBRAINS MONO)
+       ---------------------------------------------------- */
+    --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Roboto Mono', monospace;
+
+    /* ----------------------------------------------------
+       2. RENK & TEKNİK YÜZEY MATRİSİ (OKLCH)
+       ---------------------------------------------------- */
+    --accent-color: #2563eb;
+    --accent-glow: color-mix(in oklch, var(--accent-color) 24%, transparent);
+    --accent-stage-glow: color-mix(in oklch, var(--accent-color) 16%, transparent);
+
+    --bg-stage: color-mix(in oklch, var(--accent-color) 5.5%, #090b10);
+    --bg-card: color-mix(in oklch, var(--accent-color) 7.5%, #0f131b);
+    --bg-card-subtle: color-mix(in oklch, var(--accent-color) 10.5%, #151a25);
+    --bg-pill: color-mix(in oklch, var(--accent-color) 6%, rgba(241, 245, 249, 0.04));
+    --bg-pill-hover: color-mix(in oklch, var(--accent-color) 18%, rgba(241, 245, 249, 0.08));
+
+    --text-primary: #f1f5f9;
+    --text-secondary: color-mix(in oklch, var(--accent-color) 8%, rgba(241, 245, 249, 0.72));
+    --text-tertiary: color-mix(in oklch, var(--accent-color) 6%, rgba(241, 245, 249, 0.46));
+    --text-muted: var(--text-tertiary);
+
+    --border-soft: color-mix(in oklch, var(--accent-color) 20%, rgba(241, 245, 249, 0.1));
+    --border-highlight: color-mix(in oklch, var(--accent-color) 58%, rgba(241, 245, 249, 0.24));
+
+    --surface-1: color-mix(in oklch, var(--accent-color) 4%, rgba(241, 245, 249, 0.025));
+    --surface-2: color-mix(in oklch, var(--accent-color) 8%, rgba(241, 245, 249, 0.05));
+    --surface-hover: color-mix(in oklch, var(--accent-color) 16%, rgba(241, 245, 249, 0.05));
+    --surface-active: color-mix(in oklch, var(--accent-color) 24%, rgba(241, 245, 249, 0.09));
+    --surface-recessed: color-mix(in oklch, var(--accent-color) 6%, #080a0f);
+    --surface-overlay-btn: color-mix(in oklch, var(--bg-card) 86%, rgba(0, 0, 0, 0.45));
+    --surface-overlay-btn-hover: color-mix(in oklch, var(--accent-color) 22%, #131926);
+    --nav-btn-bg: color-mix(in oklch, var(--bg-card) 88%, transparent);
+    --nav-btn-hover-bg: color-mix(in oklch, var(--accent-color) 22%, #131926);
+    --accent-surface: color-mix(in oklch, var(--accent-color) 14%, rgba(241, 245, 249, 0.02));
+    --accent-surface-hover: color-mix(in oklch, var(--accent-color) 24%, rgba(241, 245, 249, 0.05));
+    --accent-ink: color-mix(in oklch, var(--accent-color) 76%, #ffffff);
+    --scrollbar-thumb: color-mix(in oklch, var(--accent-color) 28%, rgba(241, 245, 249, 0.18));
+    --scrollbar-thumb-hover: color-mix(in oklch, var(--accent-color) 52%, rgba(241, 245, 249, 0.34));
+    --loading-bg: var(--bg-stage);
+
+    /* ----------------------------------------------------
+       2.1. SAHNE DESENİ: İKİ KADEMELİ BLUEPRINT / KOORDİNAT IZGARASI
+       ---------------------------------------------------- */
+    --stage-pattern-width: 100%;
+    --stage-pattern-height: 100%;
+    --stage-pattern-transform: translate(-50%, -50%);
+    --stage-pattern-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+    --stage-pattern-opacity: 1;
+    --stage-pattern-bg: var(--bg-stage);
+    --stage-pattern:
+        linear-gradient(
+            to right,
+            color-mix(in oklch, var(--accent-color) 22%, rgba(241, 245, 249, 0.06)) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in oklch, var(--accent-color) 22%, rgba(241, 245, 249, 0.06)) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to right,
+            color-mix(in oklch, var(--accent-color) 10%, rgba(241, 245, 249, 0.03)) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in oklch, var(--accent-color) 10%, rgba(241, 245, 249, 0.03)) 1px,
+            transparent 1px
+        );
+    --stage-gradient: radial-gradient(
+        ellipse clamp(340px, 68vw, 960px) clamp(520px, 78vh, 1100px) at 50% 48%,
+        color-mix(in oklch, var(--accent-color) 8%, transparent) 0%,
+        color-mix(in oklch, var(--bg-stage) 54%, transparent) 55%,
+        var(--bg-stage) 96%
+    );
+
+    /* ----------------------------------------------------
+       3. KESKİN / ENDÜSTRİYEL GEOMETRİ (10px KART, 4px SATIR & TAG)
+       ---------------------------------------------------- */
+    --card-radius: 10px;
+    --nook-card-radius: 10px;
+    --radius-btn: 4px;
+    --radius-item: 4px;
+    --radius-pill: 4px;
+    --radius-input: 4px;
+
+    --shadow-card:
+        0 12px 34px -8px rgba(0, 0, 0, 0.8),
+        0 24px 60px -16px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 color-mix(in oklch, var(--accent-color) 24%, rgba(255, 255, 255, 0.09));
+    --card-shadow: var(--shadow-card);
+    --card-border: 1px solid color-mix(in oklch, var(--accent-color) 28%, rgba(241, 245, 249, 0.12));
+    --shadow-avatar: 0 4px 14px rgba(0, 0, 0, 0.55);
+    --shadow-elevated: 0 8px 22px rgba(0, 0, 0, 0.55);
+    --shadow-row: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 6px rgba(0, 0, 0, 0.32);
+    --shadow-row-hover: 0 4px 14px rgba(0, 0, 0, 0.48), 0 0 0 1px color-mix(in oklch, var(--accent-color) 35%, transparent);
+
+    --companion-row-bg: var(--surface-1);
+    --companion-row-border: 1px solid var(--border-soft);
+    --companion-row-radius: var(--radius-item);
+    --companion-row-hover-bg: var(--accent-surface);
+    --companion-row-hover-border-color: var(--accent-color);
+    --companion-row-hover-transform: translateY(-1px);
+
+    /* Modal Senkronizasyonu */
+    --radius-modal: 10px;
+    --modal-bg: color-mix(in oklch, var(--accent-color) 7%, #0f131b);
+    --modal-border: 1px solid var(--border-highlight);
+    --modal-shadow: 0 20px 52px rgba(0, 0, 0, 0.85), 0 0 0 1px color-mix(in oklch, var(--accent-color) 20%, transparent);
+    --modal-item-bg: var(--surface-1);
+    --modal-item-border: 1px solid var(--border-soft);
+    --modal-item-radius: 4px;
+    --modal-item-hover-bg: var(--accent-surface);
+    --modal-item-hover-border: var(--accent-color);
+
+    /* ----------------------------------------------------
+       4. TEKNİK DOKU / TARAMA OVERLAY
+       ---------------------------------------------------- */
+    --theme-overlay-opacity: 0.34;
+    --theme-overlay-blend: normal;
+
+    --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* 1.1. AYDINLIK MOD (TEKNİK ÇİZİM KÂĞIDI / MİMARİ CAD SAYFASI) */
+[data-theme="grid-minimal"][data-mode="light"],
+:root[data-theme="grid-minimal"][data-mode="light"] {
+    --accent-glow: color-mix(in oklch, var(--accent-color) 20%, transparent);
+    --accent-stage-glow: color-mix(in oklch, var(--accent-color) 14%, transparent);
+
+    --bg-stage: color-mix(in oklch, var(--accent-color) 9%, #e6ebf2);
+    --bg-card: color-mix(in oklch, var(--accent-color) 4%, #f8fafc);
+    --bg-card-subtle: color-mix(in oklch, var(--accent-color) 7.5%, #eef2f7);
+    --bg-pill: color-mix(in oklch, var(--accent-color) 8%, rgba(15, 23, 42, 0.04));
+    --bg-pill-hover: color-mix(in oklch, var(--accent-color) 18%, rgba(15, 23, 42, 0.07));
+
+    --text-primary: color-mix(in oklch, var(--accent-color) 12%, #0f172a);
+    --text-secondary: color-mix(in oklch, var(--accent-color) 10%, rgba(15, 23, 42, 0.74));
+    --text-tertiary: color-mix(in oklch, var(--accent-color) 8%, rgba(15, 23, 42, 0.5));
+    --text-muted: var(--text-tertiary);
+
+    --border-soft: color-mix(in oklch, var(--accent-color) 22%, rgba(15, 23, 42, 0.13));
+    --border-highlight: color-mix(in oklch, var(--accent-color) 62%, rgba(15, 23, 42, 0.25));
+
+    --surface-1: color-mix(in oklch, var(--accent-color) 5%, rgba(15, 23, 42, 0.025));
+    --surface-2: color-mix(in oklch, var(--accent-color) 9%, rgba(15, 23, 42, 0.05));
+    --surface-hover: color-mix(in oklch, var(--accent-color) 16%, rgba(15, 23, 42, 0.05));
+    --surface-active: color-mix(in oklch, var(--accent-color) 24%, rgba(15, 23, 42, 0.09));
+    --surface-recessed: color-mix(in oklch, var(--accent-color) 7%, #e9eef5);
+    --surface-overlay-btn: color-mix(in oklch, var(--bg-card) 92%, #ffffff);
+    --surface-overlay-btn-hover: color-mix(in oklch, var(--accent-color) 18%, #ffffff);
+    --nav-btn-bg: color-mix(in oklch, var(--bg-card) 92%, #ffffff);
+    --nav-btn-hover-bg: color-mix(in oklch, var(--accent-color) 18%, #ffffff);
+    --accent-surface: color-mix(in oklch, var(--accent-color) 12%, rgba(15, 23, 42, 0.02));
+    --accent-surface-hover: color-mix(in oklch, var(--accent-color) 22%, rgba(15, 23, 42, 0.05));
+    --accent-ink: color-mix(in oklch, var(--accent-color) 74%, #0f172a);
+    --scrollbar-thumb: color-mix(in oklch, var(--accent-color) 30%, rgba(15, 23, 42, 0.2));
+    --scrollbar-thumb-hover: color-mix(in oklch, var(--accent-color) 52%, rgba(15, 23, 42, 0.36));
+    --loading-bg: var(--bg-stage);
+
+    --stage-pattern-bg: var(--bg-stage);
+    --stage-pattern:
+        linear-gradient(
+            to right,
+            color-mix(in oklch, var(--accent-color) 22%, rgba(15, 23, 42, 0.08)) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in oklch, var(--accent-color) 22%, rgba(15, 23, 42, 0.08)) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to right,
+            color-mix(in oklch, var(--accent-color) 10%, rgba(15, 23, 42, 0.04)) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in oklch, var(--accent-color) 10%, rgba(15, 23, 42, 0.04)) 1px,
+            transparent 1px
+        );
+    --stage-gradient: radial-gradient(
+        ellipse clamp(340px, 68vw, 960px) clamp(520px, 78vh, 1100px) at 50% 48%,
+        rgba(255, 255, 255, 0.28) 0%,
+        color-mix(in oklch, var(--bg-stage) 54%, transparent) 58%,
+        var(--bg-stage) 96%
+    );
+
+    --shadow-card:
+        0 10px 30px -8px color-mix(in oklch, var(--accent-color) 14%, rgba(15, 23, 42, 0.14)),
+        0 20px 46px -14px rgba(15, 23, 42, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --card-shadow: var(--shadow-card);
+    --card-border: 1px solid color-mix(in oklch, var(--accent-color) 28%, rgba(15, 23, 42, 0.14));
+    --shadow-avatar: 0 4px 12px rgba(15, 23, 42, 0.16);
+    --shadow-elevated: 0 8px 20px rgba(15, 23, 42, 0.14);
+    --shadow-row: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 3px rgba(15, 23, 42, 0.07);
+    --shadow-row-hover: 0 4px 12px color-mix(in oklch, var(--accent-color) 14%, rgba(15, 23, 42, 0.1)), 0 0 0 1px color-mix(in oklch, var(--accent-color) 36%, transparent);
+
+    --modal-bg: color-mix(in oklch, var(--accent-color) 4%, #f8fafc);
+    --modal-border: 1px solid var(--border-highlight);
+    --modal-shadow: 0 20px 48px rgba(15, 23, 42, 0.18), 0 0 0 1px color-mix(in oklch, var(--accent-color) 20%, transparent);
+    --modal-backdrop: rgba(15, 23, 42, 0.42);
+
+    --theme-overlay-opacity: 0.24;
+}
+
+/* ----------------------------------------------------
+   2. TEKNİK TARAMA & MİKRO NOKTA OVERLAY
+   ---------------------------------------------------- */
+[data-theme="grid-minimal"] .theme-overlay {
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            color-mix(in oklch, var(--accent-color) 12%, rgba(128, 140, 160, 0.08)) 0 1px,
+            transparent 1px 4px
+        ),
+        radial-gradient(
+            color-mix(in oklch, var(--accent-color) 26%, rgba(128, 140, 160, 0.18)) 0.75px,
+            transparent 0.75px
+        );
+    background-size: 100% 4px, 16px 16px;
+    opacity: var(--theme-overlay-opacity);
+    mix-blend-mode: var(--theme-overlay-blend);
+    pointer-events: none;
+}
+
+[data-theme="grid-minimal"] .companion-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            color-mix(in oklch, var(--accent-color) 10%, rgba(128, 140, 160, 0.06)) 0 1px,
+            transparent 1px 4px
+        ),
+        radial-gradient(
+            color-mix(in oklch, var(--accent-color) 22%, rgba(128, 140, 160, 0.14)) 0.75px,
+            transparent 0.75px
+        );
+    background-size: 100% 4px, 16px 16px;
+    opacity: var(--theme-overlay-opacity);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* İçerik katmanları daima teknik overlay üzerinde kalır */
+[data-theme="grid-minimal"] .identity-zone,
+[data-theme="grid-minimal"] .profile-name,
+[data-theme="grid-minimal"] .profile-title,
+[data-theme="grid-minimal"] .bio-zone,
+[data-theme="grid-minimal"] .tags-zone,
+[data-theme="grid-minimal"] .avatar-box,
+[data-theme="grid-minimal"] .back-links-container,
+[data-theme="grid-minimal"] .companion-header,
+[data-theme="grid-minimal"] .companion-body,
+[data-theme="grid-minimal"] .companion-footer,
+[data-theme="grid-minimal"] .add-section-card-inner {
+    position: relative;
+    z-index: 5;
+}
+
+/* ----------------------------------------------------
+   3. TİPOGRAFİ VE TEKNİK HİYERARŞİ
+   ---------------------------------------------------- */
+[data-theme="grid-minimal"] .profile-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: var(--text-primary);
+}
+
+[data-theme="grid-minimal"] .profile-title {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-weight: 500;
+    font-size: clamp(11px, 3.2cqw, 24px);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+}
+
+[data-theme="grid-minimal"] .profile-bio {
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.56;
+    color: var(--text-secondary);
+}
+
+[data-theme="grid-minimal"] .back-links-title,
+[data-theme="grid-minimal"] .companion-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ----------------------------------------------------
+   4. ENDÜSTRİYEL BİLEŞENLER (1px ÇERÇEVELER & AKSAN VURGUSU)
+   ---------------------------------------------------- */
+[data-theme="grid-minimal"] .tag-pill:where(:not(.tag-add-pill)),
+[data-theme="grid-minimal"] .nook-tag {
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    font-family: var(--font-mono);
+    font-size: clamp(10.5px, 2.9cqw, 22px);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-row);
+    transition: background-color 0.16s var(--ease-smooth),
+                border-color 0.16s var(--ease-smooth),
+                color 0.16s var(--ease-smooth),
+                transform 0.16s var(--ease-spring),
+                box-shadow 0.16s var(--ease-smooth);
+}
+
+[data-theme="grid-minimal"] body.is-owner .tag-pill:not(.tag-add-pill) {
+    transition: background-color 0.16s var(--ease-smooth),
+                border-color 0.16s var(--ease-smooth),
+                color 0.16s var(--ease-smooth),
+                transform 0.16s var(--ease-spring),
+                box-shadow 0.16s var(--ease-smooth);
+}
+
+[data-theme="grid-minimal"] body:not(.is-pointer-dragging) .tag-pill:where(:not(.tag-add-pill)):hover,
+[data-theme="grid-minimal"] body:not(.is-pointer-dragging) .nook-tag:hover {
+    background: var(--accent-surface);
+    border-color: var(--accent-color);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-row-hover);
+}
+
+[data-theme="grid-minimal"] .nook-link-row,
+[data-theme="grid-minimal"] .link-item {
+    border-radius: var(--radius-item);
+    box-shadow: var(--shadow-row);
+    transition: background-color 0.18s var(--ease-smooth),
+                border-color 0.18s var(--ease-smooth),
+                transform 0.18s var(--ease-spring),
+                box-shadow 0.18s var(--ease-smooth);
+}
+
+[data-theme="grid-minimal"] .nook-link-row:where(:not(.is-expanded):not(.is-dragging)),
+[data-theme="grid-minimal"] .link-item:where(:not(.is-expanded):not(.is-dragging)) {
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+}
+
+[data-theme="grid-minimal"] body:not(.is-pointer-dragging) .nook-link-row:hover,
+[data-theme="grid-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
+    background: var(--accent-surface);
+    border-color: var(--accent-color);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-row-hover);
+}
+
+[data-theme="grid-minimal"] .nook-link-icon,
+[data-theme="grid-minimal"] .companion-row-icon-wrap,
+[data-theme="grid-minimal"] #trophiesCompanionCard .companion-row-icon-wrap {
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    transition: background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth);
+}
+
+[data-theme="grid-minimal"] .nook-link-row:hover .nook-link-icon,
+[data-theme="grid-minimal"] body:not(.is-pointer-dragging) #trophiesCompanionCard .companion-row-item:hover .companion-row-icon-wrap,
+[data-theme="grid-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover .companion-row-icon-wrap {
+    background: var(--accent-surface-hover);
+    border-color: var(--accent-color);
+}
+
+[data-theme="grid-minimal"] .companion-row-item {
+    border-radius: var(--radius-item);
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-row);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover {
+        background: var(--accent-surface);
+        border-color: var(--accent-color);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-row-hover);
+    }
+}
+
+/* Sağ Kenar Kulakçıkları (Keskin Teknik Sekmeler) */
+[data-theme="grid-minimal"] .card-flag-btn {
+    border-radius: 0 var(--radius-btn) var(--radius-btn) 0;
+    background: var(--bg-card);
+    box-shadow: var(--shadow-row);
+}
+
+[data-theme="grid-minimal"] .card-flag-btn:where(:not(.flag-add)) {
+    border: 1px solid var(--border-soft);
+    border-left: none;
+}
+
+[data-theme="grid-minimal"] .stage:not(.has-companion-open) .card-container.is-flipped .card-flag-btn {
+    border-radius: 50%;
+    border-left: 1px solid var(--border-soft);
+}
+
+[data-theme="grid-minimal"] .card-flag-btn:not(.flag-add):hover,
+[data-theme="grid-minimal"] .stage.has-companion-open.is-gaming-mode .card-flag-btn.flag-trophies,
+[data-theme="grid-minimal"] .stage.has-companion-open.is-widgets-mode .card-flag-btn.flag-widgets,
+[data-theme="grid-minimal"] .stage.has-companion-open.is-achievements-mode .card-flag-btn.flag-achievements,
+[data-theme="grid-minimal"] .stage.has-companion-open.is-showcase-active .card-flag-btn.flag-showcase {
+    background: var(--flag-color);
+    border-color: var(--flag-color);
+    box-shadow: 0 4px 14px color-mix(in oklch, var(--flag-color) 34%, transparent);
+}
+
+[data-theme="grid-minimal"] .card-flag-btn:not(.flag-add):hover .flag-icon,
+[data-theme="grid-minimal"] .stage.has-companion-open.is-gaming-mode .card-flag-btn.flag-trophies .flag-icon,
+[data-theme="grid-minimal"] .stage.has-companion-open.is-widgets-mode .card-flag-btn.flag-widgets .flag-icon,
+[data-theme="grid-minimal"] .stage.has-companion-open.is-achievements-mode .card-flag-btn.flag-achievements .flag-icon,
+[data-theme="grid-minimal"] .stage.has-companion-open.is-showcase-active .card-flag-btn.flag-showcase .flag-icon {
+    color: #ffffff;
+}
+
+/* Companion, Showcase & Avatar */
+[data-theme="grid-minimal"] .companion-header {
+    background: var(--surface-1);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+[data-theme="grid-minimal"] .companion-brand .icon-trophies,
+[data-theme="grid-minimal"] .companion-brand .icon-showcase {
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    color: var(--accent-ink);
+}
+
+[data-theme="grid-minimal"] .top-item-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-item);
+    box-shadow: var(--shadow-row);
+}
+
+[data-theme="grid-minimal"] .top-item-card.is-expanded {
+    background: var(--accent-surface);
+    border-color: var(--accent-color);
+    box-shadow: var(--shadow-row-hover);
+}
+
+[data-theme="grid-minimal"] .top-item-thumb {
+    border-radius: 4px;
+}
+
+[data-theme="grid-minimal"] .top-item-review-drawer {
+    background: var(--surface-recessed);
+    border: 1px solid var(--border-soft);
+    border-left: 2.5px solid var(--accent-color);
+    border-radius: var(--radius-item);
+    box-shadow: var(--shadow-row);
+}
+
+[data-theme="grid-minimal"] .user-review-header {
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+}
+
+[data-theme="grid-minimal"] .avatar-box {
+    border: 2px solid var(--border-highlight);
+    box-shadow: var(--shadow-avatar);
+}
+
+[data-theme="grid-minimal"] .banner-box {
+    border-bottom: 1px solid var(--border-soft);
+}

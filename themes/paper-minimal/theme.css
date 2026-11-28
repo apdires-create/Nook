@@ -1,0 +1,494 @@
+/* ==========================================================================
+   NOOK — PAPER MINIMAL TEMA PAKETİ
+   Karakter: Sıcak kâğıt & mürekkep estetiği, mat karton gölgeleri,
+             çift katmanlı saf CSS lif dokusu, editoryal Lora + DM Sans tipografi
+   ========================================================================== */
+
+/* 1. KÖK DEĞİŞKENLER & POLARİTE (KARANLIK MOD: KOYU KÖMÜR / KARTON) */
+[data-theme="paper-minimal"],
+:root[data-theme="paper-minimal"],
+[data-theme="paper-minimal"][data-mode="dark"],
+:root[data-theme="paper-minimal"][data-mode="dark"] {
+    /* ----------------------------------------------------
+       1. TİPOGRAFİ (LORA SERIF & DM SANS)
+       ---------------------------------------------------- */
+    --font-display: 'Lora', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Roboto Mono', ui-monospace, monospace;
+
+    /* ----------------------------------------------------
+       2. RENK & MALZEME PALETİ (OKLCH SICAK KÖMÜR & MÜREKKEP)
+       ---------------------------------------------------- */
+    --accent-color: #c26a2e;
+    --accent-glow: color-mix(in oklch, var(--accent-color) 16%, transparent);
+    --accent-stage-glow: color-mix(in oklch, var(--accent-color) 12%, transparent);
+
+    --bg-stage: color-mix(in oklch, var(--accent-color) 4%, #12100e);
+    --bg-card: color-mix(in oklch, var(--accent-color) 5.5%, #171513);
+    --bg-card-subtle: color-mix(in oklch, var(--accent-color) 8%, #1e1b18);
+    --bg-pill: rgba(243, 237, 226, 0.045);
+    --bg-pill-hover: color-mix(in oklch, var(--accent-color) 12%, rgba(243, 237, 226, 0.08));
+
+    --text-primary: #f3ede2;
+    --text-secondary: color-mix(in oklch, #f3ede2 74%, transparent);
+    --text-tertiary: color-mix(in oklch, #f3ede2 48%, transparent);
+    --text-muted: var(--text-tertiary);
+
+    --border-soft: color-mix(in oklch, var(--accent-color) 14%, rgba(243, 237, 226, 0.11));
+    --border-highlight: color-mix(in oklch, var(--accent-color) 36%, rgba(243, 237, 226, 0.24));
+
+    --surface-1: rgba(243, 237, 226, 0.03);
+    --surface-2: rgba(243, 237, 226, 0.06);
+    --surface-hover: color-mix(in oklch, var(--accent-color) 11%, rgba(243, 237, 226, 0.05));
+    --surface-active: color-mix(in oklch, var(--accent-color) 18%, rgba(243, 237, 226, 0.08));
+    --surface-recessed: color-mix(in oklch, var(--accent-color) 4%, #110f0d);
+    --surface-overlay-btn: color-mix(in oklch, var(--bg-card) 88%, #000000);
+    --surface-overlay-btn-hover: color-mix(in oklch, var(--accent-color) 18%, #211e1a);
+    --nav-btn-bg: color-mix(in oklch, var(--bg-card) 92%, transparent);
+    --nav-btn-hover-bg: color-mix(in oklch, var(--accent-color) 16%, #24201c);
+    --accent-surface: color-mix(in oklch, var(--accent-color) 12%, rgba(243, 237, 226, 0.03));
+    --accent-surface-hover: color-mix(in oklch, var(--accent-color) 20%, rgba(243, 237, 226, 0.06));
+    --accent-ink: color-mix(in oklch, var(--accent-color) 68%, #f3ede2);
+    --scrollbar-thumb: color-mix(in oklch, var(--accent-color) 24%, rgba(243, 237, 226, 0.18));
+    --scrollbar-thumb-hover: color-mix(in oklch, var(--accent-color) 42%, rgba(243, 237, 226, 0.34));
+    --loading-bg: var(--bg-stage);
+
+    /* ----------------------------------------------------
+       2.1. SAHNE DESENİ: HAFİF KETEN / DEFTER DOKUMASI & SICAK VİNYET
+       ---------------------------------------------------- */
+    --stage-pattern-width: 100%;
+    --stage-pattern-height: 100%;
+    --stage-pattern-transform: translate(-50%, -50%);
+    --stage-pattern-size: 28px 28px, 28px 28px;
+    --stage-pattern-opacity: 0.72;
+    --stage-pattern-bg: var(--bg-stage);
+    --stage-pattern:
+        repeating-linear-gradient(
+            0deg,
+            rgba(243, 237, 226, 0.028) 0 1px,
+            transparent 1px 28px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(243, 237, 226, 0.02) 0 1px,
+            transparent 1px 28px
+        );
+    --stage-gradient: radial-gradient(
+        ellipse clamp(340px, 68vw, 940px) clamp(520px, 76vh, 1080px) at 50% 48%,
+        color-mix(in oklch, var(--accent-color) 5%, transparent) 0%,
+        color-mix(in oklch, var(--bg-stage) 52%, transparent) 58%,
+        color-mix(in oklch, #0a0807 78%, var(--bg-stage)) 100%
+    );
+
+    /* ----------------------------------------------------
+       3. GEOMETRİ & MAT KARTON GÖLGELERİ (ZERO GLOW)
+       ---------------------------------------------------- */
+    --card-radius: 14px;
+    --nook-card-radius: 14px;
+    --radius-btn: 8px;
+    --radius-item: 8px;
+    --radius-pill: 8px;
+    --radius-input: 8px;
+
+    --shadow-card:
+        inset 0 1px 0 rgba(243, 237, 226, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 2px 4px rgba(0, 0, 0, 0.48),
+        0 14px 28px -6px rgba(0, 0, 0, 0.74),
+        0 26px 52px -14px rgba(0, 0, 0, 0.86);
+    --card-shadow: var(--shadow-card);
+    --card-border: 1px solid color-mix(in oklch, var(--accent-color) 16%, rgba(243, 237, 226, 0.12));
+    --shadow-avatar: 0 3px 8px rgba(0, 0, 0, 0.52);
+    --shadow-elevated: 0 6px 16px rgba(0, 0, 0, 0.55);
+    --shadow-row: inset 0 1px 0 rgba(243, 237, 226, 0.04), 0 1px 3px rgba(0, 0, 0, 0.36);
+    --shadow-row-hover: inset 0 1px 0 rgba(243, 237, 226, 0.09), 0 4px 10px rgba(0, 0, 0, 0.48);
+
+    --companion-row-bg: var(--surface-1);
+    --companion-row-border: 1px solid var(--border-soft);
+    --companion-row-radius: var(--radius-item);
+    --companion-row-hover-bg: var(--accent-surface);
+    --companion-row-hover-border-color: var(--border-highlight);
+    --companion-row-hover-transform: translateY(-1px);
+
+    /* Modal Senkronizasyonu */
+    --radius-modal: 14px;
+    --modal-bg: color-mix(in oklch, var(--accent-color) 5%, #171513);
+    --modal-border: 1px solid var(--border-highlight);
+    --modal-shadow: 0 18px 42px rgba(0, 0, 0, 0.78), 0 2px 6px rgba(0, 0, 0, 0.5);
+    --modal-item-bg: var(--surface-1);
+    --modal-item-border: 1px solid var(--border-soft);
+    --modal-item-radius: 8px;
+    --modal-item-hover-bg: var(--accent-surface);
+    --modal-item-hover-border: var(--border-highlight);
+
+    /* ----------------------------------------------------
+       4. KÂĞIT LİF OVERLAY AYARLARI (DARK -> SOFT-LIGHT)
+       ---------------------------------------------------- */
+    --theme-overlay-opacity: 0.44;
+    --theme-overlay-blend: soft-light;
+
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* 1.1. AYDINLIK MOD (PAMUK / FİLDİŞİ KÂĞIT #f5f0e6) */
+[data-theme="paper-minimal"][data-mode="light"],
+:root[data-theme="paper-minimal"][data-mode="light"] {
+    --accent-glow: color-mix(in oklch, var(--accent-color) 14%, transparent);
+    --accent-stage-glow: color-mix(in oklch, var(--accent-color) 10%, transparent);
+
+    --bg-stage: color-mix(in oklch, var(--accent-color) 5%, #eae3d5);
+    --bg-card: color-mix(in oklch, var(--accent-color) 2.5%, #f5f0e6);
+    --bg-card-subtle: color-mix(in oklch, var(--accent-color) 4.5%, #ece5d7);
+    --bg-pill: rgba(44, 36, 26, 0.045);
+    --bg-pill-hover: color-mix(in oklch, var(--accent-color) 11%, rgba(44, 36, 26, 0.07));
+
+    --text-primary: color-mix(in oklch, var(--accent-color) 10%, #1c1916);
+    --text-secondary: color-mix(in oklch, var(--accent-color) 8%, rgba(28, 25, 22, 0.74));
+    --text-tertiary: color-mix(in oklch, var(--accent-color) 6%, rgba(28, 25, 22, 0.5));
+    --text-muted: var(--text-tertiary);
+
+    --border-soft: color-mix(in oklch, var(--accent-color) 14%, rgba(44, 36, 26, 0.14));
+    --border-highlight: color-mix(in oklch, var(--accent-color) 40%, rgba(44, 36, 26, 0.28));
+
+    --surface-1: rgba(44, 36, 26, 0.03);
+    --surface-2: rgba(44, 36, 26, 0.06);
+    --surface-hover: color-mix(in oklch, var(--accent-color) 9%, rgba(44, 36, 26, 0.045));
+    --surface-active: color-mix(in oklch, var(--accent-color) 16%, rgba(44, 36, 26, 0.08));
+    --surface-recessed: color-mix(in oklch, var(--accent-color) 4%, #e9e2d3);
+    --surface-overlay-btn: color-mix(in oklch, var(--bg-card) 92%, #ffffff);
+    --surface-overlay-btn-hover: color-mix(in oklch, var(--accent-color) 14%, #ffffff);
+    --nav-btn-bg: color-mix(in oklch, var(--bg-card) 92%, #ffffff);
+    --nav-btn-hover-bg: color-mix(in oklch, var(--accent-color) 14%, #ffffff);
+    --accent-surface: color-mix(in oklch, var(--accent-color) 10%, rgba(44, 36, 26, 0.03));
+    --accent-surface-hover: color-mix(in oklch, var(--accent-color) 18%, rgba(44, 36, 26, 0.06));
+    --accent-ink: color-mix(in oklch, var(--accent-color) 72%, #2c241a);
+    --scrollbar-thumb: color-mix(in oklch, var(--accent-color) 25%, rgba(44, 36, 26, 0.22));
+    --scrollbar-thumb-hover: color-mix(in oklch, var(--accent-color) 45%, rgba(44, 36, 26, 0.38));
+    --loading-bg: var(--bg-stage);
+
+    --stage-pattern-opacity: 0.85;
+    --stage-pattern-bg: var(--bg-stage);
+    --stage-pattern:
+        repeating-linear-gradient(
+            0deg,
+            rgba(44, 36, 26, 0.035) 0 1px,
+            transparent 1px 28px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(44, 36, 26, 0.025) 0 1px,
+            transparent 1px 28px
+        );
+    --stage-gradient: radial-gradient(
+        ellipse clamp(340px, 68vw, 940px) clamp(520px, 76vh, 1080px) at 50% 48%,
+        rgba(255, 252, 246, 0.35) 0%,
+        color-mix(in oklch, var(--bg-stage) 48%, transparent) 60%,
+        color-mix(in oklch, #cfc5b2 65%, var(--bg-stage)) 100%
+    );
+
+    --shadow-card:
+        inset 0 1px 0 rgba(255, 253, 248, 0.88),
+        inset 0 -1px 0 rgba(44, 36, 26, 0.08),
+        0 2px 4px rgba(44, 36, 26, 0.1),
+        0 14px 28px -8px rgba(44, 36, 26, 0.18),
+        0 26px 52px -18px rgba(44, 36, 26, 0.14);
+    --card-shadow: var(--shadow-card);
+    --card-border: 1px solid color-mix(in oklch, var(--accent-color) 16%, rgba(44, 36, 26, 0.16));
+    --shadow-avatar: 0 3px 10px rgba(44, 36, 26, 0.18);
+    --shadow-elevated: 0 6px 16px rgba(44, 36, 26, 0.14);
+    --shadow-row: inset 0 1px 0 rgba(255, 253, 248, 0.7), 0 1px 2px rgba(44, 36, 26, 0.08);
+    --shadow-row-hover: inset 0 1px 0 rgba(255, 253, 248, 0.82), 0 3px 8px rgba(44, 36, 26, 0.13);
+
+    --modal-bg: color-mix(in oklch, var(--accent-color) 2.5%, #f5f0e6);
+    --modal-border: 1px solid var(--border-highlight);
+    --modal-shadow: 0 18px 42px rgba(44, 36, 26, 0.2), 0 2px 6px rgba(44, 36, 26, 0.12);
+    --modal-backdrop: rgba(28, 24, 19, 0.42);
+
+    --theme-overlay-opacity: 0.38;
+    --theme-overlay-blend: multiply;
+}
+
+/* ----------------------------------------------------
+   2. ÇİFT KATMANLI KÂĞIT LİF DOKUSU (SAF CSS, RESİMSİZ)
+   ---------------------------------------------------- */
+[data-theme="paper-minimal"] .theme-overlay {
+    background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrain)' opacity='0.18'/%3E%3C/svg%3E"),
+        repeating-linear-gradient(
+            0deg,
+            rgba(120, 102, 78, 0.05) 0 1px,
+            transparent 1px 4px
+        ),
+        repeating-linear-gradient(
+            128deg,
+            rgba(120, 102, 78, 0.035) 0 1px,
+            transparent 1px 9px
+        );
+    background-size: 180px 180px, 100% 4px, 18px 18px;
+    opacity: var(--theme-overlay-opacity);
+    mix-blend-mode: var(--theme-overlay-blend);
+    pointer-events: none;
+}
+
+[data-theme="paper-minimal"] .companion-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrainCompanion'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrainCompanion)' opacity='0.14'/%3E%3C/svg%3E"),
+        repeating-linear-gradient(
+            0deg,
+            rgba(120, 102, 78, 0.04) 0 1px,
+            transparent 1px 4px
+        );
+    background-size: 180px 180px, 100% 4px;
+    opacity: var(--theme-overlay-opacity);
+    mix-blend-mode: var(--theme-overlay-blend);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* İçerik katmanlarının kâğıt lifi kaplamasının üzerinde kalması */
+[data-theme="paper-minimal"] .identity-zone,
+[data-theme="paper-minimal"] .profile-name,
+[data-theme="paper-minimal"] .profile-title,
+[data-theme="paper-minimal"] .bio-zone,
+[data-theme="paper-minimal"] .tags-zone,
+[data-theme="paper-minimal"] .avatar-box,
+[data-theme="paper-minimal"] .back-links-container,
+[data-theme="paper-minimal"] .companion-header,
+[data-theme="paper-minimal"] .companion-body,
+[data-theme="paper-minimal"] .companion-footer,
+[data-theme="paper-minimal"] .add-section-card-inner {
+    position: relative;
+    z-index: 5;
+}
+
+/* ----------------------------------------------------
+   3. TİPOGRAFİ VE MÜREKKEP HİYERARŞİSİ
+   ---------------------------------------------------- */
+[data-theme="paper-minimal"] .profile-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.18;
+    color: var(--text-primary);
+}
+
+[data-theme="paper-minimal"] .profile-title {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+}
+
+[data-theme="paper-minimal"] .profile-bio {
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.62;
+    color: var(--text-secondary);
+}
+
+[data-theme="paper-minimal"] .back-links-title,
+[data-theme="paper-minimal"] .companion-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* ----------------------------------------------------
+   4. BİLEŞENLER: MAT KÂĞIT & MÜREKKEP BUTON / SATIRLAR
+   ---------------------------------------------------- */
+[data-theme="paper-minimal"] .tag-pill:where(:not(.tag-add-pill)),
+[data-theme="paper-minimal"] .nook-tag {
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-row);
+    transition: background-color 0.2s var(--ease-smooth),
+                border-color 0.2s var(--ease-smooth),
+                color 0.2s var(--ease-smooth),
+                transform 0.2s var(--ease-spring),
+                box-shadow 0.2s var(--ease-smooth);
+}
+
+[data-theme="paper-minimal"] body.is-owner .tag-pill:not(.tag-add-pill) {
+    transition: background-color 0.2s var(--ease-smooth),
+                border-color 0.2s var(--ease-smooth),
+                color 0.2s var(--ease-smooth),
+                transform 0.2s var(--ease-spring),
+                box-shadow 0.2s var(--ease-smooth);
+}
+
+[data-theme="paper-minimal"] body:not(.is-pointer-dragging) .tag-pill:where(:not(.tag-add-pill)):hover,
+[data-theme="paper-minimal"] body:not(.is-pointer-dragging) .nook-tag:hover {
+    background: var(--accent-surface);
+    border-color: var(--border-highlight);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-row-hover);
+}
+
+[data-theme="paper-minimal"] .nook-link-row,
+[data-theme="paper-minimal"] .link-item {
+    border-radius: var(--radius-item);
+    box-shadow: var(--shadow-row);
+    transition: background-color 0.2s var(--ease-smooth),
+                border-color 0.2s var(--ease-smooth),
+                transform 0.2s var(--ease-spring),
+                box-shadow 0.2s var(--ease-smooth);
+}
+
+[data-theme="paper-minimal"] .nook-link-row:where(:not(.is-expanded):not(.is-dragging)),
+[data-theme="paper-minimal"] .link-item:where(:not(.is-expanded):not(.is-dragging)) {
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+}
+
+[data-theme="paper-minimal"] body:not(.is-pointer-dragging) .nook-link-row:hover,
+[data-theme="paper-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
+    background: var(--accent-surface);
+    border-color: var(--border-highlight);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-row-hover);
+}
+
+[data-theme="paper-minimal"] .nook-link-icon,
+[data-theme="paper-minimal"] .companion-row-icon-wrap,
+[data-theme="paper-minimal"] #trophiesCompanionCard .companion-row-icon-wrap {
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    transition: background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
+}
+
+[data-theme="paper-minimal"] .nook-link-row:hover .nook-link-icon,
+[data-theme="paper-minimal"] body:not(.is-pointer-dragging) #trophiesCompanionCard .companion-row-item:hover .companion-row-icon-wrap,
+[data-theme="paper-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover .companion-row-icon-wrap {
+    background: var(--accent-surface-hover);
+    border-color: var(--accent-color);
+}
+
+[data-theme="paper-minimal"] .companion-row-item {
+    border-radius: var(--radius-item);
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-row);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-theme="paper-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover {
+        background: var(--accent-surface);
+        border-color: var(--border-highlight);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-row-hover);
+    }
+}
+
+/* Sağ Kenar Kulakçıkları (Kitap Ayracı / Etiket Hissi, Cam Bluru Olmadan) */
+[data-theme="paper-minimal"] .card-flag-btn {
+    border-radius: 0 var(--radius-btn) var(--radius-btn) 0;
+    background: var(--bg-card);
+    box-shadow: var(--shadow-row);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+[data-theme="paper-minimal"] .card-flag-btn:where(:not(.flag-add)) {
+    border: 1px solid var(--border-soft);
+    border-left: none;
+}
+
+[data-theme="paper-minimal"] .stage:not(.has-companion-open) .card-container.is-flipped .card-flag-btn {
+    border-radius: 50%;
+    border-left: 1px solid var(--border-soft);
+}
+
+[data-theme="paper-minimal"] .card-flag-btn:not(.flag-add):hover,
+[data-theme="paper-minimal"] .stage.has-companion-open.is-gaming-mode .card-flag-btn.flag-trophies,
+[data-theme="paper-minimal"] .stage.has-companion-open.is-widgets-mode .card-flag-btn.flag-widgets,
+[data-theme="paper-minimal"] .stage.has-companion-open.is-achievements-mode .card-flag-btn.flag-achievements,
+[data-theme="paper-minimal"] .stage.has-companion-open.is-showcase-active .card-flag-btn.flag-showcase {
+    background: var(--flag-color);
+    border-color: var(--flag-color);
+    box-shadow: var(--shadow-row-hover);
+}
+
+[data-theme="paper-minimal"] .card-flag-btn:not(.flag-add):hover .flag-icon,
+[data-theme="paper-minimal"] .stage.has-companion-open.is-gaming-mode .card-flag-btn.flag-trophies .flag-icon,
+[data-theme="paper-minimal"] .stage.has-companion-open.is-widgets-mode .card-flag-btn.flag-widgets .flag-icon,
+[data-theme="paper-minimal"] .stage.has-companion-open.is-achievements-mode .card-flag-btn.flag-achievements .flag-icon,
+[data-theme="paper-minimal"] .stage.has-companion-open.is-showcase-active .card-flag-btn.flag-showcase .flag-icon {
+    color: #ffffff;
+}
+
+[data-theme="paper-minimal"] .flip-trigger-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border-highlight);
+    box-shadow: var(--shadow-row);
+}
+
+[data-theme="paper-minimal"] .flip-trigger-btn:hover {
+    background: var(--bg-card-subtle);
+    border-color: var(--accent-color);
+}
+
+/* Companion Header, Showcase & Avatar */
+[data-theme="paper-minimal"] .companion-header {
+    background: var(--bg-card-subtle);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+[data-theme="paper-minimal"] .companion-brand .icon-trophies,
+[data-theme="paper-minimal"] .companion-brand .icon-showcase {
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    color: var(--accent-ink);
+}
+
+[data-theme="paper-minimal"] .top-item-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-item);
+    box-shadow: var(--shadow-row);
+}
+
+[data-theme="paper-minimal"] .top-item-card.is-expanded {
+    background: var(--accent-surface);
+    border-color: var(--border-highlight);
+    box-shadow: var(--shadow-row-hover);
+}
+
+[data-theme="paper-minimal"] .top-item-review-drawer {
+    background: var(--surface-recessed);
+    border: 1px solid var(--border-soft);
+    border-left: 2.5px solid var(--accent-color);
+    border-radius: var(--radius-item);
+    box-shadow: var(--shadow-row);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+[data-theme="paper-minimal"] .user-review-header {
+    color: var(--accent-ink);
+    font-family: var(--font-body);
+}
+
+[data-theme="paper-minimal"] .avatar-box {
+    border: 3px solid var(--bg-card);
+    box-shadow: 0 0 0 1px var(--border-highlight), var(--shadow-avatar);
+}
+
+[data-theme="paper-minimal"] .banner-box {
+    border-bottom: 1px solid var(--border-soft);
+}
