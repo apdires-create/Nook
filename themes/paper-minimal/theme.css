@@ -132,98 +132,100 @@
     --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* 1.1. AYDINLIK MOD (PAMUK / FİLDİŞİ KÂĞIT #f5f0e6) */
+/* 1.1. AYDINLIK MOD (PAMUK FİLDİŞİ #faf4e8 & SICAK KRAFT MASA #dfd3be) */
 [data-theme="paper-minimal"][data-mode="light"],
 :root[data-theme="paper-minimal"][data-mode="light"] {
     --accent-glow: color-mix(in oklch, var(--accent-color) 14%, transparent);
     --accent-stage-glow: color-mix(in oklch, var(--accent-color) 10%, transparent);
 
-    --bg-stage: color-mix(in oklch, var(--accent-color) 5%, #eae3d5);
-    --bg-card: color-mix(in oklch, var(--accent-color) 2.5%, #f5f0e6);
-    --bg-card-subtle: color-mix(in oklch, var(--accent-color) 4.5%, #ece5d7);
-    --bg-pill: rgba(44, 36, 26, 0.045);
-    --bg-pill-hover: color-mix(in oklch, var(--accent-color) 11%, rgba(44, 36, 26, 0.07));
+    --bg-stage: color-mix(in oklch, var(--accent-color) 5%, #dfd3be);
+    --bg-card: color-mix(in oklch, var(--accent-color) 2%, #faf4e8);
+    --bg-card-subtle: color-mix(in oklch, var(--accent-color) 4%, #f1e7d5);
+    --bg-pill: rgba(60, 42, 24, 0.06);
+    --bg-pill-hover: color-mix(in oklch, var(--accent-color) 13%, rgba(60, 42, 24, 0.09));
 
     --text-primary: color-mix(in oklch, var(--accent-color) 10%, #1c1916);
-    --text-secondary: color-mix(in oklch, var(--accent-color) 8%, rgba(28, 25, 22, 0.74));
-    --text-tertiary: color-mix(in oklch, var(--accent-color) 6%, rgba(28, 25, 22, 0.5));
+    --text-secondary: color-mix(in oklch, var(--accent-color) 8%, rgba(28, 25, 22, 0.76));
+    --text-tertiary: color-mix(in oklch, var(--accent-color) 6%, rgba(28, 25, 22, 0.54));
     --text-muted: var(--text-tertiary);
 
-    --border-soft: color-mix(in oklch, var(--accent-color) 14%, rgba(44, 36, 26, 0.14));
-    --border-highlight: color-mix(in oklch, var(--accent-color) 40%, rgba(44, 36, 26, 0.28));
+    --border-soft: color-mix(in oklch, var(--accent-color) 16%, rgba(60, 42, 24, 0.18));
+    --border-highlight: color-mix(in oklch, var(--accent-color) 42%, rgba(60, 42, 24, 0.34));
 
-    --surface-1: rgba(44, 36, 26, 0.03);
-    --surface-2: rgba(44, 36, 26, 0.06);
-    --surface-hover: color-mix(in oklch, var(--accent-color) 9%, rgba(44, 36, 26, 0.045));
-    --surface-active: color-mix(in oklch, var(--accent-color) 16%, rgba(44, 36, 26, 0.08));
-    --surface-recessed: color-mix(in oklch, var(--accent-color) 4%, #e9e2d3);
-    --surface-overlay-btn: color-mix(in oklch, var(--bg-card) 92%, #ffffff);
+    --surface-1: rgba(60, 42, 24, 0.045);
+    --surface-2: rgba(60, 42, 24, 0.085);
+    --surface-hover: color-mix(in oklch, var(--accent-color) 11%, rgba(60, 42, 24, 0.06));
+    --surface-active: color-mix(in oklch, var(--accent-color) 18%, rgba(60, 42, 24, 0.1));
+    --surface-recessed: color-mix(in oklch, var(--accent-color) 4%, #ede2cf);
+    --surface-overlay-btn: color-mix(in oklch, var(--bg-card) 94%, #ffffff);
     --surface-overlay-btn-hover: color-mix(in oklch, var(--accent-color) 14%, #ffffff);
-    --nav-btn-bg: color-mix(in oklch, var(--bg-card) 92%, #ffffff);
+    --nav-btn-bg: color-mix(in oklch, var(--bg-card) 94%, #ffffff);
     --nav-btn-hover-bg: color-mix(in oklch, var(--accent-color) 14%, #ffffff);
-    --accent-surface: color-mix(in oklch, var(--accent-color) 10%, rgba(44, 36, 26, 0.03));
-    --accent-surface-hover: color-mix(in oklch, var(--accent-color) 18%, rgba(44, 36, 26, 0.06));
+    --accent-surface: color-mix(in oklch, var(--accent-color) 11%, rgba(60, 42, 24, 0.04));
+    --accent-surface-hover: color-mix(in oklch, var(--accent-color) 20%, rgba(60, 42, 24, 0.07));
     --accent-ink: color-mix(in oklch, var(--accent-color) 72%, #2c241a);
-    --scrollbar-thumb: color-mix(in oklch, var(--accent-color) 25%, rgba(44, 36, 26, 0.22));
-    --scrollbar-thumb-hover: color-mix(in oklch, var(--accent-color) 45%, rgba(44, 36, 26, 0.38));
+    --scrollbar-thumb: color-mix(in oklch, var(--accent-color) 25%, rgba(60, 42, 24, 0.25));
+    --scrollbar-thumb-hover: color-mix(in oklch, var(--accent-color) 45%, rgba(60, 42, 24, 0.42));
     --loading-bg: var(--bg-stage);
 
-    --stage-pattern-opacity: 0.85;
+    --stage-pattern-opacity: 0.92;
     --stage-pattern-bg: var(--bg-stage);
     --stage-pattern:
         repeating-linear-gradient(
             0deg,
-            rgba(44, 36, 26, 0.035) 0 1px,
+            rgba(60, 42, 24, 0.085) 0 1px,
             transparent 1px 28px
         ),
         repeating-linear-gradient(
             90deg,
-            rgba(44, 36, 26, 0.025) 0 1px,
+            rgba(60, 42, 24, 0.055) 0 1px,
             transparent 1px 28px
         );
     --stage-gradient: radial-gradient(
         ellipse clamp(340px, 68vw, 940px) clamp(520px, 76vh, 1080px) at 50% 48%,
-        rgba(255, 252, 246, 0.35) 0%,
-        color-mix(in oklch, var(--bg-stage) 48%, transparent) 60%,
-        color-mix(in oklch, #cfc5b2 65%, var(--bg-stage)) 100%
+        rgba(255, 250, 240, 0.28) 0%,
+        color-mix(in oklch, var(--bg-stage) 42%, transparent) 58%,
+        color-mix(in oklch, #bcae94 72%, var(--bg-stage)) 100%
     );
 
     --shadow-card:
-        inset 0 1px 0 rgba(255, 253, 248, 0.88),
-        inset 0 -1px 0 rgba(44, 36, 26, 0.08),
-        0 2px 4px rgba(44, 36, 26, 0.1),
-        0 14px 28px -8px rgba(44, 36, 26, 0.18),
-        0 26px 52px -18px rgba(44, 36, 26, 0.14);
+        inset 0 1px 0 rgba(255, 253, 248, 0.92),
+        inset 0 -1px 0 rgba(60, 42, 24, 0.08),
+        4px 4px 0 -1px color-mix(in oklch, var(--accent-color) 3%, #efe5d3),
+        4px 4px 0 0 rgba(60, 42, 24, 0.14),
+        0 4px 8px rgba(60, 42, 24, 0.12),
+        0 16px 32px -8px rgba(60, 42, 24, 0.22),
+        0 28px 56px -18px rgba(60, 42, 24, 0.16);
     --card-shadow: var(--shadow-card);
-    --card-border: 1px solid color-mix(in oklch, var(--accent-color) 16%, rgba(44, 36, 26, 0.16));
-    --shadow-avatar: 0 3px 10px rgba(44, 36, 26, 0.18);
-    --shadow-elevated: 0 6px 16px rgba(44, 36, 26, 0.14);
-    --shadow-row: inset 0 1px 0 rgba(255, 253, 248, 0.7), 0 1px 2px rgba(44, 36, 26, 0.08);
-    --shadow-row-hover: inset 0 1px 0 rgba(255, 253, 248, 0.82), 0 3px 8px rgba(44, 36, 26, 0.13);
+    --card-border: 1px solid color-mix(in oklch, var(--accent-color) 18%, rgba(60, 42, 24, 0.22));
+    --shadow-avatar: 0 3px 10px rgba(60, 42, 24, 0.2);
+    --shadow-elevated: 0 6px 16px rgba(60, 42, 24, 0.16);
+    --shadow-row: inset 0 1px 0 rgba(255, 253, 248, 0.72), 0 1px 2px rgba(60, 42, 24, 0.1);
+    --shadow-row-hover: inset 0 1px 0 rgba(255, 253, 248, 0.85), 0 3px 8px rgba(60, 42, 24, 0.15);
 
-    --modal-bg: color-mix(in oklch, var(--accent-color) 2.5%, #f5f0e6);
+    --modal-bg: color-mix(in oklch, var(--accent-color) 2%, #faf4e8);
     --modal-border: 1px solid var(--border-highlight);
-    --modal-shadow: 0 18px 42px rgba(44, 36, 26, 0.2), 0 2px 6px rgba(44, 36, 26, 0.12);
-    --modal-backdrop: rgba(28, 24, 19, 0.42);
+    --modal-shadow: 0 18px 42px rgba(60, 42, 24, 0.22), 0 2px 6px rgba(60, 42, 24, 0.14);
+    --modal-backdrop: rgba(28, 24, 19, 0.44);
 
-    --theme-overlay-opacity: 0.38;
+    --theme-overlay-opacity: 0.68;
     --theme-overlay-blend: multiply;
 }
 
 /* ----------------------------------------------------
-   2. ÇİFT KATMANLI KÂĞIT LİF DOKUSU (SAF CSS, RESİMSİZ)
+   2. ÇİFT KATMANLI KÂĞIT LİF DOKUSU & PASPARTU ÇERÇEVE (SAF CSS)
    ---------------------------------------------------- */
 [data-theme="paper-minimal"] .theme-overlay {
     background-image:
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrain)' opacity='0.18'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrain)' opacity='0.38'/%3E%3C/svg%3E"),
         repeating-linear-gradient(
             0deg,
-            rgba(120, 102, 78, 0.05) 0 1px,
+            rgba(110, 86, 56, 0.085) 0 1px,
             transparent 1px 4px
         ),
         repeating-linear-gradient(
             128deg,
-            rgba(120, 102, 78, 0.035) 0 1px,
+            rgba(110, 86, 56, 0.055) 0 1px,
             transparent 1px 9px
         );
     background-size: 180px 180px, 100% 4px, 18px 18px;
@@ -238,15 +240,44 @@
     inset: 0;
     border-radius: inherit;
     background-image:
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrainCompanion'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrainCompanion)' opacity='0.14'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrainCompanion'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrainCompanion)' opacity='0.32'/%3E%3C/svg%3E"),
         repeating-linear-gradient(
             0deg,
-            rgba(120, 102, 78, 0.04) 0 1px,
+            rgba(110, 86, 56, 0.07) 0 1px,
             transparent 1px 4px
         );
     background-size: 180px 180px, 100% 4px;
     opacity: var(--theme-overlay-opacity);
     mix-blend-mode: var(--theme-overlay-blend);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Editoryal iç paspartu çerçevesi (Aydınlık modda kâğıt kart hissi) */
+[data-theme="paper-minimal"][data-mode="light"] .card-face::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: calc(var(--card-radius) - 5px);
+    border: 1px solid color-mix(in oklch, var(--accent-color) 16%, rgba(60, 42, 24, 0.14));
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* Aydınlık modda üstten hafif sıcak gün ışığı gradyanı */
+[data-theme="paper-minimal"][data-mode="light"] .card-front::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44cqh;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 252, 244, 0.55) 0%,
+        color-mix(in oklch, var(--accent-color) 4%, transparent) 45%,
+        transparent 100%
+    );
     pointer-events: none;
     z-index: 2;
 }
