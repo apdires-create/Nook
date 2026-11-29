@@ -2,18 +2,10 @@
    Nook Onboarding & Ziyaretçi İpucu Stilleri (Hover, Mobil Dots & Flip İkonu)
    ========================================================================== */
 
-/* Masaüstü: Hover bazlı hafif 3D tilt (kart + yan butonlar birlikte hareket eder) */
+/* Masaüstü: Ziyaretçi modunda ön yüzde tıklama imleci (3D eğilme olmadan net görünüm) */
 @media (min-width: 900px) and (hover: hover) {
     body:not(.is-owner) #profileStage:not(.has-companion-open) #cardContainer .nook-card {
         cursor: pointer;
-    }
-
-    #profileStage:not(.has-companion-open) #cardContainer:not(.is-flipped) {
-        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #profileStage:not(.has-companion-open) #cardContainer:not(.is-flipped):hover {
-        transform: rotateX(-2deg) rotateY(5deg);
     }
 }
 
@@ -24,25 +16,72 @@
     }
 }
 
-/* Banner Üzeri Flip İkonu (Masaüstü + Mobil, yalnızca görsel ipucu) */
+/* Banner Üzeri Akıllı Flip Rozeti (İlk açılışta "Çevir", çevrildikten sonra kompakt ikon) */
 .mobile-flip-hint {
     position: absolute;
     top: clamp(10px, 2cqh, 14px);
     left: clamp(10px, 2.5cqw, 14px);
     z-index: 12;
-    width: 28px;
     height: 28px;
+    min-width: 28px;
+    padding: 0 7px;
     border-radius: 999px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(10, 12, 16, 0.48);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    gap: 0;
+    background: rgba(10, 12, 16, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.92);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-    pointer-events: none;
+    cursor: pointer;
+    pointer-events: auto;
+    font-family: inherit;
+    transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                gap 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.mobile-flip-hint svg {
+    flex-shrink: 0;
+}
+
+.mobile-flip-hint-label {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s ease;
+}
+
+body:not(.is-owner) .mobile-flip-hint.is-expanded {
+    padding: 0 11px 0 8px;
+    gap: 5px;
+}
+
+body:not(.is-owner) .mobile-flip-hint.is-expanded .mobile-flip-hint-label {
+    max-width: 60px;
+    opacity: 1;
+}
+
+.mobile-flip-hint:hover {
+    background: rgba(10, 12, 16, 0.76);
+    border-color: rgba(255, 255, 255, 0.34);
+    transform: translateY(-1px);
+}
+
+.mobile-flip-hint:active {
+    transform: scale(0.95);
 }
 
 /* Mobil: Alt Pagination Dots */

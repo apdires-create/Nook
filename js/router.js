@@ -16,6 +16,7 @@ const Router = {
         if (back) back.inert = true;
 
         const flipToFrontBtn = document.getElementById('flipToFrontBtn');
+        const cardFlipHintBtn = document.getElementById('cardFlipHintBtn');
         const triggerShowcaseBtn = document.getElementById('triggerShowcaseBtn');
         const triggerTrophiesBtn = document.getElementById('triggerTrophiesBtn');
         const triggerWidgetsBtn = document.getElementById('triggerWidgetsBtn');
@@ -30,6 +31,18 @@ const Router = {
             flipToFrontBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 this.setFlipped(false);
+            });
+        }
+
+        // Ön yüz akıllı "Çevir" rozeti (Yalnızca giriş yapmamış ziyaretçilerde metin açık başlar)
+        if (cardFlipHintBtn) {
+            const isLoggedIn = typeof aktifKullaniciOturumu !== 'undefined' && Boolean(aktifKullaniciOturumu);
+            if (!isLoggedIn && !this.isFlipped) {
+                cardFlipHintBtn.classList.add('is-expanded');
+            }
+            cardFlipHintBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.setFlipped(true);
             });
         }
 
@@ -450,6 +463,11 @@ const Router = {
         this.isFlipping = true;
         container.classList.add('is-flipping');
         container.classList.toggle('is-flipped', flipped);
+
+        if (flipped) {
+            const hintBtn = document.getElementById('cardFlipHintBtn');
+            if (hintBtn) hintBtn.classList.remove('is-expanded');
+        }
 
         const finish = () => {
             this._cancelPending?.();

@@ -182,12 +182,12 @@ body.is-pointer-dragging * {
 }
 
 .card-front {
-    transform: rotateY(0deg) translateZ(1px);
+    transform: rotateY(0deg);
     z-index: 2;
 }
 
 .card-back {
-    transform: rotateY(180deg) translateZ(1px);
+    transform: rotateY(180deg);
     z-index: 1;
 }
 
