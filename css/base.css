@@ -156,6 +156,10 @@ html, body {
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
+.card-container:not(.is-flipping):not(.is-flipped) .nook-card {
+    transform-style: flat;
+}
+
 .card-container.is-flipped .nook-card {
     transform: rotateY(180deg);
 }
@@ -182,13 +186,33 @@ body.is-pointer-dragging * {
 }
 
 .card-front {
-    transform: rotateY(0deg) translateZ(1px);
+    transform: rotateY(0deg);
     z-index: 2;
 }
 
+.card-container:not(.is-flipping):not(.is-flipped) .card-front {
+    transform: none;
+}
+
 .card-back {
-    transform: rotateY(180deg) translateZ(1px);
+    transform: rotateY(180deg);
     z-index: 1;
+}
+
+.card-container.is-flipping .card-front {
+    transform: rotateY(0deg) translateZ(1px);
+}
+
+.card-container.is-flipping .card-back {
+    transform: rotateY(180deg) translateZ(1px);
+}
+
+.card-container:not(.is-flipping):not(.is-flipped) .card-back {
+    visibility: hidden;
+}
+
+.card-container.is-flipped:not(.is-flipping) .card-front {
+    visibility: hidden;
 }
 
 .card-container.is-flipped .card-front {
