@@ -49,27 +49,28 @@
     --stage-pattern-opacity: 1;
 
     /* Karoların zemin rengi: OKLCH ile derinlikli elmas yüzey */
-    --stage-pattern-bg: color-mix(in oklch, var(--accent-color) 16%, #000000);
+    --stage-pattern-bg: color-mix(in oklch, var(--accent-color) 20%, #000000);
 
-    /* Yumuşatılmış Bevel & Emboss (Daha az kontrast, yumuşak geçişli dikişler) */
+    /* Bevel & Emboss (Ortada daha seçilir, kenarlara yumuşak akan dikişler) */
     --stage-pattern:
-        /* Üst kenar ışık çizgisi (Yumuşak Highlight) */
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0, rgba(255, 255, 255, 0.05) 1.5px, transparent 3px),
+        /* Üst kenar ışık çizgisi */
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0, rgba(255, 255, 255, 0.08) 1.5px, transparent 3px),
         /* Sol kenar ışık çizgisi */
-        linear-gradient(to right, rgba(255, 255, 255, 0.10) 0, rgba(255, 255, 255, 0.03) 1.5px, transparent 3px),
-        /* Alt kenar gölge oluğu (Yumuşatılmış Emboss Groove) */
-        linear-gradient(to top, rgba(0, 0, 0, 0.65) 0, rgba(0, 0, 0, 0.25) 2px, transparent 3.5px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.16) 0, rgba(255, 255, 255, 0.05) 1.5px, transparent 3px),
+        /* Alt kenar gölge oluğu */
+        linear-gradient(to top, rgba(0, 0, 0, 0.72) 0, rgba(0, 0, 0, 0.3) 2px, transparent 3.5px),
         /* Sağ kenar gölge oluğu */
-        linear-gradient(to left, rgba(0, 0, 0, 0.65) 0, rgba(0, 0, 0, 0.25) 2px, transparent 3.5px),
+        linear-gradient(to left, rgba(0, 0, 0, 0.72) 0, rgba(0, 0, 0, 0.3) 2px, transparent 3.5px),
         /* Yüzey faset eğimi */
-        linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, transparent 45%, rgba(0, 0, 0, 0.25) 100%);
+        linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, transparent 46%, rgba(0, 0, 0, 0.3) 100%);
     
-    /* Kart odaklı spot ışığı: Sabit renksiz, tamamen bg-stage ile kenarlara akar */
+    /* Kart odaklı spot ışığı: Merkez penceresi açık, kenarlara bg-stage ile akar */
     --stage-gradient: radial-gradient(
-        ellipse clamp(340px, 65vw, 960px) clamp(550px, 78vh, 1100px) at 50% 46%,
-        color-mix(in oklch, var(--bg-stage) 5%, transparent) 0%,
-        color-mix(in oklch, var(--bg-stage) 55%, transparent) 45%,
-        color-mix(in oklch, var(--bg-stage) 92%, transparent) 75%,
+        ellipse clamp(360px, 68vw, 1020px) clamp(560px, 80vh, 1140px) at 50% 46%,
+        transparent 0%,
+        transparent 28%,
+        color-mix(in oklch, var(--bg-stage) 52%, transparent) 58%,
+        color-mix(in oklch, var(--bg-stage) 90%, transparent) 84%,
         var(--bg-stage) 100%
     );
 
@@ -145,19 +146,19 @@
     --text-secondary: color-mix(in oklch, var(--accent-color) 10%, rgba(17, 19, 24, 0.72));
     --text-tertiary: color-mix(in oklch, var(--accent-color) 8%, rgba(17, 19, 24, 0.48));
 
-    --border-soft: color-mix(in oklch, var(--accent-color) 18%, rgba(17, 19, 24, 0.09));
-    --border-highlight: color-mix(in oklch, var(--accent-color) 38%, rgba(17, 19, 24, 0.18));
+    --border-soft: color-mix(in oklch, var(--accent-color) 24%, rgba(17, 19, 24, 0.14));
+    --border-highlight: color-mix(in oklch, var(--accent-color) 48%, rgba(17, 19, 24, 0.24));
 
-    --surface-1: color-mix(in oklch, var(--accent-color) 5%, rgba(255, 255, 255, 0.75));
-    --surface-2: color-mix(in oklch, var(--accent-color) 9%, rgba(15, 23, 42, 0.04));
-    --surface-hover: color-mix(in oklch, var(--accent-color) 14%, rgba(15, 23, 42, 0.06));
-    --surface-active: color-mix(in oklch, var(--accent-color) 22%, rgba(15, 23, 42, 0.08));
-    --surface-recessed: color-mix(in oklch, var(--accent-color) 8%, rgba(15, 23, 42, 0.04));
-    --accent-surface: color-mix(in oklch, var(--accent-color) 12%, rgba(255, 255, 255, 0.7));
-    --accent-surface-hover: color-mix(in oklch, var(--accent-color) 20%, rgba(255, 255, 255, 0.85));
-    --accent-ink: color-mix(in oklch, var(--accent-color) 65%, #0f172a);
-    --shadow-row: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.06);
-    --shadow-row-hover: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 20px color-mix(in oklch, var(--accent-color) 16%, rgba(15, 23, 42, 0.1));
+    --surface-1: color-mix(in oklch, var(--accent-color) 7%, rgba(15, 23, 42, 0.035));
+    --surface-2: color-mix(in oklch, var(--accent-color) 12%, rgba(15, 23, 42, 0.06));
+    --surface-hover: color-mix(in oklch, var(--accent-color) 18%, rgba(15, 23, 42, 0.07));
+    --surface-active: color-mix(in oklch, var(--accent-color) 26%, rgba(15, 23, 42, 0.1));
+    --surface-recessed: color-mix(in oklch, var(--accent-color) 10%, rgba(15, 23, 42, 0.055));
+    --accent-surface: color-mix(in oklch, var(--accent-color) 15%, rgba(255, 255, 255, 0.72));
+    --accent-surface-hover: color-mix(in oklch, var(--accent-color) 24%, rgba(255, 255, 255, 0.85));
+    --accent-ink: color-mix(in oklch, var(--accent-color) 70%, #0f172a);
+    --shadow-row: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 2px 8px color-mix(in oklch, var(--accent-color) 10%, rgba(15, 23, 42, 0.09));
+    --shadow-row-hover: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 22px color-mix(in oklch, var(--accent-color) 22%, rgba(15, 23, 42, 0.14));
 
     --stage-pattern-bg: color-mix(in oklch, var(--accent-color) 14%, #e9ecf4);
     --stage-pattern:
@@ -183,7 +184,8 @@
     --modal-item-hover-bg: color-mix(in oklch, var(--accent-color) 12%, rgba(15, 23, 42, 0.04));
     --modal-item-hover-border: color-mix(in oklch, var(--accent-color) 45%, rgba(15, 23, 42, 0.2));
 
-    --theme-overlay-opacity: 0.22;
+    --theme-overlay-opacity: 0.48;
+    --theme-overlay-blend: multiply;
 }
 
 /* ----------------------------------------------------
@@ -232,6 +234,18 @@
     transition: opacity 0.18s ease-out;
 }
 
+[data-theme="obsidian-minimal"][data-mode="light"] .card-face::after,
+[data-theme="obsidian-minimal"][data-mode="light"] .companion-card::after {
+    background: radial-gradient(
+        220px circle at var(--card-mouse-x, 50%) var(--card-mouse-y, -100px),
+        color-mix(in oklch, var(--accent-color) 85%, #0f172a) 0%,
+        var(--accent-color) 20%,
+        color-mix(in oklch, var(--accent-color) 65%, transparent) 44%,
+        color-mix(in oklch, var(--accent-color) 24%, transparent) 68%,
+        transparent 88%
+    );
+}
+
 [data-theme="obsidian-minimal"] .card-container:hover .card-face::after,
 [data-theme="obsidian-minimal"] .companion-card:hover::after {
     opacity: max(var(--card-border-proximity, 0), 0.95);
@@ -277,6 +291,26 @@
     pointer-events: none;
     z-index: 2;
     animation: cardTopGlowBreathing 5s ease-in-out infinite;
+}
+
+/* Aydınlık modda üst/alt süzülen ışık gradyanının belirginleştirilmesi */
+[data-theme="obsidian-minimal"][data-mode="light"] .card-front::before {
+    background: linear-gradient(
+        to bottom,
+        color-mix(in oklch, var(--accent-color) 38%, transparent) 0%,
+        color-mix(in oklch, var(--accent-color) 16%, transparent) 38%,
+        transparent 100%
+    );
+}
+
+[data-theme="obsidian-minimal"][data-mode="light"] .card-back::before,
+[data-theme="obsidian-minimal"][data-mode="light"] .companion-card::before {
+    background: linear-gradient(
+        to top,
+        color-mix(in oklch, var(--accent-color) 36%, transparent) 0%,
+        color-mix(in oklch, var(--accent-color) 14%, transparent) 40%,
+        transparent 100%
+    );
 }
 
 @keyframes cardTopGlowBreathing {
