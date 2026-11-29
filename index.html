@@ -373,14 +373,10 @@
             <span class="nav-brand-text">Nook</span>
         </a>
         <div class="top-nav-actions">
-            <!-- Market Butonu -->
-            <button class="top-nav-btn nav-market-trigger-btn" id="nav-market-trigger" title="Tema Marketi" style="display: none;">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                    <line x1="3" y1="6" x2="21" y2="6"></line>
-                    <path d="M16 10a4 4 0 0 1-8 0"></path>
-                </svg>
-                <span class="login-text">Market</span>
+            <!-- Tema & Görünüm Butonu (Yalnızca profil sahibi için görünür) -->
+            <button type="button" class="top-nav-btn nav-theme-trigger-btn" id="nav-item-appearance" title="Görünüm & Tema">
+                <span class="user-theme-dot" id="nav-theme-dot"></span>
+                <span class="login-text">Tema</span>
             </button>
 
             <!-- Ziyaretçi / Genel Aydınlık-Karanlık Mod Geçiş Butonu (Oturum Bazlı) -->
@@ -446,14 +442,6 @@
                             <line x1="14" y1="17.5" x2="21" y2="17.5"></line>
                         </svg>
                         Alanları Yönet
-                    </button>
-                    <button type="button" class="user-dropdown-item" id="nav-item-appearance">
-                        <span class="user-theme-dot" id="nav-theme-dot"></span>
-                        <span style="flex: 1; text-align: left;">Görünüm & Tema</span>
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.65;">
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                        </svg>
                     </button>
                     <button type="button" class="user-dropdown-item text-danger" id="nav-item-logout">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
@@ -962,7 +950,17 @@
                     </svg>
                     <h2 class="theme-appearance-title" id="appearance-modal-title">Görünüm & Tema</h2>
                 </div>
-                <button type="button" class="theme-appearance-close-btn" id="theme-appearance-close-btn" aria-label="Kapat">&times;</button>
+                <div class="theme-appearance-header-actions">
+                    <button type="button" class="appearance-market-btn" id="appearance-open-market-btn" title="Tema Marketi">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                        <span>Market</span>
+                    </button>
+                    <button type="button" class="theme-appearance-close-btn" id="theme-appearance-close-btn" aria-label="Kapat">&times;</button>
+                </div>
             </div>
 
             <div class="theme-appearance-content">

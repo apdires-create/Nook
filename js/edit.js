@@ -716,12 +716,14 @@ EditManager.Appearance = {
         const cancelBtn = document.getElementById('appearance-btn-cancel');
         const saveBtn = document.getElementById('appearance-btn-save');
         const previewBtn = document.getElementById('appearance-btn-preview');
+        const marketBtn = document.getElementById('appearance-open-market-btn');
 
         if (closeBtn) closeBtn.onclick = () => this.kapat();
         if (backdrop) backdrop.onclick = () => this.kapat();
         if (cancelBtn) cancelBtn.onclick = () => this.kapat();
         if (saveBtn) saveBtn.onclick = () => this.kaydet();
         if (previewBtn) previewBtn.onclick = () => this.onizlemeBaslat();
+        if (marketBtn) marketBtn.onclick = () => this.marketeGit();
 
         // Aydınlık / Karanlık Mod Seçimi
         if (this.modeToggleEl) {
@@ -893,14 +895,34 @@ EditManager.Appearance = {
                     </div>
                 </div>
             `;
-        }).join('');
+        }).join('') + `
+            <div class="appearance-theme-card is-get-more" id="appearance-get-more-themes" role="button" tabindex="0">
+                <div class="appearance-card-icon">+</div>
+                <div class="appearance-card-info">
+                    <div class="appearance-card-title">Yeni Tema Edin</div>
+                    <div class="appearance-card-desc">Tema Marketi'nden yeni temalar keşfet ve profiline ekle.</div>
+                </div>
+            </div>
+        `;
 
-        this.themeCardsEl.querySelectorAll('.appearance-theme-card').forEach(card => {
+        this.themeCardsEl.querySelectorAll('.appearance-theme-card[data-theme-id]').forEach(card => {
             card.onclick = () => {
                 const themeId = card.dataset.themeId;
                 this.temaSec(themeId);
             };
         });
+
+        const getMoreCard = document.getElementById('appearance-get-more-themes');
+        if (getMoreCard) {
+            getMoreCard.onclick = () => this.marketeGit();
+        }
+    },
+
+    marketeGit() {
+        this.kapat();
+        if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.ac === 'function') {
+            ThemeMarket.ac();
+        }
     },
 
     // 7 İmza Renk ve Küratör İsim Lookup Haritası

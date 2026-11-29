@@ -792,10 +792,12 @@ body:not(.is-owner) #nav-item-appearance {
     }
 
     @media (max-width: 380px) {
-        .nav-market-trigger-btn .login-text {
+        .nav-market-trigger-btn .login-text,
+        .nav-theme-trigger-btn .login-text {
             display: none;
         }
-        .nav-market-trigger-btn {
+        .nav-market-trigger-btn,
+        .nav-theme-trigger-btn {
             padding: 0 10px;
         }
         #profile-user-name {

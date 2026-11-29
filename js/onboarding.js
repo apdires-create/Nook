@@ -268,16 +268,16 @@ const Onboarding = {
             });
         }
 
-        // 7. Menü & Market (otomatik açık gösterim)
+        // 7. Menü & Tema (otomatik açık gösterim)
         steps.push({
             id: 'menu-open',
             target: () => document.getElementById('profile-user-dropdown'),
             spotlightTargets: () => [
-                document.getElementById('nav-market-trigger'),
+                document.getElementById('nav-item-appearance'),
                 document.getElementById('profile-user-dropdown')
             ],
-            title: 'Menü & Tema Marketi',
-            desc: 'Sayfa linkini kopyalama, alan yönetimi, tema özelleştirme ve Tema Marketi araçlarına buradan ulaşabilirsin.',
+            title: 'Menü & Tema',
+            desc: 'Üstteki Tema butonundan görünümü özelleştirip Tema Marketi\'ne ulaşabilir, menüden sayfa linki ve alan ayarlarını yönetebilirsin.',
             nextLabel: 'Anladım',
             padding: 8,
             onEnter: () => {
