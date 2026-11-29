@@ -49,6 +49,13 @@
     --nav-btn-hover-bg: color-mix(in oklch, var(--accent-color) 22%, #131926);
     --accent-surface: color-mix(in oklch, var(--accent-color) 14%, rgba(241, 245, 249, 0.02));
     --accent-surface-hover: color-mix(in oklch, var(--accent-color) 24%, rgba(241, 245, 249, 0.05));
+    --grid-plate-bg: color-mix(in oklch, var(--accent-color) 11%, #131822);
+    --grid-plate-hover-bg: color-mix(in oklch, var(--accent-color) 20%, #171e2b);
+    --grid-plate-pattern: repeating-linear-gradient(
+        -45deg,
+        color-mix(in oklch, var(--accent-color) 9%, rgba(241, 245, 249, 0.03)) 0 1px,
+        transparent 1px 7px
+    );
     --accent-ink: color-mix(in oklch, var(--accent-color) 76%, #ffffff);
     --scrollbar-thumb: color-mix(in oklch, var(--accent-color) 28%, rgba(241, 245, 249, 0.18));
     --scrollbar-thumb-hover: color-mix(in oklch, var(--accent-color) 52%, rgba(241, 245, 249, 0.34));
@@ -171,6 +178,13 @@
     --nav-btn-hover-bg: color-mix(in oklch, var(--accent-color) 18%, #ffffff);
     --accent-surface: color-mix(in oklch, var(--accent-color) 14%, rgba(15, 23, 42, 0.02));
     --accent-surface-hover: color-mix(in oklch, var(--accent-color) 24%, rgba(15, 23, 42, 0.05));
+    --grid-plate-bg: color-mix(in oklch, var(--accent-color) 7%, #edf2f8);
+    --grid-plate-hover-bg: color-mix(in oklch, var(--accent-color) 16%, #e4ecf6);
+    --grid-plate-pattern: repeating-linear-gradient(
+        -45deg,
+        color-mix(in oklch, var(--accent-color) 10%, rgba(15, 23, 42, 0.04)) 0 1px,
+        transparent 1px 7px
+    );
     --accent-ink: color-mix(in oklch, var(--accent-color) 76%, #0f172a);
     --scrollbar-thumb: color-mix(in oklch, var(--accent-color) 32%, rgba(15, 23, 42, 0.22));
     --scrollbar-thumb-hover: color-mix(in oklch, var(--accent-color) 54%, rgba(15, 23, 42, 0.38));
@@ -376,7 +390,8 @@
 [data-theme="grid-minimal"] .tag-pill:where(:not(.tag-add-pill)),
 [data-theme="grid-minimal"] .nook-tag {
     border-radius: var(--radius-pill);
-    background: transparent;
+    background-color: var(--grid-plate-bg);
+    background-image: var(--grid-plate-pattern);
     border: 1px dashed var(--border-highlight);
     font-family: var(--font-mono);
     font-size: clamp(10px, 2.7cqw, 20px);
@@ -384,7 +399,7 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-secondary);
-    box-shadow: none;
+    box-shadow: var(--shadow-row);
     transition: background-color 0.14s var(--ease-smooth),
                 border-color 0.14s var(--ease-smooth),
                 border-style 0.14s var(--ease-smooth),
@@ -404,7 +419,7 @@
 
 [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .tag-pill:where(:not(.tag-add-pill)):hover,
 [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .nook-tag:hover {
-    background: var(--accent-surface);
+    background-color: var(--grid-plate-hover-bg);
     border-style: solid;
     border-color: var(--accent-color);
     color: var(--text-primary);
@@ -424,14 +439,15 @@
 
 [data-theme="grid-minimal"] .nook-link-row:where(:not(.is-expanded):not(.is-dragging)),
 [data-theme="grid-minimal"] .link-item:where(:not(.is-expanded):not(.is-dragging)) {
-    background: var(--surface-1);
+    background-color: var(--grid-plate-bg);
+    background-image: var(--grid-plate-pattern);
     border: 1px solid var(--border-soft);
     border-left: 3px solid color-mix(in oklch, var(--accent-color) 52%, var(--border-highlight));
 }
 
 [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .nook-link-row:hover,
 [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
-    background: var(--accent-surface);
+    background-color: var(--grid-plate-hover-bg);
     border-color: var(--accent-color);
     border-left-color: var(--accent-color);
     transform: translateX(2px);
@@ -456,7 +472,8 @@
 
 [data-theme="grid-minimal"] .companion-row-item {
     border-radius: var(--radius-item);
-    background: var(--surface-1);
+    background-color: var(--grid-plate-bg);
+    background-image: var(--grid-plate-pattern);
     border: 1px solid var(--border-soft);
     border-left: 3px solid color-mix(in oklch, var(--accent-color) 52%, var(--border-highlight));
     box-shadow: var(--shadow-row);
@@ -464,7 +481,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover {
-        background: var(--accent-surface);
+        background-color: var(--grid-plate-hover-bg);
         border-color: var(--accent-color);
         border-left-color: var(--accent-color);
         transform: translateX(2px);
@@ -480,6 +497,7 @@
 [data-theme="grid-minimal"] .companion-edit-toggle-btn,
 [data-theme="grid-minimal"] .companion-action-btn {
     border-radius: 3px;
+    background-color: var(--grid-plate-bg);
     border: 1px solid var(--border-highlight);
     box-shadow: var(--shadow-row);
 }
@@ -489,6 +507,7 @@
 [data-theme="grid-minimal"] .companion-close-btn:hover,
 [data-theme="grid-minimal"] .companion-back-btn:hover,
 [data-theme="grid-minimal"] .companion-edit-toggle-btn:hover {
+    background-color: var(--grid-plate-hover-bg);
     border-color: var(--accent-color);
     box-shadow: var(--shadow-row-hover);
 }
@@ -543,7 +562,8 @@
 }
 
 [data-theme="grid-minimal"] .top-item-card {
-    background: var(--surface-1);
+    background-color: var(--grid-plate-bg);
+    background-image: var(--grid-plate-pattern);
     border: 1px solid var(--border-soft);
     border-left: 3px solid color-mix(in oklch, var(--accent-color) 52%, var(--border-highlight));
     border-radius: var(--radius-item);
@@ -551,7 +571,7 @@
 }
 
 [data-theme="grid-minimal"] .top-item-card.is-expanded {
-    background: var(--accent-surface);
+    background-color: var(--grid-plate-hover-bg);
     border-color: var(--accent-color);
     box-shadow: var(--shadow-row-hover);
 }
