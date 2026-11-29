@@ -919,9 +919,13 @@ EditManager.Appearance = {
     },
 
     marketeGit() {
-        this.kapat();
+        if (this.modalEl) {
+            this.closePreviewColorPopover();
+            this.modalEl.classList.remove('is-open');
+            this.modalEl.style.display = 'none';
+        }
         if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.ac === 'function') {
-            ThemeMarket.ac();
+            ThemeMarket.ac({ returnToAppearance: true });
         }
     },
 

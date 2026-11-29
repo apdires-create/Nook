@@ -141,8 +141,9 @@ const ThemeMarket = {
         }
     },
 
-    async ac() {
+    async ac(options = {}) {
         if (!this.modalEl) return;
+        this._returnToAppearance = Boolean(options.returnToAppearance);
         this.katalogGoster();
         this.modalEl.classList.add('is-open');
 
@@ -218,9 +219,15 @@ const ThemeMarket = {
         }
     },
 
-    kapat() {
+    kapat(options = {}) {
         if (!this.modalEl) return;
         this.modalEl.classList.remove('is-open');
+
+        const shouldReturn = !options.skipReturn && this._returnToAppearance;
+        this._returnToAppearance = false;
+        if (shouldReturn && typeof EditManager !== 'undefined' && EditManager.Appearance) {
+            EditManager.Appearance.ac({ preserveDraft: true });
+        }
     },
 
     katalogGoster() {
@@ -343,7 +350,7 @@ const ThemeMarket = {
 
                 // Kullanıcı envanterinde sahip olduğu bir temaya tıkladığında doğrudan Görünüm & Tema pop-up'ına yönlendir
                 if (isUserOwner && isOwned) {
-                    this.kapat();
+                    this.kapat({ skipReturn: true });
                     if (typeof EditManager !== 'undefined' && EditManager.Appearance) {
                         EditManager.Appearance.ac();
                         EditManager.Appearance.temaSec(theme.id);
@@ -366,7 +373,7 @@ const ThemeMarket = {
 
         // Kullanıcı sahip olduğu bir temada detay açmak isterse Görünüm modalına yönlendir
         if (isUserOwner && isOwned) {
-            this.kapat();
+            this.kapat({ skipReturn: true });
             if (typeof EditManager !== 'undefined' && EditManager.Appearance) {
                 EditManager.Appearance.ac();
                 EditManager.Appearance.temaSec(theme.id);
@@ -519,7 +526,7 @@ const ThemeMarket = {
         }
 
         // Modalı kapat ki kullanıcı kartı tam görebilsin
-        this.kapat();
+        this.kapat({ skipReturn: true });
 
         // Kart düzenleme araçlarını dondur (inceleme modu)
         document.body.classList.add('is-theme-previewing');
