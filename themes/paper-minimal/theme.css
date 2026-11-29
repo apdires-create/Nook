@@ -561,3 +561,50 @@
 [data-theme="paper-minimal"] .banner-box {
     border-bottom: 1px solid var(--border-soft);
 }
+
+/* Mobil GPU Optimizasyonu: SVG feTurbulence, mix-blend-mode ve çok katmanlı gölge yükünü azalt */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    [data-theme="paper-minimal"],
+    :root[data-theme="paper-minimal"],
+    [data-theme="paper-minimal"][data-mode="dark"],
+    :root[data-theme="paper-minimal"][data-mode="dark"] {
+        --shadow-card:
+            4px 4px 0 0 rgba(243, 237, 226, 0.08),
+            0 12px 28px -6px rgba(0, 0, 0, 0.72);
+        --card-shadow: var(--shadow-card);
+        --theme-overlay-blend: normal;
+        --theme-overlay-opacity: 0.45;
+    }
+
+    [data-theme="paper-minimal"][data-mode="light"],
+    :root[data-theme="paper-minimal"][data-mode="light"] {
+        --shadow-card:
+            4px 4px 0 0 rgba(60, 42, 24, 0.14),
+            0 12px 28px -6px rgba(60, 42, 24, 0.2);
+        --card-shadow: var(--shadow-card);
+        --theme-overlay-blend: normal;
+        --theme-overlay-opacity: 0.55;
+    }
+
+    [data-theme="paper-minimal"] .theme-overlay,
+    [data-theme="paper-minimal"] .companion-card::before {
+        background-image: repeating-linear-gradient(
+            0deg,
+            rgba(243, 237, 226, 0.035) 0 1px,
+            transparent 1px 4px
+        );
+        background-size: 100% 4px;
+        mix-blend-mode: normal;
+    }
+
+    [data-theme="paper-minimal"][data-mode="light"] .theme-overlay,
+    [data-theme="paper-minimal"][data-mode="light"] .companion-card::before {
+        background-image: repeating-linear-gradient(
+            0deg,
+            rgba(110, 86, 56, 0.05) 0 1px,
+            transparent 1px 4px
+        );
+        background-size: 100% 4px;
+        mix-blend-mode: normal;
+    }
+}

@@ -72,11 +72,11 @@
     position: relative;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    touch-action: pan-y;
 }
 
 .nook-link-anchor {
-    touch-action: none;
+    touch-action: pan-y;
     -webkit-user-drag: none;
     user-drag: none;
 }
@@ -3261,4 +3261,20 @@ body.is-owner .top-item-unit:active {
 :root[data-mode="light"] .trophy-cs2-playstyle-tag {
     color: #fbbf24;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+/* Mobil GPU Optimizasyonu: Kart içi backdrop-filter ve sürekli conic-gradient animasyonunu devre dışı bırak */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    .top-item-card.is-hero::before {
+        animation: none;
+    }
+
+    .top-item-review-drawer,
+    .nook-action-btn,
+    .trophy-lol-user-capsule,
+    .trophy-val-user-capsule,
+    .trophy-cs2-user-capsule {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
 }

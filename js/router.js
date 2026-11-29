@@ -559,6 +559,7 @@ const Router = {
             ['cardContainer', 'topsCompanionCard', 'trophiesCompanionCard', 'addSectionCompanionCard'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) {
+                    el.classList.remove('is-deck-visible');
                     if (id !== 'cardContainer' || window.innerWidth < 900) {
                         el.style.transform = '';
                     }
@@ -581,6 +582,7 @@ const Router = {
             : 1;
 
         if (outgoingEl) {
+            outgoingEl.classList.add('is-deck-visible');
             outgoingEl.style.transform = '';
             outgoingEl.style.opacity = '';
             const outFrames = reducedMotion
@@ -600,6 +602,7 @@ const Router = {
         }
 
         if (incomingEl) {
+            incomingEl.classList.add('is-deck-visible');
             incomingEl.style.transform = '';
             incomingEl.style.opacity = '';
             const inFrames = reducedMotion
@@ -713,6 +716,9 @@ const Router = {
                 mobileOutgoingClone = activeCompanion.cloneNode(true);
                 mobileOutgoingClone.removeAttribute('id');
                 mobileOutgoingClone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                mobileOutgoingClone.classList.remove('is-deck-visible');
+                mobileOutgoingClone.style.transform = '';
+                mobileOutgoingClone.style.opacity = '';
                 mobileOutgoingClone.classList.add('deck-swipe-ghost-card');
                 mobileOutgoingClone.setAttribute('aria-hidden', 'true');
                 mobileOutgoingClone.inert = true;
@@ -1082,9 +1088,11 @@ const TouchGestureManager = {
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const stepPx = Router._getMobileDeckStepPx(el);
         if (reducedMotion) {
+            el.classList.remove('is-deck-visible');
             el.style.transform = '';
             el.style.opacity = '';
             if (neighborEl) {
+                neighborEl.classList.remove('is-deck-visible');
                 neighborEl.style.transform = '';
                 neighborEl.style.opacity = '';
             }
@@ -1105,6 +1113,7 @@ const TouchGestureManager = {
         });
         Router._activeDragResetAnim = anim;
         anim.onfinish = () => {
+            el.classList.remove('is-deck-visible');
             if (Router._activeDragResetAnim === anim) {
                 Router._activeDragResetAnim = null;
             }
@@ -1127,6 +1136,7 @@ const TouchGestureManager = {
             });
             Router._activeNeighborResetAnim = nAnim;
             nAnim.onfinish = () => {
+                neighborEl.classList.remove('is-deck-visible');
                 if (Router._activeNeighborResetAnim === nAnim) {
                     Router._activeNeighborResetAnim = null;
                 }
@@ -1235,6 +1245,7 @@ const TouchGestureManager = {
                     const candidateEl = Router.getDeckElementForPosition(deckOrder[targetIdx]);
 
                     if (this.neighborEl && this.neighborEl !== candidateEl) {
+                        this.neighborEl.classList.remove('is-deck-visible');
                         this.neighborEl.style.transform = '';
                         this.neighborEl.style.opacity = '';
                     }
@@ -1242,15 +1253,17 @@ const TouchGestureManager = {
                         this.neighborEl = candidateEl;
                         this.neighborDir = dir;
                         const neighborX = deltaX + (dir < 0 ? stepPx : -stepPx);
-                        candidateEl.style.setProperty('transform', `translate3d(${neighborX}px, 0, 0)`, 'important');
-                        candidateEl.style.setProperty('opacity', '1', 'important');
+                        candidateEl.classList.add('is-deck-visible');
+                        candidateEl.style.transform = `translate3d(${neighborX}px, 0, 0)`;
+                        candidateEl.style.opacity = '1';
                     } else {
                         this.neighborEl = null;
                         this.neighborDir = 0;
                     }
 
-                    activeEl.style.setProperty('transform', `translate3d(${deltaX}px, 0, 0)`, 'important');
-                    activeEl.style.setProperty('opacity', String(Math.max(0.75, 1 - absX / (stepPx * 2))), 'important');
+                    activeEl.classList.add('is-deck-visible');
+                    activeEl.style.transform = `translate3d(${deltaX}px, 0, 0)`;
+                    activeEl.style.opacity = String(Math.max(0.75, 1 - absX / (stepPx * 2)));
                 }
             }
             return;

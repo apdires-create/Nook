@@ -182,12 +182,12 @@ body.is-pointer-dragging * {
 }
 
 .card-front {
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) translateZ(1px);
     z-index: 2;
 }
 
 .card-back {
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) translateZ(1px);
     z-index: 1;
 }
 
@@ -653,6 +653,7 @@ html.is-profile-loading #landing-screen {
         z-index: 5;
         transform: translate3d(0, 0, 0);
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
     }
 
@@ -660,6 +661,7 @@ html.is-profile-loading #landing-screen {
     .stage.has-companion-open.is-showcase-active .card-container {
         transform: translate3d(calc(-100vw - 40px), 0, 0);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
     }
 
@@ -667,6 +669,7 @@ html.is-profile-loading #landing-screen {
     .stage.has-companion-open.is-trophies-active .card-container {
         transform: translate3d(calc(100vw + 40px), 0, 0);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
     }
 
@@ -674,6 +677,7 @@ html.is-profile-loading #landing-screen {
     .stage.has-companion-open.is-add-card-active .card-container {
         transform: translate3d(calc(-100vw - 40px), 0, 0);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
     }
 
@@ -683,6 +687,7 @@ html.is-profile-loading #landing-screen {
         z-index: 6;
         transform: translate3d(calc(100vw + 40px), 0, 0);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
         display: flex !important;
         animation: none !important;
@@ -691,6 +696,7 @@ html.is-profile-loading #landing-screen {
     .stage.has-companion-open.is-showcase-active #topsCompanionCard {
         transform: translate3d(0, 0, 0);
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
     }
 
@@ -700,6 +706,7 @@ html.is-profile-loading #landing-screen {
         z-index: 6;
         transform: translate3d(calc(-100vw - 40px), 0, 0);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
         display: flex !important;
         animation: none !important;
@@ -708,6 +715,7 @@ html.is-profile-loading #landing-screen {
     .stage.has-companion-open.is-trophies-active #trophiesCompanionCard {
         transform: translate3d(0, 0, 0);
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
     }
 
@@ -717,6 +725,7 @@ html.is-profile-loading #landing-screen {
         z-index: 6;
         transform: translate3d(calc(100vw + 40px), 0, 0);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
         display: flex !important;
         animation: none !important;
@@ -729,7 +738,13 @@ html.is-profile-loading #landing-screen {
     .stage.has-companion-open.is-add-card-active #addSectionCompanionCard {
         transform: translate3d(0, 0, 0);
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
+    }
+
+    /* Sürükleme veya geçiş animasyonu sırasında yalnızca aktif/komşu kartları GPU katmanında tut */
+    .stage .is-deck-visible {
+        visibility: visible !important;
     }
 
     /* Mobil Deste (Deck) İçi Kaydırma Hayalet Kart Katmanı */
@@ -737,6 +752,7 @@ html.is-profile-loading #landing-screen {
         position: absolute !important;
         z-index: 5 !important;
         opacity: 1;
+        visibility: visible !important;
         pointer-events: none !important;
         margin: 0 auto !important;
         animation: none !important;
@@ -748,9 +764,19 @@ html.is-profile-loading #landing-screen {
     }
 
     .stage.is-companion-closing .card-container {
-        transform: translate3d(0, 0, 0) !important;
-        opacity: 1 !important;
+        visibility: visible !important;
         pointer-events: auto !important;
+    }
+
+    /* Mobilde kart içi ağır backdrop-filter ve mask compositing maliyetini kaldır */
+    .flip-trigger-btn {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .scrollable-fade {
+        mask-image: none;
+        -webkit-mask-image: none;
     }
 
     /* Mobilde Kapatma & Geri Butonlarını Gizle (Jest Odaklı Temiz Arayüz) */

@@ -787,3 +787,60 @@
     transition: none !important;
     transform: none !important;
 }
+
+/* Mobil GPU Optimizasyonu: SVG feTurbulence, blend-mode, sonsuz nefes animasyonu ve spotlight maskesini kapat */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    [data-theme="obsidian-minimal"],
+    :root[data-theme="obsidian-minimal"],
+    [data-theme="obsidian-minimal"][data-mode="dark"],
+    :root[data-theme="obsidian-minimal"][data-mode="dark"] {
+        --stage-pattern-width: 100%;
+        --stage-pattern-height: 100%;
+        --stage-pattern-transform: translate(-50%, -50%);
+        --stage-pattern-size: 32px 32px;
+        --stage-pattern:
+            linear-gradient(135deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
+            linear-gradient(225deg, rgba(0, 0, 0, 0.35) 25%, transparent 25%);
+        --shadow-card:
+            0 14px 32px -8px rgba(0, 0, 0, 0.85),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        --card-shadow: var(--shadow-card);
+        --theme-overlay-opacity: 0;
+        --theme-overlay-blend: normal;
+    }
+
+    [data-theme="obsidian-minimal"][data-mode="light"],
+    :root[data-theme="obsidian-minimal"][data-mode="light"] {
+        --stage-pattern-width: 100%;
+        --stage-pattern-height: 100%;
+        --stage-pattern-transform: translate(-50%, -50%);
+        --stage-pattern-size: 32px 32px;
+        --stage-pattern:
+            linear-gradient(135deg, rgba(255, 255, 255, 0.35) 25%, transparent 25%),
+            linear-gradient(225deg, rgba(15, 23, 42, 0.05) 25%, transparent 25%);
+        --shadow-card:
+            0 14px 32px -8px rgba(15, 23, 42, 0.14),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        --card-shadow: var(--shadow-card);
+        --theme-overlay-opacity: 0;
+        --theme-overlay-blend: normal;
+    }
+
+    [data-theme="obsidian-minimal"] .theme-overlay {
+        background-image: none;
+        mix-blend-mode: normal;
+        display: none;
+    }
+
+    [data-theme="obsidian-minimal"] .card-face::after,
+    [data-theme="obsidian-minimal"] .companion-card::after {
+        display: none;
+    }
+
+    [data-theme="obsidian-minimal"] .card-front::before,
+    [data-theme="obsidian-minimal"] .card-back::before,
+    [data-theme="obsidian-minimal"] .companion-card::before {
+        animation: none;
+        opacity: 0.85;
+    }
+}

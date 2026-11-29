@@ -601,3 +601,45 @@
 [data-theme="grid-minimal"] .banner-box {
     border-bottom: 1px solid var(--border-soft);
 }
+
+/* Mobil GPU Optimizasyonu: Çok katmanlı gradient ve satır desen yükünü sadeleştir */
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    [data-theme="grid-minimal"],
+    :root[data-theme="grid-minimal"],
+    [data-theme="grid-minimal"][data-mode="dark"],
+    :root[data-theme="grid-minimal"][data-mode="dark"],
+    [data-theme="grid-minimal"][data-mode="light"],
+    :root[data-theme="grid-minimal"][data-mode="light"] {
+        --grid-plate-pattern: none;
+        --shadow-card:
+            4px 4px 0 color-mix(in oklch, var(--accent-color) 24%, rgba(0, 0, 0, 0.55)),
+            0 12px 26px -8px rgba(0, 0, 0, 0.5);
+        --card-shadow: var(--shadow-card);
+    }
+
+    [data-theme="grid-minimal"] .theme-overlay,
+    [data-theme="grid-minimal"] .companion-card::before {
+        background-image: repeating-linear-gradient(
+            0deg,
+            color-mix(in oklch, var(--accent-color) 12%, rgba(100, 116, 139, 0.08)) 0 1px,
+            transparent 1px 4px
+        );
+        background-size: 100% 4px;
+    }
+
+    [data-theme="grid-minimal"][data-mode="light"] .theme-overlay,
+    [data-theme="grid-minimal"][data-mode="light"] .companion-card::before {
+        background-image:
+            linear-gradient(
+                to right,
+                color-mix(in oklch, var(--accent-color) 14%, rgba(15, 23, 42, 0.07)) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                to bottom,
+                color-mix(in oklch, var(--accent-color) 14%, rgba(15, 23, 42, 0.07)) 1px,
+                transparent 1px
+            );
+        background-size: 32px 32px, 32px 32px;
+    }
+}
