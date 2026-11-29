@@ -61,23 +61,23 @@
     --stage-pattern-height: 100%;
     --stage-pattern-transform: translate(-50%, -50%);
     --stage-pattern-size: 28px 28px, 28px 28px;
-    --stage-pattern-opacity: 0.72;
+    --stage-pattern-opacity: 0.9;
     --stage-pattern-bg: var(--bg-stage);
     --stage-pattern:
         repeating-linear-gradient(
             0deg,
-            rgba(243, 237, 226, 0.028) 0 1px,
+            rgba(243, 237, 226, 0.06) 0 1px,
             transparent 1px 28px
         ),
         repeating-linear-gradient(
             90deg,
-            rgba(243, 237, 226, 0.02) 0 1px,
+            rgba(243, 237, 226, 0.04) 0 1px,
             transparent 1px 28px
         );
     --stage-gradient: radial-gradient(
         ellipse clamp(340px, 68vw, 940px) clamp(520px, 76vh, 1080px) at 50% 48%,
         color-mix(in oklch, var(--accent-color) 5%, transparent) 0%,
-        color-mix(in oklch, var(--bg-stage) 52%, transparent) 58%,
+        color-mix(in oklch, var(--bg-stage) 50%, transparent) 58%,
         color-mix(in oklch, #0a0807 78%, var(--bg-stage)) 100%
     );
 
@@ -92,17 +92,19 @@
     --radius-input: 8px;
 
     --shadow-card:
-        inset 0 1px 0 rgba(243, 237, 226, 0.08),
+        inset 0 1px 0 rgba(243, 237, 226, 0.1),
         inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-        0 2px 4px rgba(0, 0, 0, 0.48),
-        0 14px 28px -6px rgba(0, 0, 0, 0.74),
-        0 26px 52px -14px rgba(0, 0, 0, 0.86);
+        4px 4px 0 -1px color-mix(in oklch, var(--accent-color) 6%, #1e1b18),
+        4px 4px 0 0 rgba(243, 237, 226, 0.09),
+        0 4px 8px rgba(0, 0, 0, 0.52),
+        0 16px 32px -6px rgba(0, 0, 0, 0.76),
+        0 28px 54px -14px rgba(0, 0, 0, 0.88);
     --card-shadow: var(--shadow-card);
-    --card-border: 1px solid color-mix(in oklch, var(--accent-color) 16%, rgba(243, 237, 226, 0.12));
+    --card-border: 1px solid color-mix(in oklch, var(--accent-color) 18%, rgba(243, 237, 226, 0.15));
     --shadow-avatar: 0 3px 8px rgba(0, 0, 0, 0.52);
     --shadow-elevated: 0 6px 16px rgba(0, 0, 0, 0.55);
-    --shadow-row: inset 0 1px 0 rgba(243, 237, 226, 0.04), 0 1px 3px rgba(0, 0, 0, 0.36);
-    --shadow-row-hover: inset 0 1px 0 rgba(243, 237, 226, 0.09), 0 4px 10px rgba(0, 0, 0, 0.48);
+    --shadow-row: inset 0 1px 0 rgba(243, 237, 226, 0.05), 0 2px 4px rgba(0, 0, 0, 0.4);
+    --shadow-row-hover: inset 0 1px 0 rgba(243, 237, 226, 0.1), 0 4px 10px rgba(0, 0, 0, 0.52);
 
     --companion-row-bg: var(--surface-1);
     --companion-row-border: 1px solid var(--border-soft);
@@ -125,7 +127,7 @@
     /* ----------------------------------------------------
        4. KÂĞIT LİF OVERLAY AYARLARI (DARK -> SOFT-LIGHT)
        ---------------------------------------------------- */
-    --theme-overlay-opacity: 0.44;
+    --theme-overlay-opacity: 0.62;
     --theme-overlay-blend: soft-light;
 
     --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -220,6 +222,25 @@
         url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrain)' opacity='0.38'/%3E%3C/svg%3E"),
         repeating-linear-gradient(
             0deg,
+            rgba(243, 237, 226, 0.065) 0 1px,
+            transparent 1px 4px
+        ),
+        repeating-linear-gradient(
+            128deg,
+            rgba(243, 237, 226, 0.04) 0 1px,
+            transparent 1px 9px
+        );
+    background-size: 180px 180px, 100% 4px, 18px 18px;
+    opacity: var(--theme-overlay-opacity);
+    mix-blend-mode: var(--theme-overlay-blend);
+    pointer-events: none;
+}
+
+[data-theme="paper-minimal"][data-mode="light"] .theme-overlay {
+    background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrainLight'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrainLight)' opacity='0.38'/%3E%3C/svg%3E"),
+        repeating-linear-gradient(
+            0deg,
             rgba(110, 86, 56, 0.085) 0 1px,
             transparent 1px 4px
         ),
@@ -228,10 +249,6 @@
             rgba(110, 86, 56, 0.055) 0 1px,
             transparent 1px 9px
         );
-    background-size: 180px 180px, 100% 4px, 18px 18px;
-    opacity: var(--theme-overlay-opacity);
-    mix-blend-mode: var(--theme-overlay-blend);
-    pointer-events: none;
 }
 
 [data-theme="paper-minimal"] .companion-card::before {
@@ -243,7 +260,7 @@
         url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrainCompanion'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrainCompanion)' opacity='0.32'/%3E%3C/svg%3E"),
         repeating-linear-gradient(
             0deg,
-            rgba(110, 86, 56, 0.07) 0 1px,
+            rgba(243, 237, 226, 0.055) 0 1px,
             transparent 1px 4px
         );
     background-size: 180px 180px, 100% 4px;
@@ -253,15 +270,29 @@
     z-index: 2;
 }
 
-/* Editoryal iç paspartu çerçevesi (Aydınlık modda kâğıt kart hissi) */
-[data-theme="paper-minimal"][data-mode="light"] .card-face::after {
+[data-theme="paper-minimal"][data-mode="light"] .companion-card::before {
+    background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrainCompanionLight'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrainCompanionLight)' opacity='0.32'/%3E%3C/svg%3E"),
+        repeating-linear-gradient(
+            0deg,
+            rgba(110, 86, 56, 0.07) 0 1px,
+            transparent 1px 4px
+        );
+}
+
+/* Editoryal iç paspartu çerçevesi (Hem karanlık hem aydınlık modda kâğıt kart hissi) */
+[data-theme="paper-minimal"] .card-face::after {
     content: '';
     position: absolute;
     inset: 8px;
     border-radius: calc(var(--card-radius) - 5px);
-    border: 1px solid color-mix(in oklch, var(--accent-color) 16%, rgba(60, 42, 24, 0.14));
+    border: 1px solid color-mix(in oklch, var(--accent-color) 20%, rgba(243, 237, 226, 0.14));
     pointer-events: none;
     z-index: 4;
+}
+
+[data-theme="paper-minimal"][data-mode="light"] .card-face::after {
+    border-color: color-mix(in oklch, var(--accent-color) 16%, rgba(60, 42, 24, 0.14));
 }
 
 /* Aydınlık modda üstten hafif sıcak gün ışığı gradyanı */
@@ -339,6 +370,7 @@
     border-radius: var(--radius-pill);
     background: var(--surface-1);
     border: 1px solid var(--border-soft);
+    border-bottom: 2px solid var(--border-highlight);
     font-family: var(--font-body);
     font-weight: 500;
     color: var(--text-secondary);
@@ -362,6 +394,7 @@
 [data-theme="paper-minimal"] body:not(.is-pointer-dragging) .nook-tag:hover {
     background: var(--accent-surface);
     border-color: var(--border-highlight);
+    border-bottom-color: var(--accent-color);
     color: var(--text-primary);
     transform: translateY(-1px);
     box-shadow: var(--shadow-row-hover);
@@ -381,12 +414,14 @@
 [data-theme="paper-minimal"] .link-item:where(:not(.is-expanded):not(.is-dragging)) {
     background: var(--surface-1);
     border: 1px solid var(--border-soft);
+    border-bottom: 2px solid var(--border-highlight);
 }
 
 [data-theme="paper-minimal"] body:not(.is-pointer-dragging) .nook-link-row:hover,
 [data-theme="paper-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
     background: var(--accent-surface);
     border-color: var(--border-highlight);
+    border-bottom-color: var(--accent-color);
     transform: translateY(-1px);
     box-shadow: var(--shadow-row-hover);
 }
@@ -411,6 +446,7 @@
     border-radius: var(--radius-item);
     background: var(--surface-1);
     border: 1px solid var(--border-soft);
+    border-bottom: 2px solid var(--border-highlight);
     box-shadow: var(--shadow-row);
 }
 
@@ -418,6 +454,7 @@
     [data-theme="paper-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover {
         background: var(--accent-surface);
         border-color: var(--border-highlight);
+        border-bottom-color: var(--accent-color);
         transform: translateY(-1px);
         box-shadow: var(--shadow-row-hover);
     }
@@ -490,6 +527,7 @@
 [data-theme="paper-minimal"] .top-item-card {
     background: var(--surface-1);
     border: 1px solid var(--border-soft);
+    border-bottom: 2px solid var(--border-highlight);
     border-radius: var(--radius-item);
     box-shadow: var(--shadow-row);
 }
