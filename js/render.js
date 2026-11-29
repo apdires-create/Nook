@@ -222,9 +222,10 @@ const RenderEngine = {
         const isWidgetsMode = (mode === 'widgets');
         const isAchievementsMode = (mode === 'achievements');
 
-        // Sayfa açılışında Valorant vitrin görsellerini arka planda önceden yükle
+        // Sayfa açılışında Valorant ve LoL vitrin görsellerini arka planda önceden yükle
         if (typeof TrophiesManager !== 'undefined' && Array.isArray(data?.gaming)) {
             TrophiesManager.preloadValorantAssets(data.gaming);
+            TrophiesManager.preloadLoLAssets?.(data.gaming);
         }
 
         // Dinamik Üst Başlık ve İkon Güncellemesi (Gaming / Widgets / Trophies)
@@ -680,6 +681,19 @@ const RenderEngine = {
         const summonerName = handleParts[0] || norm.handle || 'Sihirdar';
         const summonerTag = handleParts[1] ? `#${handleParts[1]}` : '';
 
+        const renderEmblem = (url, altText) => {
+            if (!url) return fallbackShield;
+            return `
+                <span class="trophy-lol-emblem-wrap is-loading">
+                    <span class="trophy-lol-emblem-loader" aria-hidden="true">${fallbackShield}</span>
+                    <img src="${this.escapeHtml(url)}" alt="${this.escapeHtml(altText)}" class="trophy-lol-rank-emblem" decoding="async"
+                         onload="const w=this.parentElement; if(w){w.classList.remove('is-loading'); w.classList.add('is-loaded');}"
+                         onerror="const w=this.parentElement; if(w){w.classList.remove('is-loading'); w.classList.add('is-error');}">
+                    <span class="trophy-fallback-box">${fallbackShield}</span>
+                </span>
+            `;
+        };
+
         return `
             <div class="trophy-root-card trophy-lol-card" data-trophy-tur="lol" data-username="${this.escapeHtml(norm.kullanici)}">
                 <!-- ANA İKİ SÜTUNLU GRİD -->
@@ -699,11 +713,7 @@ const RenderEngine = {
                             <div class="trophy-lol-elo-card is-peak">
                                 <div class="trophy-lol-elo-badge">PEAK</div>
                                 <div class="trophy-lol-elo-center">
-                                    ${peakEmblem ? `
-                                        <img src="${this.escapeHtml(peakEmblem)}" alt="${this.escapeHtml(peak)}" class="trophy-lol-rank-emblem" loading="lazy"
-                                             onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                                        <span class="trophy-fallback-box" style="display:none;">${fallbackShield}</span>
-                                    ` : fallbackShield}
+                                    ${renderEmblem(peakEmblem, peak)}
                                 </div>
                                 <span class="trophy-lol-elo-tier-text">${this.escapeHtml(peak)}</span>
                             </div>
@@ -712,11 +722,7 @@ const RenderEngine = {
                             <div class="trophy-lol-elo-card">
                                 <div class="trophy-lol-elo-badge">SOLO / DUO</div>
                                 <div class="trophy-lol-elo-center">
-                                    ${soloEmblem ? `
-                                        <img src="${this.escapeHtml(soloEmblem)}" alt="${this.escapeHtml(soloTier)}" class="trophy-lol-rank-emblem" loading="lazy"
-                                             onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                                        <span class="trophy-fallback-box" style="display:none;">${fallbackShield}</span>
-                                    ` : fallbackShield}
+                                    ${renderEmblem(soloEmblem, soloTier)}
                                 </div>
                                 <span class="trophy-lol-elo-tier-text">${this.escapeHtml(soloTier)}</span>
                             </div>
@@ -725,11 +731,7 @@ const RenderEngine = {
                             <div class="trophy-lol-elo-card">
                                 <div class="trophy-lol-elo-badge">FLEX 5V5</div>
                                 <div class="trophy-lol-elo-center">
-                                    ${flexEmblem ? `
-                                        <img src="${this.escapeHtml(flexEmblem)}" alt="${this.escapeHtml(flexTier)}" class="trophy-lol-rank-emblem" loading="lazy"
-                                             onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                                        <span class="trophy-fallback-box" style="display:none;">${fallbackShield}</span>
-                                    ` : fallbackShield}
+                                    ${renderEmblem(flexEmblem, flexTier)}
                                 </div>
                                 <span class="trophy-lol-elo-tier-text">${this.escapeHtml(flexTier)}</span>
                             </div>

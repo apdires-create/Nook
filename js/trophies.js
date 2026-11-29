@@ -326,6 +326,43 @@ const TrophiesManager = {
     },
 
     /**
+     * Sayfa açılışında LoL rank amblemlerini ve vitrin şampiyon görselini arka planda önceden önbelleğe alır
+     */
+    preloadLoLAssets(gamingList) {
+        if (!Array.isArray(gamingList)) return;
+        const lolItem = gamingList.find(t => t && t.tur === 'lol');
+        if (!lolItem) return;
+
+        if (!this._preloadedUrls) this._preloadedUrls = new Set();
+        const preloadUrl = (url) => {
+            if (!url || this._preloadedUrls.has(url)) return;
+            this._preloadedUrls.add(url);
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = url;
+        };
+
+        const snap = lolItem.snap || {};
+        [
+            snap.aktif,
+            snap.peak,
+            snap.solo?.tier,
+            snap.flex?.tier,
+            snap.raw?.solo?.tier,
+            snap.raw?.flex?.tier,
+            snap.raw?.tier
+        ].forEach(tier => {
+            if (tier) preloadUrl(this.getRankEmblemUrl('lol', tier));
+        });
+
+        if (snap.sampiyon) {
+            const kostumNo = Number.isFinite(Number(snap.kostumNo)) ? Number(snap.kostumNo) : 0;
+            const champId = String(snap.sampiyon).trim();
+            preloadUrl(`https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(champId)}_${kostumNo}.jpg`);
+        }
+    },
+
+    /**
      * Seçilen şampiyonun gerçek vitrin kostümlerini çeker ({ num: 0, name: '...' })
      * Not: DataDragon API'sinde ayrı splash/loading art'ı bulunmayan kostüm renkleri (chromas) elenir.
      */

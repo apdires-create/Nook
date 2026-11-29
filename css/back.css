@@ -1874,7 +1874,70 @@ body.is-owner .top-item-unit:active {
     height: clamp(36px, 8cqh, 64px);
     object-fit: contain;
     filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.75));
-    transition: transform 0.2s ease;
+    transition: opacity 0.22s ease, transform 0.2s ease;
+}
+
+.trophy-lol-emblem-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(36px, 8cqh, 64px);
+    height: clamp(36px, 8cqh, 64px);
+}
+
+.trophy-lol-emblem-wrap .trophy-lol-rank-emblem {
+    opacity: 0;
+}
+
+.trophy-lol-emblem-wrap.is-loaded .trophy-lol-rank-emblem {
+    opacity: 1;
+}
+
+.trophy-lol-emblem-wrap.is-error .trophy-lol-rank-emblem {
+    display: none;
+}
+
+.trophy-lol-emblem-loader {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, transparent 72%);
+    animation: trophyLolEmblemPulse 1.3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.trophy-lol-emblem-loader .trophy-fallback-shield {
+    width: 52%;
+    height: 52%;
+    opacity: 0.72;
+}
+
+.trophy-lol-emblem-wrap.is-loaded .trophy-lol-emblem-loader,
+.trophy-lol-emblem-wrap.is-error .trophy-lol-emblem-loader {
+    display: none;
+}
+
+.trophy-lol-emblem-wrap .trophy-fallback-box {
+    display: none;
+}
+
+.trophy-lol-emblem-wrap.is-error .trophy-fallback-box {
+    display: inline-flex;
+}
+
+@keyframes trophyLolEmblemPulse {
+    0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.95);
+    }
+    50% {
+        opacity: 0.9;
+        transform: scale(1.03);
+    }
 }
 
 .trophy-lol-elo-card:hover .trophy-lol-rank-emblem {
