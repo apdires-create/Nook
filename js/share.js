@@ -224,7 +224,7 @@ const ShareManager = {
         const badgeBg = accentColor;
         const badgeFg = rawContrast;
         const subText = isLight ? 'rgba(15, 23, 42, 0.56)' : 'rgba(248, 250, 252, 0.56)';
-        const borderColor = accentColor;
+        const borderColor = `rgba(${accentRgb.join(',')}, ${isLight ? 0.45 : 0.55})`;
 
         return {
             isLight,
@@ -297,7 +297,7 @@ const ShareManager = {
 
             // 1. Mini Kart Zemini ve Accent Kenar Çerçevesi
             ctx.fillStyle = colors.cardBg;
-            this._roundRectPath(ctx, 4, 4, W - 8, H - 8, 32);
+            this._roundRectPath(ctx, 2, 2, W - 4, H - 4, 32);
             ctx.fill();
 
             // Üstten hafif tema parıltısı
@@ -305,12 +305,12 @@ const ShareManager = {
             grad.addColorStop(0, colors.accentGlow);
             grad.addColorStop(1, 'transparent');
             ctx.fillStyle = grad;
-            this._roundRectPath(ctx, 4, 4, W - 8, H - 8, 32);
+            this._roundRectPath(ctx, 2, 2, W - 4, H - 4, 32);
             ctx.fill();
 
             ctx.strokeStyle = colors.borderColor;
-            ctx.lineWidth = 6;
-            this._roundRectPath(ctx, 4, 4, W - 8, H - 8, 32);
+            ctx.lineWidth = 3;
+            this._roundRectPath(ctx, 2, 2, W - 4, H - 4, 32);
             ctx.stroke();
 
             // 2. QR Alanı Geometrisi (Quiet zone dahil)
