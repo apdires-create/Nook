@@ -446,14 +446,16 @@
     border-left: 3px solid color-mix(in oklch, var(--accent-color) 52%, var(--border-highlight));
 }
 
-[data-theme="grid-minimal"] body:not(.is-pointer-dragging) .nook-link-row:hover,
-[data-theme="grid-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
-    background-color: var(--grid-plate-hover-bg);
-    border-color: var(--accent-color);
-    border-left-width: 7px;
-    border-left-color: var(--accent-color);
-    transform: none;
-    box-shadow: var(--shadow-row-hover);
+@media (hover: hover) and (pointer: fine) {
+    [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .nook-link-row:hover,
+    [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
+        background-color: var(--grid-plate-hover-bg);
+        border-color: var(--accent-color);
+        border-left-width: 7px;
+        border-left-color: var(--accent-color);
+        transform: none;
+        box-shadow: var(--shadow-row-hover);
+    }
 }
 
 [data-theme="grid-minimal"] .nook-link-icon,
@@ -488,6 +490,7 @@
 @media (hover: hover) and (pointer: fine) {
     [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover {
         background-color: var(--grid-plate-hover-bg);
+        background-image: var(--grid-plate-pattern);
         border-color: var(--accent-color);
         border-left-width: 7px;
         border-left-color: var(--accent-color);

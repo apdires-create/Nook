@@ -417,13 +417,15 @@
     border-bottom: 2px solid var(--border-highlight);
 }
 
-[data-theme="paper-minimal"] body:not(.is-pointer-dragging) .nook-link-row:hover,
-[data-theme="paper-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
-    background: var(--accent-surface);
-    border-color: var(--border-highlight);
-    border-bottom-color: var(--accent-color);
-    transform: translate(-1px, -1px);
-    box-shadow: var(--shadow-row-hover);
+@media (hover: hover) and (pointer: fine) {
+    [data-theme="paper-minimal"] body:not(.is-pointer-dragging) .nook-link-row:hover,
+    [data-theme="paper-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
+        background: var(--accent-surface);
+        border-color: var(--border-highlight);
+        border-bottom-color: var(--accent-color);
+        transform: translate(-1px, -1px);
+        box-shadow: var(--shadow-row-hover);
+    }
 }
 
 [data-theme="paper-minimal"] .nook-link-icon,
