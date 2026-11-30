@@ -10,6 +10,8 @@ const Onboarding = {
 
     TOKENS: {
         OWNER_CORE: 'owner_core',
+        MOBILE_DECK_TOUR: 'mobile_deck_tour',
+        DESKTOP_FLAGS_TOUR: 'desktop_flags_tour',
         TAG_PICKER_ONCE: 'tag_picker_once',
         WING_SHOWCASE_ONCE: 'wing_showcase_once',
         THEME_MARKET_ONCE: 'theme_market_once',
@@ -159,9 +161,112 @@ const Onboarding = {
     },
 
     // #region 2: ANA TUR (HESAP SAHİBİ)
+    _buildPlatformSteps(isMobile) {
+        const platformSteps = [];
+
+        if (isMobile) {
+            platformSteps.push({
+                id: 'mobile-deck-swipe',
+                target: () => document.getElementById('mobileDeckDots') || document.getElementById('cardContainer'),
+                spotlightTargets: () => [
+                    document.getElementById('cardContainer'),
+                    document.getElementById('mobileDeckDots')
+                ],
+                title: 'Kartlar Arası Kaydırma',
+                desc: 'Ekranı sağa veya sola kaydırarak eklediğin bölüm kartlarına ve yeni kart ekleme ekranına geçebilirsin.',
+                nextLabel: 'Göster',
+                padding: 8
+            });
+
+            const deckOrder = (typeof Router !== 'undefined' && typeof Router.getDeckOrder === 'function')
+                ? Router.getDeckOrder()
+                : ['main', 'add-card'];
+            const previewPos = deckOrder.includes('add-card')
+                ? 'add-card'
+                : (deckOrder.find(p => p !== 'main') || 'add-card');
+
+            platformSteps.push({
+                id: 'mobile-deck-preview',
+                target: () => (typeof Router !== 'undefined' && typeof Router.getDeckElementForPosition === 'function')
+                    ? (Router.getDeckElementForPosition(previewPos) || document.getElementById('addSectionCompanionCard'))
+                    : document.getElementById('addSectionCompanionCard'),
+                title: previewPos === 'add-card' ? 'Bölüm Kartları Ekle' : 'Bölüm Kartların',
+                desc: previewPos === 'add-card'
+                    ? 'Sağa kaydırdığında çıkan bu ekrandan Gaming, Showcase, Widgets ve Trophies kartlarını ekleyebilirsin.'
+                    : 'Sağa veya sola kaydırarak eklediğin bölüm kartlarını görüntüleyip düzenleyebilirsin.',
+                nextLabel: 'İleri',
+                padding: 8,
+                onEnter: () => {
+                    if (typeof Router !== 'undefined' && typeof Router.toggleCompanion === 'function') {
+                        Router.toggleCompanion(true, previewPos);
+                    }
+                    setTimeout(() => this._positionCurrentStep(), 380);
+                },
+                onExit: () => {
+                    if (typeof Router !== 'undefined' && typeof Router.toggleCompanion === 'function') {
+                        Router.toggleCompanion(false);
+                    }
+                }
+            });
+        } else {
+            const addBtn = document.getElementById('triggerAddSectionBtn');
+            const hasAddBtn = addBtn && !addBtn.hidden && addBtn.offsetParent !== null;
+            platformSteps.push({
+                id: 'desktop-flags',
+                target: () => hasAddBtn ? document.getElementById('triggerAddSectionBtn') : document.getElementById('cardFlagsWrapper'),
+                title: hasAddBtn ? 'Bölüm Kartları Ekle' : 'Bölüm Kartların',
+                desc: hasAddBtn
+                    ? 'Sağdaki bu butonlardan Gaming, Showcase, Widgets ve Trophies kartlarını ekleyip açabilirsin.'
+                    : 'Sağdaki bu sekmelerden ekli bölüm kartlarını açıp düzenleyebilirsin.',
+                nextLabel: 'İleri',
+                padding: 8
+            });
+        }
+
+        // Menü & Alanları Yönet / Tema (otomatik açık gösterim)
+        platformSteps.push({
+            id: 'menu-open',
+            target: () => document.getElementById('profile-user-dropdown'),
+            spotlightTargets: () => [
+                document.getElementById('nav-item-appearance'),
+                document.getElementById('profile-user-dropdown')
+            ],
+            title: isMobile ? 'Alanları Yönet & Tema' : 'Menü & Tema',
+            desc: isMobile
+                ? 'Menüdeki Alanları Yönet seçeneğinden eklediğin kartları düzenleyip gizleyebilir, Tema butonundan görünümünü değiştirebilirsin.'
+                : 'Üstteki Tema butonundan Tema Marketi\'ne ulaşıp temalarını yönetebilir, menüden sayfa linki ve alan ayarlarını düzenleyebilirsin.',
+            nextLabel: 'Anladım',
+            padding: 8,
+            onEnter: () => {
+                const dropdown = document.getElementById('profile-user-dropdown');
+                if (dropdown) dropdown.classList.add('is-open');
+                setTimeout(() => this._positionCurrentStep(), 40);
+            },
+            onExit: () => {
+                const dropdown = document.getElementById('profile-user-dropdown');
+                if (dropdown) dropdown.classList.remove('is-open');
+            }
+        });
+
+        return platformSteps;
+    },
+
     startOwnerTour() {
-        if (!this.hasToken(this.TOKENS.OWNER_CORE)) return;
         if (this._activeFlow) return;
+        this.isMobile = window.innerWidth < 900;
+
+        const hasCore = this.hasToken(this.TOKENS.OWNER_CORE);
+        const platformToken = this.isMobile ? this.TOKENS.MOBILE_DECK_TOUR : this.TOKENS.DESKTOP_FLAGS_TOUR;
+        const hasPlatform = this.hasToken(platformToken);
+
+        if (!hasCore && !hasPlatform) return;
+
+        // Kullanıcı diğer cihazda ana turu zaten tamamladıysa, yalnızca bu cihaza özel turu göster
+        if (!hasCore && hasPlatform) {
+            const platformOnlySteps = this._buildPlatformSteps(this.isMobile);
+            this._startFlow(platformToken, platformOnlySteps);
+            return;
+        }
 
         const steps = [];
 
@@ -246,57 +351,18 @@ const Onboarding = {
             }
         });
 
-        // 6. PC: Sağ butonlar / Mobil: Yatay kaydırma
-        if (this.isMobile) {
-            steps.push({
-                id: 'mobile-deck',
-                target: () => document.getElementById('cardContainer'),
-                spotlightTargets: () => [
-                    document.getElementById('cardContainer'),
-                    document.getElementById('mobileDeckDots')
-                ],
-                title: 'Kartlar Arası Kaydırma',
-                desc: 'Ekranı sağa veya sola kaydırarak eklediğin kartlara (ve ilk kart ekleme ekranına) geçebilirsin.',
-                nextLabel: 'İleri',
-                padding: 8
-            });
-        } else {
-            const addBtn = document.getElementById('triggerAddSectionBtn');
-            const hasAddBtn = addBtn && !addBtn.hidden && addBtn.offsetParent !== null;
-            steps.push({
-                id: 'desktop-flags',
-                target: () => hasAddBtn ? document.getElementById('triggerAddSectionBtn') : document.getElementById('cardFlagsWrapper'),
-                title: hasAddBtn ? 'Bölüm Kartları Ekle' : 'Bölüm Kartların',
-                desc: hasAddBtn
-                    ? 'Sağdaki bu butonlardan Gaming, Showcase, Widgets ve Trophies kartlarını ekleyip açabilirsin.'
-                    : 'Sağdaki bu sekmelerden ekli bölüm kartlarını açıp düzenleyebilirsin.',
-                nextLabel: 'İleri',
-                padding: 8
-            });
-        }
+        // 6 & 7. Platforma özel bölüm kartları + Navigasyon / Menü
+        steps.push(...this._buildPlatformSteps(this.isMobile));
 
-        // 7. Menü & Tema (otomatik açık gösterim)
-        steps.push({
-            id: 'menu-open',
-            target: () => document.getElementById('profile-user-dropdown'),
-            spotlightTargets: () => [
-                document.getElementById('nav-item-appearance'),
-                document.getElementById('profile-user-dropdown')
-            ],
-            title: 'Menü & Tema',
-            desc: 'Üstteki Tema butonundan Tema Marketi\'ne ulaşıp temalarını yönetebilir, menüden sayfa linki ve alan ayarlarını düzenleyebilirsin.',
-            nextLabel: 'Anladım',
-            padding: 8,
-            onEnter: () => {
-                const dropdown = document.getElementById('profile-user-dropdown');
-                if (dropdown) dropdown.classList.add('is-open');
-                setTimeout(() => this._positionCurrentStep(), 40);
-            },
-            onExit: () => {
-                const dropdown = document.getElementById('profile-user-dropdown');
-                if (dropdown) dropdown.classList.remove('is-open');
-            }
-        });
+        // Ana tur tamamlandığında geçerli platform token'ını da tüket
+        const lastStep = steps[steps.length - 1];
+        const origOnExit = lastStep?.onExit;
+        if (lastStep) {
+            lastStep.onExit = () => {
+                if (typeof origOnExit === 'function') origOnExit();
+                this.consumeToken(platformToken);
+            };
+        }
 
         this._startFlow(this.TOKENS.OWNER_CORE, steps);
     },
