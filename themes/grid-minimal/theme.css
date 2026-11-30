@@ -117,14 +117,14 @@
     --shadow-avatar: 3px 3px 0 color-mix(in oklch, var(--accent-color) 42%, rgba(0, 0, 0, 0.7));
     --shadow-elevated: 3px 3px 0 color-mix(in oklch, var(--accent-color) 35%, rgba(0, 0, 0, 0.7));
     --shadow-row: 2px 2px 0 rgba(0, 0, 0, 0.55);
-    --shadow-row-hover: -4px 0 0 var(--accent-color);
+    --shadow-row-hover: var(--shadow-row);
 
     --companion-row-bg: var(--surface-1);
     --companion-row-border: 1px solid var(--border-soft);
     --companion-row-radius: var(--radius-item);
     --companion-row-hover-bg: var(--accent-surface);
     --companion-row-hover-border-color: var(--accent-color);
-    --companion-row-hover-transform: translateX(4px);
+    --companion-row-hover-transform: none;
 
     /* Modal Senkronizasyonu */
     --radius-modal: 6px;
@@ -228,7 +228,7 @@
     --shadow-avatar: 3px 3px 0 color-mix(in oklch, var(--accent-color) 36%, rgba(15, 23, 42, 0.2));
     --shadow-elevated: 3px 3px 0 color-mix(in oklch, var(--accent-color) 28%, rgba(15, 23, 42, 0.18));
     --shadow-row: 2px 2px 0 color-mix(in oklch, var(--accent-color) 18%, rgba(15, 23, 42, 0.14));
-    --shadow-row-hover: -4px 0 0 var(--accent-color);
+    --shadow-row-hover: var(--shadow-row);
 
     --modal-bg: color-mix(in oklch, var(--accent-color) 3%, #f8fafd);
     --modal-border: 1px solid var(--border-highlight);
@@ -433,6 +433,7 @@
     box-shadow: var(--shadow-row);
     transition: background-color 0.16s var(--ease-smooth),
                 border-color 0.16s var(--ease-smooth),
+                border-left-width 0.16s var(--ease-spring),
                 transform 0.16s var(--ease-spring),
                 box-shadow 0.16s var(--ease-smooth);
 }
@@ -449,8 +450,9 @@
 [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
     background-color: var(--grid-plate-hover-bg);
     border-color: var(--accent-color);
+    border-left-width: 7px;
     border-left-color: var(--accent-color);
-    transform: translateX(4px);
+    transform: none;
     box-shadow: var(--shadow-row-hover);
 }
 
@@ -477,14 +479,19 @@
     border: 1px solid var(--border-soft);
     border-left: 3px solid color-mix(in oklch, var(--accent-color) 52%, var(--border-highlight));
     box-shadow: var(--shadow-row);
+    transition: background-color 0.16s var(--ease-smooth),
+                border-color 0.16s var(--ease-smooth),
+                border-left-width 0.16s var(--ease-spring),
+                box-shadow 0.16s var(--ease-smooth);
 }
 
 @media (hover: hover) and (pointer: fine) {
     [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover {
         background-color: var(--grid-plate-hover-bg);
         border-color: var(--accent-color);
+        border-left-width: 7px;
         border-left-color: var(--accent-color);
-        transform: translateX(4px);
+        transform: none;
         box-shadow: var(--shadow-row-hover);
     }
 }

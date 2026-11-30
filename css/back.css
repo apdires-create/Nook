@@ -17,6 +17,7 @@
     align-items: center;
     gap: 2.5cqw;
     padding-bottom: 1.5cqh;
+    padding-inline: 4px;
     border-bottom: 1px solid var(--border-soft);
     flex-shrink: 0;
 }
@@ -46,7 +47,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding-bottom: 2cqh;
-    padding-inline: 0.5cqw;
+    padding-inline: max(6px, 1cqw);
 }
 
 /* #endregion */
