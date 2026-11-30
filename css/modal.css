@@ -616,6 +616,16 @@
     box-shadow: 0 0 10px var(--accent-glow);
 }
 
+.preview-mobile-picker-btn {
+    display: none;
+}
+
+@media (max-width: 899px) {
+    .preview-mobile-picker-btn {
+        display: inline-flex;
+    }
+}
+
 .preview-color-dot {
     width: 16px;
     height: 16px;
