@@ -5,6 +5,7 @@ Thumbs.db
 
 # Veritabanı ve sunucusuz fonksiyon mimarisi (Özel)
 supabase/
+cloudflare/
 
 # Yerel geliştirici notları ve Proje Rehberleri
 tema düzenleme.txt
