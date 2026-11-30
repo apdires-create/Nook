@@ -117,14 +117,14 @@
     --shadow-avatar: 3px 3px 0 color-mix(in oklch, var(--accent-color) 42%, rgba(0, 0, 0, 0.7));
     --shadow-elevated: 3px 3px 0 color-mix(in oklch, var(--accent-color) 35%, rgba(0, 0, 0, 0.7));
     --shadow-row: 2px 2px 0 rgba(0, 0, 0, 0.55);
-    --shadow-row-hover: 3px 3px 0 color-mix(in oklch, var(--accent-color) 72%, #000000);
+    --shadow-row-hover: -4px 0 0 var(--accent-color);
 
     --companion-row-bg: var(--surface-1);
     --companion-row-border: 1px solid var(--border-soft);
     --companion-row-radius: var(--radius-item);
     --companion-row-hover-bg: var(--accent-surface);
     --companion-row-hover-border-color: var(--accent-color);
-    --companion-row-hover-transform: translateX(2px);
+    --companion-row-hover-transform: translateX(4px);
 
     /* Modal Senkronizasyonu */
     --radius-modal: 6px;
@@ -228,7 +228,7 @@
     --shadow-avatar: 3px 3px 0 color-mix(in oklch, var(--accent-color) 36%, rgba(15, 23, 42, 0.2));
     --shadow-elevated: 3px 3px 0 color-mix(in oklch, var(--accent-color) 28%, rgba(15, 23, 42, 0.18));
     --shadow-row: 2px 2px 0 color-mix(in oklch, var(--accent-color) 18%, rgba(15, 23, 42, 0.14));
-    --shadow-row-hover: 3px 3px 0 color-mix(in oklch, var(--accent-color) 74%, rgba(15, 23, 42, 0.2));
+    --shadow-row-hover: -4px 0 0 var(--accent-color);
 
     --modal-bg: color-mix(in oklch, var(--accent-color) 3%, #f8fafd);
     --modal-border: 1px solid var(--border-highlight);
@@ -423,8 +423,8 @@
     border-style: solid;
     border-color: var(--accent-color);
     color: var(--text-primary);
-    transform: translate(-1px, -1px);
-    box-shadow: var(--shadow-row-hover);
+    transform: translateX(2px);
+    box-shadow: var(--shadow-row);
 }
 
 [data-theme="grid-minimal"] .nook-link-row,
@@ -450,7 +450,7 @@
     background-color: var(--grid-plate-hover-bg);
     border-color: var(--accent-color);
     border-left-color: var(--accent-color);
-    transform: translateX(2px);
+    transform: translateX(4px);
     box-shadow: var(--shadow-row-hover);
 }
 
@@ -484,7 +484,7 @@
         background-color: var(--grid-plate-hover-bg);
         border-color: var(--accent-color);
         border-left-color: var(--accent-color);
-        transform: translateX(2px);
+        transform: translateX(4px);
         box-shadow: var(--shadow-row-hover);
     }
 }
