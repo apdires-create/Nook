@@ -167,37 +167,31 @@ const ShareManager = {
         const rawAccent = rootStyle.getPropertyValue('--accent-color').trim() || '#3b5bdb';
         const rawContrast = rootStyle.getPropertyValue('--accent-contrast').trim() || '#ffffff';
 
-        const parseRgb = (colorStr) => {
-            const probe = document.createElement('span');
-            probe.style.color = colorStr;
-            probe.style.display = 'none';
-            document.body.appendChild(probe);
-            const resolved = getComputedStyle(probe).color;
-            probe.remove();
-            const m = resolved.match(/\d+/g);
-            return m ? m.slice(0, 3).map(Number) : [59, 91, 219];
+        const sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = 1;
+        sampleCanvas.height = 1;
+        const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+
+        const parseRgb = (colorStr, fallbackRgb) => {
+            if (!sampleCtx || !colorStr) return fallbackRgb;
+            sampleCtx.clearRect(0, 0, 1, 1);
+            sampleCtx.fillStyle = `rgb(${fallbackRgb.join(',')})`;
+            sampleCtx.fillStyle = colorStr;
+            sampleCtx.fillRect(0, 0, 1, 1);
+            const data = sampleCtx.getImageData(0, 0, 1, 1).data;
+            return [data[0], data[1], data[2]];
         };
 
-        const getLum = ([r, g, b]) => {
-            const lin = (c) => {
-                const v = c / 255;
-                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-            };
-            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-        };
-
-        const accentRgb = parseRgb(rawAccent);
-        const bgRgb = parseRgb(cardBg);
-        const accentLum = getLum(accentRgb);
-        const bgLum = getLum(bgRgb);
-        const contrastRatio = (Math.max(accentLum, bgLum) + 0.05) / (Math.min(accentLum, bgLum) + 0.05);
+        const accentRgb = parseRgb(rawAccent, [59, 91, 219]);
+        const bgRgb = parseRgb(cardBg, isLight ? [250, 251, 254] : [11, 13, 18]);
 
         const inkColor = isLight ? '#0f172a' : '#f8fafc';
-        const finderColor = contrastRatio >= 2.2 ? `rgb(${accentRgb.join(',')})` : inkColor;
-        const badgeBg = `rgb(${accentRgb.join(',')})`;
+        const accentColor = `rgb(${accentRgb.join(',')})`;
+        const finderColor = inkColor;
+        const badgeBg = accentColor;
         const badgeFg = rawContrast;
         const subText = isLight ? 'rgba(15, 23, 42, 0.56)' : 'rgba(248, 250, 252, 0.56)';
-        const borderColor = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.14)';
+        const borderColor = accentColor;
 
         return {
             isLight,
@@ -208,7 +202,7 @@ const ShareManager = {
             badgeFg,
             subText,
             borderColor,
-            accentGlow: `rgba(${accentRgb.join(',')}, ${isLight ? 0.14 : 0.22})`
+            accentGlow: `rgba(${accentRgb.join(',')}, ${isLight ? 0.08 : 0.14})`
         };
     },
 
@@ -268,9 +262,9 @@ const ShareManager = {
             const colors = this._resolveThemeColors();
             ctx.clearRect(0, 0, W, H);
 
-            // 1. Mini Kart Zemini ve Çerçeve
+            // 1. Mini Kart Zemini ve Accent Kenar Çerçevesi
             ctx.fillStyle = colors.cardBg;
-            this._roundRectPath(ctx, 2, 2, W - 4, H - 4, 32);
+            this._roundRectPath(ctx, 4, 4, W - 8, H - 8, 32);
             ctx.fill();
 
             // Üstten hafif tema parıltısı
@@ -278,12 +272,12 @@ const ShareManager = {
             grad.addColorStop(0, colors.accentGlow);
             grad.addColorStop(1, 'transparent');
             ctx.fillStyle = grad;
-            this._roundRectPath(ctx, 2, 2, W - 4, H - 4, 32);
+            this._roundRectPath(ctx, 4, 4, W - 8, H - 8, 32);
             ctx.fill();
 
             ctx.strokeStyle = colors.borderColor;
-            ctx.lineWidth = 3;
-            this._roundRectPath(ctx, 2, 2, W - 4, H - 4, 32);
+            ctx.lineWidth = 6;
+            this._roundRectPath(ctx, 4, 4, W - 8, H - 8, 32);
             ctx.stroke();
 
             // 2. QR Alanı Geometrisi (Quiet zone dahil)
