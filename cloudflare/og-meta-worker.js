@@ -80,11 +80,11 @@ function buildMetaPayload(profile, requestedUsername, canonicalUrl) {
 }
 
 class TextReplacer {
-    constructor(text) {
-        this.text = text;
+    constructor(value) {
+        this.value = value;
     }
     element(el) {
-        el.setInnerContent(this.text);
+        el.setInnerContent(this.value);
     }
 }
 
@@ -108,24 +108,40 @@ export default {
     async fetch(request, env) {
         const url = new URL(request.url);
         const userAgent = request.headers.get('user-agent') || '';
+        const cleanPath = url.pathname.replace(/^\/Nook\/?/i, '/');
+        const isAtProfilePath = /^\/@([a-zA-Z0-9_]{3,20})(?:\/.*)?$/.test(cleanPath);
         const username = extractUsername(url);
 
-        // Sadece profil URL'lerinde ve paylaşım botlarında devreye gir
-        if (request.method !== 'GET' || !username || !CRAWLER_UA_REGEX.test(userAgent)) {
+        if (request.method !== 'GET' && request.method !== 'HEAD') {
             return fetch(request);
+        }
+
+        const fetchOriginHtml = () => {
+            if (!isAtProfilePath) {
+                return fetch(request);
+            }
+            const rootUrl = new URL('/', url.origin);
+            return fetch(rootUrl.toString(), {
+                method: request.method,
+                headers: request.headers
+            });
+        };
+
+        // Normal ziyaretçiler: /@kullanici için kökten index.html döndür, diğer yollara dokunma
+        if (!username || !CRAWLER_UA_REGEX.test(userAgent)) {
+            return fetchOriginHtml();
         }
 
         const supabaseUrl = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
         const supabaseKey = env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
 
         const [originRes, profileRes] = await Promise.all([
-            fetch(request),
+            fetchOriginHtml(),
             fetch(
                 `${supabaseUrl}/rest/v1/profiles?kullanici_adi=ilike.${encodeURIComponent(escapeIlike(username))}&select=kullanici_adi,front_data,theme_config&limit=1`,
                 {
                     headers: {
                         apikey: supabaseKey,
-                        Authorization: `Bearer ${supabaseKey}`,
                         Accept: 'application/json'
                     }
                 }
