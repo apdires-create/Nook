@@ -104,7 +104,10 @@
     --shadow-avatar: 0 3px 8px rgba(0, 0, 0, 0.52);
     --shadow-elevated: 0 6px 16px rgba(0, 0, 0, 0.55);
     --shadow-row: inset 0 1px 0 rgba(243, 237, 226, 0.05), 0 2px 4px rgba(0, 0, 0, 0.4);
-    --shadow-row-hover: inset 0 1px 0 rgba(243, 237, 226, 0.1), 3px 3px 0 color-mix(in oklch, var(--accent-color) 68%, #151310);
+    --shadow-row-hover:
+        inset 0 1px 0 rgba(243, 237, 226, 0.1),
+        3px 3px 0 -1px color-mix(in oklch, var(--accent-color) 12%, #1d1a17),
+        3px 3px 0 0 color-mix(in oklch, var(--accent-color) 42%, rgba(243, 237, 226, 0.24));
 
     --companion-row-bg: var(--surface-1);
     --companion-row-border: 1px solid var(--border-soft);
@@ -203,7 +206,10 @@
     --shadow-avatar: 0 3px 10px rgba(60, 42, 24, 0.2);
     --shadow-elevated: 0 6px 16px rgba(60, 42, 24, 0.16);
     --shadow-row: inset 0 1px 0 rgba(255, 253, 248, 0.72), 0 1px 2px rgba(60, 42, 24, 0.1);
-    --shadow-row-hover: inset 0 1px 0 rgba(255, 253, 248, 0.85), 3px 3px 0 color-mix(in oklch, var(--accent-color) 65%, rgba(60, 42, 24, 0.25));
+    --shadow-row-hover:
+        inset 0 1px 0 rgba(255, 253, 248, 0.85),
+        3px 3px 0 -1px color-mix(in oklch, var(--accent-color) 8%, #ebe0cc),
+        3px 3px 0 0 color-mix(in oklch, var(--accent-color) 42%, rgba(60, 42, 24, 0.3));
 
     --modal-bg: color-mix(in oklch, var(--accent-color) 2%, #faf4e8);
     --modal-border: 1px solid var(--border-highlight);
