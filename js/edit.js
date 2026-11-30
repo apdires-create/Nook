@@ -186,14 +186,31 @@ const EditManager = {
                 }, 320);
             }
 
+            const onTouchMove = (ev) => {
+                if (isDragging && ev.cancelable) {
+                    ev.preventDefault();
+                }
+            };
+
             const onPointerCancel = (ev) => {
                 if (isDragging) return; // Sürükleme başladıysa tarayıcı cancel'ına takılma
                 onPointerUp(ev);
             };
 
+            const cleanupWindowListeners = () => {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerCancel);
+                window.removeEventListener('touchmove', onTouchMove);
+            };
+            container._activeDragCleanup = cleanupWindowListeners;
+
             window.addEventListener('pointermove', onPointerMove, { passive: false });
             window.addEventListener('pointerup', onPointerUp);
             window.addEventListener('pointercancel', onPointerCancel);
+            if (pointerType === 'touch') {
+                window.addEventListener('touchmove', onTouchMove, { passive: false });
+            }
         };
 
         const onPointerMove = (e) => {
@@ -222,6 +239,25 @@ const EditManager = {
             if (dragClone) {
                 dragClone.style.left = (e.clientX - dragOffsetX - portalLeft) + 'px';
                 dragClone.style.top = (e.clientY - dragOffsetY - portalTop) + 'px';
+            }
+
+            // Kenara yaklaşıldığında kaydırılabilir kapsayıcıyı otomatik yukarı/aşağı kaydır
+            let scrollHost = container;
+            while (scrollHost && scrollHost !== document.body && scrollHost !== document.documentElement) {
+                const st = getComputedStyle(scrollHost);
+                if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && scrollHost.scrollHeight > scrollHost.clientHeight + 2) {
+                    break;
+                }
+                scrollHost = scrollHost.parentElement;
+            }
+            if (scrollHost && scrollHost !== document.body && scrollHost !== document.documentElement) {
+                const sRect = scrollHost.getBoundingClientRect();
+                const edge = 44;
+                if (e.clientY < sRect.top + edge) {
+                    scrollHost.scrollTop -= Math.max(4, Math.round((sRect.top + edge - e.clientY) * 0.35));
+                } else if (e.clientY > sRect.bottom - edge) {
+                    scrollHost.scrollTop += Math.max(4, Math.round((e.clientY - (sRect.bottom - edge)) * 0.35));
+                }
             }
 
             const hit = document.elementFromPoint(e.clientX, e.clientY);
@@ -265,9 +301,13 @@ const EditManager = {
                 longPressTimer = null;
             }
 
-            window.removeEventListener('pointermove', onPointerMove);
-            window.removeEventListener('pointerup', onPointerUp);
-            window.removeEventListener('pointercancel', onPointerUp);
+            if (typeof container._activeDragCleanup === 'function') {
+                container._activeDragCleanup();
+                container._activeDragCleanup = null;
+            } else {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+            }
 
             if (dragPortal) {
                 dragPortal.remove();
@@ -303,9 +343,13 @@ const EditManager = {
 
         container._pointerSortableCleanup = () => {
             container.removeEventListener('pointerdown', onPointerDown);
-            window.removeEventListener('pointermove', onPointerMove);
-            window.removeEventListener('pointerup', onPointerUp);
-            window.removeEventListener('pointercancel', onPointerUp);
+            if (typeof container._activeDragCleanup === 'function') {
+                container._activeDragCleanup();
+                container._activeDragCleanup = null;
+            } else {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+            }
             if (dragPortal) {
                 dragPortal.remove();
                 dragPortal = null;
