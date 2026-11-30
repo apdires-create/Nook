@@ -436,6 +436,18 @@ const Onboarding = {
             window.addEventListener('resize', this._resizeHandler);
         }
 
+        if (!this._scrollHandler) {
+            this._scrollRaf = null;
+            this._scrollHandler = () => {
+                if (this._scrollRaf) return;
+                this._scrollRaf = requestAnimationFrame(() => {
+                    this._scrollRaf = null;
+                    this._positionCurrentStep();
+                });
+            };
+            window.addEventListener('scroll', this._scrollHandler, { passive: true, capture: true });
+        }
+
         this._renderStep();
     },
 
@@ -482,6 +494,15 @@ const Onboarding = {
             window.removeEventListener('resize', this._resizeHandler);
             this._resizeHandler = null;
         }
+
+        if (this._scrollHandler) {
+            window.removeEventListener('scroll', this._scrollHandler, { capture: true });
+            this._scrollHandler = null;
+        }
+        if (this._scrollRaf) {
+            cancelAnimationFrame(this._scrollRaf);
+            this._scrollRaf = null;
+        }
     },
 
     _renderStep() {
@@ -511,12 +532,73 @@ const Onboarding = {
             step.onEnter();
         }
 
+        this._ensureTargetVisible(step);
         this._positionCurrentStep();
         setTimeout(() => {
             if (this._currentStep() === step) {
+                this._ensureTargetVisible(step);
                 this._positionCurrentStep();
             }
         }, 180);
+    },
+
+    _isTargetVisible(el, rect) {
+        const vPad = 24;
+        const hPad = 12;
+        if (
+            rect.top < vPad ||
+            rect.bottom > window.innerHeight - vPad ||
+            rect.left < hPad ||
+            rect.right > window.innerWidth - hPad
+        ) {
+            return false;
+        }
+
+        let parent = el.parentElement;
+        while (parent && parent !== document.body && parent !== document.documentElement) {
+            const style = getComputedStyle(parent);
+            const overflowY = style.overflowY;
+            const overflowX = style.overflowX;
+            const isScrollY = (overflowY === 'auto' || overflowY === 'scroll') && parent.scrollHeight > parent.clientHeight;
+            const isScrollX = (overflowX === 'auto' || overflowX === 'scroll') && parent.scrollWidth > parent.clientWidth;
+
+            if (isScrollY || isScrollX) {
+                const pRect = parent.getBoundingClientRect();
+                if (isScrollY && (rect.top < pRect.top + 8 || rect.bottom > pRect.bottom - 8)) {
+                    return false;
+                }
+                if (isScrollX && (rect.left < pRect.left + 8 || rect.right > pRect.right - 8)) {
+                    return false;
+                }
+            }
+            parent = parent.parentElement;
+        }
+        return true;
+    },
+
+    _ensureTargetVisible(step) {
+        if (!step) return;
+        const targetEl = typeof step.target === 'function' ? step.target() : null;
+        if (!targetEl) return;
+
+        let scrollTarget = targetEl;
+        let rect = targetEl.getBoundingClientRect();
+        if (typeof step.spotlightTargets === 'function') {
+            const extras = step.spotlightTargets().filter(el => el && el.offsetParent !== null);
+            if (extras.length > 0) {
+                scrollTarget = extras[0];
+                const extraRects = extras.map(el => el.getBoundingClientRect());
+                const left = Math.min(...extraRects.map(r => r.left));
+                const top = Math.min(...extraRects.map(r => r.top));
+                const right = Math.max(...extraRects.map(r => r.right));
+                const bottom = Math.max(...extraRects.map(r => r.bottom));
+                rect = { left, top, right, bottom, width: right - left, height: bottom - top };
+            }
+        }
+
+        if (!this._isTargetVisible(scrollTarget, rect)) {
+            scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        }
     },
 
     _positionCurrentStep() {
@@ -549,8 +631,8 @@ const Onboarding = {
         const pad = step.padding ?? 8;
         const sLeft = Math.max(4, rect.left - pad);
         const sTop = Math.max(4, rect.top - pad);
-        const sWidth = Math.min(window.innerWidth - sLeft - 4, rect.width + pad * 2);
-        const sHeight = Math.min(window.innerHeight - sTop - 4, rect.height + pad * 2);
+        const sWidth = Math.max(0, Math.min(window.innerWidth - sLeft - 4, rect.width + pad * 2));
+        const sHeight = Math.max(0, Math.min(window.innerHeight - sTop - 4, rect.height + pad * 2));
 
         spotlight.style.left = `${sLeft}px`;
         spotlight.style.top = `${sTop}px`;
