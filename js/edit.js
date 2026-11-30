@@ -682,13 +682,6 @@ EditManager.Appearance = {
         if (this._initialized) return;
         this._initialized = true;
 
-        this.modalEl = document.getElementById('theme-appearance-modal');
-        this.themeCardsEl = document.getElementById('appearance-theme-cards');
-        this.modeToggleEl = document.getElementById('appearance-mode-toggle');
-        this.colorPaletteEl = document.getElementById('appearance-color-palette');
-        this.colorHexEl = document.getElementById('appearance-color-hex');
-        this.customTriggerBtn = document.getElementById('appearance-color-custom-btn');
-        this.customDrawerEl = document.getElementById('appearance-custom-picker');
         this.previewBarEl = document.getElementById('theme-preview-bar');
 
         const triggerBtn = document.getElementById('nav-item-appearance');
@@ -700,164 +693,30 @@ EditManager.Appearance = {
             triggerBtn.onclick = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                // Profil dropdown'ını kapat (CSS sınıfı üzerinden, display ezmeden)
                 const userDropdown = document.getElementById('profile-user-dropdown');
                 if (userDropdown) {
                     userDropdown.classList.remove('is-open');
                     userDropdown.style.display = '';
                 }
-                this.ac();
-            };
-        }
-
-        // Kapatma ve İptal Butonları
-        const closeBtn = document.getElementById('theme-appearance-close-btn');
-        const backdrop = document.getElementById('theme-appearance-backdrop');
-        const cancelBtn = document.getElementById('appearance-btn-cancel');
-        const saveBtn = document.getElementById('appearance-btn-save');
-        const previewBtn = document.getElementById('appearance-btn-preview');
-        const marketBtn = document.getElementById('appearance-open-market-btn');
-
-        if (closeBtn) closeBtn.onclick = () => this.kapat();
-        if (backdrop) backdrop.onclick = () => this.kapat();
-        if (cancelBtn) cancelBtn.onclick = () => this.kapat();
-        if (saveBtn) saveBtn.onclick = () => this.kaydet();
-        if (previewBtn) previewBtn.onclick = () => this.onizlemeBaslat();
-        if (marketBtn) marketBtn.onclick = () => this.marketeGit();
-
-        // Aydınlık / Karanlık Mod Seçimi
-        if (this.modeToggleEl) {
-            this.modeToggleEl.querySelectorAll('.appearance-mode-btn').forEach(btn => {
-                btn.onclick = (e) => {
-                    e.stopPropagation();
-                    this.modSec(btn.dataset.modeVal, true);
-                };
-            });
-        }
-
-        // Renk Swatch Tıklamaları
-        if (this.colorPaletteEl) {
-            this.colorPaletteEl.querySelectorAll('.color-swatch-btn').forEach(btn => {
-                btn.onclick = (e) => {
-                    e.stopPropagation();
-                    this.renkSec(btn.dataset.color, btn.dataset.name, true);
-                };
-            });
-        }
-
-        // Özel Renk Akordeonu ve Nook Renk Seçici
-        if (this.customTriggerBtn && this.customDrawerEl) {
-            this.customTriggerBtn.onclick = (e) => {
-                e.stopPropagation();
-                const isOpen = this.customDrawerEl.classList.toggle('is-open');
-                this.customTriggerBtn.classList.toggle('is-open', isOpen);
-                this.customTriggerBtn.setAttribute('aria-expanded', String(isOpen));
-                this.customDrawerEl.setAttribute('aria-hidden', String(!isOpen));
-
-                if (isOpen) {
-                    setTimeout(() => {
-                        this.customDrawerEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    }, 270);
+                if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.ac === 'function') {
+                    ThemeMarket.ac();
                 }
             };
         }
-
-        this.modalPicker = this._createColorPicker({
-            svPad: document.getElementById('appearance-sv-pad'),
-            svThumb: document.getElementById('appearance-sv-thumb'),
-            hueBar: document.getElementById('appearance-hue-bar'),
-            hueThumb: document.getElementById('appearance-hue-thumb'),
-            hexInput: document.getElementById('appearance-hex-input'),
-            previewDot: document.getElementById('appearance-picker-dot'),
-            onColorChange: (hex) => {
-                this.renkSec(hex, null, true);
-            }
-        });
 
         this._bindPreviewControls();
-
-        // ESC tuşu ile güvenli çıkış
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const popover = document.getElementById('preview-color-popover');
-                if (popover && popover.classList.contains('is-open')) {
-                    this.closePreviewColorPopover();
-                    return;
-                }
-                if (this.isPreviewActive) {
-                    this.onizlemeGeriDon();
-                } else if (this.modalEl && this.modalEl.classList.contains('is-open')) {
-                    this.kapat();
-                }
-            }
-        });
     },
 
-    ac(options = {}) {
-        if (!this.modalEl) return;
-
-        // Önizlemeden geri dönülmediyse orijinal ve geçici durumları kartVerisi'nden başlat
-        if (!options.preserveDraft || !this.originalState || !this.tempState) {
-            const currentThemeId = kartVerisi?.theme_config?.theme_id || 'default';
-            const currentPrimaryColor = kartVerisi?.theme_config?.primary_color || '#a855f7';
-            const currentColorMode = (kartVerisi?.theme_config?.preset === 'light' || kartVerisi?.theme_config?.color_mode === 'light') ? 'light' : 'dark';
-
-            this.originalState = {
-                themeId: currentThemeId,
-                primaryColor: currentPrimaryColor,
-                colorMode: currentColorMode
-            };
-            this.tempState = {
-                themeId: currentThemeId,
-                primaryColor: currentPrimaryColor,
-                colorMode: currentColorMode
-            };
+    ac() {
+        if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.ac === 'function') {
+            ThemeMarket.ac();
         }
-
-        this.temalariCiz();
-        this.modSec(this.tempState.colorMode, false);
-        this.renkSec(this.tempState.primaryColor, null, false);
-
-        // Arka planda veritabanı envanterini de tazele ve kartları yeniden çiz
-        if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.kullaniciEnvanteriniYukle === 'function') {
-            ThemeMarket.kullaniciEnvanteriniYukle().then(() => {
-                this.temalariCiz();
-            }).catch(() => {});
-        }
-
-        this.modalEl.style.display = 'flex';
-        this.modalEl.classList.add('is-open');
     },
 
     kapat() {
-        if (!this.modalEl) return;
-
-        // Pop-up kapanırken önizleme modu hala açıksa kesinlikle deaktive et ve temizle
-        if (this.isPreviewActive) {
-            this.unfreezeEditMode();
-            if (this.previewBarEl) {
-                this.previewBarEl.style.display = 'none';
-            }
+        if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.kapat === 'function') {
+            ThemeMarket.kapat({ force: true });
         }
-
-        // Eğer geçici değişiklikler yapılmışsa ve kaydedilmemişse orijinal temaya/renge/moda geri dön
-        if (this.originalState) {
-            this.geciciUygula(this.originalState.themeId, this.originalState.primaryColor, this.originalState.colorMode, false);
-        }
-
-        const userDropdown = document.getElementById('profile-user-dropdown');
-        if (userDropdown) userDropdown.style.display = '';
-
-        this.closePreviewColorPopover();
-        if (this.customDrawerEl && this.customTriggerBtn) {
-            this.customDrawerEl.classList.remove('is-open');
-            this.customDrawerEl.setAttribute('aria-hidden', 'true');
-            this.customTriggerBtn.classList.remove('is-open');
-            this.customTriggerBtn.setAttribute('aria-expanded', 'false');
-        }
-
-        this.modalEl.classList.remove('is-open');
-        this.modalEl.style.display = 'none';
     },
 
     temalariCiz() {

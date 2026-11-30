@@ -11,7 +11,9 @@ const Onboarding = {
     TOKENS: {
         OWNER_CORE: 'owner_core',
         TAG_PICKER_ONCE: 'tag_picker_once',
-        WING_SHOWCASE_ONCE: 'wing_showcase_once'
+        WING_SHOWCASE_ONCE: 'wing_showcase_once',
+        THEME_MARKET_ONCE: 'theme_market_once',
+        THEME_PREVIEW_ONCE: 'theme_preview_once'
     },
 
     _getStorageKey() {
@@ -67,8 +69,13 @@ const Onboarding = {
         this._ensureDom();
     },
 
+    _isEffectiveOwner() {
+        return (typeof isOwner !== 'undefined' && Boolean(isOwner))
+            || (typeof EditManager !== 'undefined' && Boolean(EditManager.Appearance?._actualOwner));
+    },
+
     hasToken(key) {
-        if (typeof isOwner === 'undefined' || !isOwner) return false;
+        if (!this._isEffectiveOwner()) return false;
         return !this._seenTokens[key];
     },
 
@@ -86,7 +93,7 @@ const Onboarding = {
     },
 
     async _persistToSupabase() {
-        if (typeof isOwner === 'undefined' || !isOwner) return;
+        if (!this._isEffectiveOwner()) return;
         const client = (typeof supabaseClient !== 'undefined' && supabaseClient) || null;
         const userId = typeof aktifKullaniciOturumu !== 'undefined' && aktifKullaniciOturumu?.user?.id;
         if (!client || !userId) return;
@@ -277,7 +284,7 @@ const Onboarding = {
                 document.getElementById('profile-user-dropdown')
             ],
             title: 'Menü & Tema',
-            desc: 'Üstteki Tema butonundan görünümü özelleştirip Tema Marketi\'ne ulaşabilir, menüden sayfa linki ve alan ayarlarını yönetebilirsin.',
+            desc: 'Üstteki Tema butonundan Tema Marketi\'ne ulaşıp temalarını yönetebilir, menüden sayfa linki ve alan ayarlarını düzenleyebilirsin.',
             nextLabel: 'Anladım',
             padding: 8,
             onEnter: () => {
@@ -368,6 +375,48 @@ const Onboarding = {
                 padding: 8
             }]);
         }, delayMs);
+    },
+
+    onThemeMarketOpened() {
+        if (typeof isOwner === 'undefined' || !isOwner) return;
+        if (this._activeFlow) return;
+        if (!this.hasToken(this.TOKENS.THEME_MARKET_ONCE)) return;
+
+        setTimeout(() => {
+            if (this._activeFlow || !this.hasToken(this.TOKENS.THEME_MARKET_ONCE)) return;
+            const customizeBtn = document.getElementById('theme-market-customize-btn');
+            if (!customizeBtn || customizeBtn.offsetParent === null) return;
+
+            this._startFlow(this.TOKENS.THEME_MARKET_ONCE, [{
+                id: 'theme-market-once-hint',
+                target: () => document.getElementById('theme-market-customize-btn'),
+                title: 'Temanı Seç & Ayarla',
+                desc: 'Sahip olduğun bir temayı seçip alttaki Temayı Ayarla butonuna basarak kartın üstünde canlı özelleştirebilirsin. Sol alttan sahip olmadıklarını gizleyebilirsin.',
+                nextLabel: 'Anladım',
+                padding: 8
+            }]);
+        }, 240);
+    },
+
+    onThemePreviewStarted() {
+        if (!this._isEffectiveOwner()) return;
+        if (this._activeFlow) return;
+        if (!this.hasToken(this.TOKENS.THEME_PREVIEW_ONCE)) return;
+
+        setTimeout(() => {
+            if (this._activeFlow || !this.hasToken(this.TOKENS.THEME_PREVIEW_ONCE)) return;
+            const controlsEl = document.querySelector('#theme-preview-bar .theme-preview-bar-controls');
+            if (!controlsEl || controlsEl.offsetParent === null) return;
+
+            this._startFlow(this.TOKENS.THEME_PREVIEW_ONCE, [{
+                id: 'theme-preview-once-hint',
+                target: () => document.querySelector('#theme-preview-bar .theme-preview-bar-controls'),
+                title: 'Mod & Renk Ayarı',
+                desc: 'Buradan aydınlık/karanlık modu ve vurgu rengini anlık değiştirebilir, beğendiğinde Kaydet ile doğrudan sayfana dönebilirsin.',
+                nextLabel: 'Anladım',
+                padding: 8
+            }]);
+        }, 260);
     },
     // #endregion
 
