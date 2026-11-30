@@ -633,77 +633,16 @@ const EditManager = {
 
 // #region 1.5: GÖRÜNÜM & TEMA DÜZENLEME KONTROLCÜSÜ (APPEARANCE & THEME MANAGER)
 EditManager.Appearance = {
-    modalEl: null,
-    themeCardsEl: null,
-    colorPaletteEl: null,
-    colorHexEl: null,
-    customTriggerBtn: null,
-    customDrawerEl: null,
-    modalPicker: null,
     previewPicker: null,
     previewBarEl: null,
     previewCallbacks: null,
-    originalState: null,
-    tempState: null,
     isPreviewActive: false,
-
-    get availableThemes() {
-        const base = (typeof ThemeManager !== 'undefined' && typeof ThemeManager.getThemeCatalog === 'function')
-            ? ThemeManager.getThemeCatalog()
-            : [
-                {
-                    id: 'default',
-                    name: 'Nook Orijinal',
-                    description: 'Klasik, dengeli ve zarif varsayılan Nook kart deneyimi.',
-                    banner_icon: '✨'
-                },
-                {
-                    id: 'obsidian-minimal',
-                    name: 'Obsidian Minimal',
-                    description: 'Mat siyah zemin, monokrom tipografi, keskin hatlar ve lüks editoryal kart estetiği.',
-                    banner_icon: '🖤',
-                    font_url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap'
-                }
-            ];
-
-        const extraCatalog = (typeof ThemeMarket !== 'undefined' && Array.isArray(ThemeMarket.themesCatalog))
-            ? ThemeMarket.themesCatalog
-            : [];
-        const byId = new Map(base.map(t => [t.id, t]));
-        extraCatalog.forEach(t => {
-            if (t?.id && !byId.has(t.id)) {
-                byId.set(t.id, t);
-            }
-        });
-        return Array.from(byId.values());
-    },
 
     init() {
         if (this._initialized) return;
         this._initialized = true;
 
         this.previewBarEl = document.getElementById('theme-preview-bar');
-
-        const triggerBtn = document.getElementById('nav-item-appearance');
-        const themeDot = document.getElementById('nav-theme-dot');
-        const curColor = kartVerisi?.theme_config?.primary_color || '#3b5bdb';
-        if (themeDot) themeDot.style.background = curColor;
-
-        if (triggerBtn) {
-            triggerBtn.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const userDropdown = document.getElementById('profile-user-dropdown');
-                if (userDropdown) {
-                    userDropdown.classList.remove('is-open');
-                    userDropdown.style.display = '';
-                }
-                if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.ac === 'function') {
-                    ThemeMarket.ac();
-                }
-            };
-        }
-
         this._bindPreviewControls();
     },
 
@@ -719,75 +658,6 @@ EditManager.Appearance = {
         }
     },
 
-    temalariCiz() {
-        if (!this.themeCardsEl) return;
-
-        // Kullanıcının envanterini ThemeMarket üzerinden kontrol et
-        const inventory = (typeof ThemeMarket !== 'undefined' && ThemeMarket.userInventory)
-            ? ThemeMarket.userInventory
-            : new Set(['default']);
-
-        // Aktif kayıtlı temayı da envanterde garanti et (kullanıcı zaten bu temaya sahip)
-        const currentSavedTheme = kartVerisi?.theme_config?.theme_id;
-        if (currentSavedTheme) {
-            inventory.add(currentSavedTheme);
-        }
-
-        // Yalnızca varsayılan ve kullanıcının envanterinde (user_inventory) kayıtlı temaları göster
-        const userThemes = this.availableThemes.filter(t => t.id === 'default' || inventory.has(t.id));
-
-        this.themeCardsEl.innerHTML = userThemes.map(t => {
-            const isSelected = (t.id === this.tempState.themeId);
-            const safeId = EditManager.escapeHtml(t.id || '');
-            const safeIcon = EditManager.escapeHtml(t.banner_icon || '🎨');
-            const safeName = EditManager.escapeHtml(t.name || '');
-            const safeDesc = EditManager.escapeHtml(t.description || '');
-            return `
-                <div class="appearance-theme-card ${isSelected ? 'is-selected' : ''}" data-theme-id="${safeId}" role="button" tabindex="0">
-                    <div class="appearance-card-icon">${safeIcon}</div>
-                    <div class="appearance-card-info">
-                        <div class="appearance-card-title">${safeName}</div>
-                        <div class="appearance-card-desc">${safeDesc}</div>
-                    </div>
-                    <div class="appearance-card-check">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    </div>
-                </div>
-            `;
-        }).join('') + `
-            <div class="appearance-theme-card is-get-more" id="appearance-get-more-themes" role="button" tabindex="0">
-                <div class="appearance-card-icon">+</div>
-                <div class="appearance-card-info">
-                    <div class="appearance-card-title">Yeni Tema Edin</div>
-                    <div class="appearance-card-desc">Tema Marketi'nden yeni temalar keşfet ve profiline ekle.</div>
-                </div>
-            </div>
-        `;
-
-        this.themeCardsEl.querySelectorAll('.appearance-theme-card[data-theme-id]').forEach(card => {
-            card.onclick = () => {
-                const themeId = card.dataset.themeId;
-                this.temaSec(themeId);
-            };
-        });
-
-        const getMoreCard = document.getElementById('appearance-get-more-themes');
-        if (getMoreCard) {
-            getMoreCard.onclick = () => this.marketeGit();
-        }
-    },
-
-    marketeGit() {
-        if (this.modalEl) {
-            this.closePreviewColorPopover();
-            this.modalEl.classList.remove('is-open');
-            this.modalEl.style.display = 'none';
-        }
-        if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.ac === 'function') {
-            ThemeMarket.ac({ returnToAppearance: true });
-        }
-    },
-
     // 7 İmza Renk ve Küratör İsim Lookup Haritası
     CURATED_COLORS: {
         '#a855f7': 'Void Violet',
@@ -797,178 +667,6 @@ EditManager.Appearance = {
         '#3b5bdb': 'Sapphire Abyss',
         '#1098ad': 'Electric Cyan',
         '#f4f4f5': 'Titanium Monocle'
-    },
-
-    temaSec(themeId) {
-        this.tempState.themeId = themeId;
-        this.temalariCiz();
-        this.geciciUygula(this.tempState.themeId, this.tempState.primaryColor, this.tempState.colorMode, true);
-    },
-
-    modSec(mode, apply = true) {
-        const safeMode = mode === 'light' ? 'light' : 'dark';
-        this.tempState.colorMode = safeMode;
-
-        if (this.modeToggleEl) {
-            this.modeToggleEl.querySelectorAll('.appearance-mode-btn').forEach(btn => {
-                btn.classList.toggle('is-active', btn.dataset.modeVal === safeMode);
-            });
-        }
-
-        if (apply) {
-            if (typeof ThemeManager !== 'undefined' && typeof ThemeManager.setPreviewMode === 'function') {
-                ThemeManager.setPreviewMode(safeMode);
-            } else {
-                this.geciciUygula(this.tempState.themeId, this.tempState.primaryColor, this.tempState.colorMode, true);
-            }
-        }
-    },
-
-    renkSec(color, presetName = null, apply = true) {
-        if (!color) return;
-        const normalizedHex = color.trim().toLowerCase();
-        this.tempState.primaryColor = color;
-
-        // Küratör isim kontrolü (Haritadan veya swatch butonundan)
-        const curatedName = presetName || this.CURATED_COLORS[normalizedHex] || null;
-
-        // appearance-color-hex başlığını ve ışıma efektini güncelle
-        if (this.colorHexEl) {
-            if (curatedName) {
-                this.colorHexEl.textContent = curatedName;
-                this.colorHexEl.classList.remove('is-custom');
-                this.colorHexEl.style.color = color;
-                this.colorHexEl.style.textShadow = `0 0 10px ${color}88, 0 0 20px ${color}55`;
-            } else {
-                this.colorHexEl.textContent = color.toUpperCase();
-                this.colorHexEl.classList.add('is-custom');
-                this.colorHexEl.style.color = '';
-                this.colorHexEl.style.textShadow = '';
-            }
-        }
-
-        if (this.modalPicker) this.modalPicker.setHex(color);
-
-        let matchedSwatch = false;
-        if (this.colorPaletteEl) {
-            this.colorPaletteEl.querySelectorAll('.color-swatch-btn').forEach(btn => {
-                const isMatch = btn.dataset.color.toLowerCase() === normalizedHex;
-                if (isMatch) matchedSwatch = true;
-                btn.classList.toggle('is-active', isMatch);
-            });
-        }
-        if (this.customTriggerBtn) {
-            this.customTriggerBtn.classList.toggle('is-active', !matchedSwatch);
-        }
-
-        const themeDot = document.getElementById('nav-theme-dot');
-        if (themeDot) themeDot.style.background = color;
-
-        if (apply) {
-            if (typeof ThemeManager !== 'undefined' && typeof ThemeManager.setAccentColor === 'function') {
-                ThemeManager.setAccentColor(color);
-            } else {
-                this.geciciUygula(this.tempState.themeId, this.tempState.primaryColor, this.tempState.colorMode, true);
-            }
-        }
-    },
-
-    geciciUygula(themeId, color, colorMode = this.tempState?.colorMode, ignoreVisitorOverride = true) {
-        if (typeof ThemeManager !== 'undefined') {
-            const themeObj = this.availableThemes.find(t => t.id === themeId);
-            ThemeManager.applyTheme(themeId, {
-                fontUrl: themeObj?.font_url,
-                primaryColor: color,
-                colorMode: colorMode || 'dark',
-                ignoreVisitorOverride
-            });
-        }
-    },
-
-    onizlemeBaslat() {
-        if (!this.modalEl) return;
-        this.isPreviewActive = true;
-
-        // Modalı gizle
-        this.modalEl.style.display = 'none';
-        this.modalEl.classList.remove('is-open');
-
-        // Kart sahnesini düzenlemeye karşı dondur (Owner modunu deaktive et)
-        this.freezeEditMode();
-
-        // Temayı ve rengi geçici uygula
-        this.geciciUygula(this.tempState.themeId, this.tempState.primaryColor, this.tempState.colorMode, true);
-
-        // Önizleme barını göster ve yapılandır
-        if (this.previewBarEl) {
-            const titleEl = document.getElementById('preview-bar-theme-name');
-            const cancelBtn = document.getElementById('preview-btn-cancel');
-            const actionBtn = document.getElementById('preview-btn-action');
-            const cancelText = document.getElementById('preview-btn-cancel-text');
-            const actionText = document.getElementById('preview-btn-action-text');
-
-            const themeObj = this.availableThemes.find(t => t.id === this.tempState.themeId);
-            const themeName = themeObj ? themeObj.name : 'Yeni Tema';
-
-            if (titleEl) titleEl.textContent = `"${themeName}" Önizleniyor`;
-            if (cancelText) cancelText.textContent = 'Geri Dön';
-            if (actionText) actionText.textContent = 'Kaydet';
-
-            if (cancelBtn) {
-                cancelBtn.onclick = () => this.onizlemeGeriDon();
-            }
-
-            if (actionBtn) {
-                actionBtn.onclick = () => this.onizlemeKaydet();
-            }
-
-            this.setupPreviewControls({
-                mode: this.tempState.colorMode,
-                color: this.tempState.primaryColor,
-                onModeChange: (nextMode) => {
-                    this.modSec(nextMode, true);
-                },
-                onColorChange: (nextColor, presetName) => {
-                    this.renkSec(nextColor, presetName, true);
-                }
-            });
-
-            this.previewBarEl.style.display = 'block';
-        }
-
-        if (typeof window.toastBildirimiGoster === 'function') {
-            window.toastBildirimiGoster("Önizleme modu aktif. Kartı ziyaretçi gözüyle inceleyebilirsiniz.", 3000, 'info');
-        }
-    },
-
-    onizlemeGeriDon() {
-        this.isPreviewActive = false;
-        this.closePreviewColorPopover();
-        if (this.previewBarEl) this.previewBarEl.style.display = 'none';
-
-        // Owner modunu tekrar aktive et
-        this.unfreezeEditMode();
-
-        // Önizlenen geçici ayarları koruyarak pop-up'ı geri aç
-        if (this.tempState) {
-            this.geciciUygula(this.tempState.themeId, this.tempState.primaryColor, this.tempState.colorMode, true);
-        }
-        this.ac({ preserveDraft: true });
-    },
-
-    async onizlemeKaydet() {
-        this.isPreviewActive = false;
-        this.closePreviewColorPopover();
-        if (this.previewBarEl) this.previewBarEl.style.display = 'none';
-
-        // Owner modunu tekrar aktive et
-        this.unfreezeEditMode();
-
-        // Değişiklikleri veritabanına ve state'e kaydet
-        await this.kaydet();
-
-        // Pop-up'ı geri aç
-        this.ac();
     },
 
     _createColorPicker({ svPad, svThumb, hueBar, hueThumb, hexInput, previewDot, onColorChange }) {
@@ -1345,77 +1043,6 @@ EditManager.Appearance = {
                 EditManager.Media?.overlayleriYerlestir();
             }
         }
-    },
-
-    async kaydet() {
-        if (!kartVerisi.theme_config) kartVerisi.theme_config = {};
-        const savedMode = this.tempState.colorMode === 'light' ? 'light' : 'dark';
-        kartVerisi.theme_config.theme_id = this.tempState.themeId;
-        kartVerisi.theme_config.primary_color = this.tempState.primaryColor;
-        kartVerisi.theme_config.preset = savedMode;
-        // Eski veya Supabase izinli listesinde olmayan anahtarları temizle
-        if ('palette_id' in kartVerisi.theme_config) delete kartVerisi.theme_config.palette_id;
-        if ('color_mode' in kartVerisi.theme_config) delete kartVerisi.theme_config.color_mode;
-
-        // Orijinal state'i güncelle
-        this.originalState = {
-            themeId: this.tempState.themeId,
-            primaryColor: this.tempState.primaryColor,
-            colorMode: savedMode
-        };
-
-        const client = (typeof supabaseClient !== 'undefined' && supabaseClient) || null;
-
-        if (client && aktifKullaniciOturumu?.user?.id) {
-            try {
-                const { error } = await client
-                    .from('profiles')
-                    .update({ theme_config: kartVerisi.theme_config })
-                    .eq('auth_id', aktifKullaniciOturumu.user.id);
-
-                if (error) throw error;
-
-                // EditManager orijinalVeri'sini de güncelle ki Sıfırla çakışmasın
-                if (EditManager.state && EditManager.state.orijinalVeri) {
-                    if (!EditManager.state.orijinalVeri.theme_config) EditManager.state.orijinalVeri.theme_config = {};
-                    EditManager.state.orijinalVeri.theme_config.theme_id = this.tempState.themeId;
-                    EditManager.state.orijinalVeri.theme_config.primary_color = this.tempState.primaryColor;
-                    EditManager.state.orijinalVeri.theme_config.preset = savedMode;
-                    if ('palette_id' in EditManager.state.orijinalVeri.theme_config) {
-                        delete EditManager.state.orijinalVeri.theme_config.palette_id;
-                    }
-                    if ('color_mode' in EditManager.state.orijinalVeri.theme_config) {
-                        delete EditManager.state.orijinalVeri.theme_config.color_mode;
-                    }
-                }
-
-                // Sahip kalıcı modu güncellediğinde mevcut oturum override'ını temizle
-                if (typeof ThemeManager !== 'undefined' && typeof ThemeManager.clearVisitorModeOverride === 'function') {
-                    ThemeManager.clearVisitorModeOverride(kartVerisi.kullanici_adi);
-                }
-
-                // Yerel önbelleği güncelle
-                if (typeof yerelOnbellekKaydet === 'function') {
-                    yerelOnbellekKaydet(kartVerisi);
-                }
-
-                if (typeof window.toastBildirimiGoster === 'function') {
-                    window.toastBildirimiGoster("Görünüm ayarları kaydedildi!", 3000, 'success');
-                }
-            } catch (err) {
-                console.error("[Appearance] Kaydedilemedi:", err);
-                if (typeof window.toastBildirimiGoster === 'function') {
-                    window.toastBildirimiGoster("Görünüm kaydedilemedi: " + (err.message || "Hata"), 4000, 'error');
-                }
-            }
-        }
-
-        // Temayı kalıcı uygula
-        this.geciciUygula(this.tempState.themeId, this.tempState.primaryColor, savedMode, true);
-        if (this.modalEl) {
-            this.modalEl.classList.remove('is-open');
-            this.modalEl.style.display = 'none';
-        }
     }
 };
 // #endregion
@@ -1568,8 +1195,6 @@ EditManager.Global = {
         const originalThemeId = kartVerisi.theme_config?.theme_id || 'default';
         const originalMode = (kartVerisi.theme_config?.preset === 'light' || kartVerisi.theme_config?.color_mode === 'light') ? 'light' : 'dark';
         document.documentElement.style.setProperty('--accent-color', originalColor);
-        const themeDot = document.getElementById('nav-theme-dot');
-        if (themeDot) themeDot.style.background = originalColor;
 
         if (typeof ThemeManager !== 'undefined') {
             ThemeManager.applyTheme(originalThemeId, {

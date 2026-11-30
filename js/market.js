@@ -62,10 +62,15 @@ const ThemeMarket = {
         if (!this.modalEl || !this.gridEl) return;
 
         // Top Nav Market & Tema Butonları (Hem Profil hem Landing)
-        document.querySelectorAll('.nav-market-trigger-btn, #nav-market-trigger, #landing-market-btn').forEach(btn => {
+        document.querySelectorAll('.nav-market-trigger-btn, #nav-market-trigger, #landing-market-btn, #nav-item-appearance').forEach(btn => {
             btn.onclick = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                const userDropdown = document.getElementById('profile-user-dropdown');
+                if (userDropdown) {
+                    userDropdown.classList.remove('is-open');
+                    userDropdown.style.display = '';
+                }
                 this.ac();
             };
         });
@@ -698,8 +703,6 @@ const ThemeMarket = {
                     onColorChange: (nextColor) => {
                         this._previewState.color = nextColor;
                         if (typeof ThemeManager !== 'undefined') ThemeManager.setAccentColor(nextColor);
-                        const themeDot = document.getElementById('nav-theme-dot');
-                        if (themeDot) themeDot.style.background = nextColor;
                     }
                 });
             }
@@ -831,8 +834,6 @@ const ThemeMarket = {
                     colorMode: origMode
                 });
             }
-            const themeDot = document.getElementById('nav-theme-dot');
-            if (themeDot && origColor) themeDot.style.background = origColor;
         }
 
         this.originalThemeId = null;
