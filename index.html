@@ -1047,19 +1047,9 @@
                 <button type="button" class="share-profile-close-btn" id="share-profile-close-btn" aria-label="Kapat">&times;</button>
             </div>
 
-            <div class="share-qr-placeholder" aria-label="QR Kod Alanı (Yakında)">
-                <div class="share-qr-placeholder-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                        <path d="M14 14h3v3h-3z"></path>
-                        <path d="M20 14v3h-3"></path>
-                        <path d="M14 20h7"></path>
-                    </svg>
-                </div>
-                <span class="share-qr-placeholder-title">Temaya Özel QR Kartı</span>
-                <span class="share-qr-placeholder-sub">Yakında burada hazır olacak</span>
+            <div class="share-qr-card-wrap" id="share-qr-card-wrap">
+                <canvas class="share-qr-canvas" id="share-qr-canvas" width="560" height="660" aria-label="Profil QR Kodu"></canvas>
+                <div class="share-qr-status" id="share-qr-status" style="display: none;">QR oluşturuluyor...</div>
             </div>
 
             <div class="share-url-row">
@@ -1068,13 +1058,21 @@
             </div>
 
             <div class="share-actions-row" id="share-actions-row">
-                <button type="button" class="share-native-btn" id="share-native-btn" style="display: none;">
+                <button type="button" class="share-action-btn share-download-btn" id="share-download-qr-btn" disabled>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>QR İndir</span>
+                </button>
+                <button type="button" class="share-action-btn share-native-btn" id="share-native-btn" style="display: none;">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
                         <polyline points="16 6 12 2 8 6"></polyline>
                         <line x1="12" y1="2" x2="12" y2="15"></line>
                     </svg>
-                    <span>Cihazla Paylaş</span>
+                    <span>Paylaş</span>
                 </button>
             </div>
         </div>

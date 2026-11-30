@@ -1250,35 +1250,33 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
     color: var(--text-primary);
 }
 
-.share-qr-placeholder {
+.share-qr-card-wrap {
+    position: relative;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 24px 16px;
-    border-radius: var(--modal-item-radius, 12px);
-    background: var(--surface-1);
-    border: 1px dashed var(--border-highlight);
-    text-align: center;
+    padding: 8px 0 2px;
 }
 
-.share-qr-placeholder-icon {
-    color: var(--accent-ink);
-    opacity: 0.85;
-    display: inline-flex;
-    margin-bottom: 2px;
+.share-qr-canvas {
+    width: min(236px, 64vw);
+    height: auto;
+    aspect-ratio: 560 / 660;
+    border-radius: 16px;
+    display: block;
+    box-shadow: var(--shadow-elevated);
 }
 
-.share-qr-placeholder-title {
-    font-size: 0.86rem;
-    font-weight: 650;
-    color: var(--text-primary);
-}
-
-.share-qr-placeholder-sub {
-    font-size: 0.76rem;
+.share-qr-status {
+    position: absolute;
+    inset: 8px 0 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
     color: var(--text-tertiary);
+    text-align: center;
+    padding: 0 16px;
 }
 
 .share-url-row {
@@ -1336,13 +1334,8 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
     gap: 10px;
 }
 
-.share-actions-row:empty,
-.share-actions-row.is-empty {
-    display: none;
-}
-
-.share-native-btn {
-    width: 100%;
+.share-action-btn {
+    flex: 1;
     height: 40px;
     border-radius: var(--radius-btn, 10px);
     border: 1px solid var(--border-highlight);
@@ -1356,12 +1349,21 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
     justify-content: center;
     gap: 8px;
     cursor: pointer;
-    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
 }
 
-.share-native-btn:hover {
+.share-action-btn:hover:not(:disabled) {
     background: var(--surface-hover);
     border-color: var(--accent-color);
+}
+
+.share-action-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.share-action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 /* #endregion */
 /* #endregion */
