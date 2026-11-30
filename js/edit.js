@@ -908,6 +908,41 @@ EditManager.Appearance = {
                 this.previewCallbacks.onColorChange?.(hex, null);
             }
         });
+
+        const eyedropperBtn = document.getElementById('preview-eyedropper-btn');
+        const nativeColorInput = document.getElementById('preview-native-color-input');
+        const applyPickedColor = (hex) => {
+            if (!hex || !this.previewCallbacks) return;
+            this.previewCallbacks.color = hex;
+            this.previewPicker?.setHex(hex);
+            this._syncPreviewControlsUI(false);
+            this.previewCallbacks.onColorChange?.(hex, null);
+        };
+
+        if (eyedropperBtn) {
+            eyedropperBtn.onclick = async (e) => {
+                e.stopPropagation();
+                if (typeof window.EyeDropper === 'function') {
+                    try {
+                        const result = await new window.EyeDropper().open();
+                        if (result?.sRGBHex) applyPickedColor(result.sRGBHex);
+                    } catch (_) {
+                        // Kullanıcı ESC ile iptal ettiğinde sessizce çık
+                    }
+                    return;
+                }
+                if (nativeColorInput) {
+                    nativeColorInput.value = (this.previewCallbacks?.color || '#a855f7').slice(0, 7);
+                    nativeColorInput.click();
+                }
+            };
+        }
+
+        if (nativeColorInput) {
+            nativeColorInput.oninput = (e) => {
+                applyPickedColor(e.target.value);
+            };
+        }
     },
 
     _syncPreviewControlsUI(syncPicker = true) {

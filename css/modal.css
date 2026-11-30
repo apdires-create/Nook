@@ -923,6 +923,36 @@
     padding: 5px 10px;
 }
 
+.nook-color-eyedropper-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border-soft);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.nook-color-eyedropper-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent-color);
+    color: var(--text-primary);
+}
+
+.nook-color-native-input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .nook-color-preview-dot {
     width: 18px;
     height: 18px;
