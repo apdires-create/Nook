@@ -84,10 +84,10 @@
 
 :is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
     .tops-setup-modal, .tops-search-modal, .block-delete-modal, .trophy-picker-modal,
-    .theme-market-modal).is-open
+    .theme-market-modal, .share-profile-modal).is-open
 :is(.auth-modal-box, .cropper-box, .section-picker-panel,
     .tag-picker-panel, .tops-modal-panel, .block-delete-panel, .trophy-picker-panel,
-    .theme-market-box) {
+    .theme-market-box, .share-profile-panel) {
     transform: none;
     transition: transform var(--modal-dur, 0.2s) var(--ease-spring);
 }
@@ -1180,6 +1180,7 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
     display: flex;
     flex-direction: column;
     gap: 16px;
+    overflow-x: hidden;
 }
 
 .share-profile-header {
@@ -1265,6 +1266,52 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
     border-radius: 16px;
     display: block;
     box-shadow: var(--shadow-elevated);
+    cursor: pointer;
+    transition: transform 0.16s ease;
+}
+
+.share-qr-canvas:active {
+    transform: scale(0.985);
+}
+
+.share-qr-cursor-tip {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .share-qr-cursor-tip {
+        display: inline-flex;
+        align-items: center;
+        position: fixed;
+        left: 0;
+        top: 0;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-highlight);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 0.74rem;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: var(--shadow-elevated);
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(0, 4px, 0);
+        transition: opacity 0.14s ease, transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
+        z-index: calc(var(--z-modal, 10000) + 20);
+    }
+
+    .share-qr-cursor-tip.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+
+    .share-qr-cursor-tip.is-copied {
+        background: #10b981;
+        border-color: #10b981;
+        color: #ffffff;
+    }
 }
 
 .share-qr-status {

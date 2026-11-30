@@ -12,10 +12,14 @@ const ShareManager = {
     downloadBtnEl: null,
     nativeBtnEl: null,
     actionsRowEl: null,
+    qrWrapEl: null,
+    qrTipEl: null,
     canvasEl: null,
     statusEl: null,
     _copyResetTimer: null,
+    _qrTipResetTimer: null,
     _qrLibPromise: null,
+    _isQrReady: false,
     _initialized: false,
 
     init() {
@@ -29,6 +33,8 @@ const ShareManager = {
         this.downloadBtnEl = document.getElementById('share-download-qr-btn');
         this.nativeBtnEl = document.getElementById('share-native-btn');
         this.actionsRowEl = document.getElementById('share-actions-row');
+        this.qrWrapEl = document.getElementById('share-qr-card-wrap');
+        this.qrTipEl = document.getElementById('share-qr-cursor-tip');
         this.canvasEl = document.getElementById('share-qr-canvas');
         this.statusEl = document.getElementById('share-qr-status');
 
@@ -53,6 +59,33 @@ const ShareManager = {
 
         if (this.downloadBtnEl) {
             this.downloadBtnEl.addEventListener('click', () => this.qrIndir());
+        }
+
+        if (this.canvasEl) {
+            this.canvasEl.addEventListener('click', () => this.qrKopyala());
+            this.canvasEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.qrKopyala();
+                }
+            });
+
+            const updateTipPos = (e) => {
+                if (!this.qrTipEl || !this._isQrReady) return;
+                const tipW = this.qrTipEl.offsetWidth || 140;
+                const tipH = this.qrTipEl.offsetHeight || 28;
+                const x = Math.min(e.clientX + 14, window.innerWidth - tipW - 12);
+                const y = Math.min(e.clientY + 14, window.innerHeight - tipH - 12);
+                this.qrTipEl.style.left = `${x}px`;
+                this.qrTipEl.style.top = `${y}px`;
+                this.qrTipEl.classList.add('is-visible');
+            };
+
+            this.canvasEl.addEventListener('mouseenter', updateTipPos);
+            this.canvasEl.addEventListener('mousemove', updateTipPos);
+            this.canvasEl.addEventListener('mouseleave', () => {
+                if (this.qrTipEl) this.qrTipEl.classList.remove('is-visible');
+            });
         }
 
         if (this.nativeBtnEl) {
@@ -356,11 +389,56 @@ const ShareManager = {
 
             if (this.statusEl) this.statusEl.style.display = 'none';
             if (this.downloadBtnEl) this.downloadBtnEl.disabled = false;
+            this._isQrReady = true;
         } catch (err) {
+            this._isQrReady = false;
             console.warn('[ShareManager] QR üretilemedi:', err);
             if (this.statusEl) {
                 this.statusEl.textContent = 'QR kod şu an yüklenemedi.';
                 this.statusEl.style.display = 'flex';
+            }
+        }
+    },
+
+    async qrKopyala() {
+        if (!this.canvasEl || !this._isQrReady) return;
+        if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster('Tarayıcınız görsel kopyalamayı desteklemiyor, QR İndir butonunu kullanabilirsiniz.', 3200, 'warning');
+            }
+            return;
+        }
+
+        try {
+            const blobPromise = new Promise((resolve, reject) => {
+                this.canvasEl.toBlob((blob) => {
+                    if (blob) resolve(blob);
+                    else reject(new Error('QR görseli oluşturulamadı'));
+                }, 'image/png');
+            });
+
+            await navigator.clipboard.write([
+                new ClipboardItem({ 'image/png': blobPromise })
+            ]);
+
+            if (this.qrTipEl) {
+                this.qrTipEl.textContent = 'Kopyalandı ✓';
+                this.qrTipEl.classList.add('is-copied');
+                if (this._qrTipResetTimer) clearTimeout(this._qrTipResetTimer);
+                this._qrTipResetTimer = setTimeout(() => {
+                    if (this.qrTipEl) {
+                        this.qrTipEl.textContent = 'Kopyalamak için tıkla';
+                        this.qrTipEl.classList.remove('is-copied');
+                    }
+                }, 1600);
+            }
+
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster('QR görseli panoya kopyalandı!', 2600, 'success');
+            }
+        } catch (err) {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster('QR görseli kopyalanamadı.', 2800, 'warning');
             }
         }
     },
