@@ -421,7 +421,13 @@ const ShareManager = {
                 new ClipboardItem({ 'image/png': blobPromise })
             ]);
 
-            if (this.qrTipEl) {
+            const hasHoverTip = Boolean(
+                this.qrTipEl &&
+                window.matchMedia &&
+                window.matchMedia('(hover: hover) and (pointer: fine)').matches
+            );
+
+            if (hasHoverTip) {
                 this.qrTipEl.textContent = 'Kopyalandı ✓';
                 this.qrTipEl.classList.add('is-copied');
                 if (this._qrTipResetTimer) clearTimeout(this._qrTipResetTimer);
@@ -431,9 +437,7 @@ const ShareManager = {
                         this.qrTipEl.classList.remove('is-copied');
                     }
                 }, 1600);
-            }
-
-            if (typeof window.toastBildirimiGoster === 'function') {
+            } else if (typeof window.toastBildirimiGoster === 'function') {
                 window.toastBildirimiGoster('QR görseli panoya kopyalandı!', 2600, 'success');
             }
         } catch (err) {
