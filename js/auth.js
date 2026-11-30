@@ -948,7 +948,9 @@ function authModaliniBaslat() {
     }
 
     const profilLinkiniKopyala = async () => {
-        const hedefUser = aktifKullaniciAdi || (typeof KULLANICI_ADI !== 'undefined' ? KULLANICI_ADI : null);
+        const hedefUser = (typeof KULLANICI_ADI !== 'undefined' && KULLANICI_ADI)
+            ? KULLANICI_ADI
+            : ((typeof kartVerisi !== 'undefined' && kartVerisi?.kullanici_adi) || aktifKullaniciAdi || null);
         if (!hedefUser) {
             toastBildirimiGoster("Kopyalanacak profil bulunamadı.", 3000, 'warning');
             return;

@@ -93,12 +93,18 @@
     box-shadow: var(--shadow-elevated);
 }
 
-/* Sağ Üst Kompakt Aydınlık / Karanlık Mod Geçiş Butonu */
+/* Sağ Üst Kompakt İkon Butonları (Paylaş & Mod) */
+.top-nav-icon-btn,
 .top-nav-mode-btn {
     width: 38px;
     padding: 0;
     gap: 0;
     border-radius: 50%;
+}
+
+/* Sahip kendi sayfasındayken Tema butonu mod kontrolü içerdiği için Mod butonunu gizle */
+body.is-owner #nav-mode-toggle {
+    display: none;
 }
 
 .top-nav-mode-btn .mode-icon-sun {

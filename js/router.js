@@ -1162,7 +1162,7 @@ const TouchGestureManager = {
         const activeModal = document.querySelector(
             '.nook-modal.is-active, .auth-modal.is-open, .image-cropper-modal.is-open, ' +
             '.tag-picker-modal.is-open, .block-delete-modal.is-open, .tops-setup-modal.is-open, ' +
-            '.tops-search-modal.is-open, .trophy-picker-modal.is-open, .modal.is-open'
+            '.tops-search-modal.is-open, .trophy-picker-modal.is-open, .share-profile-modal.is-open, .modal.is-open'
         );
         const isEditingActive = document.querySelector('.companion-card.is-detail-editing') || document.body.classList.contains('has-unsaved-changes');
         if (activeModal || isEditingActive) {

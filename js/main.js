@@ -67,6 +67,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         SpotlightEngine.init();
     }
 
+    if (typeof ShareManager !== 'undefined') {
+        ShareManager.init();
+    }
+
     // 3. Veri Çekimi ve Akıcı Bekleme Süresi (FOUC Önleyici)
     const onbellekVar = typeof yerelOnbellekVarMi === 'function' && yerelOnbellekVarMi();
     const MIN_BEKLEME_MS = onbellekVar ? 0 : 150;

@@ -385,8 +385,19 @@
                 <span class="login-text">Tema</span>
             </button>
 
+            <!-- Hızlı Paylaş Butonu (Hem sahip hem ziyaretçi için görünür) -->
+            <button type="button" class="top-nav-btn top-nav-icon-btn" id="nav-share-btn" title="Profili Paylaş" aria-label="Profili Paylaş">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+            </button>
+
             <!-- Ziyaretçi / Genel Aydınlık-Karanlık Mod Geçiş Butonu (Oturum Bazlı) -->
-            <button type="button" class="top-nav-btn top-nav-mode-btn" id="nav-mode-toggle" title="Aydınlık moda geç" aria-label="Aydınlık moda geç">
+            <button type="button" class="top-nav-btn top-nav-mode-btn top-nav-icon-btn" id="nav-mode-toggle" title="Aydınlık moda geç" aria-label="Aydınlık moda geç">
                 <svg class="mode-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
@@ -1013,6 +1024,62 @@
     </aside>
 
 
+    <!-- 5. HIZLI PAYLAŞIM MODALI (SHARE PROFILE) -->
+    <div class="share-profile-modal" id="share-profile-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+        <div class="share-profile-backdrop" id="share-profile-backdrop"></div>
+        <div class="share-profile-panel">
+            <div class="share-profile-header">
+                <div class="share-profile-title-wrap">
+                    <span class="share-profile-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="share-profile-title" id="share-modal-title">Profili Paylaş</h2>
+                        <p class="share-profile-handle" id="share-profile-handle">@kullanici</p>
+                    </div>
+                </div>
+                <button type="button" class="share-profile-close-btn" id="share-profile-close-btn" aria-label="Kapat">&times;</button>
+            </div>
+
+            <div class="share-qr-placeholder" aria-label="QR Kod Alanı (Yakında)">
+                <div class="share-qr-placeholder-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                        <path d="M14 14h3v3h-3z"></path>
+                        <path d="M20 14v3h-3"></path>
+                        <path d="M14 20h7"></path>
+                    </svg>
+                </div>
+                <span class="share-qr-placeholder-title">Temaya Özel QR Kartı</span>
+                <span class="share-qr-placeholder-sub">Yakında burada hazır olacak</span>
+            </div>
+
+            <div class="share-url-row">
+                <input type="text" class="share-url-input" id="share-url-input" readonly aria-label="Profil bağlantısı">
+                <button type="button" class="share-copy-btn" id="share-copy-url-btn">Kopyala</button>
+            </div>
+
+            <div class="share-actions-row" id="share-actions-row">
+                <button type="button" class="share-native-btn" id="share-native-btn" style="display: none;">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                        <polyline points="16 6 12 2 8 6"></polyline>
+                        <line x1="12" y1="2" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Cihazla Paylaş</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.48.1/dist/umd/supabase.js" integrity="sha384-Tgoms7a53eyQOCcKXlBrA1X967mm3BHK43f3979dACl74tZlLW+O85pmfCuhfUtx" crossorigin="anonymous"></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -1030,6 +1097,7 @@
     <script src="js/auth.js"></script>
     <script src="js/landing.js"></script>
     <script src="js/market.js"></script>
+    <script src="js/share.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>
