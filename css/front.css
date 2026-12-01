@@ -386,4 +386,31 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
     background: var(--bg-pill-hover);
     color: var(--text-primary);
 }
+
+.nook-tag-tooltip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9500;
+    max-width: min(280px, calc(100vw - 24px));
+    padding: 6px 11px;
+    background: var(--modal-bg);
+    border: var(--modal-border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-elevated);
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.35;
+    word-break: break-word;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+    transition: opacity 0.14s ease, transform 0.14s var(--ease-spring, ease);
+}
+
+.nook-tag-tooltip.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
 /* #endregion */

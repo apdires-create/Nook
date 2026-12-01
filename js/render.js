@@ -48,9 +48,10 @@ const RenderEngine = {
             const tags = Array.isArray(front.tags) ? front.tags.filter(t => t && String(t).trim() !== '') : [];
             tagsGrid.innerHTML = tags
                 .slice(0, 6)
-                .map(tag => `<span class="tag-pill" title="${this.escapeHtml(tag)}"><span class="tag-text">${this.escapeHtml(tag)}</span></span>`)
+                .map(tag => `<span class="tag-pill" data-tag-tooltip="${this.escapeHtml(tag)}"><span class="tag-text">${this.escapeHtml(tag)}</span></span>`)
                 .join('');
             this.tagSatirDuzenle(tagsGrid);
+            this._initTagTooltip();
         }
 
         // Eğer sahip modundaysak ve EditManager yüklüyse düzenleme kontrollerini bağla
@@ -58,6 +59,78 @@ const RenderEngine = {
             EditManager.Vitrin?.init();
             EditManager.Media?.overlayleriYerlestir();
         }
+    },
+
+    _initTagTooltip() {
+        if (this._tagTooltipReady) return;
+        this._tagTooltipReady = true;
+
+        const tooltipEl = document.createElement('div');
+        tooltipEl.id = 'nookTagTooltip';
+        tooltipEl.className = 'nook-tag-tooltip';
+        tooltipEl.setAttribute('role', 'tooltip');
+        tooltipEl.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(tooltipEl);
+
+        let activePill = null;
+
+        const hideTooltip = () => {
+            activePill = null;
+            tooltipEl.classList.remove('is-visible');
+            tooltipEl.setAttribute('aria-hidden', 'true');
+        };
+
+        const showForPill = (pill) => {
+            if (!pill || document.body.classList.contains('is-pointer-dragging')) {
+                hideTooltip();
+                return;
+            }
+            const fullText = pill.getAttribute('data-tag-tooltip');
+            const textEl = pill.querySelector('.tag-text');
+            if (!fullText || !textEl || textEl.scrollWidth <= textEl.clientWidth + 1) {
+                hideTooltip();
+                return;
+            }
+
+            activePill = pill;
+            tooltipEl.textContent = fullText;
+            tooltipEl.classList.add('is-visible');
+            tooltipEl.setAttribute('aria-hidden', 'false');
+
+            const pRect = pill.getBoundingClientRect();
+            const tRect = tooltipEl.getBoundingClientRect();
+            const margin = 8;
+
+            let left = pRect.left + (pRect.width - tRect.width) / 2;
+            left = Math.max(margin, Math.min(window.innerWidth - tRect.width - margin, left));
+
+            let top = pRect.top - tRect.height - 8;
+            if (top < margin) {
+                top = pRect.bottom + 8;
+            }
+
+            tooltipEl.style.left = `${Math.round(left)}px`;
+            tooltipEl.style.top = `${Math.round(top)}px`;
+        };
+
+        document.addEventListener('pointerover', (e) => {
+            if (e.pointerType === 'touch') return;
+            const pill = e.target.closest('.tag-pill[data-tag-tooltip]');
+            if (pill && pill !== activePill) {
+                showForPill(pill);
+            }
+        });
+
+        document.addEventListener('pointerout', (e) => {
+            if (!activePill) return;
+            const related = e.relatedTarget;
+            if (!related || !activePill.contains(related)) {
+                hideTooltip();
+            }
+        });
+
+        document.addEventListener('pointerdown', hideTooltip, { passive: true });
+        window.addEventListener('scroll', hideTooltip, { passive: true, capture: true });
     },
 
     tagSatirDuzenle(tagsGrid) {

@@ -108,6 +108,10 @@
         4px 4px 0 -1px color-mix(in oklch, var(--accent-color) 10%, #26221e),
         4px 4px 0 0 color-mix(in oklch, var(--accent-color) 34%, rgba(243, 237, 226, 0.22)),
         0 2px 4px rgba(0, 0, 0, 0.35);
+    --shadow-pill-hover:
+        2px 2px 0 -1px color-mix(in oklch, var(--accent-color) 10%, #26221e),
+        2px 2px 0 0 color-mix(in oklch, var(--accent-color) 34%, rgba(243, 237, 226, 0.22)),
+        0 2px 4px rgba(0, 0, 0, 0.3);
 
     --companion-row-bg: var(--surface-1);
     --companion-row-border: 1px solid var(--border-soft);
@@ -210,6 +214,10 @@
         4px 4px 0 -1px color-mix(in oklch, var(--accent-color) 8%, #e2d4bc),
         4px 4px 0 0 color-mix(in oklch, var(--accent-color) 36%, rgba(60, 42, 24, 0.28)),
         0 2px 4px rgba(60, 42, 24, 0.1);
+    --shadow-pill-hover:
+        2px 2px 0 -1px color-mix(in oklch, var(--accent-color) 8%, #e2d4bc),
+        2px 2px 0 0 color-mix(in oklch, var(--accent-color) 36%, rgba(60, 42, 24, 0.28)),
+        0 2px 4px rgba(60, 42, 24, 0.08);
 
     --modal-bg: color-mix(in oklch, var(--accent-color) 2%, #faf4e8);
     --modal-border: 1px solid var(--border-highlight);
@@ -402,8 +410,8 @@
     border-color: var(--border-highlight);
     border-bottom-color: var(--accent-color);
     color: var(--text-primary);
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-row-hover);
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-pill-hover);
 }
 
 [data-theme="paper-minimal"] .nook-link-row,

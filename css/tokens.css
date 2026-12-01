@@ -78,6 +78,7 @@
     --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.45);
     --shadow-row: 0 2px 8px rgba(0, 0, 0, 0.28);
     --shadow-row-hover: 0 6px 20px rgba(0, 0, 0, 0.42), 0 0 14px color-mix(in oklch, var(--accent-color) 22%, transparent);
+    --shadow-pill-hover: 0 4px 12px rgba(0, 0, 0, 0.34);
 }
 
 :root[data-mode="light"] {
@@ -131,6 +132,7 @@
     --shadow-elevated: 0 8px 24px color-mix(in oklch, var(--accent-color) 22%, rgba(15, 23, 42, 0.14));
     --shadow-row: 0 2px 8px color-mix(in oklch, var(--accent-color) 12%, rgba(15, 23, 42, 0.06));
     --shadow-row-hover: 0 6px 18px color-mix(in oklch, var(--accent-color) 24%, rgba(15, 23, 42, 0.1)), 0 0 14px color-mix(in oklch, var(--accent-color) 22%, transparent);
+    --shadow-pill-hover: 0 4px 10px color-mix(in oklch, var(--accent-color) 16%, rgba(15, 23, 42, 0.08));
 
     --modal-shadow: 0 20px 50px rgba(15, 23, 42, 0.2), 0 0 0 1px var(--border-soft);
     --modal-backdrop: rgba(15, 23, 42, 0.45);
