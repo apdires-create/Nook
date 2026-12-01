@@ -116,20 +116,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         : Promise.resolve();
     await Promise.all([minWait, fontWait]);
 
-    // FOUC önleyici perde sınıfını kesin olarak kaldır
-    document.documentElement.classList.remove('is-profile-loading');
-
     if (basarili) {
-        // Sahneyi ve kontrolleri yumuşakça aç
+        // Sahneyi opak yükleme perdesinin arkasında boyayıp GPU doku katmanlarını hazırla
         if (profileStage) profileStage.style.display = 'flex';
         if (profileTopNav) profileTopNav.style.display = 'flex';
         if (ambientBg) ambientBg.style.display = 'block';
         if (cardContainer) cardContainer.style.display = 'block';
 
-        // Fontlar hazır ve sahne görünürken tag satır düzenini kesinleştir
+        // Fontlar hazır ve sahne ölçümlenebilirken tag satır düzenini kesinleştir
         if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.tagSatirDuzenle === 'function') {
             RenderEngine.tagSatirDuzenle(document.getElementById('tagsGrid'));
         }
+
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        // FOUC önleyici perde sınıfını kaldır ve yükleme perdesini aç
+        document.documentElement.classList.remove('is-profile-loading');
 
         if (appLoadingEl) {
             appLoadingEl.classList.add('is-revealed');
@@ -147,6 +149,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }, 520);
             }
         }
+    } else {
+        document.documentElement.classList.remove('is-profile-loading');
     }
 });
 // #endregion

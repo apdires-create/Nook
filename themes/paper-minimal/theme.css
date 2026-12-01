@@ -15,7 +15,7 @@
     --font-display: 'Lora', Georgia, serif;
     --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'Roboto Mono', ui-monospace, monospace;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     /* ----------------------------------------------------
        2. RENK & MALZEME PALETİ (OKLCH SICAK KÖMÜR & MÜREKKEP)
@@ -248,6 +248,7 @@
     opacity: var(--theme-overlay-opacity);
     mix-blend-mode: var(--theme-overlay-blend);
     pointer-events: none;
+    transform: translateZ(0);
 }
 
 [data-theme="paper-minimal"][data-mode="light"] .theme-overlay {
@@ -281,6 +282,7 @@
     opacity: var(--theme-overlay-opacity);
     mix-blend-mode: var(--theme-overlay-blend);
     pointer-events: none;
+    transform: translateZ(0);
     z-index: 2;
 }
 
