@@ -117,7 +117,7 @@
     --shadow-avatar: 3px 3px 0 color-mix(in oklch, var(--accent-color) 42%, rgba(0, 0, 0, 0.7));
     --shadow-elevated: 3px 3px 0 color-mix(in oklch, var(--accent-color) 35%, rgba(0, 0, 0, 0.7));
     --shadow-row: 2px 2px 0 rgba(0, 0, 0, 0.55);
-    --shadow-row-hover: var(--shadow-row);
+    --shadow-row-hover: inset 4px 0 0 var(--accent-color), var(--shadow-row);
 
     --companion-row-bg: var(--surface-1);
     --companion-row-border: 1px solid var(--border-soft);
@@ -228,7 +228,7 @@
     --shadow-avatar: 3px 3px 0 color-mix(in oklch, var(--accent-color) 36%, rgba(15, 23, 42, 0.2));
     --shadow-elevated: 3px 3px 0 color-mix(in oklch, var(--accent-color) 28%, rgba(15, 23, 42, 0.18));
     --shadow-row: 2px 2px 0 color-mix(in oklch, var(--accent-color) 18%, rgba(15, 23, 42, 0.14));
-    --shadow-row-hover: var(--shadow-row);
+    --shadow-row-hover: inset 4px 0 0 var(--accent-color), var(--shadow-row);
 
     --modal-bg: color-mix(in oklch, var(--accent-color) 3%, #f8fafd);
     --modal-border: 1px solid var(--border-highlight);
@@ -433,9 +433,13 @@
     box-shadow: var(--shadow-row);
     transition: background-color 0.16s var(--ease-smooth),
                 border-color 0.16s var(--ease-smooth),
-                border-left-width 0.16s var(--ease-spring),
                 transform 0.16s var(--ease-spring),
                 box-shadow 0.16s var(--ease-smooth);
+}
+
+[data-theme="grid-minimal"] .nook-link-row > *,
+[data-theme="grid-minimal"] .link-item > * {
+    transition: transform 0.16s var(--ease-spring);
 }
 
 [data-theme="grid-minimal"] .nook-link-row:where(:not(.is-expanded):not(.is-dragging)),
@@ -451,10 +455,14 @@
     [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .link-item:hover {
         background-color: var(--grid-plate-hover-bg);
         border-color: var(--accent-color);
-        border-left-width: 7px;
         border-left-color: var(--accent-color);
         transform: none;
         box-shadow: var(--shadow-row-hover);
+    }
+
+    [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .nook-link-row:where(:not(.is-expanded):not(.is-dragging)):hover > *,
+    [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .link-item:where(:not(.is-expanded):not(.is-dragging)):hover > * {
+        transform: translateX(4px);
     }
 }
 
@@ -483,8 +491,11 @@
     box-shadow: var(--shadow-row);
     transition: background-color 0.16s var(--ease-smooth),
                 border-color 0.16s var(--ease-smooth),
-                border-left-width 0.16s var(--ease-spring),
                 box-shadow 0.16s var(--ease-smooth);
+}
+
+[data-theme="grid-minimal"] .companion-row-item > * {
+    transition: transform 0.16s var(--ease-spring);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -492,10 +503,13 @@
         background-color: var(--grid-plate-hover-bg);
         background-image: var(--grid-plate-pattern);
         border-color: var(--accent-color);
-        border-left-width: 7px;
         border-left-color: var(--accent-color);
         transform: none;
         box-shadow: var(--shadow-row-hover);
+    }
+
+    [data-theme="grid-minimal"] body:not(.is-pointer-dragging) .companion-row-item:hover > * {
+        transform: translateX(4px);
     }
 }
 
