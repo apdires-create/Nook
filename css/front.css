@@ -370,12 +370,12 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
 
 .tags-grid.is-2col .tag-pill,
 .tags-grid.is-2col .tag-add-pill {
-    max-width: calc((100% - 1.6cqw) / 2);
+    max-width: calc((100% - 2.2cqw) / 2);
 }
 
 .tags-grid.is-3col .tag-pill,
 .tags-grid.is-3col .tag-add-pill {
-    max-width: calc((100% - 3.4cqw) / 3);
+    max-width: calc((100% - 4.2cqw) / 3);
 }
 
 .tags-grid.is-3col .tag-add-pill {
