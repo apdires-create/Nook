@@ -293,6 +293,7 @@ const ThemeManager = {
                 detail: { themeId: safeThemeId, options }
             }));
 
+            this._scheduleTagReflowAfterFonts();
             return true;
         } catch (error) {
             console.warn(`[ThemeManager] "${safeThemeId}" teması yüklenemedi, varsayılan stile dönülüyor:`, error);
@@ -340,6 +341,20 @@ const ThemeManager = {
         }
 
         window.dispatchEvent(new CustomEvent('nook:theme-cleared'));
+        this._scheduleTagReflowAfterFonts();
+    },
+
+    _scheduleTagReflowAfterFonts() {
+        const runReflow = () => {
+            if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.tagSatirDuzenle === 'function') {
+                RenderEngine.tagSatirDuzenle(document.getElementById('tagsGrid'));
+            }
+        };
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => requestAnimationFrame(runReflow)).catch(() => {});
+        } else {
+            requestAnimationFrame(runReflow);
+        }
     },
 
     /**

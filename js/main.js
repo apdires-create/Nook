@@ -107,12 +107,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Bekleme süresini tamamla
+    // Bekleme süresini ve aktif web fontlarının yüklenmesini (maks. 1200ms) tamamla
     const gecen = Date.now() - baslangic;
     const kalan = Math.max(0, MIN_BEKLEME_MS - gecen);
-    if (kalan > 0) {
-        await new Promise(resolve => setTimeout(resolve, kalan));
-    }
+    const minWait = kalan > 0 ? new Promise(resolve => setTimeout(resolve, kalan)) : Promise.resolve();
+    const fontWait = (document.fonts && document.fonts.ready)
+        ? Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 1200))])
+        : Promise.resolve();
+    await Promise.all([minWait, fontWait]);
 
     // FOUC önleyici perde sınıfını kesin olarak kaldır
     document.documentElement.classList.remove('is-profile-loading');
@@ -123,6 +125,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (profileTopNav) profileTopNav.style.display = 'flex';
         if (ambientBg) ambientBg.style.display = 'block';
         if (cardContainer) cardContainer.style.display = 'block';
+
+        // Fontlar hazır ve sahne görünürken tag satır düzenini kesinleştir
+        if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.tagSatirDuzenle === 'function') {
+            RenderEngine.tagSatirDuzenle(document.getElementById('tagsGrid'));
+        }
 
         if (appLoadingEl) {
             appLoadingEl.classList.add('is-revealed');

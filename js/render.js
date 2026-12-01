@@ -135,6 +135,14 @@ const RenderEngine = {
 
     tagSatirDuzenle(tagsGrid) {
         if (!tagsGrid || tagsGrid.clientWidth === 0) return;
+
+        if (!this._tagFontsHooked && document.fonts && document.fonts.status !== 'loaded' && document.fonts.ready) {
+            this._tagFontsHooked = true;
+            document.fonts.ready.then(() => {
+                const grid = document.getElementById('tagsGrid');
+                if (grid) this.tagSatirDuzenle(grid);
+            }).catch(() => {});
+        }
         const pills = [...tagsGrid.querySelectorAll('.tag-pill:not(.is-drag-clone), .tag-add-pill')].filter(el => el.offsetParent !== null);
         tagsGrid.classList.remove('is-2col', 'is-3col');
         pills.forEach(p => { p.style.order = ''; });
