@@ -52,15 +52,16 @@
         return lum > 0.38 ? "#0d0718" : "#ffffff";
     }
 
-    function render(container, profile) {
+    function render(container, profile, isEntering) {
         const liveAccent = profile.accent || "#2ee5c5";
         const themeId = profile.theme || "default";
         container.setAttribute("data-card-theme", themeId);
         container.style.setProperty("--card-accent", liveAccent);
         container.style.setProperty("--card-accent-ink", getAccentInk(liveAccent));
 
+        const enteringClass = isEntering ? " is-entering" : "";
         container.innerHTML = `
-            <div class="user-card-preview-inner">
+            <div class="user-card-preview-inner${enteringClass}">
                 <div class="user-card-preview-banner">
                     <span class="user-card-badge">NOOK</span>
                 </div>
@@ -77,18 +78,34 @@
                 </div>
             </div>
         `;
+
+        if (isEntering) {
+            const nextInner = container.querySelector(".user-card-preview-inner");
+            if (nextInner) {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        nextInner.classList.remove("is-entering");
+                    });
+                });
+            }
+        }
     }
 
     function swapProfile(container, profile) {
+        if (container._swapTimer) {
+            clearTimeout(container._swapTimer);
+            container._swapTimer = null;
+        }
         const inner = container.querySelector(".user-card-preview-inner");
         if (!inner) {
-            render(container, profile);
+            render(container, profile, false);
             return;
         }
         inner.classList.add("is-switching");
-        window.setTimeout(() => {
-            render(container, profile);
-        }, 180);
+        container._swapTimer = window.setTimeout(() => {
+            container._swapTimer = null;
+            render(container, profile, true);
+        }, 300);
     }
 
     function mount(container) {
