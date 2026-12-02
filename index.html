@@ -220,10 +220,19 @@
 
     <!-- 2. İZOLE LANDING PAGE (Karşılama Ekranı) -->
     <div id="landing-screen" class="landing-screen" style="display: none;">
-        <!-- Mor Gün Batımı & Akışkan Deniz Sahnesi -->
+        <!-- Mor Gün Batımı, Bulutlar & Akışkan Deniz Sahnesi -->
         <div class="landing-ocean-scene" aria-hidden="true">
             <div class="ocean-sky-glow"></div>
             <div class="ocean-horizon-mist"></div>
+            <!-- Üst Gökyüzü Bulut Katmanları -->
+            <div class="ocean-clouds-wrap">
+                <svg class="ocean-cloud-svg ocean-cloud-back" viewBox="0 0 2880 320" preserveAspectRatio="none">
+                    <path d="M0,120 C160,60 320,85 480,105 C620,122 760,55 940,80 C1120,105 1260,135 1440,120 C1600,60 1760,85 1920,105 C2060,122 2200,55 2380,80 C2560,105 2700,135 2880,120 L2880,0 L0,0 Z" fill="rgba(42, 14, 68, 0.42)"/>
+                </svg>
+                <svg class="ocean-cloud-svg ocean-cloud-front" viewBox="0 0 2880 320" preserveAspectRatio="none">
+                    <path d="M0,75 C200,115 360,40 560,70 C740,95 880,125 1080,85 C1240,55 1340,95 1440,75 C1640,115 1800,40 2000,70 C2180,95 2320,125 2520,85 C2680,55 2780,95 2880,75 L2880,0 L0,0 Z" fill="rgba(26, 9, 46, 0.55)"/>
+                </svg>
+            </div>
             <div class="ocean-waves-wrap">
                 <svg class="ocean-wave-svg ocean-wave-back" viewBox="0 0 2880 320" preserveAspectRatio="none">
                     <path d="M0,150 C240,95 480,95 720,150 C960,205 1200,205 1440,150 C1680,95 1920,95 2160,150 C2400,205 2640,205 2880,150 L2880,320 L0,320 Z" fill="rgba(96, 36, 130, 0.36)"/>
@@ -250,7 +259,7 @@
                     </svg>
                 </div>
                 <div class="landing-brand-col">
-                    <span class="landing-nav-brand-text">N<span class="brand-oo">oo</span>k</span>
+                    <span class="landing-nav-brand-text">Nook</span>
                     <span class="landing-nav-badge">ALFA</span>
                 </div>
             </a>
@@ -277,7 +286,7 @@
             <!-- 2.2: Hero Bölümü (Sade Manşet & 3D Flip Kart) -->
             <section class="landing-hero" id="about">
                 <div class="landing-hero-left">
-                    <h1 class="landing-hero-title">N<span class="brand-oo">oo</span>k</h1>
+                    <h1 class="landing-hero-title">Nook</h1>
                     <p class="landing-hero-subtitle">
                         Sana ait kişisel bir köşe: sevdiğin yapımları sırala, rekorlarını sergile ve kimliğini tek bir kartta paylaş.
                     </p>

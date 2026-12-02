@@ -1,7 +1,17 @@
 /* ==========================================================================
    NOOK LANDING PAGE (ALFA SÜRÜMÜ)
-   Sade, Odaklı & Hızlı: 3D Profil Kartı, Auth ve Temel Bilgilendirme
+   Mor Gün Batımı, Bulutlar & Akışkan Turkuaz Deniz Teması
    ========================================================================== */
+
+@font-face {
+    font-family: 'Osaka Chips';
+    src: url('../assets/fonts/OsakaChips.woff2') format('woff2'),
+         url('../assets/fonts/OsakaChips.ttf') format('truetype'),
+         url('../assets/fonts/OsakaChips.otf') format('opentype');
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+}
 
 /* #region 1: LANDING DEĞİŞKENLERİ VE TOKENS (MOR GÜN BATIMI & TURKUAZ DENİZ) */
 :root {
@@ -22,6 +32,7 @@
     --landing-teal-hover: #62f2d8;
     --landing-teal-deep: #14b89c;
     --landing-teal-ink: #06241f;
+    --landing-profile-yellow: #fbbf24;
     --landing-amber: var(--landing-teal);
 
     --landing-white-rgb: 255, 255, 255;
@@ -30,6 +41,7 @@
     --landing-danger-light: #fca5a5;
 
     --landing-font-primary: 'Montserrat', sans-serif;
+    --landing-font-brand: 'Osaka Chips', 'Montserrat', sans-serif;
     --font-mono: 'Roboto Mono', monospace;
 
     --landing-fw-regular: 400;
@@ -66,14 +78,16 @@
     height: 100dvh;
     overflow-y: auto; 
     overflow-x: hidden;
+    scroll-snap-type: y proximity;
+    scroll-behavior: smooth;
     position: relative;
     z-index: 10;
     background: linear-gradient(
         180deg,
-        #160a2b 0%,
-        #2d124d 38%,
-        #5e2269 62%,
-        #2b1246 82%,
+        #3b1557 0%,
+        #682673 20%,
+        #48195e 45%,
+        #220d3b 72%,
         #0d0718 100%
     );
 }
@@ -90,19 +104,50 @@
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse 90% 55% at 50% 42%, rgba(201, 75, 140, 0.34) 0%, rgba(124, 45, 152, 0.16) 48%, transparent 78%),
-        radial-gradient(circle at 80% 18%, rgba(46, 229, 197, 0.12) 0%, transparent 45%);
+        radial-gradient(ellipse 95% 52% at 50% 16%, rgba(224, 96, 158, 0.44) 0%, rgba(154, 54, 148, 0.22) 48%, transparent 78%),
+        radial-gradient(circle at 22% 14%, rgba(244, 134, 178, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 82% 18%, rgba(46, 229, 197, 0.12) 0%, transparent 42%);
 }
 
 .ocean-horizon-mist {
     position: absolute;
     left: -10%;
     right: -10%;
-    top: 44%;
-    height: 22vh;
-    background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(235, 118, 165, 0.24) 0%, transparent 72%);
-    filter: blur(28px);
-    opacity: 0.9;
+    top: 8%;
+    height: 26vh;
+    background: radial-gradient(ellipse 75% 55% at 50% 45%, rgba(245, 132, 180, 0.28) 0%, transparent 72%);
+    filter: blur(32px);
+    opacity: 0.92;
+}
+
+.ocean-clouds-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 44vh;
+    min-height: 240px;
+    overflow: hidden;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
+}
+
+.ocean-cloud-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    filter: blur(10px);
+    will-change: transform;
+}
+
+.ocean-cloud-back {
+    opacity: 0.72;
+}
+
+.ocean-cloud-front {
+    opacity: 0.56;
 }
 
 .ocean-waves-wrap {
@@ -110,9 +155,9 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 52vh;
-    min-height: 280px;
-    max-height: 540px;
+    height: 42vh;
+    min-height: 240px;
+    max-height: 440px;
     overflow: hidden;
 }
 
@@ -141,6 +186,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .ocean-cloud-back {
+        animation: oceanFlowSlow 70s linear infinite;
+    }
+    .ocean-cloud-front {
+        animation: oceanFlowMid 52s linear infinite reverse;
+    }
     .ocean-wave-back {
         animation: oceanFlowSlow 44s linear infinite;
     }
@@ -223,11 +274,6 @@
     border-color: rgba(var(--landing-teal-rgb), 0.7);
 }
 
-.brand-oo {
-    color: var(--landing-teal);
-    text-shadow: 0 0 22px rgba(var(--landing-teal-rgb), 0.35);
-}
-
 .landing-brand-col {
     display: flex;
     align-items: center;
@@ -235,10 +281,11 @@
 }
 
 .landing-nav-brand-text {
+    font-family: var(--landing-font-brand);
     font-size: var(--landing-fs-xl);
     font-weight: var(--landing-fw-bold);
     color: rgb(var(--landing-white-rgb));
-    letter-spacing: -0.02em;
+    letter-spacing: 0.01em;
 }
 
 .landing-nav-badge {
@@ -370,11 +417,9 @@
     z-index: 2;
     max-width: min(1540px, 92vw);
     margin: 0 auto;
-    padding: 0 32px 40px;
-    min-height: 100vh;
+    padding: 0 32px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     box-sizing: border-box;
 }
 
@@ -382,8 +427,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex: 1;
-    padding: 120px 4% 60px; 
+    min-height: 100vh;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    padding: 96px 4% 48px; 
     gap: clamp(48px, 5vw, 88px); 
     box-sizing: border-box;
 }
@@ -394,12 +441,13 @@
 }
 
 .landing-hero-title {
-    font-size: clamp(2.8rem, 4.6vw, 5.1rem);
+    font-family: var(--landing-font-brand);
+    font-size: clamp(3.1rem, 5vw, 5.4rem);
     font-weight: var(--landing-fw-extrabold);
     color: #ffffff;
     margin: 0 0 1rem;
-    line-height: 1.08;
-    letter-spacing: -0.025em;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
 }
 
 .landing-hero-subtitle {
@@ -457,7 +505,7 @@
 }
 
 .landing-hero-demo-link strong {
-    color: var(--landing-teal);
+    color: var(--landing-profile-yellow);
     font-weight: var(--landing-fw-semibold);
 }
 
@@ -467,8 +515,8 @@
 }
 
 .landing-hero-demo-link:hover {
-    background: rgba(46, 229, 197, 0.12);
-    border-color: rgba(var(--landing-teal-rgb), 0.45);
+    background: rgba(251, 191, 36, 0.1);
+    border-color: rgba(251, 191, 36, 0.45);
     color: #ffffff;
     transform: translateY(-2px);
 }
@@ -836,7 +884,8 @@
 /* #region 7: SADE ALFA FOOTER (VERİ POLİTİKASI & SHOUTOUT) */
 .landing-alfa-footer {
     border-top: 1px solid var(--landing-border-soft);
-    padding: 30px 4% 10px;
+    padding: 48px 4% 40px;
+    scroll-snap-align: end;
     display: grid;
     grid-template-columns: 1.4fr 1.4fr 1fr;
     gap: 36px;
