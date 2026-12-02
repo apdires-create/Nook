@@ -220,14 +220,37 @@
 
     <!-- 2. İZOLE LANDING PAGE (Karşılama Ekranı) -->
     <div id="landing-screen" class="landing-screen" style="display: none;">
-        <div class="landing-starfield"></div>
+        <!-- Mor Gün Batımı & Akışkan Deniz Sahnesi -->
+        <div class="landing-ocean-scene" aria-hidden="true">
+            <div class="ocean-sky-glow"></div>
+            <div class="ocean-horizon-mist"></div>
+            <div class="ocean-waves-wrap">
+                <svg class="ocean-wave-svg ocean-wave-back" viewBox="0 0 2880 320" preserveAspectRatio="none">
+                    <path d="M0,150 C240,95 480,95 720,150 C960,205 1200,205 1440,150 C1680,95 1920,95 2160,150 C2400,205 2640,205 2880,150 L2880,320 L0,320 Z" fill="rgba(96, 36, 130, 0.36)"/>
+                </svg>
+                <svg class="ocean-wave-svg ocean-wave-mid" viewBox="0 0 2880 320" preserveAspectRatio="none">
+                    <path d="M0,175 C240,120 480,120 720,175 C960,230 1200,230 1440,175 C1680,120 1920,120 2160,175 C2400,230 2640,230 2880,175 L2880,320 L0,320 Z" fill="rgba(45, 18, 78, 0.62)"/>
+                    <path d="M0,175 C240,120 480,120 720,175 C960,230 1200,230 1440,175 C1680,120 1920,120 2160,175 C2400,230 2640,230 2880,175" fill="none" stroke="rgba(210, 86, 152, 0.28)" stroke-width="2"/>
+                </svg>
+                <svg class="ocean-wave-svg ocean-wave-front" viewBox="0 0 2880 320" preserveAspectRatio="none">
+                    <path d="M0,205 C240,155 480,155 720,205 C960,255 1200,255 1440,205 C1680,155 1920,155 2160,205 C2400,255 2640,255 2880,205 L2880,320 L0,320 Z" fill="rgba(16, 8, 32, 0.88)"/>
+                    <path d="M0,205 C240,155 480,155 720,205 C960,255 1200,255 1440,205 C1680,155 1920,155 2160,205 C2400,255 2640,255 2880,205" fill="none" stroke="rgba(46, 229, 197, 0.32)" stroke-width="2"/>
+                </svg>
+            </div>
+        </div>
         
         <!-- 2.1: Sade Üst Menü -->
         <nav class="landing-navbar">
             <a href="./" class="landing-nav-brand">
-                <div class="landing-nav-logo-box">N</div>
+                <div class="landing-nav-logo-box" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+                        <path d="M9.5 27.5C9.5 19.5 9.8 11.5 9.2 8.2C14.2 7.2 21.8 7.2 26.8 8.2C26.2 12.2 26.5 20 26.5 27.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="21.5" cy="18" r="1.7" fill="#ffffff"/>
+                        <path d="M5.5 28.8C10.5 25.5 15.5 29.8 20.8 29.2C25 28.7 28 27 30.8 27.8" stroke="#2ee5c5" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                </div>
                 <div class="landing-brand-col">
-                    <span class="landing-nav-brand-text">Nook</span>
+                    <span class="landing-nav-brand-text">N<span class="brand-oo">oo</span>k</span>
                     <span class="landing-nav-badge">ALFA</span>
                 </div>
             </a>
@@ -263,7 +286,7 @@
             <!-- 2.2: Hero Bölümü (Sade Manşet & 3D Flip Kart) -->
             <section class="landing-hero" id="about">
                 <div class="landing-hero-left">
-                    <h1 class="landing-hero-title">Nook</h1>
+                    <h1 class="landing-hero-title">N<span class="brand-oo">oo</span>k</h1>
                     <p class="landing-hero-subtitle">
                         Sana ait kişisel bir köşe: sevdiğin yapımları sırala, rekorlarını sergile ve kimliğini tek bir kartta paylaş.
                     </p>

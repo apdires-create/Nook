@@ -3,24 +3,29 @@
    Sade, Odaklı & Hızlı: 3D Profil Kartı, Auth ve Temel Bilgilendirme
    ========================================================================== */
 
-/* #region 1: LANDING DEĞİŞKENLERİ VE TOKENS */
+/* #region 1: LANDING DEĞİŞKENLERİ VE TOKENS (MOR GÜN BATIMI & TURKUAZ DENİZ) */
 :root {
-    --landing-bg-void: #06070f;
-    --landing-bg-panel: #0d1021;
-    --landing-bg-panel-2: #141830;
+    --landing-bg-void: #0d0718;
+    --landing-bg-panel: #160c28;
+    --landing-bg-panel-2: #22123d;
+    --landing-sunset-mid: #431959;
+    --landing-sunset-glow: #c94b8c;
 
-    --landing-border-soft: rgba(255, 255, 255, 0.08);
-    --landing-border-soft-2: rgba(255, 255, 255, 0.14);
+    --landing-border-soft: rgba(255, 255, 255, 0.1);
+    --landing-border-soft-2: rgba(255, 255, 255, 0.18);
     
-    --landing-text-primary: #f2f3f8;
-    --landing-text-muted: #8d92ab;
-    --landing-text-faint: #565a73;
+    --landing-text-primary: #f6f3fb;
+    --landing-text-muted: #c2b4d6;
+    --landing-text-faint: #84739e;
     
-    --landing-amber: #f59e0b;
-    --landing-amber-hover: #fbbf24;
-    --landing-amber-deep: #d97706;
+    --landing-teal: #2ee5c5;
+    --landing-teal-hover: #62f2d8;
+    --landing-teal-deep: #14b89c;
+    --landing-teal-ink: #06241f;
+    --landing-amber: var(--landing-teal);
 
     --landing-white-rgb: 255, 255, 255;
+    --landing-teal-rgb: 46, 229, 197;
     --landing-danger-rgb: 239, 68, 68;
     --landing-danger-light: #fca5a5;
 
@@ -49,12 +54,12 @@
     --landing-radius-pill: 999px;
     --landing-radius-circle: 50%;
 
-    --landing-transition-fast: 0.2s ease;
+    --landing-transition-fast: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     --landing-transition-flip: 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 /* #endregion */
 
-/* #region 2: LANDING SAHNE VE KOZMİK ARKA PLAN */
+/* #region 2: LANDING SAHNE VE AKIŞKAN DENİZ ARKA PLANI */
 .landing-screen {
     width: 100vw;
     height: 100vh;
@@ -63,21 +68,114 @@
     overflow-x: hidden;
     position: relative;
     z-index: 10;
-    background: transparent; 
+    background: linear-gradient(
+        180deg,
+        #160a2b 0%,
+        #2d124d 38%,
+        #5e2269 62%,
+        #2b1246 82%,
+        #0d0718 100%
+    );
 }
 
-.landing-starfield {
+.landing-ocean-scene {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background-image: 
-        radial-gradient(1px 1px at 30px 40px, rgba(255, 255, 255, 0.35), transparent),
-        radial-gradient(1.5px 1.5px at 160px 240px, rgba(255, 255, 255, 0.45), transparent),
-        radial-gradient(1px 1px at 320px 90px, rgba(255, 255, 255, 0.3), transparent),
-        radial-gradient(2px 2px at 480px 320px, rgba(245, 158, 11, 0.4), transparent);
-    background-size: 550px 550px;
-    opacity: 0.75;
+    overflow: hidden;
     z-index: 1;
+}
+
+.ocean-sky-glow {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 90% 55% at 50% 42%, rgba(201, 75, 140, 0.34) 0%, rgba(124, 45, 152, 0.16) 48%, transparent 78%),
+        radial-gradient(circle at 80% 18%, rgba(46, 229, 197, 0.12) 0%, transparent 45%);
+}
+
+.ocean-horizon-mist {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 44%;
+    height: 22vh;
+    background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(235, 118, 165, 0.24) 0%, transparent 72%);
+    filter: blur(28px);
+    opacity: 0.9;
+}
+
+.ocean-waves-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 52vh;
+    min-height: 280px;
+    max-height: 540px;
+    overflow: hidden;
+}
+
+.ocean-wave-svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    will-change: transform;
+}
+
+.ocean-wave-back {
+    opacity: 0.85;
+    transform: translate3d(0, 0, 0);
+}
+
+.ocean-wave-mid {
+    opacity: 0.92;
+    transform: translate3d(-15%, 0, 0);
+}
+
+.ocean-wave-front {
+    opacity: 1;
+    transform: translate3d(-5%, 0, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ocean-wave-back {
+        animation: oceanFlowSlow 44s linear infinite;
+    }
+    .ocean-wave-mid {
+        animation: oceanFlowMid 32s linear infinite reverse;
+    }
+    .ocean-wave-front {
+        animation: oceanFlowFront 24s linear infinite;
+    }
+    .ocean-horizon-mist {
+        animation: horizonBreathe 12s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes oceanFlowSlow {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-25%, -6px, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes oceanFlowMid {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-25%, 5px, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes oceanFlowFront {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-25%, -4px, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes horizonBreathe {
+    0% { opacity: 0.75; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.06); }
 }
 /* #endregion */
 
@@ -92,8 +190,8 @@
     justify-content: space-between;
     align-items: center;
     z-index: 100;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08); 
-    background: rgba(6, 7, 15, 0.65); 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+    background: rgba(16, 8, 32, 0.62); 
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-sizing: border-box;
@@ -108,17 +206,26 @@
 }
 
 .landing-nav-logo-box {
-    background: linear-gradient(135deg, var(--landing-amber), var(--landing-amber-hover));
-    color: #111111;
-    width: 32px;
-    height: 32px;
+    background: linear-gradient(145deg, rgba(67, 25, 89, 0.9), rgba(22, 12, 40, 0.95));
+    border: 1px solid rgba(var(--landing-teal-rgb), 0.38);
+    width: 36px;
+    height: 36px;
     border-radius: var(--landing-radius-btn);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: var(--landing-fw-extrabold);
-    font-family: var(--landing-font-primary);
-    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+    box-shadow: 0 4px 16px rgba(var(--landing-teal-rgb), 0.22);
+    transition: transform var(--landing-transition-fast), border-color var(--landing-transition-fast);
+}
+
+.landing-nav-brand:hover .landing-nav-logo-box {
+    transform: translateY(-1px);
+    border-color: rgba(var(--landing-teal-rgb), 0.7);
+}
+
+.brand-oo {
+    color: var(--landing-teal);
+    text-shadow: 0 0 22px rgba(var(--landing-teal-rgb), 0.35);
 }
 
 .landing-brand-col {
@@ -131,12 +238,13 @@
     font-size: var(--landing-fs-xl);
     font-weight: var(--landing-fw-bold);
     color: rgb(var(--landing-white-rgb));
+    letter-spacing: -0.02em;
 }
 
 .landing-nav-badge {
-    background: rgba(245, 158, 11, 0.15);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    color: var(--landing-amber);
+    background: rgba(var(--landing-teal-rgb), 0.14);
+    border: 1px solid rgba(var(--landing-teal-rgb), 0.45);
+    color: var(--landing-teal);
     font-size: 10px;
     font-weight: 700;
     padding: 2px 7px;
@@ -309,8 +417,8 @@
 }
 
 .landing-hero-cta-btn {
-    background: linear-gradient(135deg, var(--landing-amber), var(--landing-amber-hover));
-    color: #121008;
+    background: linear-gradient(135deg, var(--landing-teal), var(--landing-teal-hover));
+    color: var(--landing-teal-ink);
     border: none;
     border-radius: var(--landing-radius-pill);
     padding: 14px 34px;
@@ -321,14 +429,14 @@
     align-items: center;
     gap: 8px;
     white-space: nowrap;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform var(--landing-transition-fast), box-shadow var(--landing-transition-fast);
     font-family: var(--landing-font-primary);
-    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.35);
+    box-shadow: 0 4px 22px rgba(var(--landing-teal-rgb), 0.36);
 }
 
 .landing-hero-cta-btn:hover {
     transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 6px 26px rgba(245, 158, 11, 0.5);
+    box-shadow: 0 8px 28px rgba(var(--landing-teal-rgb), 0.52);
 }
 
 .landing-hero-demo-link {
@@ -337,8 +445,8 @@
     gap: 8px;
     padding: 13px 22px;
     border-radius: var(--landing-radius-pill);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(22, 12, 40, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: var(--landing-text-primary);
     text-decoration: none;
     font-size: 0.92rem;
@@ -349,7 +457,7 @@
 }
 
 .landing-hero-demo-link strong {
-    color: var(--landing-amber);
+    color: var(--landing-teal);
     font-weight: var(--landing-fw-semibold);
 }
 
@@ -359,8 +467,8 @@
 }
 
 .landing-hero-demo-link:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(245, 158, 11, 0.4);
+    background: rgba(46, 229, 197, 0.12);
+    border-color: rgba(var(--landing-teal-rgb), 0.45);
     color: #ffffff;
     transform: translateY(-2px);
 }
@@ -432,11 +540,11 @@
     flex-direction: column;
     box-sizing: border-box;
     border-radius: var(--landing-radius-panel);
-    background: linear-gradient(165deg, rgba(30, 34, 58, 0.65), rgba(12, 14, 26, 0.96));
+    background: linear-gradient(165deg, rgba(42, 20, 74, 0.68), rgba(16, 8, 32, 0.94));
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 22px 52px rgba(9, 4, 18, 0.65);
     font-family: var(--landing-font-primary);
     color: rgb(var(--landing-white-rgb));
     user-select: none;
@@ -448,9 +556,9 @@
     content: '';
     position: absolute;
     inset: -30px;
-    background: radial-gradient(circle at center, var(--nook-accent-live, var(--landing-amber)) 0%, transparent 65%);
+    background: radial-gradient(circle at center, var(--nook-accent-live, var(--landing-teal)) 0%, transparent 65%);
     filter: blur(40px);
-    opacity: 0.18;
+    opacity: 0.2;
     z-index: -1;
     border-radius: var(--landing-radius-panel);
     pointer-events: none;
@@ -479,15 +587,15 @@
     position: absolute;
     top: 12px;
     right: 14px;
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(13, 7, 24, 0.62);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(var(--landing-teal-rgb), 0.35);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.1em;
     padding: 3px 8px;
     border-radius: var(--landing-radius-pill);
-    color: var(--landing-amber);
+    color: var(--landing-teal);
     font-family: var(--font-mono);
 }
 
@@ -496,8 +604,8 @@
     height: clamp(68px, 4.8vw, 84px);
     border-radius: var(--landing-radius-circle);
     margin: -36px auto 0;
-    border: 3.5px solid #14172a;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    border: 3.5px solid #1b0f32;
+    box-shadow: 0 8px 20px rgba(9, 4, 18, 0.6);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -569,11 +677,11 @@
 .landing-box {
     width: 100%; 
     height: 100%;
-    background: linear-gradient(165deg, rgba(30, 34, 58, 0.7), rgba(12, 14, 26, 0.98));
+    background: linear-gradient(165deg, rgba(42, 20, 74, 0.72), rgba(16, 8, 32, 0.96));
     backdrop-filter: blur(16px); 
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 22px 52px rgba(9, 4, 18, 0.65);
     border-radius: var(--landing-radius-panel);
     padding: 36px 24px 24px;
     display: flex;
@@ -590,7 +698,7 @@
     right: 15px; 
     background: transparent; 
     border: none;
-    color: rgba(var(--landing-white-rgb), .3); 
+    color: rgba(var(--landing-white-rgb), .35); 
     font-size: var(--landing-fs-xl); 
     line-height: 1; 
     cursor: pointer; 
@@ -608,7 +716,7 @@
     letter-spacing: -.02em; 
     margin: 0 0 20px;
     flex-shrink: 0;
-    background: linear-gradient(180deg, #ffffff 20%, var(--landing-amber-hover) 130%);
+    background: linear-gradient(180deg, #ffffff 25%, var(--landing-teal) 130%);
     -webkit-background-clip: text; 
     background-clip: text; 
     color: transparent;
@@ -644,8 +752,8 @@
 }
 
 .landing-auth-input:focus { 
-    border-color: var(--landing-amber-hover); 
-    background: rgba(0, 0, 0, .45); 
+    border-color: var(--landing-teal); 
+    background: rgba(13, 7, 24, .55); 
 }
 
 #landing-username-group { 
@@ -668,8 +776,8 @@
     min-height: 42px;
     padding: 0 16px;
     margin-top: 2px;
-    background-color: rgba(245, 158, 11, .18); 
-    border: 1px solid rgba(245, 158, 11, .45);
+    background-color: rgba(var(--landing-teal-rgb), .18); 
+    border: 1px solid rgba(var(--landing-teal-rgb), .48);
     border-radius: var(--landing-radius-pill); 
     color: rgb(var(--landing-white-rgb)); 
     font-family: var(--landing-font-primary);
@@ -687,8 +795,8 @@
 }
 
 .landing-submit-btn:hover { 
-    background-color: rgba(245, 158, 11, .28); 
-    box-shadow: 0 0 14px rgba(245, 158, 11, .25); 
+    background-color: rgba(var(--landing-teal-rgb), .30); 
+    box-shadow: 0 0 16px rgba(var(--landing-teal-rgb), .28); 
 }
 
 .landing-submit-btn:disabled {
@@ -705,13 +813,13 @@
     justify-content: center; 
     gap: 6px;
     font-size: var(--landing-fs-xs); 
-    color: rgba(var(--landing-white-rgb), .5);
+    color: rgba(var(--landing-white-rgb), .55);
 }
 
 .landing-auth-switch-btn {
     background: transparent; 
     border: none; 
-    color: rgba(245, 158, 11, .95);
+    color: var(--landing-teal);
     font-family: var(--landing-font-primary); 
     font-weight: var(--landing-fw-semibold); 
     cursor: pointer;
@@ -750,13 +858,13 @@
 }
 
 .alfa-footer-col a {
-    color: var(--landing-amber);
+    color: var(--landing-teal);
     text-decoration: none;
     transition: color 0.18s ease;
 }
 
 .alfa-footer-col a:hover {
-    color: var(--landing-amber-hover);
+    color: var(--landing-teal-hover);
     text-decoration: underline;
 }
 /* #endregion */
