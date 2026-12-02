@@ -448,7 +448,6 @@ function authButonMetniniGuncelle() {
     const userMenu = document.getElementById('profile-user-menu');
     const profileUserName = document.getElementById('profile-user-name');
     const navMarketBtn = document.getElementById('nav-market-trigger');
-    const landingMarketBtn = document.getElementById('landing-market-btn');
 
     const isAuthenticated = Boolean(aktifKullaniciOturumu && aktifKullaniciAdi);
     if (isAuthenticated) {
@@ -456,12 +455,10 @@ function authButonMetniniGuncelle() {
         if (userMenu) userMenu.style.display = 'inline-block';
         if (profileUserName) profileUserName.textContent = `@${aktifKullaniciAdi}`;
         if (navMarketBtn) navMarketBtn.style.display = 'inline-flex';
-        if (landingMarketBtn) landingMarketBtn.style.display = 'inline-flex';
     } else {
         if (loginTrigger) loginTrigger.style.display = 'inline-flex';
         if (userMenu) userMenu.style.display = 'none';
         if (navMarketBtn) navMarketBtn.style.display = 'none';
-        if (landingMarketBtn) landingMarketBtn.style.display = 'none';
     }
 
     // Sahiplik değişmiş olabilir: "+" alan flag'inin görünürlüğünü güncelle
