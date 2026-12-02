@@ -52,12 +52,6 @@
         return lum > 0.38 ? "#0d0718" : "#ffffff";
     }
 
-    function syncSwitcherPills(themeId) {
-        document.querySelectorAll("#landing-card-switcher .card-theme-pill").forEach((btn) => {
-            btn.classList.toggle("is-active", btn.dataset.themeTarget === themeId);
-        });
-    }
-
     function render(container, profile) {
         const liveAccent = profile.accent || "#2ee5c5";
         const themeId = profile.theme || "default";
@@ -83,7 +77,6 @@
                 </div>
             </div>
         `;
-        syncSwitcherPills(themeId);
     }
 
     function swapProfile(container, profile) {
@@ -106,19 +99,24 @@
         render(container, NOOK_PROFILES[nextIndex]);
     }
 
-    function mountByTheme(themeId) {
-        const containers = document.querySelectorAll("[data-nook-card]");
-        const matching = NOOK_PROFILES.filter((p) => p.theme === themeId);
-        if (!matching.length) return;
-        const chosen = matching[Math.floor(Math.random() * matching.length)];
-        containers.forEach((c) => swapProfile(c, chosen));
+    function mountNext() {
+        document.querySelectorAll("[data-nook-card]").forEach((container) => {
+            const currentTheme = container.getAttribute("data-card-theme") || "default";
+            const currentName = container.querySelector(".user-card-preview-name")?.textContent || "";
+            const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length];
+            const pool = NOOK_PROFILES.filter((p) => p.theme === nextTheme && p.name !== currentName);
+            const fallbackPool = NOOK_PROFILES.filter((p) => p.name !== currentName);
+            const candidates = pool.length ? pool : fallbackPool;
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            if (chosen) swapProfile(container, chosen);
+        });
     }
 
     function mountAll() {
         document.querySelectorAll("[data-nook-card]").forEach(mount);
     }
 
-    window.NookProfileCard = { mountAll, mount, mountByTheme, themeOrder: THEME_ORDER, profiles: NOOK_PROFILES };
+    window.NookProfileCard = { mountAll, mount, mountNext, themeOrder: THEME_ORDER, profiles: NOOK_PROFILES };
 })();
 // #endregion
 
@@ -155,7 +153,6 @@ function landingEkraniniBaslat() {
     const flipCardInner = document.getElementById('hero-flip-card');
     const visualWrapper = document.querySelector('.tilted-visual-wrapper');
     const heroRight = document.querySelector('.landing-hero-right');
-    const cardSwitcher = document.getElementById('landing-card-switcher');
     const heroLoginBtn = document.getElementById('hero-login-btn');
     const heroStartBtn = document.getElementById('hero-start-btn');
     const heroDemoLink = document.getElementById('hero-demo-link');
@@ -180,16 +177,13 @@ function landingEkraniniBaslat() {
 
     function startCardRotation() {
         stopCardRotation();
+        if (document.hidden) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         autoRotateTimer = window.setInterval(() => {
-            if (isCardHovered) return;
+            if (document.hidden || isCardHovered) return;
             if (flipCardInner && flipCardInner.classList.contains('is-flipped')) return;
-            const order = window.NookProfileCard?.themeOrder || ['default', 'obsidian', 'paper', 'grid'];
-            const cardEl = document.querySelector('[data-nook-card]');
-            const current = cardEl?.getAttribute('data-card-theme') || 'default';
-            const nextTheme = order[(order.indexOf(current) + 1) % order.length];
-            window.NookProfileCard?.mountByTheme(nextTheme);
-        }, 5500);
+            window.NookProfileCard?.mountNext();
+        }, 8000);
     }
 
     if (heroRight) {
@@ -197,18 +191,13 @@ function landingEkraniniBaslat() {
         heroRight.addEventListener('mouseleave', () => { isCardHovered = false; });
     }
 
-    if (cardSwitcher) {
-        cardSwitcher.querySelectorAll('.card-theme-pill').forEach((btn) => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const targetTheme = btn.dataset.themeTarget;
-                if (targetTheme && window.NookProfileCard) {
-                    window.NookProfileCard.mountByTheme(targetTheme);
-                    startCardRotation();
-                }
-            });
-        });
-    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            stopCardRotation();
+        } else {
+            startCardRotation();
+        }
+    });
 
     startCardRotation();
 
@@ -217,7 +206,6 @@ function landingEkraniniBaslat() {
         if (flipCardInner && !flipCardInner.classList.contains('is-flipped')) {
             flipCardInner.classList.add('is-flipped');
             if (visualWrapper) visualWrapper.classList.add('is-flat');
-            if (cardSwitcher) cardSwitcher.classList.add('is-hidden');
             if (typeof turnstileWidgetiHazirla === 'function') {
                 requestAnimationFrame(() => turnstileWidgetiHazirla('landing-turnstile'));
             }
@@ -233,7 +221,6 @@ function landingEkraniniBaslat() {
         if (flipCardInner && flipCardInner.classList.contains('is-flipped')) {
             flipCardInner.classList.remove('is-flipped');
             if (visualWrapper) visualWrapper.classList.remove('is-flat');
-            if (cardSwitcher) cardSwitcher.classList.remove('is-hidden');
         }
     }
 
