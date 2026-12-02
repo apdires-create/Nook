@@ -300,6 +300,35 @@
     letter-spacing: 0.08em;
 }
 
+.landing-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--landing-radius-pill);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.landing-nav-link {
+    padding: 7px 15px;
+    border-radius: var(--landing-radius-pill);
+    font-size: 0.84rem;
+    font-weight: var(--landing-fw-medium);
+    color: rgba(246, 243, 251, 0.72);
+    text-decoration: none;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: color var(--landing-transition-fast), background var(--landing-transition-fast), border-color var(--landing-transition-fast);
+}
+
+.landing-nav-link:hover,
+.landing-nav-link.is-active {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
 .landing-nav-actions {
     display: flex;
     align-items: center;
@@ -530,9 +559,58 @@
 .landing-hero-right {
     flex: 0.9;
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 18px;
     perspective: 1200px;
+}
+
+.landing-card-switcher {
+    width: clamp(360px, 25vw, 470px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--landing-radius-pill);
+    background: rgba(16, 8, 32, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-sizing: border-box;
+    transition: opacity 0.25s ease;
+}
+
+.landing-card-switcher.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.card-theme-pill {
+    flex: 1;
+    background: transparent;
+    border: 1px solid transparent;
+    color: rgba(246, 243, 251, 0.68);
+    font-family: var(--landing-font-primary);
+    font-size: 0.74rem;
+    font-weight: var(--landing-fw-semibold);
+    padding: 6px 10px;
+    border-radius: var(--landing-radius-pill);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--landing-transition-fast), background var(--landing-transition-fast), border-color var(--landing-transition-fast);
+}
+
+.card-theme-pill:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.card-theme-pill.is-active {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
 }
 
 .tilted-visual-wrapper {
@@ -580,37 +658,44 @@
 }
 /* #endregion */
 
-/* #region 5: NOOK PROFIL KARTI (ÖN YÜZ) */
+/* #region 5: NOOK PROFIL KARTI (ÖN YÜZ — 4 TEMA ESTETİĞİ & ACCENT BÜTÜNLÜĞÜ) */
 .nook-profile-card {
+    --card-accent: #2ee5c5;
+    --card-accent-ink: #0d0718;
     width: 100%; 
     height: 100%; 
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     border-radius: var(--landing-radius-panel);
-    background: linear-gradient(165deg, rgba(42, 20, 74, 0.68), rgba(16, 8, 32, 0.94));
+    background: linear-gradient(
+        165deg,
+        color-mix(in oklab, var(--card-accent) 14%, rgba(36, 16, 64, 0.78)),
+        color-mix(in oklab, var(--card-accent) 6%, rgba(13, 7, 24, 0.95))
+    );
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid color-mix(in oklab, var(--card-accent) 26%, rgba(255, 255, 255, 0.14));
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 22px 52px rgba(9, 4, 18, 0.65);
     font-family: var(--landing-font-primary);
     color: rgb(var(--landing-white-rgb));
     user-select: none;
     position: relative; 
     overflow: hidden;
+    transition: background 0.45s ease, border-color 0.45s ease, border-radius 0.45s ease, box-shadow 0.45s ease;
 }
 
 .nook-profile-card::before {
     content: '';
     position: absolute;
     inset: -30px;
-    background: radial-gradient(circle at center, var(--nook-accent-live, var(--landing-teal)) 0%, transparent 65%);
+    background: radial-gradient(circle at center, var(--card-accent) 0%, transparent 65%);
     filter: blur(40px);
-    opacity: 0.2;
+    opacity: 0.22;
     z-index: -1;
-    border-radius: var(--landing-radius-panel);
+    border-radius: inherit;
     pointer-events: none;
-    transition: background 0.4s ease;
+    transition: background 0.45s ease, opacity 0.45s ease;
 }
 
 .user-card-preview-inner {
@@ -620,6 +705,12 @@
     flex-direction: column;
     position: relative;
     box-sizing: border-box;
+    opacity: 1;
+    transition: opacity 0.24s ease;
+}
+
+.user-card-preview-inner.is-switching {
+    opacity: 0.18;
 }
 
 .user-card-preview-banner {
@@ -628,22 +719,27 @@
     min-height: 125px;
     flex-shrink: 0;
     position: relative;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--card-accent) 34%, #120a24),
+        color-mix(in oklab, var(--card-accent) 12%, #0a0614)
+    );
+    border-bottom: 1px solid color-mix(in oklab, var(--card-accent) 26%, rgba(255, 255, 255, 0.08));
 }
 
 .user-card-badge {
     position: absolute;
     top: 12px;
     right: 14px;
-    background: rgba(13, 7, 24, 0.62);
+    background: rgba(10, 6, 20, 0.62);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(var(--landing-teal-rgb), 0.35);
+    border: 1px solid color-mix(in oklab, var(--card-accent) 48%, rgba(255, 255, 255, 0.15));
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.1em;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: var(--landing-radius-pill);
-    color: var(--landing-teal);
+    color: color-mix(in oklab, var(--card-accent) 82%, #ffffff);
     font-family: var(--font-mono);
 }
 
@@ -652,17 +748,126 @@
     height: clamp(68px, 4.8vw, 84px);
     border-radius: var(--landing-radius-circle);
     margin: -36px auto 0;
-    border: 3.5px solid #1b0f32;
-    box-shadow: 0 8px 20px rgba(9, 4, 18, 0.6);
+    background: linear-gradient(
+        160deg,
+        color-mix(in oklab, var(--card-accent) 72%, #ffffff),
+        var(--card-accent)
+    );
+    border: 3.5px solid color-mix(in oklab, var(--card-accent) 16%, #160c28);
+    box-shadow: 0 8px 22px color-mix(in oklab, var(--card-accent) 28%, rgba(9, 4, 18, 0.65));
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: clamp(24px, 1.8vw, 30px);
     font-weight: 700;
-    color: #111111;
+    color: var(--card-accent-ink);
     position: relative;
     z-index: 5;
     flex-shrink: 0;
+}
+
+/* Tema 2: Obsidian (Mat siyah, lüks editoryal serif, 45° elmas faset dokusu) */
+.nook-profile-card[data-card-theme="obsidian"] {
+    border-radius: 20px;
+    background: color-mix(in oklab, var(--card-accent) 7%, #040406);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.nook-profile-card[data-card-theme="obsidian"] .user-card-preview-banner {
+    background-color: color-mix(in oklab, var(--card-accent) 16%, #050507);
+    background-image:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 22px),
+        linear-gradient(135deg, color-mix(in oklab, var(--card-accent) 24%, #08080b), #040406);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.nook-profile-card[data-card-theme="obsidian"] .user-card-preview-avatar {
+    border-color: #050507;
+}
+
+.nook-profile-card[data-card-theme="obsidian"] .user-card-preview-name {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.55rem, 1.75vw, 1.9rem);
+    letter-spacing: 0.01em;
+}
+
+.nook-profile-card[data-card-theme="obsidian"] .user-card-badge,
+.nook-profile-card[data-card-theme="obsidian"] .user-card-preview-pill {
+    border-radius: 6px;
+}
+
+/* Tema 3: Paper (Sıcak koyu karton, defter çizgisi, Lora serif & sıfır neon parıltı) */
+.nook-profile-card[data-card-theme="paper"] {
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--card-accent) 5.5%, #171513);
+    border-color: color-mix(in oklab, var(--card-accent) 20%, rgba(243, 237, 226, 0.16));
+    box-shadow: 0 20px 44px rgba(8, 6, 5, 0.65);
+    color: #f3ede2;
+}
+
+.nook-profile-card[data-card-theme="paper"]::before {
+    opacity: 0.06;
+}
+
+.nook-profile-card[data-card-theme="paper"] .user-card-preview-banner {
+    background-color: color-mix(in oklab, var(--card-accent) 18%, #1e1b18);
+    background-image:
+        repeating-linear-gradient(0deg, rgba(243, 237, 226, 0.05) 0 1px, transparent 1px 20px),
+        repeating-linear-gradient(90deg, rgba(243, 237, 226, 0.04) 0 1px, transparent 1px 20px);
+    border-bottom-color: color-mix(in oklab, var(--card-accent) 22%, rgba(243, 237, 226, 0.14));
+}
+
+.nook-profile-card[data-card-theme="paper"] .user-card-preview-avatar {
+    border-color: #171513;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.nook-profile-card[data-card-theme="paper"] .user-card-preview-name {
+    font-family: 'Lora', Georgia, serif;
+    color: #f3ede2;
+}
+
+.nook-profile-card[data-card-theme="paper"] .user-card-preview-bio {
+    color: rgba(243, 237, 226, 0.72);
+}
+
+.nook-profile-card[data-card-theme="paper"] .user-card-preview-pill {
+    border-radius: 6px;
+    background: rgba(243, 237, 226, 0.05);
+    border-color: rgba(243, 237, 226, 0.14);
+    color: rgba(243, 237, 226, 0.78);
+}
+
+/* Tema 4: Grid (Teknik grafit, blueprint ızgara, Space Grotesk & monospaced rozetler) */
+.nook-profile-card[data-card-theme="grid"] {
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--card-accent) 7.5%, #0c1018);
+    border-color: color-mix(in oklab, var(--card-accent) 34%, rgba(241, 245, 249, 0.14));
+    font-family: 'Space Grotesk', var(--landing-font-primary);
+}
+
+.nook-profile-card[data-card-theme="grid"] .user-card-preview-banner {
+    background-color: color-mix(in oklab, var(--card-accent) 14%, #090c13);
+    background-image:
+        linear-gradient(to right, color-mix(in oklab, var(--card-accent) 22%, rgba(241, 245, 249, 0.06)) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in oklab, var(--card-accent) 22%, rgba(241, 245, 249, 0.06)) 1px, transparent 1px),
+        linear-gradient(to right, rgba(241, 245, 249, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(241, 245, 249, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px;
+    border-bottom-color: color-mix(in oklab, var(--card-accent) 32%, rgba(241, 245, 249, 0.12));
+}
+
+.nook-profile-card[data-card-theme="grid"] .user-card-preview-avatar {
+    border-radius: 14px;
+    border-color: #0c1018;
+}
+
+.nook-profile-card[data-card-theme="grid"] .user-card-badge,
+.nook-profile-card[data-card-theme="grid"] .user-card-preview-pill {
+    border-radius: 4px;
+    font-family: var(--font-mono);
 }
 
 .user-card-preview-body {
@@ -924,6 +1129,10 @@
         padding: 1rem 5%;
     }
 
+    .landing-nav-links {
+        display: none;
+    }
+
     .landing-hero {
         flex-direction: column;
         justify-content: flex-start;
@@ -952,7 +1161,11 @@
 
     .landing-hero-right {
         width: 100%;
-        justify-content: center;
+        align-items: center;
+    }
+
+    .landing-card-switcher {
+        width: min(380px, 92vw);
     }
 
     .tilted-visual-wrapper {
@@ -1015,6 +1228,10 @@
     .tilted-visual-wrapper {
         width: 100%;
         height: 460px;
+    }
+
+    .landing-card-switcher {
+        width: 100%;
     }
 }
 /* #endregion */

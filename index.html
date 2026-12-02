@@ -7,6 +7,7 @@
     <title>Nook</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap">
     <meta name="theme-color" content="#0b0e14">
     <!-- Merkezi Tema Kaydı & Erken Bootstrap (Zero Waste Critical Asset Loading) -->
     <script>
@@ -263,6 +264,13 @@
                     <span class="landing-nav-badge">ALFA</span>
                 </div>
             </a>
+
+            <div class="landing-nav-links" aria-label="Bölüm Gezintisi">
+                <a href="#about" class="landing-nav-link is-active">Keşfet</a>
+                <a href="#about" class="landing-nav-link">Temalar</a>
+                <a href="#landing-footer" class="landing-nav-link">Entegrasyonlar</a>
+                <a href="#landing-footer" class="landing-nav-link">Hakkında</a>
+            </div>
             
             <div class="landing-nav-actions">
                 <button id="hero-login-btn" class="landing-nav-login-btn">Giriş Yap</button>
@@ -367,11 +375,17 @@
                             </div>
                         </div>
                     </div>
+                    <div class="landing-card-switcher" id="landing-card-switcher" aria-label="Örnek Kart Temaları">
+                        <button type="button" class="card-theme-pill is-active" data-theme-target="default">Orijinal</button>
+                        <button type="button" class="card-theme-pill" data-theme-target="obsidian">Obsidian</button>
+                        <button type="button" class="card-theme-pill" data-theme-target="paper">Paper</button>
+                        <button type="button" class="card-theme-pill" data-theme-target="grid">Grid</button>
+                    </div>
                 </div>
             </section>
 
             <!-- 2.3: Sade Alfa Footer (Veri Politikası, API Bilgilendirmesi & Yasal Uyarı) -->
-            <footer class="landing-alfa-footer">
+            <footer class="landing-alfa-footer" id="landing-footer">
                 <div class="alfa-footer-col">
                     <h4>Gizlilik &amp; Veri Güvenliği</h4>
                     <p>Kullanıcı verileri ve oturumlar Supabase altyapısında saklanır. Üçüncü taraf reklam izleyicisi, çerez profillemesi veya veri satışı barındırmaz. Altyapı: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> · Koruma: <a href="https://www.cloudflare.com/products/turnstile/" target="_blank" rel="noopener">Cloudflare Turnstile</a>.</p>

@@ -3,19 +3,21 @@
 // Temiz & Sade: Demo Profil Kartı, 3D Flip Formu, Oturum ve Turnstile Akışı
 // ==========================================================================
 
-// #region 1: NOOK PROFIL KARTI DEMO MOTORU (RANDOM PROFILES)
+// #region 1: NOOK PROFIL KARTI DEMO MOTORU (4 TEMA DÜNYASI & ACCENT BÜTÜNLÜĞÜ)
 (function () {
+    const THEME_ORDER = ["default", "obsidian", "paper", "grid"];
+
     const NOOK_PROFILES = [
-        { name: "Luna", role: "Professional Backlog Ignorer", bio: "Currently pretending I'll finish Hollow Knight before buying another indie game. My Steam wishlist has become its own ecosystem.", links: ["Steam", "Backloggd", "GitHub"], avatar: "linear-gradient(160deg,#7fdcff,#5b6bff)", banner: "linear-gradient(135deg, #1e2640, #0d1124)", accent: "#7fdcff" },
-        { name: "Kite", role: "Chronic Tab Hoarder", bio: "137 browser tabs open, 4 of them are things I actually need. The rest are just... company, I guess.", links: ["GitHub", "Letterboxd"], avatar: "linear-gradient(160deg,#ffb26b,#f2795c)", banner: "linear-gradient(135deg, #38241b, #15111b)", accent: "#ffb26b" },
-        { name: "Mira", role: "Part-Time Main Character", bio: "Ranks anime openings more seriously than actual life decisions. Currently three rewatches deep into Frieren.", links: ["AniList", "Spotify", "Twitch"], avatar: "linear-gradient(160deg,#c98bff,#7a5cff)", banner: "linear-gradient(135deg, #2a1a38, #100f22)", accent: "#c98bff" },
-        { name: "Dex", role: "Undefeated at Losing Save Files", bio: "Lost 40 hours of a Stardew Valley save to a coffee spill. Rebuilt the farm out of spite. It's better now.", links: ["Steam", "itch.io", "GitHub"], avatar: "linear-gradient(160deg,#8fe38f,#3fae6a)", banner: "linear-gradient(135deg, #1a2f20, #0c1811)", accent: "#8fe38f" },
-        { name: "Sable", role: "Freelance Vibes Consultant", bio: "Designs interfaces, then spends four hours picking the border-radius. It's a whole personality now.", links: ["Dribbble", "Behance", "GitHub"], avatar: "linear-gradient(160deg,#ff9ecf,#c15cff)", banner: "linear-gradient(135deg, #351c2e, #160c1d)", accent: "#ff9ecf" },
-        { name: "Rook", role: "Amateur Speedrunner, Professional Rage Quitter", bio: "PB is 12:04. Personal worst is throwing the controller across the room at 11:58. Working on both.", links: ["Twitch", "YouTube"], avatar: "linear-gradient(160deg,#ffd166,#f2a93b)", banner: "linear-gradient(135deg, #362916, #15110c)", accent: "#ffd166" },
-        { name: "Wren", role: "Self-Appointed Playlist Curator", bio: "Makes a new playlist for every mood, every season, and one specifically for 'walking home in the rain thinking about anime.'", links: ["Spotify", "Letterboxd"], avatar: "linear-gradient(160deg,#6be7d4,#3f9ea8)", banner: "linear-gradient(135deg, #162f2d, #0b1718)", accent: "#6be7d4" },
-        { name: "Nyx", role: "Full-Time Manga Chapter Refresher", bio: "Checks for new chapters every day at 9am like it's a job. Technically it kind of is now.", links: ["AniList", "GitHub", "Bionluk"], avatar: "linear-gradient(160deg,#a29bfe,#6c5ce7)", banner: "linear-gradient(135deg, #23203c, #0e0d1d)", accent: "#a29bfe" },
-        { name: "Ash", role: "Certified Overthinker of Character Builds", bio: "Spent longer theorycrafting a Baldur's Gate 3 party comp than actually playing the game. No regrets.", links: ["Steam", "GitHub"], avatar: "linear-gradient(160deg,#ff8a65,#d84315)", banner: "linear-gradient(135deg, #361f18, #160f0c)", accent: "#ff8a65" },
-        { name: "Yuki", role: "Backyard Astronomer, Indoor Cat", bio: "Owns a telescope. Has used it twice. Mostly just likes knowing it's there, like a very expensive houseplant.", links: ["GitHub", "Letterboxd", "Spotify"], avatar: "linear-gradient(160deg,#89c4f4,#3468c0)", banner: "linear-gradient(135deg, #18283a, #0b121c)", accent: "#89c4f4" }
+        { name: "Luna", role: "Professional Backlog Ignorer", bio: "Currently pretending I'll finish Hollow Knight before buying another indie game. My Steam wishlist has become its own ecosystem.", links: ["Steam", "Backloggd", "GitHub"], theme: "default", accent: "#7fdcff" },
+        { name: "Sable", role: "Freelance Vibes Consultant", bio: "Designs interfaces, then spends four hours picking the border-radius. It's a whole personality now.", links: ["Dribbble", "Behance", "GitHub"], theme: "obsidian", accent: "#c084fc" },
+        { name: "Wren", role: "Self-Appointed Playlist Curator", bio: "Makes a new playlist for every mood, every season, and one specifically for 'walking home in the rain thinking about anime.'", links: ["Spotify", "Letterboxd"], theme: "paper", accent: "#e08b4f" },
+        { name: "Dex", role: "Undefeated at Losing Save Files", bio: "Lost 40 hours of a Stardew Valley save to a coffee spill. Rebuilt the farm out of spite. It's better now.", links: ["Steam", "itch.io", "GitHub"], theme: "grid", accent: "#4f8cff" },
+        { name: "Mira", role: "Part-Time Main Character", bio: "Ranks anime openings more seriously than actual life decisions. Currently three rewatches deep into Frieren.", links: ["AniList", "Spotify", "Twitch"], theme: "default", accent: "#e879f9" },
+        { name: "Nyx", role: "Full-Time Manga Chapter Refresher", bio: "Checks for new chapters every day at 9am like it's a job. Technically it kind of is now.", links: ["AniList", "GitHub", "Bionluk"], theme: "obsidian", accent: "#f472b6" },
+        { name: "Kite", role: "Chronic Tab Hoarder", bio: "137 browser tabs open, 4 of them are things I actually need. The rest are just... company, I guess.", links: ["GitHub", "Letterboxd"], theme: "paper", accent: "#d4a373" },
+        { name: "Yuki", role: "Backyard Astronomer, Indoor Cat", bio: "Owns a telescope. Has used it twice. Mostly just likes knowing it's there, like a very expensive houseplant.", links: ["GitHub", "Letterboxd", "Spotify"], theme: "grid", accent: "#2ee5c5" },
+        { name: "Rook", role: "Amateur Speedrunner, Professional Rage Quitter", bio: "PB is 12:04. Personal worst is throwing the controller across the room at 11:58. Working on both.", links: ["Twitch", "YouTube"], theme: "default", accent: "#fbbf24" },
+        { name: "Ash", role: "Certified Overthinker of Character Builds", bio: "Spent longer theorycrafting a Baldur's Gate 3 party comp than actually playing the game. No regrets.", links: ["Steam", "GitHub"], theme: "obsidian", accent: "#fb7185" }
     ];
 
     const STORAGE_PREFIX = "nook_last_profile__";
@@ -40,21 +42,40 @@
 
     function initials(name) { return name.trim().charAt(0).toUpperCase(); }
 
+    function getAccentInk(hex) {
+        const clean = (hex || "").replace("#", "");
+        if (clean.length !== 6) return "#0d0718";
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return lum > 0.38 ? "#0d0718" : "#ffffff";
+    }
+
+    function syncSwitcherPills(themeId) {
+        document.querySelectorAll("#landing-card-switcher .card-theme-pill").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.themeTarget === themeId);
+        });
+    }
+
     function render(container, profile) {
-        const liveAccent = profile.accent || "var(--landing-amber)";
-        container.style.setProperty('--nook-accent-live', liveAccent);
+        const liveAccent = profile.accent || "#2ee5c5";
+        const themeId = profile.theme || "default";
+        container.setAttribute("data-card-theme", themeId);
+        container.style.setProperty("--card-accent", liveAccent);
+        container.style.setProperty("--card-accent-ink", getAccentInk(liveAccent));
 
         container.innerHTML = `
             <div class="user-card-preview-inner">
-                <div class="user-card-preview-banner" style="background:${profile.banner};">
+                <div class="user-card-preview-banner">
                     <span class="user-card-badge">NOOK</span>
                 </div>
-                <div class="user-card-preview-avatar" style="background:${profile.avatar}">
+                <div class="user-card-preview-avatar">
                     ${initials(profile.name)}
                 </div>
                 <div class="user-card-preview-body">
                     <div class="user-card-preview-name">${profile.name}</div>
-                    <div class="user-card-preview-role" style="color: var(--nook-accent-live);">${profile.role}</div>
+                    <div class="user-card-preview-role" style="color: var(--card-accent);">${profile.role}</div>
                     <div class="user-card-preview-bio">${profile.bio}</div>
                     <div class="user-card-preview-tags">
                         ${profile.links.map(l => `<span class="user-card-preview-pill">${l}</span>`).join("")}
@@ -62,6 +83,19 @@
                 </div>
             </div>
         `;
+        syncSwitcherPills(themeId);
+    }
+
+    function swapProfile(container, profile) {
+        const inner = container.querySelector(".user-card-preview-inner");
+        if (!inner) {
+            render(container, profile);
+            return;
+        }
+        inner.classList.add("is-switching");
+        window.setTimeout(() => {
+            render(container, profile);
+        }, 180);
     }
 
     function mount(container) {
@@ -72,11 +106,19 @@
         render(container, NOOK_PROFILES[nextIndex]);
     }
 
+    function mountByTheme(themeId) {
+        const containers = document.querySelectorAll("[data-nook-card]");
+        const matching = NOOK_PROFILES.filter((p) => p.theme === themeId);
+        if (!matching.length) return;
+        const chosen = matching[Math.floor(Math.random() * matching.length)];
+        containers.forEach((c) => swapProfile(c, chosen));
+    }
+
     function mountAll() {
         document.querySelectorAll("[data-nook-card]").forEach(mount);
     }
 
-    window.NookProfileCard = { mountAll, mount, profiles: NOOK_PROFILES };
+    window.NookProfileCard = { mountAll, mount, mountByTheme, themeOrder: THEME_ORDER, profiles: NOOK_PROFILES };
 })();
 // #endregion
 
@@ -112,6 +154,8 @@ function landingEkraniniBaslat() {
 
     const flipCardInner = document.getElementById('hero-flip-card');
     const visualWrapper = document.querySelector('.tilted-visual-wrapper');
+    const heroRight = document.querySelector('.landing-hero-right');
+    const cardSwitcher = document.getElementById('landing-card-switcher');
     const heroLoginBtn = document.getElementById('hero-login-btn');
     const heroStartBtn = document.getElementById('hero-start-btn');
     const heroDemoLink = document.getElementById('hero-demo-link');
@@ -124,12 +168,56 @@ function landingEkraniniBaslat() {
     }
 
     let isLandingLoginMode = true;
+    let isCardHovered = false;
+    let autoRotateTimer = null;
+
+    function stopCardRotation() {
+        if (autoRotateTimer) {
+            clearInterval(autoRotateTimer);
+            autoRotateTimer = null;
+        }
+    }
+
+    function startCardRotation() {
+        stopCardRotation();
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        autoRotateTimer = window.setInterval(() => {
+            if (isCardHovered) return;
+            if (flipCardInner && flipCardInner.classList.contains('is-flipped')) return;
+            const order = window.NookProfileCard?.themeOrder || ['default', 'obsidian', 'paper', 'grid'];
+            const cardEl = document.querySelector('[data-nook-card]');
+            const current = cardEl?.getAttribute('data-card-theme') || 'default';
+            const nextTheme = order[(order.indexOf(current) + 1) % order.length];
+            window.NookProfileCard?.mountByTheme(nextTheme);
+        }, 5500);
+    }
+
+    if (heroRight) {
+        heroRight.addEventListener('mouseenter', () => { isCardHovered = true; });
+        heroRight.addEventListener('mouseleave', () => { isCardHovered = false; });
+    }
+
+    if (cardSwitcher) {
+        cardSwitcher.querySelectorAll('.card-theme-pill').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const targetTheme = btn.dataset.themeTarget;
+                if (targetTheme && window.NookProfileCard) {
+                    window.NookProfileCard.mountByTheme(targetTheme);
+                    startCardRotation();
+                }
+            });
+        });
+    }
+
+    startCardRotation();
 
     // 3. Form Modu ve Kart Dönüş Kontrolü
     function flipToBack(targetMode) {
         if (flipCardInner && !flipCardInner.classList.contains('is-flipped')) {
             flipCardInner.classList.add('is-flipped');
             if (visualWrapper) visualWrapper.classList.add('is-flat');
+            if (cardSwitcher) cardSwitcher.classList.add('is-hidden');
             if (typeof turnstileWidgetiHazirla === 'function') {
                 requestAnimationFrame(() => turnstileWidgetiHazirla('landing-turnstile'));
             }
@@ -145,6 +233,7 @@ function landingEkraniniBaslat() {
         if (flipCardInner && flipCardInner.classList.contains('is-flipped')) {
             flipCardInner.classList.remove('is-flipped');
             if (visualWrapper) visualWrapper.classList.remove('is-flat');
+            if (cardSwitcher) cardSwitcher.classList.remove('is-hidden');
         }
     }
 
