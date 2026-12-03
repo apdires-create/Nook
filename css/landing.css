@@ -464,13 +464,13 @@
     font-size: clamp(3.1rem, 5vw, 5.4rem);
     font-weight: var(--landing-fw-extrabold);
     color: #ffffff;
-    margin: 0 0 1rem;
+    margin: 0 0 0.75rem;
     line-height: 1.05;
     letter-spacing: -0.02em;
 }
 
 .landing-hero-logo-img {
-    height: clamp(3.2rem, 5.2vw, 5.4rem);
+    height: clamp(2.3rem, 3.5vw, 3.5rem);
     width: auto;
     max-width: 100%;
     display: block;
@@ -1125,7 +1125,7 @@
     }
 
     .landing-hero-logo-img {
-        height: 2.75rem;
+        height: 2.15rem;
         margin: 0 auto;
     }
 
