@@ -269,31 +269,38 @@ function landingEkraniniBaslat() {
         });
     }
 
-    // 4. Oturum Açıksa Navbar Kullanıcı Menüsü
-    if (typeof aktifKullaniciOturumu !== 'undefined' && aktifKullaniciOturumu && typeof aktifKullaniciAdi !== 'undefined' && aktifKullaniciAdi) {
-        if (heroLoginBtn) heroLoginBtn.style.display = 'none';
-        if (navUserMenu) navUserMenu.style.display = 'block';
-        if (navUserName) navUserName.textContent = `@${aktifKullaniciAdi}`;
-        if (navGoProfile) navGoProfile.href = (typeof buildProfileUrl === 'function') ? buildProfileUrl(aktifKullaniciAdi) : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
-        
-        if (navUserTrigger && navDropdown) {
-            navUserTrigger.addEventListener('click', (e) => {
-                e.stopPropagation();
-                navDropdown.classList.toggle('is-open');
-            });
-            document.addEventListener('click', () => {
-                navDropdown.classList.remove('is-open');
-            });
-        }
+    // 4. Oturum Açıksa Navbar Kullanıcı Menüsü (Idempotent)
+    function guncelleNavbarOturumMenusu() {
+        if (typeof aktifKullaniciOturumu !== 'undefined' && aktifKullaniciOturumu && typeof aktifKullaniciAdi !== 'undefined' && aktifKullaniciAdi) {
+            if (heroLoginBtn) heroLoginBtn.style.display = 'none';
+            if (navUserMenu) navUserMenu.style.display = 'block';
+            if (navUserName) navUserName.textContent = `@${aktifKullaniciAdi}`;
+            if (navGoProfile) navGoProfile.href = (typeof buildProfileUrl === 'function') ? buildProfileUrl(aktifKullaniciAdi) : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
+            
+            if (navUserTrigger && navDropdown && !navUserTrigger.dataset.bound) {
+                navUserTrigger.dataset.bound = '1';
+                navUserTrigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    navDropdown.classList.toggle('is-open');
+                });
+                document.addEventListener('click', () => {
+                    navDropdown.classList.remove('is-open');
+                });
+            }
 
-        if (navLogoutBtn) {
-            navLogoutBtn.addEventListener('click', async () => {
-                if (typeof sistemdenCikisYap === 'function') {
-                    await sistemdenCikisYap();
-                }
-            });
+            if (navLogoutBtn && !navLogoutBtn.dataset.bound) {
+                navLogoutBtn.dataset.bound = '1';
+                navLogoutBtn.addEventListener('click', async () => {
+                    if (typeof sistemdenCikisYap === 'function') {
+                        await sistemdenCikisYap();
+                    }
+                });
+            }
         }
     }
+
+    window.landingOturumMenusuGuncelle = guncelleNavbarOturumMenusu;
+    guncelleNavbarOturumMenusu();
 
     // 5. Başlık Havuzları & Mod Değişimi
     const loginBasliklari = [

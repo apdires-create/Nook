@@ -5,10 +5,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         authModaliniBaslat();
     }
 
-    // 2. Oturum ve şifre kurtarma kontrolünü gerçekleştir
-    if (typeof oturumuKontrolEt === 'function') {
-        await oturumuKontrolEt();
-    }
+    // 2. Oturum ve şifre kurtarma kontrolünü arka planda başlat
+    const authPromise = (typeof oturumuKontrolEt === 'function') ? oturumuKontrolEt() : Promise.resolve();
 
     // 2.5: Tema Marketi'ni başlat
     if (typeof ThemeMarket !== 'undefined') {
@@ -37,8 +35,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (typeof landingEkraniniBaslat === 'function') {
             landingEkraniniBaslat();
         }
+
+        const fontReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+        await Promise.race([fontReady, new Promise((resolve) => setTimeout(resolve, 250))]);
+        if (landingScreen) {
+            requestAnimationFrame(() => landingScreen.classList.add('is-ready'));
+        }
+
+        await authPromise;
+        if (typeof window.landingOturumMenusuGuncelle === 'function') {
+            window.landingOturumMenusuGuncelle();
+        }
         return;
     }
+
+    await authPromise;
 
     // ========================================================
     // SENARYO B: URL PARAMETRESİ VARSA -> 5:7 PROFİL KARTI

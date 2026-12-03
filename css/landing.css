@@ -3,16 +3,6 @@
    Mor Gün Batımı, Bulutlar & Akışkan Turkuaz Deniz Teması
    ========================================================================== */
 
-@font-face {
-    font-family: 'Osaka Chips';
-    src: url('../assets/fonts/OsakaChips.woff2') format('woff2'),
-         url('../assets/fonts/OsakaChips.ttf') format('truetype'),
-         url('../assets/fonts/OsakaChips.otf') format('opentype');
-    font-weight: 400 800;
-    font-style: normal;
-    font-display: swap;
-}
-
 /* #region 1: LANDING DEĞİŞKENLERİ VE TOKENS (MOR GÜN BATIMI & TURKUAZ DENİZ) */
 :root {
     --landing-bg-void: #0d0718;
@@ -41,7 +31,6 @@
     --landing-danger-light: #fca5a5;
 
     --landing-font-primary: 'Montserrat', sans-serif;
-    --landing-font-brand: 'Osaka Chips', 'Montserrat', sans-serif;
     --font-mono: 'Roboto Mono', monospace;
 
     --landing-fw-regular: 400;
@@ -82,6 +71,8 @@
     scroll-behavior: smooth;
     position: relative;
     z-index: 10;
+    opacity: 0;
+    transition: opacity 0.22s ease;
     background: linear-gradient(
         180deg,
         #3b1557 0%,
@@ -90,6 +81,10 @@
         #220d3b 72%,
         #0d0718 100%
     );
+}
+
+.landing-screen.is-ready {
+    opacity: 1;
 }
 
 .landing-ocean-scene {
@@ -267,6 +262,20 @@
 
 .landing-nav-brand:hover .landing-nav-logo-img {
     transform: translateY(-1px) scale(1.04);
+}
+
+.landing-brand-col {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.landing-nav-brand-text {
+    font-family: var(--landing-font-primary);
+    font-size: var(--landing-fs-xl);
+    font-weight: var(--landing-fw-bold);
+    color: rgb(var(--landing-white-rgb));
+    letter-spacing: -0.02em;
 }
 
 .landing-nav-badge {
@@ -451,13 +460,21 @@
 }
 
 .landing-hero-title {
-    font-family: var(--landing-font-brand);
+    font-family: var(--landing-font-primary);
     font-size: clamp(3.1rem, 5vw, 5.4rem);
     font-weight: var(--landing-fw-extrabold);
     color: #ffffff;
     margin: 0 0 1rem;
     line-height: 1.05;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.02em;
+}
+
+.landing-hero-logo-img {
+    height: clamp(3.2rem, 5.2vw, 5.4rem);
+    width: auto;
+    max-width: 100%;
+    display: block;
+    filter: drop-shadow(0 8px 24px rgba(13, 7, 24, 0.45));
 }
 
 .landing-hero-subtitle {
@@ -1105,6 +1122,11 @@
 
     .landing-hero-title {
         font-size: 2.5rem;
+    }
+
+    .landing-hero-logo-img {
+        height: 2.75rem;
+        margin: 0 auto;
     }
 
     .landing-hero-subtitle {
