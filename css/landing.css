@@ -251,23 +251,22 @@
 .landing-nav-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     cursor: pointer;
     text-decoration: none;
 }
 
-.landing-brand-col {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.landing-nav-logo-img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+    transition: transform var(--landing-transition-fast);
 }
 
-.landing-nav-brand-text {
-    font-family: var(--landing-font-brand);
-    font-size: var(--landing-fs-xl);
-    font-weight: var(--landing-fw-bold);
-    color: rgb(var(--landing-white-rgb));
-    letter-spacing: 0.01em;
+.landing-nav-brand:hover .landing-nav-logo-img {
+    transform: translateY(-1px) scale(1.04);
 }
 
 .landing-nav-badge {
@@ -521,7 +520,8 @@
 }
 
 .landing-hero-demo-link .landing-demo-arrow {
-    opacity: 0.6;
+    color: var(--landing-profile-yellow);
+    opacity: 0.88;
     transition: transform var(--landing-transition-fast), opacity var(--landing-transition-fast);
 }
 
