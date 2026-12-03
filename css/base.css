@@ -413,6 +413,13 @@ html.is-profile-loading #landing-screen {
     cursor: default;
 }
 
+.app-loading-brand-img {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    display: block;
+}
+
 @keyframes appLoadingBrandPulse {
     0%, 100% {
         transform: scale(1);

@@ -43,6 +43,13 @@
     box-shadow: var(--shadow-row);
 }
 
+.nav-logo-img {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    display: block;
+}
+
 .nav-brand-text {
     font-size: 16px;
     font-weight: 700;

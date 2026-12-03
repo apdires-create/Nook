@@ -256,24 +256,6 @@
     text-decoration: none;
 }
 
-.landing-nav-logo-box {
-    background: linear-gradient(145deg, rgba(67, 25, 89, 0.9), rgba(22, 12, 40, 0.95));
-    border: 1px solid rgba(var(--landing-teal-rgb), 0.38);
-    width: 36px;
-    height: 36px;
-    border-radius: var(--landing-radius-btn);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 16px rgba(var(--landing-teal-rgb), 0.22);
-    transition: transform var(--landing-transition-fast), border-color var(--landing-transition-fast);
-}
-
-.landing-nav-brand:hover .landing-nav-logo-box {
-    transform: translateY(-1px);
-    border-color: rgba(var(--landing-teal-rgb), 0.7);
-}
-
 .landing-brand-col {
     display: flex;
     align-items: center;

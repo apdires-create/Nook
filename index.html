@@ -140,8 +140,8 @@
     <meta name="referrer" content="no-referrer-when-downgrade">
 
     <!-- Favicon & PWA İkonları -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="apple-touch-icon" href="favicon.svg">
+    <link rel="icon" type="image/png" href="assets/images/ikon.png">
+    <link rel="apple-touch-icon" href="assets/images/ikon.png">
     <link rel="canonical" href="https://nookhub.space/">
 
     <!-- Open Graph (Sosyal Medya & Discord Paylaşım Önizlemesi) -->
@@ -202,7 +202,9 @@
     <!-- 1. PROFİL YÜKLEME EKRANI (FOUC Önleyici & Hata Durumu) -->
     <div id="app-loading-screen" class="app-loading-screen">
         <div class="app-loading-content">
-            <div class="app-loading-brand" id="app-loading-brand">N</div>
+            <div class="app-loading-brand" id="app-loading-brand">
+                <img src="assets/images/ikon.png" alt="Nook" class="app-loading-brand-img">
+            </div>
             <div class="app-loading-user-wrap">
                 <span id="app-loading-user" class="app-loading-user"></span>
             </div>
@@ -252,13 +254,6 @@
         <!-- 2.1: Sade Üst Menü -->
         <nav class="landing-navbar">
             <a href="./" class="landing-nav-brand">
-                <div class="landing-nav-logo-box" aria-hidden="true">
-                    <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
-                        <path d="M9.5 27.5C9.5 19.5 9.8 11.5 9.2 8.2C14.2 7.2 21.8 7.2 26.8 8.2C26.2 12.2 26.5 20 26.5 27.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="21.5" cy="18" r="1.7" fill="#ffffff"/>
-                        <path d="M5.5 28.8C10.5 25.5 15.5 29.8 20.8 29.2C25 28.7 28 27 30.8 27.8" stroke="#2ee5c5" stroke-width="2.6" stroke-linecap="round"/>
-                    </svg>
-                </div>
                 <div class="landing-brand-col">
                     <span class="landing-nav-brand-text">Nook</span>
                     <span class="landing-nav-badge">ALFA</span>
@@ -400,7 +395,9 @@
     <!-- 3. PROFİL ÜST MENÜ BARI (Top Nav) -->
     <header class="top-nav" id="profileTopNav" style="display: none;">
         <a href="./" class="top-nav-brand" id="topNavHome" title="Landing Page">
-            <span class="nav-logo">N</span>
+            <span class="nav-logo">
+                <img src="assets/images/ikon.png" alt="Nook" class="nav-logo-img">
+            </span>
             <span class="nav-brand-text">Nook</span>
         </a>
         <div class="top-nav-actions">
