@@ -357,6 +357,353 @@ const EditManager = {
             }
         };
     },
+
+    initTagRowSortable(stageEl, options) {
+        if (!stageEl) return;
+        if (stageEl._tagRowSortableCleanup) {
+            stageEl._tagRowSortableCleanup();
+            stageEl._tagRowSortableCleanup = null;
+        }
+
+        const {
+            rowSelector,
+            pillsContainerSelector = null,
+            itemSelector,
+            excludedDragSelectors = '.tag-remove-btn, .tag-picker-remove-btn, .tag-add-pill, input, button',
+            maxPerRow = 4,
+            canDrag = null,
+            onDragStart = null,
+            onDrop = null,
+            onDragEnd = null
+        } = options;
+
+        let startX = 0, startY = 0;
+        let isDragging = false, hasMoved = false;
+        let draggedItem = null, dragClone = null, dragPortal = null;
+        let dragOffsetX = 0, dragOffsetY = 0, portalLeft = 0, portalTop = 0;
+        let longPressTimer = null, pointerType = 'mouse', activePointerId = null;
+        let lastSwapTime = 0;
+
+        const getPillsContainer = (rowEl) => {
+            if (!rowEl) return null;
+            return pillsContainerSelector ? (rowEl.querySelector(pillsContainerSelector) || rowEl) : rowEl;
+        };
+
+        const getRealPills = (containerEl) => {
+            if (!containerEl) return [];
+            return [...containerEl.querySelectorAll(itemSelector)].filter(el => !el.classList.contains('is-drag-clone'));
+        };
+
+        const syncDenseClasses = () => {
+            stageEl.querySelectorAll(rowSelector).forEach(r => {
+                const pc = getPillsContainer(r);
+                const count = getRealPills(pc).length;
+                if (pc) pc.classList.toggle('is-dense-row', count >= 4);
+            });
+        };
+
+        const startDraggingEngine = (clientX, clientY) => {
+            if (!draggedItem || isDragging) return;
+            isDragging = true;
+
+            if (pointerType === 'touch' && activePointerId && draggedItem.setPointerCapture) {
+                try { draggedItem.setPointerCapture(activePointerId); } catch (err) {}
+            }
+
+            const scopeContainer = draggedItem.closest('.card-container') || draggedItem.closest('.tag-picker-panel');
+            const cRect = scopeContainer ? scopeContainer.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+            portalLeft = cRect.left;
+            portalTop = cRect.top;
+
+            dragPortal = document.createElement('div');
+            dragPortal.className = 'drag-clone-portal';
+            dragPortal.style.cssText = `
+                position: fixed;
+                left: ${cRect.left}px;
+                top: ${cRect.top}px;
+                width: ${cRect.width}px;
+                height: ${cRect.height}px;
+                container-type: size;
+                pointer-events: none;
+                z-index: 100000;
+                overflow: visible;
+            `;
+
+            const itemRect = draggedItem.getBoundingClientRect();
+            dragOffsetX = clientX - itemRect.left;
+            dragOffsetY = clientY - itemRect.top;
+
+            dragClone = draggedItem.cloneNode(true);
+            dragClone.classList.add('is-drag-clone');
+            dragClone.classList.remove('is-dragging', 'is-drag-placeholder', 'is-longpressed');
+            dragClone.style.cssText = `
+                position: absolute;
+                left: ${clientX - dragOffsetX - portalLeft}px;
+                top: ${clientY - dragOffsetY - portalTop}px;
+                width: ${itemRect.width}px;
+                height: ${itemRect.height}px;
+                margin: 0;
+                box-sizing: border-box;
+            `;
+
+            dragPortal.appendChild(dragClone);
+            document.body.appendChild(dragPortal);
+
+            draggedItem.classList.add('is-dragging', 'is-drag-placeholder');
+            draggedItem.style.pointerEvents = 'none';
+            document.body.classList.add('is-pointer-dragging');
+            if (typeof onDragStart === 'function') onDragStart(draggedItem);
+        };
+
+        const findTargetRow = (clientY) => {
+            const rows = [...stageEl.querySelectorAll(rowSelector)];
+            if (rows.length === 0) return null;
+            if (rows.length === 1) return rows[0];
+
+            let bestRow = rows[0];
+            let bestDist = Infinity;
+            rows.forEach(r => {
+                const rect = r.getBoundingClientRect();
+                if (clientY >= rect.top - 6 && clientY <= rect.bottom + 6) {
+                    const mid = rect.top + rect.height / 2;
+                    const dist = Math.abs(clientY - mid);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestRow = r;
+                    }
+                }
+            });
+            if (bestDist < Infinity) return bestRow;
+
+            rows.forEach(r => {
+                const rect = r.getBoundingClientRect();
+                const dist = Math.abs(clientY - (rect.top + rect.height / 2));
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestRow = r;
+                }
+            });
+            return bestRow;
+        };
+
+        const onPointerDown = (e) => {
+            if (typeof isOwner === 'undefined' || !isOwner || (typeof EditManager !== 'undefined' && EditManager.Appearance?.isPreviewActive)) return;
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            if (e.target.closest(excludedDragSelectors)) return;
+
+            const item = e.target.closest(itemSelector);
+            if (!item || !stageEl.contains(item)) return;
+            if (typeof canDrag === 'function' && !canDrag(item, e.target)) return;
+
+            startX = e.clientX;
+            startY = e.clientY;
+            isDragging = false;
+            hasMoved = false;
+            draggedItem = item;
+            pointerType = e.pointerType || 'mouse';
+            activePointerId = e.pointerId;
+
+            if (pointerType === 'touch') {
+                longPressTimer = setTimeout(() => {
+                    longPressTimer = null;
+                    if (!draggedItem) return;
+                    draggedItem.classList.add('is-longpressed');
+                    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+                        try { navigator.vibrate(40); } catch (err) {}
+                    }
+                    startDraggingEngine(startX, startY);
+                }, 320);
+            }
+
+            const onTouchMove = (ev) => {
+                if (isDragging && ev.cancelable) ev.preventDefault();
+            };
+            const onPointerCancel = (ev) => {
+                if (isDragging) return;
+                onPointerUp(ev);
+            };
+
+            const cleanupWindowListeners = () => {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerCancel);
+                window.removeEventListener('touchmove', onTouchMove);
+            };
+            stageEl._activeTagDragCleanup = cleanupWindowListeners;
+
+            window.addEventListener('pointermove', onPointerMove, { passive: false });
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerCancel);
+            if (pointerType === 'touch') {
+                window.addEventListener('touchmove', onTouchMove, { passive: false });
+            }
+        };
+
+        const onPointerMove = (e) => {
+            if (!draggedItem) return;
+
+            if (!isDragging) {
+                const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+                if (pointerType === 'touch') {
+                    if (dist > 10 && longPressTimer) {
+                        clearTimeout(longPressTimer);
+                        longPressTimer = null;
+                    }
+                    return;
+                }
+                if (dist > 4) {
+                    startDraggingEngine(e.clientX, e.clientY);
+                } else {
+                    return;
+                }
+            }
+
+            if (e.cancelable) e.preventDefault();
+
+            if (dragClone) {
+                dragClone.style.left = (e.clientX - dragOffsetX - portalLeft) + 'px';
+                dragClone.style.top = (e.clientY - dragOffsetY - portalTop) + 'px';
+            }
+
+            const targetRow = findTargetRow(e.clientY);
+            if (!targetRow) return;
+
+            stageEl.querySelectorAll(rowSelector).forEach(r => {
+                r.classList.toggle('is-drop-target', r === targetRow);
+            });
+
+            const targetContainer = getPillsContainer(targetRow);
+            if (!targetContainer) return;
+
+            const now = Date.now();
+            const currentContainer = draggedItem.parentElement;
+            const changingRow = currentContainer !== targetContainer;
+            if (!changingRow && now - lastSwapTime < 90) return;
+
+            const siblings = getRealPills(targetContainer).filter(el => el !== draggedItem);
+            let insertBeforeEl = null;
+
+            for (const sib of siblings) {
+                const box = sib.getBoundingClientRect();
+                const midX = box.left + box.width / 2;
+                if (e.clientX < midX - 6) {
+                    insertBeforeEl = sib;
+                    break;
+                }
+            }
+
+            const addPill = targetContainer.querySelector('.tag-add-pill');
+            if (!insertBeforeEl && addPill) {
+                insertBeforeEl = addPill;
+            }
+
+            const alreadyInPlace = changingRow
+                ? false
+                : (insertBeforeEl ? draggedItem.nextElementSibling === insertBeforeEl : (siblings.length === 0 || siblings[siblings.length - 1].nextElementSibling === draggedItem));
+
+            if (!alreadyInPlace || changingRow) {
+                if (insertBeforeEl) {
+                    targetContainer.insertBefore(draggedItem, insertBeforeEl);
+                } else {
+                    targetContainer.appendChild(draggedItem);
+                }
+
+                // Satır başı maxPerRow (4) sınırı aşılırsa kenardaki etiketi diğer satıra kaydır
+                const allRows = [...stageEl.querySelectorAll(rowSelector)];
+                const updatedPills = getRealPills(targetContainer);
+                if (updatedPills.length > maxPerRow && allRows.length > 1) {
+                    const otherRow = allRows.find(r => r !== targetRow);
+                    const otherContainer = getPillsContainer(otherRow);
+                    if (otherContainer) {
+                        const draggedIdx = updatedPills.indexOf(draggedItem);
+                        const overflowEl = draggedIdx <= 1
+                            ? updatedPills[updatedPills.length - 1]
+                            : updatedPills[0];
+                        if (overflowEl && overflowEl !== draggedItem) {
+                            const otherAdd = otherContainer.querySelector('.tag-add-pill');
+                            if (otherAdd) {
+                                otherContainer.insertBefore(overflowEl, otherAdd);
+                            } else {
+                                otherContainer.appendChild(overflowEl);
+                            }
+                        }
+                    }
+                }
+
+                syncDenseClasses();
+                lastSwapTime = now;
+                hasMoved = true;
+            }
+        };
+
+        const onPointerUp = () => {
+            if (longPressTimer) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+            }
+
+            if (typeof stageEl._activeTagDragCleanup === 'function') {
+                stageEl._activeTagDragCleanup();
+                stageEl._activeTagDragCleanup = null;
+            } else {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+            }
+
+            stageEl.querySelectorAll(rowSelector).forEach(r => r.classList.remove('is-drop-target'));
+
+            if (dragPortal) {
+                dragPortal.remove();
+                dragPortal = null;
+                dragClone = null;
+            }
+
+            if (draggedItem) {
+                if (activePointerId && draggedItem.releasePointerCapture) {
+                    try { draggedItem.releasePointerCapture(activePointerId); } catch (err) {}
+                }
+                draggedItem.style.pointerEvents = '';
+                draggedItem.classList.remove('is-dragging', 'is-drag-placeholder', 'is-longpressed');
+            }
+            activePointerId = null;
+            document.body.classList.remove('is-pointer-dragging');
+
+            if (isDragging) {
+                window._suruklemeBitti = Date.now();
+                const rowsData = [...stageEl.querySelectorAll(rowSelector)].map(r => {
+                    const pc = getPillsContainer(r);
+                    return getRealPills(pc).map(p => p.dataset.tag).filter(Boolean);
+                });
+                if (hasMoved && typeof onDrop === 'function') {
+                    onDrop(rowsData);
+                }
+                if (typeof onDragEnd === 'function') {
+                    onDragEnd(hasMoved, rowsData);
+                }
+            }
+
+            draggedItem = null;
+            isDragging = false;
+        };
+
+        stageEl.addEventListener('pointerdown', onPointerDown);
+
+        stageEl._tagRowSortableCleanup = () => {
+            stageEl.removeEventListener('pointerdown', onPointerDown);
+            if (typeof stageEl._activeTagDragCleanup === 'function') {
+                stageEl._activeTagDragCleanup();
+                stageEl._activeTagDragCleanup = null;
+            } else {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+            }
+            if (dragPortal) {
+                dragPortal.remove();
+                dragPortal = null;
+                dragClone = null;
+            }
+        };
+    },
     // #endregion
 
     domElemanlariniOlustur() {
@@ -463,11 +810,12 @@ const EditManager = {
                 <div class="tag-picker-panel">
                     <div class="tag-picker-header">
                         <div>
-                            <h3 class="tag-picker-title">Etiket Seç</h3>
-                            <p class="tag-picker-desc">Profiline eklemek istediğin etiketi havuzdan seç veya yenisini yaz.</p>
+                            <h3 class="tag-picker-title">Etiket Düzenle</h3>
+                            <p class="tag-picker-desc">Etiketlerini 2 satıra sürükleyip diz, havuzdan seç veya yenisini yaz.</p>
                         </div>
                         <button type="button" class="tag-picker-close" id="tag-picker-close">&times;</button>
                     </div>
+                    <div class="tag-picker-stage" id="tagPickerStage"></div>
                     <div class="tag-search-box">
                         <span class="tag-search-icon">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -476,6 +824,7 @@ const EditManager = {
                             </svg>
                         </span>
                         <input type="text" id="tag-search-input" class="tag-search-input" placeholder="Etiket ara veya yeni etiket yaz..." maxlength="20" autocomplete="off">
+                        <span class="tag-search-count" id="tagSearchCount">0/20</span>
                     </div>
                     <div class="tag-pool-wrap" id="tagPoolWrap"></div>
                 </div>
@@ -2010,8 +2359,15 @@ EditManager.Vitrin = {
                     e.stopPropagation();
                     e.preventDefault();
                     const tags = Array.isArray(kartVerisi.front_data?.tags) ? kartVerisi.front_data.tags : [];
+                    const [r1, r2] = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.normalizeTagRows === 'function')
+                        ? RenderEngine.normalizeTagRows(tags, kartVerisi.front_data?.tag_rows)
+                        : [tags.length, 0];
+                    const nextR1 = idx < r1 ? Math.max(0, r1 - 1) : r1;
+                    const nextR2 = idx >= r1 ? Math.max(0, r2 - 1) : r2;
                     tags.splice(idx, 1);
+                    if (!kartVerisi.front_data) kartVerisi.front_data = {};
                     kartVerisi.front_data.tags = tags;
+                    kartVerisi.front_data.tag_rows = (nextR1 === 0 && nextR2 > 0) ? [nextR2, 0] : [nextR1, nextR2];
                     RenderEngine.vitrinCiz(kartVerisi);
                     EditManager.Vitrin.init();
                     EditManager.Global.degisiklikYapildi();
@@ -2020,13 +2376,23 @@ EditManager.Vitrin = {
             }
         });
 
-        // 6'dan az tag varsa "+ Tag Ekle" hapı ekle (Desktop)
+        // 6'dan az tag varsa "+" hapı ekle (0 tag varken tam buton, tag varken kompakt +)
+        tagsGrid.querySelectorAll('.tag-add-pill').forEach(el => el.remove());
         const currentTags = Array.isArray(kartVerisi.front_data?.tags) ? kartVerisi.front_data.tags : [];
-        if (currentTags.length < 6 && !tagsGrid.querySelector('.tag-add-pill')) {
+        if (currentTags.length < 6) {
+            let targetRow = [...tagsGrid.querySelectorAll('.tags-row:not(.is-empty-dropzone)')].pop();
+            if (!targetRow) {
+                targetRow = document.createElement('div');
+                targetRow.className = 'tags-row';
+                targetRow.dataset.row = '0';
+                tagsGrid.appendChild(targetRow);
+            }
             const addPill = document.createElement('button');
-            addPill.className = 'tag-add-pill';
+            addPill.className = currentTags.length === 0 ? 'tag-add-pill' : 'tag-add-pill is-compact';
             addPill.type = 'button';
-            addPill.textContent = '+ Tag Ekle';
+            addPill.textContent = currentTags.length === 0 ? '+ Etiket Ekle' : '+';
+            addPill.title = 'Etiket Ekle';
+            addPill.setAttribute('aria-label', 'Etiket Ekle');
             addPill.addEventListener('click', (e) => {
                 if (typeof isOwner === 'undefined' || !isOwner || (typeof EditManager !== 'undefined' && EditManager.Appearance?.isPreviewActive)) return;
                 e.stopPropagation();
@@ -2034,14 +2400,38 @@ EditManager.Vitrin = {
                     EditManager.TagPicker.ac();
                 }
             });
-            tagsGrid.appendChild(addPill);
+            targetRow.appendChild(addPill);
+        }
+
+        // Sürükleme sırasında boş 2. satıra bırakabilmek için görünmez dropzone satırı hazırla
+        if (currentTags.length > 0 && tagsGrid.querySelectorAll('.tags-row').length < 2) {
+            const emptyRow = document.createElement('div');
+            emptyRow.className = 'tags-row is-empty-dropzone';
+            emptyRow.dataset.row = '1';
+            emptyRow.setAttribute('data-empty-label', '2. Satır');
+            tagsGrid.appendChild(emptyRow);
         }
 
         if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.tagSatirDuzenle === 'function') {
             RenderEngine.tagSatirDuzenle(tagsGrid);
         }
 
-        // Mobilde etiket bölgesine tıklandığında pop-up aç
+        // Hem masaüstü hem mobilde etikete normal tıklamayla Etiket Düzenle modalını aç
+        if (!tagsGrid._hasPickerClickListener) {
+            tagsGrid._hasPickerClickListener = true;
+            tagsGrid.addEventListener('click', (e) => {
+                if (typeof isOwner === 'undefined' || !isOwner || (typeof EditManager !== 'undefined' && EditManager.Appearance?.isPreviewActive)) return;
+                if (Date.now() - (window._suruklemeBitti || 0) < 260) return;
+                if (e.target.closest('.tag-remove-btn') || e.target.closest('.tag-add-pill')) return;
+                const pill = e.target.closest('.tag-pill');
+                if (pill && EditManager.TagPicker) {
+                    e.stopPropagation();
+                    EditManager.TagPicker.ac();
+                }
+            });
+        }
+
+        // Mobilde etiket bölgesinin boş yerine tıklandığında pop-up aç
         const tagsZone = document.getElementById('tagsZone');
         if (tagsZone && !tagsZone._hasMobileListener) {
             tagsZone._hasMobileListener = true;
@@ -2056,42 +2446,40 @@ EditManager.Vitrin = {
             });
         }
 
-        // Sürükle-Bırak Sistemi (Pointer Reorder: Hover, Grab, Drop)
-        EditManager.initPointerSortable(tagsGrid, {
+        // 2 Satırlı Sürükle-Bırak Sistemi
+        EditManager.initTagRowSortable(tagsGrid, {
+            rowSelector: '.tags-row',
             itemSelector: '.tag-pill:not(.tag-add-pill)',
-            axis: 'both',
             excludedDragSelectors: '.tag-remove-btn, .tag-add-pill, input, button',
+            maxPerRow: 4,
             canDrag: () => {
-                // Mobilde istemsiz tag sürüklenmesini önlemek için dokunmatik ekranda yalnızca düzenleme modu varsa veya masaüstündeyse izin ver
                 if (window.innerWidth < 900 && !document.body.classList.contains('has-unsaved-changes')) {
                     return false;
                 }
                 return true;
             },
             onDragStart: () => {
-                tagsGrid.querySelectorAll('.tag-pill, .tag-add-pill').forEach(p => { p.style.order = ''; });
-                tagsGrid.classList.remove('is-2col');
-                tagsGrid.classList.add('is-3col');
+                tagsGrid.classList.add('is-dragging-tags');
             },
             onDragEnd: () => {
-                if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.tagSatirDuzenle === 'function') {
-                    RenderEngine.tagSatirDuzenle(tagsGrid);
-                }
+                tagsGrid.classList.remove('is-dragging-tags');
             },
-            onDrop: () => {
-                const yeniTagler = [...tagsGrid.querySelectorAll('.tag-pill:not(.tag-add-pill)')]
-                    .map(p => {
-                        const clone = p.cloneNode(true);
-                        const rm = clone.querySelector('.tag-remove-btn');
-                        if (rm) rm.remove();
-                        return clone.textContent.trim();
-                    })
-                    .filter(Boolean);
+            onDrop: (rowsData) => {
+                let r0 = Array.isArray(rowsData?.[0]) ? rowsData[0] : [];
+                let r1 = Array.isArray(rowsData?.[1]) ? rowsData[1] : [];
+                if (r0.length === 0 && r1.length > 0) {
+                    r0 = r1;
+                    r1 = [];
+                }
+                const yeniTagler = [...r0, ...r1];
+                const yeniRows = [r0.length, r1.length];
 
                 const eskiTagler = Array.isArray(kartVerisi.front_data?.tags) ? kartVerisi.front_data.tags : [];
-                if (JSON.stringify(yeniTagler) !== JSON.stringify(eskiTagler)) {
+                const eskiRows = Array.isArray(kartVerisi.front_data?.tag_rows) ? kartVerisi.front_data.tag_rows : [];
+                if (JSON.stringify(yeniTagler) !== JSON.stringify(eskiTagler) || JSON.stringify(yeniRows) !== JSON.stringify(eskiRows)) {
                     if (!kartVerisi.front_data) kartVerisi.front_data = {};
                     kartVerisi.front_data.tags = yeniTagler;
+                    kartVerisi.front_data.tag_rows = yeniRows;
                     EditManager.Global.degisiklikYapildi();
                     RenderEngine.vitrinCiz(kartVerisi);
                     EditManager.Vitrin.init();
@@ -3654,6 +4042,7 @@ EditManager.TagPicker = {
 
         if (searchInput) {
             searchInput.oninput = (e) => {
+                this.updateSearchCount(e.target.value);
                 this.filtrele(e.target.value);
             };
             searchInput.onkeydown = (e) => {
@@ -3668,6 +4057,14 @@ EditManager.TagPicker = {
         }
     },
 
+    updateSearchCount(val = '') {
+        const countEl = document.getElementById('tagSearchCount');
+        if (!countEl) return;
+        const len = String(val || '').replace(/\s+/g, ' ').trim().length;
+        countEl.textContent = `${len}/20`;
+        countEl.classList.toggle('is-near-limit', len >= 18);
+    },
+
     ac() {
         const modal = document.getElementById('tag-picker-modal');
         const searchInput = document.getElementById('tag-search-input');
@@ -3676,6 +4073,7 @@ EditManager.TagPicker = {
         if (searchInput) {
             searchInput.value = '';
         }
+        this.updateSearchCount('');
 
         this.havuzuCiz('');
         modal.classList.add('is-open');
@@ -3699,11 +4097,92 @@ EditManager.TagPicker = {
         this.havuzuCiz(arama);
     },
 
+    renderStage(mevcutTags) {
+        const stageEl = document.getElementById('tagPickerStage');
+        if (!stageEl) return;
+
+        const [r1Count, r2Count] = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.normalizeTagRows === 'function')
+            ? RenderEngine.normalizeTagRows(mevcutTags, kartVerisi.front_data?.tag_rows)
+            : [mevcutTags.length, 0];
+        const row1 = mevcutTags.slice(0, r1Count);
+        const row2 = mevcutTags.slice(r1Count, r1Count + r2Count);
+
+        const renderRowPills = (list, emptyText) => {
+            if (list.length === 0) {
+                return `<span class="tag-editor-empty-row">${emptyText}</span>`;
+            }
+            return list.map(t => {
+                const text = String(t).trim();
+                const shortCls = text.length <= 8 ? ' is-short-tag' : '';
+                const esc = EditManager.escapeHtml(text);
+                return `
+                    <span class="tag-picker-active-pill${shortCls}" data-tag="${esc}" title="${esc}">
+                        <span class="tag-picker-pill-text">${esc}</span>
+                        <button type="button" class="tag-picker-remove-btn" title="Kaldır">&times;</button>
+                    </span>
+                `;
+            }).join('');
+        };
+
+        stageEl.innerHTML = `
+            <div class="tag-picker-stage-head">
+                <span class="tag-picker-section-title">Seçili Etiketler (${mevcutTags.length}/6)</span>
+                <span class="tag-picker-stage-hint">Satırlar arası sürükle &amp; bırak</span>
+            </div>
+            <div class="tag-editor-rows">
+                <div class="tag-editor-row" data-row="0">
+                    <span class="tag-editor-row-label">1. Satır</span>
+                    <div class="tag-editor-row-pills${row1.length >= 4 ? ' is-dense-row' : ''}">${renderRowPills(row1, 'Buraya etiket sürükle')}</div>
+                </div>
+                <div class="tag-editor-row" data-row="1">
+                    <span class="tag-editor-row-label">2. Satır</span>
+                    <div class="tag-editor-row-pills${row2.length >= 4 ? ' is-dense-row' : ''}">${renderRowPills(row2, 'İsteğe bağlı 2. satır')}</div>
+                </div>
+            </div>
+        `;
+
+        EditManager.initTagRowSortable(stageEl, {
+            rowSelector: '.tag-editor-row',
+            pillsContainerSelector: '.tag-editor-row-pills',
+            itemSelector: '.tag-picker-active-pill',
+            excludedDragSelectors: '.tag-picker-remove-btn, input, button',
+            maxPerRow: 4,
+            onDrop: (rowsData) => {
+                let r0 = Array.isArray(rowsData?.[0]) ? rowsData[0] : [];
+                let r1 = Array.isArray(rowsData?.[1]) ? rowsData[1] : [];
+                if (r0.length === 0 && r1.length > 0) {
+                    r0 = r1;
+                    r1 = [];
+                }
+                if (!kartVerisi.front_data) kartVerisi.front_data = {};
+                kartVerisi.front_data.tags = [...r0, ...r1];
+                kartVerisi.front_data.tag_rows = [r0.length, r1.length];
+
+                this.renderStage(kartVerisi.front_data.tags);
+                RenderEngine.vitrinCiz(kartVerisi);
+                EditManager.Vitrin.init();
+                EditManager.Global.degisiklikYapildi();
+            }
+        });
+
+        stageEl.querySelectorAll('.tag-picker-remove-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const pill = btn.closest('.tag-picker-active-pill');
+                if (pill && pill.dataset.tag) {
+                    this.etiketSec(pill.dataset.tag);
+                }
+            };
+        });
+    },
+
     havuzuCiz(arama = '') {
         const wrap = document.getElementById('tagPoolWrap');
         if (!wrap) return;
 
         const mevcutTags = Array.isArray(kartVerisi.front_data?.tags) ? kartVerisi.front_data.tags : [];
+        this.renderStage(mevcutTags);
+
         const havuz = (typeof TAG_HAVUZU !== 'undefined' && Array.isArray(TAG_HAVUZU)) ? TAG_HAVUZU : [
             "Coder", "Developer", "Designer", "Gamer", "Music", "Stylist", "Sci-Fi", "Anime",
             "Minimalist", "Writer", "Artist", "Cyberpunk", "Photographer", "Reader", "Coffee", "Tech"
@@ -3716,23 +4195,6 @@ EditManager.TagPicker = {
         const tamHavuzEslesmesi = havuz.some(tag => tag.toLowerCase() === filtreMetni);
         const zatenSeciliMi = mevcutTags.some(tag => tag.toLowerCase() === filtreMetni);
 
-        // 1. Seçili Etiketler Başlığı ve Hapları
-        let activeTagsHtml = '';
-        if (mevcutTags.length > 0) {
-            activeTagsHtml = `
-                <div class="tag-picker-section-title">Seçili Etiketler (${mevcutTags.length}/6)</div>
-                <div class="tag-picker-active-tags">
-                    ${mevcutTags.map(t => `
-                        <span class="tag-picker-active-pill" data-tag="${EditManager.escapeHtml(t)}">
-                            ${EditManager.escapeHtml(t)}
-                            <button type="button" class="tag-picker-remove-btn" title="Kaldır">&times;</button>
-                        </span>
-                    `).join('')}
-                </div>
-                <div class="tag-picker-section-title" style="margin-top: 10px;">Etiket Havuzu</div>
-            `;
-        }
-
         let createItemHtml = '';
         if (temizArama && !tamHavuzEslesmesi && !zatenSeciliMi && temizArama.length <= 20) {
             createItemHtml = `
@@ -3743,7 +4205,8 @@ EditManager.TagPicker = {
             `;
         }
 
-        let havuzItemsHtml = filtrelenmis.map(tag => {
+        const havuzHeaderHtml = `<div class="tag-picker-section-title">Etiket Havuzu</div>`;
+        const havuzItemsHtml = filtrelenmis.map(tag => {
             const secili = mevcutTags.some(t => t.toLowerCase() === tag.toLowerCase());
             return `
                 <div class="tag-pool-item ${secili ? 'is-already-selected' : ''}" data-tag="${EditManager.escapeHtml(tag)}">
@@ -3753,45 +4216,12 @@ EditManager.TagPicker = {
             `;
         }).join('');
 
-        if (!createItemHtml && filtrelenmis.length === 0 && mevcutTags.length === 0) {
+        if (!createItemHtml && filtrelenmis.length === 0) {
             wrap.innerHTML = `<div class="tag-pool-empty">Eşleşen etiket bulunamadı.</div>`;
             return;
         }
 
-        wrap.innerHTML = activeTagsHtml + createItemHtml + havuzItemsHtml;
-
-        // Seçili Etiketleri Sürükle-Bırak ile Sıralama (Sortable)
-        const activeContainer = wrap.querySelector('.tag-picker-active-tags');
-        if (activeContainer) {
-            EditManager.initPointerSortable(activeContainer, {
-                itemSelector: '.tag-picker-active-pill',
-                axis: 'all',
-                excludedDragSelectors: '.tag-picker-remove-btn',
-                onDrop: () => {
-                    const yeniSira = [...activeContainer.querySelectorAll('.tag-picker-active-pill')]
-                        .map(pill => pill.dataset.tag)
-                        .filter(Boolean);
-
-                    if (!kartVerisi.front_data) kartVerisi.front_data = {};
-                    kartVerisi.front_data.tags = yeniSira;
-
-                    RenderEngine.vitrinCiz(kartVerisi);
-                    EditManager.Vitrin.init();
-                    EditManager.Global.degisiklikYapildi();
-                }
-            });
-
-            // Kaldır butonuna basıldığında etiketi kaldır
-            activeContainer.querySelectorAll('.tag-picker-remove-btn').forEach(btn => {
-                btn.onclick = (e) => {
-                    e.stopPropagation();
-                    const pill = btn.closest('.tag-picker-active-pill');
-                    if (pill && pill.dataset.tag) {
-                        this.etiketSec(pill.dataset.tag);
-                    }
-                };
-            });
-        }
+        wrap.innerHTML = createItemHtml + havuzHeaderHtml + havuzItemsHtml;
 
         wrap.querySelectorAll('.tag-pool-item').forEach(item => {
             item.onclick = (e) => {
@@ -3815,19 +4245,36 @@ EditManager.TagPicker = {
         if (!kartVerisi.front_data) kartVerisi.front_data = {};
         if (!Array.isArray(kartVerisi.front_data.tags)) kartVerisi.front_data.tags = [];
 
-        const mevcutIndex = kartVerisi.front_data.tags.findIndex(t => t.toLowerCase() === temizTag.toLowerCase());
+        const tags = kartVerisi.front_data.tags;
+        const [r1, r2] = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.normalizeTagRows === 'function')
+            ? RenderEngine.normalizeTagRows(tags, kartVerisi.front_data.tag_rows)
+            : [tags.length, 0];
+
+        const mevcutIndex = tags.findIndex(t => t.toLowerCase() === temizTag.toLowerCase());
         if (mevcutIndex !== -1) {
-            // Zaten seçiliyse kaldır (toggle)
-            kartVerisi.front_data.tags.splice(mevcutIndex, 1);
+            const nextR1 = mevcutIndex < r1 ? Math.max(0, r1 - 1) : r1;
+            const nextR2 = mevcutIndex >= r1 ? Math.max(0, r2 - 1) : r2;
+            tags.splice(mevcutIndex, 1);
+            kartVerisi.front_data.tag_rows = (nextR1 === 0 && nextR2 > 0) ? [nextR2, 0] : [nextR1, nextR2];
         } else {
-            if (kartVerisi.front_data.tags.length >= 6) {
+            if (tags.length >= 6) {
                 EditManager.Global.toastGoster("En fazla 6 etiket seçebilirsiniz!", 'warning');
                 return;
             }
-            kartVerisi.front_data.tags.push(temizTag);
+            if (r1 < 3 && r2 === 0 && temizTag.length <= 12) {
+                tags.push(temizTag);
+                kartVerisi.front_data.tag_rows = [r1 + 1, 0];
+            } else if (r1 <= r2 && r1 < 4) {
+                tags.splice(r1, 0, temizTag);
+                kartVerisi.front_data.tag_rows = [r1 + 1, r2];
+            } else {
+                tags.push(temizTag);
+                kartVerisi.front_data.tag_rows = [r1, r2 + 1];
+            }
         }
 
-        this.havuzuCiz(document.getElementById('tag-search-input')?.value || '');
+        const searchInput = document.getElementById('tag-search-input');
+        this.havuzuCiz(searchInput?.value || '');
         RenderEngine.vitrinCiz(kartVerisi);
         EditManager.Vitrin.init();
         EditManager.Global.degisiklikYapildi();

@@ -257,7 +257,7 @@ body.is-owner .tag-pill:hover .tag-remove-btn {
 }
 
 .tag-add-pill {
-    padding: 1.2cqw 3.5cqw;
+    padding: 1.2cqw 3.2cqw;
     background: transparent;
     border: 1px dashed var(--border-highlight);
     border-radius: var(--radius-pill);
@@ -267,14 +267,51 @@ body.is-owner .tag-pill:hover .tag-remove-btn {
     text-align: center;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
     width: auto;
     transition: all 0.2s ease;
+}
+
+.tag-add-pill.is-compact {
+    padding: 1.2cqw 2.4cqw;
+    min-width: clamp(24px, 6.2cqw, 34px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    line-height: 1;
 }
 
 .tag-add-pill:hover {
     border-color: var(--accent-color);
     color: var(--text-primary);
     background: var(--accent-surface);
+}
+
+.tags-row.is-empty-dropzone {
+    display: none;
+}
+
+.tags-grid.is-dragging-tags .tags-row.is-empty-dropzone {
+    display: flex;
+    min-height: clamp(24px, 5.8cqh, 36px);
+    border: 1px dashed var(--border-highlight);
+    border-radius: var(--radius-pill);
+    background: var(--surface-1);
+    color: var(--text-tertiary);
+    font-size: clamp(10px, 2.3cqw, 12px);
+    font-weight: 500;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.tags-grid.is-dragging-tags .tags-row.is-empty-dropzone::before {
+    content: attr(data-empty-label);
+}
+
+.tags-grid.is-dragging-tags .tags-row.is-drop-target {
+    border-color: var(--accent-color);
+    background: var(--accent-surface);
+    color: var(--text-primary);
 }
 /* #endregion */
 
@@ -1501,17 +1538,109 @@ body:not(.is-owner) .top-add-form {
     background: var(--surface-1);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-pill);
-    padding: 10px 16px 10px 38px;
+    padding: 10px 58px 10px 38px;
     font-size: 0.88rem;
     color: var(--text-primary);
     outline: none;
     transition: border-color 0.2s ease, background-color 0.2s ease;
     font-family: inherit;
+    box-sizing: border-box;
 }
 
 .tag-search-input:focus {
     border-color: var(--accent-color);
     background: var(--surface-2);
+}
+
+.tag-search-count {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.tag-search-count.is-near-limit {
+    color: var(--accent-ink);
+}
+
+.tag-picker-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+}
+
+.tag-picker-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tag-picker-stage-head .tag-picker-section-title {
+    width: auto;
+    margin: 0;
+}
+
+.tag-picker-stage-hint {
+    font-size: 0.72rem;
+    color: var(--text-tertiary);
+}
+
+.tag-editor-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tag-editor-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border-soft);
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.tag-editor-row.is-drop-target {
+    border-color: var(--accent-color);
+    background: var(--accent-surface);
+}
+
+.tag-editor-row-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-tertiary);
+}
+
+.tag-editor-row-pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+}
+
+.tag-editor-empty-row {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    text-align: center;
+    padding: 4px 8px;
 }
 
 .tag-search-icon {
@@ -1601,18 +1730,38 @@ body:not(.is-owner) .top-add-form {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
-    background: var(--surface-2);
+    padding: 6px 11px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    background: var(--bg-pill);
     border: 1px solid var(--border-highlight);
     border-radius: var(--radius-pill);
     color: var(--text-primary);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 500;
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
+    box-sizing: border-box;
     transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.tag-picker-active-pill.is-short-tag {
+    flex-shrink: 0;
+}
+
+.tag-editor-row-pills.is-dense-row .tag-picker-active-pill.is-short-tag {
+    flex-shrink: 1;
+}
+
+.tag-picker-pill-text {
+    display: inline-block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .tag-picker-active-pill:active {
@@ -1626,11 +1775,12 @@ body:not(.is-owner) .top-add-form {
 .tag-picker-active-pill .tag-picker-remove-btn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.55);
-    font-size: 1.1rem;
+    color: var(--text-tertiary);
+    font-size: 1.05rem;
     line-height: 1;
     cursor: pointer;
     padding: 0 0 0 2px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1642,9 +1792,9 @@ body:not(.is-owner) .top-add-form {
 }
 
 .tag-pool-item.tag-pool-create {
-    background: rgba(59, 91, 219, 0.18);
-    border-color: rgba(59, 91, 219, 0.45);
-    color: #93c5fd;
+    background: var(--accent-surface);
+    border-color: var(--border-highlight);
+    color: var(--accent-ink);
     font-weight: 600;
     width: 100%;
     justify-content: center;
@@ -1653,16 +1803,16 @@ body:not(.is-owner) .top-add-form {
 }
 
 .tag-pool-item.tag-pool-create:hover {
-    background: rgba(59, 91, 219, 0.35);
-    border-color: #3b82f6;
-    color: #ffffff;
+    background: var(--accent-surface-hover);
+    border-color: var(--accent-color);
+    color: var(--text-primary);
     transform: translateY(-1px);
 }
 
 .tag-pool-empty {
     width: 100%;
     text-align: center;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-tertiary);
     font-size: 0.82rem;
     padding: 24px 0;
 }

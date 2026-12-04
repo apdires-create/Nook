@@ -319,10 +319,22 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
 
 .tags-grid {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1.6cqw;
+    gap: 1.4cqw;
+    width: 100%;
+    overflow: visible;
+}
+
+.tags-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5cqw;
+    width: 100%;
+    min-width: 0;
     overflow: visible;
 }
 
@@ -348,6 +360,8 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
     color: var(--text-secondary);
     text-align: center;
     white-space: nowrap;
+    flex: 0 1 auto;
+    min-width: 0;
     width: auto;
     max-width: 100%;
     position: relative;
@@ -359,6 +373,14 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
+.tag-pill.is-short-tag {
+    flex-shrink: 0;
+}
+
+.tags-row.is-dense-row .tag-pill.is-short-tag {
+    flex-shrink: 1;
+}
+
 .tag-pill .tag-text {
     display: inline-block;
     max-width: 100%;
@@ -366,20 +388,6 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: middle;
-}
-
-.tags-grid.is-2col .tag-pill,
-.tags-grid.is-2col .tag-add-pill {
-    max-width: calc((100% - 2.2cqw) / 2);
-}
-
-.tags-grid.is-3col .tag-pill,
-.tags-grid.is-3col .tag-add-pill {
-    max-width: calc((100% - 4.2cqw) / 3);
-}
-
-.tags-grid.is-3col .tag-add-pill {
-    padding: 1.2cqw 2.2cqw;
 }
 
 .tag-pill:hover {

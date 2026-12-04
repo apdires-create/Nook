@@ -45,11 +45,28 @@ const RenderEngine = {
         }
 
         if (tagsGrid) {
-            const tags = Array.isArray(front.tags) ? front.tags.filter(t => t && String(t).trim() !== '') : [];
-            tagsGrid.innerHTML = tags
-                .slice(0, 6)
-                .map(tag => `<span class="tag-pill" data-tag-tooltip="${this.escapeHtml(tag)}"><span class="tag-text">${this.escapeHtml(tag)}</span></span>`)
-                .join('');
+            const tags = Array.isArray(front.tags)
+                ? front.tags.filter(t => t && String(t).trim() !== '').slice(0, 6)
+                : [];
+            const [r1Count, r2Count] = this.normalizeTagRows(tags, front.tag_rows);
+            const row1 = tags.slice(0, r1Count);
+            const row2 = tags.slice(r1Count, r1Count + r2Count);
+
+            const renderTagPill = (tag) => {
+                const text = String(tag).trim();
+                const shortCls = text.length <= 8 ? ' is-short-tag' : '';
+                const esc = this.escapeHtml(text);
+                return `<span class="tag-pill${shortCls}" data-tag="${esc}" data-tag-tooltip="${esc}"><span class="tag-text">${esc}</span></span>`;
+            };
+
+            const rowsHtml = [];
+            if (row1.length > 0) {
+                rowsHtml.push(`<div class="tags-row${row1.length >= 4 ? ' is-dense-row' : ''}" data-row="0">${row1.map(renderTagPill).join('')}</div>`);
+            }
+            if (row2.length > 0) {
+                rowsHtml.push(`<div class="tags-row${row2.length >= 4 ? ' is-dense-row' : ''}" data-row="1">${row2.map(renderTagPill).join('')}</div>`);
+            }
+            tagsGrid.innerHTML = rowsHtml.join('');
             this.tagSatirDuzenle(tagsGrid);
             this._initTagTooltip();
         }
@@ -133,6 +150,32 @@ const RenderEngine = {
         window.addEventListener('scroll', hideTooltip, { passive: true, capture: true });
     },
 
+    normalizeTagRows(tags, rawRows) {
+        const total = Array.isArray(tags) ? tags.length : 0;
+        if (total === 0) return [0, 0];
+
+        if (Array.isArray(rawRows) && rawRows.length >= 2) {
+            const r1 = parseInt(rawRows[0], 10);
+            const r2 = parseInt(rawRows[1], 10);
+            if (Number.isFinite(r1) && Number.isFinite(r2) && r1 >= 0 && r2 >= 0 && r1 <= 4 && r2 <= 4 && (r1 + r2) === total) {
+                if (r1 === 0 && r2 > 0) return [r2, 0];
+                return [r1, r2];
+            }
+        }
+
+        // Varsayılan dengeli bölünme: toplam karakter ağırlığına göre 1. ve 2. satıra paylaştır
+        if (total <= 2) {
+            const sumLen = tags.reduce((acc, t) => acc + String(t).trim().length, 0);
+            return sumLen > 24 ? [1, 1] : [total, 0];
+        }
+        if (total === 3) {
+            const sumLen = tags.reduce((acc, t) => acc + String(t).trim().length, 0);
+            return sumLen <= 22 ? [3, 0] : [2, 1];
+        }
+        const half = Math.ceil(total / 2);
+        return [Math.min(4, half), Math.max(0, total - Math.min(4, half))];
+    },
+
     tagSatirDuzenle(tagsGrid) {
         if (!tagsGrid || tagsGrid.clientWidth === 0) return;
 
@@ -143,69 +186,11 @@ const RenderEngine = {
                 if (grid) this.tagSatirDuzenle(grid);
             }).catch(() => {});
         }
-        const pills = [...tagsGrid.querySelectorAll('.tag-pill:not(.is-drag-clone), .tag-add-pill')].filter(el => el.offsetParent !== null);
-        tagsGrid.classList.remove('is-2col', 'is-3col');
-        pills.forEach(p => { p.style.order = ''; });
-        if (pills.length <= 1) return;
 
-        const satirSayisi = () => {
-            const tops = new Set();
-            pills.forEach(p => tops.add(Math.round(p.offsetTop / 6)));
-            return tops.size;
-        };
-
-        // 1. Doğal (kullanıcı) sıra zaten 2 satıra sığıyorsa hiç dokunma
-        if (satirSayisi() <= 2) return;
-
-        // 2. Tek seferde toplu okuma (Zero Thrashing)
-        const containerWidth = tagsGrid.clientWidth;
-        const computedStyle = getComputedStyle(tagsGrid);
-        const gap = parseFloat(computedStyle.columnGap || computedStyle.gap) || 0;
-        const widths = pills.map(p => p.offsetWidth);
-
-        // 3. Kullanıcı sırasını esas alan First-Fit sığdırma (O(N), maks. 6 eleman)
-        const normalItems = [];
-        const addItems = [];
-        pills.forEach((el, idx) => {
-            const item = { el, idx, width: widths[idx] };
-            if (el.classList.contains('tag-add-pill')) {
-                addItems.push(item);
-            } else {
-                normalItems.push(item);
-            }
+        tagsGrid.querySelectorAll('.tags-row').forEach((row) => {
+            const items = row.querySelectorAll('.tag-pill:not(.is-drag-clone), .tag-add-pill');
+            row.classList.toggle('is-dense-row', items.length >= 4);
         });
-
-        const ordered = [];
-        const remaining = normalItems.slice();
-        while (remaining.length > 0) {
-            let rowWidth = 0;
-            let rowCount = 0;
-            for (let i = 0; i < remaining.length; ) {
-                const item = remaining[i];
-                const needed = rowCount === 0 ? item.width : item.width + gap;
-                if (rowCount === 0 || rowWidth + needed <= containerWidth) {
-                    ordered.push(item);
-                    rowWidth += needed;
-                    rowCount++;
-                    remaining.splice(i, 1);
-                } else {
-                    i++;
-                }
-            }
-        }
-        ordered.push(...addItems);
-
-        // 4. Sadece CSS order ile güncelleme (DOM sırası ve front_data.tags bozulmaz)
-        ordered.forEach((item, orderIdx) => {
-            item.el.style.order = String(orderIdx);
-        });
-
-        // 5. Mevcut fallback'i koru
-        if (satirSayisi() <= 2) return;
-        tagsGrid.classList.add('is-2col');
-        if (satirSayisi() <= 2) return;
-        tagsGrid.classList.remove('is-2col');
-        tagsGrid.classList.add('is-3col');
     },
 
     formatLinkDisplayUrl(url) {
