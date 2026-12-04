@@ -8,6 +8,8 @@ const Onboarding = {
     _resizeHandler: null,
     _stepObserver: null,
 
+    _keyHandler: null,
+
     TOKENS: {
         OWNER_CORE: 'owner_core',
         MOBILE_DECK_TOUR: 'mobile_deck_tour',
@@ -122,14 +124,20 @@ const Onboarding = {
             overlay.innerHTML = `
                 <div class="nook-onboarding-backdrop" id="nookOnboardingBackdrop"></div>
                 <div class="nook-onboarding-spotlight" id="nookOnboardingSpotlight"></div>
-                <div class="nook-onboarding-tooltip" id="nookOnboardingTooltip" role="dialog" aria-modal="true">
+                <div class="nook-onboarding-tooltip" id="nookOnboardingTooltip" role="dialog" aria-modal="true" aria-labelledby="nookOnboardingTitle">
                     <div class="nook-onboarding-tooltip-head">
-                        <span class="nook-onboarding-step-badge" id="nookOnboardingStepBadge"></span>
+                        <div class="nook-onboarding-head-left">
+                            <span class="nook-onboarding-icon" id="nookOnboardingIcon" aria-hidden="true"></span>
+                            <span class="nook-onboarding-step-badge" id="nookOnboardingStepBadge"></span>
+                        </div>
                         <button type="button" class="nook-onboarding-skip-btn" id="nookOnboardingSkipBtn">Atla</button>
                     </div>
-                    <h4 class="nook-onboarding-title" id="nookOnboardingTitle"></h4>
-                    <p class="nook-onboarding-desc" id="nookOnboardingDesc"></p>
+                    <div class="nook-onboarding-body" id="nookOnboardingBody">
+                        <h4 class="nook-onboarding-title" id="nookOnboardingTitle"></h4>
+                        <p class="nook-onboarding-desc" id="nookOnboardingDesc"></p>
+                    </div>
                     <div class="nook-onboarding-actions" id="nookOnboardingActions">
+                        <div class="nook-onboarding-dots" id="nookOnboardingDots" aria-hidden="true"></div>
                         <button type="button" class="nook-onboarding-next-btn" id="nookOnboardingNextBtn">İleri</button>
                     </div>
                 </div>
@@ -167,13 +175,15 @@ const Onboarding = {
         if (isMobile) {
             platformSteps.push({
                 id: 'mobile-deck-swipe',
+                icon: 'cards',
+                radius: 24,
                 target: () => document.getElementById('mobileDeckDots') || document.getElementById('cardContainer'),
                 spotlightTargets: () => [
                     document.getElementById('cardContainer'),
                     document.getElementById('mobileDeckDots')
                 ],
-                title: 'Kartlar Arası Kaydırma',
-                desc: 'Ekranı sağa veya sola kaydırarak eklediğin bölüm kartlarına ve yeni kart ekleme ekranına geçebilirsin.',
+                title: 'Kaydır, yeni kartlar ekle',
+                desc: 'Nook tek bir karttan ibaret değil! Ekranı sağa veya sola kaydırarak deste gibi diğer kartlarına ve kart ekleme ekranına geçebilirsin.',
                 nextLabel: 'Göster',
                 padding: 8
             });
@@ -187,13 +197,15 @@ const Onboarding = {
 
             platformSteps.push({
                 id: 'mobile-deck-preview',
+                icon: 'cards',
+                radius: 24,
                 target: () => (typeof Router !== 'undefined' && typeof Router.getDeckElementForPosition === 'function')
                     ? (Router.getDeckElementForPosition(previewPos) || document.getElementById('addSectionCompanionCard'))
                     : document.getElementById('addSectionCompanionCard'),
-                title: previewPos === 'add-card' ? 'Bölüm Kartları Ekle' : 'Bölüm Kartların',
+                title: previewPos === 'add-card' ? 'Buraya kartlarını koyabilirsin' : 'Köşendeki bölüm kartların',
                 desc: previewPos === 'add-card'
-                    ? 'Sağa kaydırdığında çıkan bu ekrandan Gaming, Showcase, Widgets ve Trophies kartlarını ekleyebilirsin.'
-                    : 'Sağa veya sola kaydırarak eklediğin bölüm kartlarını görüntüleyip düzenleyebilirsin.',
+                    ? 'Oyun profillerin için Gaming, favori yapımların için Showcase veya alışkanlıkların için Widgets kartlarını buradan köşene ekleyebilirsin.'
+                    : 'Sağa veya sola kaydırarak eklediğin bölüm kartlarını görüntüleyip dilediğin zaman düzenleyebilirsin.',
                 nextLabel: 'İleri',
                 padding: 8,
                 onEnter: () => {
@@ -213,11 +225,13 @@ const Onboarding = {
             const hasAddBtn = addBtn && !addBtn.hidden && addBtn.offsetParent !== null;
             platformSteps.push({
                 id: 'desktop-flags',
+                icon: 'cards',
+                preferSide: true,
                 target: () => hasAddBtn ? document.getElementById('triggerAddSectionBtn') : document.getElementById('cardFlagsWrapper'),
-                title: hasAddBtn ? 'Bölüm Kartları Ekle' : 'Bölüm Kartların',
+                title: hasAddBtn ? 'Buraya yeni kartlar koyabilirsin' : 'Köşendeki bölüm kartların',
                 desc: hasAddBtn
-                    ? 'Sağdaki bu butonlardan Gaming, Showcase, Widgets ve Trophies kartlarını ekleyip açabilirsin.'
-                    : 'Sağdaki bu sekmelerden ekli bölüm kartlarını açıp düzenleyebilirsin.',
+                    ? 'Nook tek bir karttan ibaret değil! Sağ kenardaki bu sekmelerden Gaming, Showcase (Vitrin), Widgets ve Trophies kartlarını köşene ekleyebilirsin.'
+                    : 'Sağ kenardaki bu sekmelerden ekli bölüm kartlarını açıp köşeni dilediğin gibi düzenleyebilirsin.',
                 nextLabel: 'İleri',
                 padding: 8
             });
@@ -226,16 +240,18 @@ const Onboarding = {
         // Menü & Alanları Yönet / Tema (otomatik açık gösterim)
         platformSteps.push({
             id: 'menu-open',
+            icon: 'theme',
+            preferSide: true,
             target: () => document.getElementById('profile-user-dropdown'),
             spotlightTargets: () => [
                 document.getElementById('nav-item-appearance'),
                 document.getElementById('profile-user-dropdown')
             ],
-            title: isMobile ? 'Alanları Yönet & Tema' : 'Menü & Tema',
+            title: isMobile ? 'Atmosferini seç ve yönet' : 'Atmosferini seç ve paylaş',
             desc: isMobile
-                ? 'Menüdeki Alanları Yönet seçeneğinden eklediğin kartları düzenleyip gizleyebilir, Tema butonundan görünümünü değiştirebilirsin.'
-                : 'Üstteki Tema butonundan Tema Marketi\'ne ulaşıp temalarını yönetebilir, menüden sayfa linki ve alan ayarlarını düzenleyebilirsin.',
-            nextLabel: 'Anladım',
+                ? 'Tema butonundan köşenin görünümünü değiştirebilir, menüdeki Alanları Yönet seçeneğinden eklediğin kartları düzenleyebilirsin.'
+                : 'Tema butonundan Tema Marketi\'ni keşfedip köşenin tüm havasını değiştirebilir, menüden Nook linkini kopyalayıp paylaşabilirsin.',
+            nextLabel: 'Köşeme Geç',
             padding: 8,
             onEnter: () => {
                 const dropdown = document.getElementById('profile-user-dropdown');
@@ -270,16 +286,30 @@ const Onboarding = {
 
         const steps = [];
 
-        // 1. İsim & Ünvan düzenleme (tıklanmış halini canlı göster)
+        // 1. Nook Karşılama
+        steps.push({
+            id: 'welcome-nook',
+            icon: 'welcome',
+            radius: 24,
+            preferSide: true,
+            target: () => document.getElementById('cardContainer'),
+            title: 'Burası Nook, senin dijital köşen!',
+            desc: 'Kimliğini, bağlantılarını, favori yapımlarını ve oyun kariyerini tek bir sahnede toplayacağın kişisel alanındasın. Gel hızlıca köşeni tanıyalım.',
+            nextLabel: 'Başlayalım',
+            padding: 8
+        });
+
+        // 2. İsim & Ünvan düzenleme (tıklanmış halini canlı göster)
         steps.push({
             id: 'front-name-title',
+            icon: 'edit',
             target: () => document.getElementById('profileName'),
             spotlightTargets: () => [
                 document.getElementById('profileName'),
                 document.getElementById('profileTitle')
             ],
-            title: 'İsim & Ünvanını Düzenle',
-            desc: 'İsim, ünvan ve bio alanlarına tıklayarak metinleri doğrudan düzenleyebilirsin.',
+            title: 'Dokun ve anında düzenle',
+            desc: 'Ayrı ayar menüleriyle uğraşmana gerek yok. İsmin, ünvanın, bion veya kapak görselin; değiştirmek istediğin yere dokunup doğrudan yazabilirsin.',
             nextLabel: 'İleri',
             padding: 8,
             onEnter: () => {
@@ -297,13 +327,16 @@ const Onboarding = {
             }
         });
 
-        // 2. Arka yüzü açmak için karta tıkla
+        // 3. Arka yüzü açmak için karta tıkla
         steps.push({
             id: 'flip-to-back',
+            icon: 'flip',
+            radius: 24,
+            preferSide: true,
             target: () => document.getElementById('cardContainer'),
-            title: 'Kartın Arka Yüzünü Aç',
-            desc: 'Bağlantılarını görmek ve düzenlemek için kartın boş bir alanına tıkla.',
-            nextLabel: 'Çevir',
+            title: 'Kartının bir de arka yüzü var',
+            desc: 'Sosyal medya hesapların ve tüm bağlantıların kartın arkasında yaşar. Kartın boş bir yerine dokunarak arka yüzü çevirebilirsin.',
+            nextLabel: 'Kartı Çevir',
             allowClickThrough: true,
             padding: 6,
             onEnter: () => {
@@ -322,9 +355,12 @@ const Onboarding = {
         // 4. Arka yüz: link ekleme ve sıralama
         steps.push({
             id: 'back-links',
+            icon: 'links',
+            radius: 24,
+            preferSide: true,
             target: () => document.getElementById('cardBack'),
-            title: 'Bağlantı Ekle & Sırala',
-            desc: 'Buradan sosyal medya ve web bağlantılarını ekleyebilir, eklediğin bağlantıları sürükleyip bırakarak sıralayabilirsin.',
+            title: 'Bağlantılarını buraya diz',
+            desc: 'İstediğin kadar sosyal ağ veya özel link ekleyebilir, basılı tutup sürükleyerek sıralamayı dilediğin gibi değiştirebilirsin.',
             nextLabel: 'İleri',
             padding: 6
         });
@@ -332,10 +368,13 @@ const Onboarding = {
         // 5. Ön yüze dönüş
         steps.push({
             id: 'flip-to-front',
+            icon: 'flip',
+            radius: 24,
+            preferSide: true,
             target: () => document.getElementById('cardContainer'),
-            title: 'Ön Yüze Dön',
-            desc: 'Tekrar kartın boş bir alanına (veya sol üst geri okuna) tıklayarak ön yüze dönebilirsin.',
-            nextLabel: 'Öne Dön',
+            title: 'Tekrar vitrine dönelim',
+            desc: 'Kartın boş bir alanına veya sol üstteki oka dokunarak her zaman ön yüze dönebilirsin.',
+            nextLabel: 'Ön Yüze Dön',
             allowClickThrough: true,
             padding: 6,
             onEnter: () => {
@@ -400,10 +439,11 @@ const Onboarding = {
 
             this._startFlow(this.TOKENS.TAG_PICKER_ONCE, [{
                 id: 'tag-picker-once-hint',
+                icon: 'tag',
                 target: () => document.querySelector('#tag-picker-modal .tag-picker-panel'),
-                title: 'Etiket Oluştur & Sırala',
-                desc: 'Listede olmayan bir etiketi yukarıdaki kutuya yazarak oluşturabilir, seçili etiketleri ise tutup sürükleyerek sırasını değiştirebilirsin.',
-                nextLabel: 'Anladım',
+                title: 'Kendini anlatan etiketler seç',
+                desc: 'Hazır etiketlerden seçebilir ya da üstteki kutuya yazıp kendi etiketini üretebilirsin. Seçtiklerini sürükleyerek sıralamak da elinde.',
+                nextLabel: 'Tamamdır',
                 padding: 8
             }]);
         }, 230);
@@ -434,9 +474,10 @@ const Onboarding = {
 
             this._startFlow(this.TOKENS.WING_SHOWCASE_ONCE, [{
                 id: 'showcase-once-hint',
+                icon: 'star',
                 target: () => document.querySelector('#topsCompanionCard .top-item-card'),
-                title: 'Vitrin İçeriği',
-                desc: 'Eklediğin içeriğin üzerine tıklayarak kişisel yorum veya not ekleyebilir, tutup sürükleyerek sırasını değiştirebilirsin.',
+                title: 'Favorilerine kendi notunu düş',
+                desc: 'Vitrinine koyduğun yapımların üzerine dokunarak kişisel yorumunu yazabilir, basılı tutup sürükleyerek sıralamayı değiştirebilirsin.',
                 nextLabel: 'Anladım',
                 padding: 8
             }]);
@@ -455,10 +496,11 @@ const Onboarding = {
 
             this._startFlow(this.TOKENS.THEME_MARKET_ONCE, [{
                 id: 'theme-market-once-hint',
+                icon: 'theme',
                 target: () => document.getElementById('theme-market-customize-btn'),
-                title: 'Temanı Seç & Ayarla',
-                desc: 'Sahip olduğun bir temayı seçip alttaki Temayı Ayarla butonuna basarak kartın üstünde canlı özelleştirebilirsin. Sol alttan sahip olmadıklarını gizleyebilirsin.',
-                nextLabel: 'Anladım',
+                title: 'Köşenin atmosferini değiştir',
+                desc: 'Bir tema seçip alttaki "Temayı Ayarla" butonuyla kendi kartının üzerinde canlı deneyebilirsin. Sol alttan yalnızca sahip olduklarını filtreleyebilirsin.',
+                nextLabel: 'Keşfet',
                 padding: 8
             }]);
         }, 240);
@@ -476,10 +518,11 @@ const Onboarding = {
 
             this._startFlow(this.TOKENS.THEME_PREVIEW_ONCE, [{
                 id: 'theme-preview-once-hint',
+                icon: 'palette',
                 target: () => document.querySelector('#theme-preview-bar .theme-preview-bar-controls'),
-                title: 'Mod & Renk Ayarı',
-                desc: 'Buradan aydınlık/karanlık modu ve vurgu rengini anlık değiştirebilir, beğendiğinde Kaydet ile doğrudan sayfana dönebilirsin.',
-                nextLabel: 'Anladım',
+                title: 'Kendi rengini bul',
+                desc: 'Aydınlık/karanlık modu ve vurgu rengini buradan anlık test edebilir, içine sindiğinde Kaydet diyerek köşene uygulayabilirsin.',
+                nextLabel: 'Tamamdır',
                 padding: 8
             }]);
         }, 260);
@@ -487,6 +530,32 @@ const Onboarding = {
     // #endregion
 
     // #region 4: SPOTLIGHT & TOOLTIP YERLEŞİM MOTORU
+    _getStepIconMarkup(iconType) {
+        if (iconType === 'welcome') {
+            return '<img src="assets/images/ikon.png" alt="Nook">';
+        }
+        const svgAttrs = 'viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+        switch (iconType) {
+            case 'edit':
+                return `<svg ${svgAttrs}><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>`;
+            case 'flip':
+                return `<svg ${svgAttrs}><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`;
+            case 'links':
+                return `<svg ${svgAttrs}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`;
+            case 'cards':
+                return `<svg ${svgAttrs}><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><line x1="17.5" y1="14" x2="17.5" y2="21"></line><line x1="14" y1="17.5" x2="21" y2="17.5"></line></svg>`;
+            case 'tag':
+                return `<svg ${svgAttrs}><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>`;
+            case 'star':
+                return `<svg ${svgAttrs}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+            case 'palette':
+            case 'theme':
+                return `<svg ${svgAttrs}><circle cx="12" cy="12" r="9"></circle><circle cx="9" cy="10" r="1"></circle><circle cx="15" cy="10" r="1"></circle><circle cx="12" cy="15" r="1"></circle></svg>`;
+            default:
+                return `<svg ${svgAttrs}><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
+        }
+    },
+
     _startFlow(tokenKey, steps) {
         if (!steps || steps.length === 0) return;
         this._ensureDom();
@@ -514,6 +583,15 @@ const Onboarding = {
             window.addEventListener('scroll', this._scrollHandler, { passive: true, capture: true });
         }
 
+        if (!this._keyHandler) {
+            this._keyHandler = (e) => {
+                if (e.key === 'Escape' && this._activeFlow) {
+                    this.closeOverlay(true);
+                }
+            };
+            window.addEventListener('keydown', this._keyHandler);
+        }
+
         this._renderStep();
     },
 
@@ -536,7 +614,16 @@ const Onboarding = {
 
         if (this._activeStepIndex + 1 < this._activeFlow.steps.length) {
             this._activeStepIndex += 1;
-            this._renderStep();
+            if (!this._keyHandler) {
+            this._keyHandler = (e) => {
+                if (e.key === 'Escape' && this._activeFlow) {
+                    this.closeOverlay(true);
+                }
+            };
+            window.addEventListener('keydown', this._keyHandler);
+        }
+
+        this._renderStep();
         } else {
             this.closeOverlay(true);
         }
@@ -569,6 +656,11 @@ const Onboarding = {
             cancelAnimationFrame(this._scrollRaf);
             this._scrollRaf = null;
         }
+
+        if (this._keyHandler) {
+            window.removeEventListener('keydown', this._keyHandler);
+            this._keyHandler = null;
+        }
     },
 
     _renderStep() {
@@ -576,20 +668,46 @@ const Onboarding = {
         if (!step) return;
 
         const overlay = document.getElementById('nookOnboardingOverlay');
+        const spotlight = document.getElementById('nookOnboardingSpotlight');
+        const tooltip = document.getElementById('nookOnboardingTooltip');
+        const iconEl = document.getElementById('nookOnboardingIcon');
         const badgeEl = document.getElementById('nookOnboardingStepBadge');
         const titleEl = document.getElementById('nookOnboardingTitle');
         const descEl = document.getElementById('nookOnboardingDesc');
+        const dotsEl = document.getElementById('nookOnboardingDots');
         const nextBtn = document.getElementById('nookOnboardingNextBtn');
         const skipBtn = document.getElementById('nookOnboardingSkipBtn');
 
         const total = this._activeFlow.steps.length;
-        badgeEl.textContent = total > 1 ? `${this._activeStepIndex + 1} / ${total}` : 'İpucu';
+        if (iconEl) {
+            iconEl.innerHTML = this._getStepIconMarkup(step.icon);
+        }
+        if (spotlight) {
+            spotlight.style.borderRadius = `${step.radius ?? 14}px`;
+        }
+        badgeEl.textContent = total > 1 ? `Adım ${this._activeStepIndex + 1} / ${total}` : 'Nook İpucu';
         titleEl.textContent = step.title || '';
         descEl.textContent = step.desc || '';
         descEl.style.display = step.desc ? '' : 'none';
         nextBtn.textContent = step.nextLabel || 'İleri';
         if (skipBtn) {
             skipBtn.style.display = (this._activeStepIndex + 1 >= total) ? 'none' : '';
+        }
+        if (dotsEl) {
+            if (total > 1) {
+                dotsEl.style.display = 'flex';
+                dotsEl.innerHTML = this._activeFlow.steps
+                    .map((_, idx) => `<span class="nook-onboarding-dot${idx === this._activeStepIndex ? ' is-active' : ''}"></span>`)
+                    .join('');
+            } else {
+                dotsEl.style.display = 'none';
+                dotsEl.innerHTML = '';
+            }
+        }
+        if (tooltip) {
+            tooltip.classList.remove('is-step-entering');
+            void tooltip.offsetWidth;
+            tooltip.classList.add('is-step-entering');
         }
 
         overlay.classList.toggle('is-action-step', !!step.allowClickThrough);
@@ -708,16 +826,36 @@ const Onboarding = {
         tooltip.style.left = '0px';
         tooltip.style.top = '0px';
         const tRect = tooltip.getBoundingClientRect();
-        const margin = 12;
+        const margin = 14;
+        const isDesktopWide = window.innerWidth >= 960;
+        const shouldTrySide = isDesktopWide && (step.preferSide || sHeight > window.innerHeight * 0.52);
 
-        let tTop = sTop + sHeight + margin;
-        if (tTop + tRect.height > window.innerHeight - margin) {
-            const aboveTop = sTop - tRect.height - margin;
-            tTop = aboveTop >= margin ? aboveTop : Math.max(margin, window.innerHeight - tRect.height - margin);
+        let tLeft = null;
+        let tTop = null;
+
+        if (shouldTrySide) {
+            const spaceRight = window.innerWidth - (sLeft + sWidth) - margin;
+            const spaceLeft = sLeft - margin;
+            if (spaceRight >= tRect.width + margin) {
+                tLeft = sLeft + sWidth + margin;
+            } else if (spaceLeft >= tRect.width + margin) {
+                tLeft = sLeft - tRect.width - margin;
+            }
+            if (tLeft !== null) {
+                tTop = sTop + (sHeight - tRect.height) / 2;
+                tTop = Math.max(margin, Math.min(window.innerHeight - tRect.height - margin, tTop));
+            }
         }
 
-        let tLeft = sLeft + (sWidth - tRect.width) / 2;
-        tLeft = Math.max(margin, Math.min(window.innerWidth - tRect.width - margin, tLeft));
+        if (tLeft === null) {
+            tTop = sTop + sHeight + margin;
+            if (tTop + tRect.height > window.innerHeight - margin) {
+                const aboveTop = sTop - tRect.height - margin;
+                tTop = aboveTop >= margin ? aboveTop : Math.max(margin, window.innerHeight - tRect.height - margin);
+            }
+            tLeft = sLeft + (sWidth - tRect.width) / 2;
+            tLeft = Math.max(margin, Math.min(window.innerWidth - tRect.width - margin, tLeft));
+        }
 
         tooltip.style.left = `${tLeft}px`;
         tooltip.style.top = `${tTop}px`;
