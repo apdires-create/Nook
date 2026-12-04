@@ -536,7 +536,7 @@ async function sistemeGirisYap(email, password, turnstileId = 'auth-turnstile') 
             setTimeout(() => { girisKilitliMi = false; hataliGirisDenemesi = 0; authHataTemizle(); }, 30000);
         } else {
             let hataMesaji = "Giriş Hatası: E-posta veya şifre hatalı.";
-            if (error.message.includes("Email not confirmed")) hataMesaji = "Lütfen e-posta adresinizi doğrulayın.";
+            if (error.message.includes("Email not confirmed")) hataMesaji = "Lütfen e-posta adresinizi doğrulayın. Onay mailini gelen kutunuzda göremiyorsanız spam/gereksiz klasörünü kontrol edin.";
             authHataGoster(hataMesaji);
         }
         return false;
@@ -657,7 +657,7 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
         if (regPass) regPass.value = '';
         if (landPass) landPass.value = '';
 
-        authBasariGoster("Kayıt başarılı! Lütfen gelen kutunu kontrol edip e-posta adresini onayla.");
+        authBasariGoster("Kayıt başarılı! Lütfen gelen kutunu kontrol edip e-posta adresini onayla. (Mail gelmediyse spam/gereksiz klasörüne de göz at.)");
         return true;
     }
 
@@ -720,7 +720,7 @@ async function sistemeSifreSifirlamaGonder(email, hedefBox = null, turnstileId =
         return false;
     }
 
-    authBasariGoster("Şifre sıfırlama bağlantısı e-posta adresine gönderildi! Lütfen gelen kutunu kontrol et.", hedefBox);
+    authBasariGoster("Şifre sıfırlama bağlantısı e-posta adresine gönderildi! Lütfen gelen kutunu (ve gerekiyorsa spam/gereksiz klasörünü) kontrol et.", hedefBox);
     return true;
 }
 window.sistemeSifreSifirlamaGonder = sistemeSifreSifirlamaGonder;
