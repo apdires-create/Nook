@@ -260,10 +260,10 @@
             </a>
 
             <div class="landing-nav-links" aria-label="Bölüm Gezintisi">
-                <a href="#about" class="landing-nav-link is-active">Keşfet</a>
-                <a href="#about" class="landing-nav-link">Temalar</a>
-                <a href="#landing-footer" class="landing-nav-link">Entegrasyonlar</a>
-                <a href="#landing-footer" class="landing-nav-link">Hakkında</a>
+                <a href="#kesfet" class="landing-nav-link is-active" data-section="kesfet">Keşfet</a>
+                <a href="#temalar" class="landing-nav-link" data-section="temalar">Temalar</a>
+                <a href="#entegrasyonlar" class="landing-nav-link" data-section="entegrasyonlar">Entegrasyonlar</a>
+                <a href="#hakkinda" class="landing-nav-link" data-section="hakkinda">Hakkında</a>
             </div>
             
             <div class="landing-nav-actions">
@@ -286,7 +286,7 @@
         <main class="landing-main-wrap">
 
             <!-- 2.2: Hero Bölümü (Sade Manşet & 3D Flip Kart) -->
-            <section class="landing-hero" id="about">
+            <section class="landing-hero" id="hero">
                 <div class="landing-hero-left">
                     <h1 class="landing-hero-title">
                         <img src="assets/images/nook.png" alt="Nook" class="landing-hero-logo-img" fetchpriority="high" decoding="sync">
@@ -372,24 +372,263 @@
                         </div>
                     </div>
                 </div>
+                <a href="#kesfet" class="landing-hero-scroll-hint" id="hero-scroll-hint" aria-label="Keşfet bölümüne kaydır">
+                    <span>Keşfet</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </a>
             </section>
 
-            <!-- 2.3: Sade Alfa Footer (Veri Politikası, API Bilgilendirmesi & Yasal Uyarı) -->
-            <footer class="landing-alfa-footer" id="landing-footer">
-                <div class="alfa-footer-col">
-                    <h4>Gizlilik &amp; Veri Güvenliği</h4>
-                    <p>Kullanıcı verileri ve oturumlar Supabase altyapısında saklanır. Üçüncü taraf reklam izleyicisi, çerez profillemesi veya veri satışı barındırmaz. Altyapı: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> · Koruma: <a href="https://www.cloudflare.com/products/turnstile/" target="_blank" rel="noopener">Cloudflare Turnstile</a>.</p>
+            <!-- 2.3: KEŞFET BÖLÜMÜ (Çift Yüzlü Kart & Kanat Sistemi) -->
+            <section class="landing-section landing-discover" id="kesfet">
+                <div class="landing-section-head landing-reveal">
+                    <span class="landing-section-eyebrow">KEŞFET</span>
+                    <h2 class="landing-section-title">Tek bir link listesi değil, kişisel bir kart destesi</h2>
+                    <p class="landing-section-desc">Ön yüzde kimliğin, arkada bağlantıların, yan kanatlarda ise oyun kariyerin, kültür vitrinin ve günlük alışkanlıkların.</p>
                 </div>
-                <div class="alfa-footer-col">
-                    <h4>Açık API'lar &amp; Veri Kullanımı</h4>
-                    <p>Nook; Riot Games, Monkeytype, Chess.com, Lichess ve FACEIT açık geliştirici araçlarını yalnızca oyuncuların kendi profil kartlarında başarımlarını ve derecelerini sergilemeleri için salt-okunur (read-only) sorgular. Harici şifre veya hesap yetkisi talep edilmez. Canlı entegrasyon vitrinini <a href="/@apdi">@apdi örnek profilinde</a> inceleyebilirsiniz.</p>
+
+                <div class="discover-grid">
+                    <div class="discover-tabs" id="discover-tabs" role="tablist" aria-label="Nook Özellikleri">
+                        <button type="button" class="discover-tab-card is-active" data-discover-tab="card" role="tab" aria-selected="true">
+                            <span class="discover-tab-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+                                    <line x1="8" y1="8" x2="16" y2="8"></line>
+                                    <line x1="8" y1="13" x2="14" y2="13"></line>
+                                </svg>
+                            </span>
+                            <div class="discover-tab-copy">
+                                <h3>Çift Yüzlü 5:7 Ana Kart</h3>
+                                <p>Ön yüzde kapak, bio ve 2 satırlı etiketler; arkada sürükle-bırak bağlantılar ve anında satır içi düzenleme.</p>
+                            </div>
+                        </button>
+
+                        <button type="button" class="discover-tab-card" data-discover-tab="showcase" role="tab" aria-selected="false">
+                            <span class="discover-tab-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                            </span>
+                            <div class="discover-tab-copy">
+                                <h3>Showcase (Kültür Vitrini)</h3>
+                                <p>Favori film, dizi, anime, oyun ve kitaplarını Altın/Gümüş/Bronz sıralamayla sergile, kişisel notlarını ekle.</p>
+                            </div>
+                        </button>
+
+                        <button type="button" class="discover-tab-card" data-discover-tab="gaming" role="tab" aria-selected="false">
+                            <span class="discover-tab-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                                    <line x1="6" y1="12" x2="10" y2="12"></line>
+                                    <line x1="8" y1="10" x2="8" y2="14"></line>
+                                    <circle cx="15.5" cy="13" r="0.7" fill="currentColor"></circle>
+                                    <circle cx="18" cy="11" r="0.7" fill="currentColor"></circle>
+                                </svg>
+                            </span>
+                            <div class="discover-tab-copy">
+                                <h3>Gaming (Rekabetçi Kariyer)</h3>
+                                <p>Valorant, LoL, CS2, TFT ve Brawlhalla lig kademelerini, LP/RR puanlarını ve zirve derecelerini tek yerde topla.</p>
+                            </div>
+                        </button>
+
+                        <button type="button" class="discover-tab-card" data-discover-tab="widgets" role="tab" aria-selected="false">
+                            <span class="discover-tab-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                                </svg>
+                            </span>
+                            <div class="discover-tab-copy">
+                                <h3>Widgets (Yetenek &amp; Alışkanlık)</h3>
+                                <p>Monkeytype yazma hızını, Chess.com / Lichess elonu, Duolingo serini ve osu! sıralamanı canlı kartlarda göster.</p>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="discover-stage landing-reveal">
+                        <div class="discover-stage-card" id="discover-stage-card" aria-live="polite"></div>
+                    </div>
                 </div>
-                <div class="alfa-footer-col">
-                    <h4>Yasal Uyarı &amp; Telif</h4>
-                    <p style="font-size: 0.74rem; line-height: 1.45; opacity: 0.85; margin-bottom: 6px;">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
-                    <p style="font-size: 0.74rem; opacity: 0.6;">&copy; 2026 Nook. Tüm hakları saklıdır. Alfa sürümüdür.</p>
+            </section>
+
+            <!-- 2.4: TEMALAR BÖLÜMÜ (Canlı Tema Stüdyosu) -->
+            <section class="landing-section landing-themes" id="temalar">
+                <div class="landing-section-head landing-reveal">
+                    <span class="landing-section-eyebrow">TEMALAR</span>
+                    <h2 class="landing-section-title">Dört farklı dünya, senin vurgu rengin</h2>
+                    <p class="landing-section-desc">Tipografi, yüzey dokusu ve OKLab dinamik renk motoruyla kartının tüm atmosferini tek dokunuşla değiştir.</p>
                 </div>
-            </footer>
+
+                <div class="themes-studio-grid">
+                    <div class="themes-studio-controls landing-reveal">
+                        <div class="themes-list" id="landing-theme-list">
+                            <button type="button" class="theme-choice-card is-active" data-studio-theme="default">
+                                <span class="theme-choice-icon" aria-hidden="true">✨</span>
+                                <div class="theme-choice-info">
+                                    <strong>Nook Orijinal</strong>
+                                    <span>Montserrat &amp; Roboto Mono · Akışkan cam ve dengeli kontrast</span>
+                                </div>
+                            </button>
+                            <button type="button" class="theme-choice-card" data-studio-theme="obsidian">
+                                <span class="theme-choice-icon" aria-hidden="true">🖤</span>
+                                <div class="theme-choice-info">
+                                    <strong>Obsidian Minimal</strong>
+                                    <span>Cormorant Garamond · Mat siyah zemin ve lüks editoryal hatlar</span>
+                                </div>
+                            </button>
+                            <button type="button" class="theme-choice-card" data-studio-theme="paper">
+                                <span class="theme-choice-icon" aria-hidden="true">📜</span>
+                                <div class="theme-choice-info">
+                                    <strong>Paper Minimal</strong>
+                                    <span>Lora &amp; DM Sans · Sıcak dokulu karton ve sakin mürekkep tonları</span>
+                                </div>
+                            </button>
+                            <button type="button" class="theme-choice-card" data-studio-theme="grid">
+                                <span class="theme-choice-icon" aria-hidden="true">📐</span>
+                                <div class="theme-choice-info">
+                                    <strong>Grid Minimal</strong>
+                                    <span>Space Grotesk · Mimari blueprint ızgarası ve teknik rozetler</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="themes-accent-bar">
+                            <span class="themes-accent-label">Vurgu Rengi</span>
+                            <div class="themes-accent-swatches" id="landing-theme-swatches">
+                                <button type="button" class="studio-swatch is-active" data-studio-accent="#2ee5c5" style="background: #2ee5c5;" aria-label="Turkuaz Deniz"></button>
+                                <button type="button" class="studio-swatch" data-studio-accent="#a855f7" style="background: #a855f7;" aria-label="Void Violet"></button>
+                                <button type="button" class="studio-swatch" data-studio-accent="#e03131" style="background: #e03131;" aria-label="Blood Obsidian"></button>
+                                <button type="button" class="studio-swatch" data-studio-accent="#f59f00" style="background: #f59f00;" aria-label="Amber Gold"></button>
+                                <button type="button" class="studio-swatch" data-studio-accent="#3b5bdb" style="background: #3b5bdb;" aria-label="Sapphire Abyss"></button>
+                                <button type="button" class="studio-swatch" data-studio-accent="#f472b6" style="background: #f472b6;" aria-label="Gün Batımı Pembe"></button>
+                                <button type="button" class="studio-swatch" data-studio-accent="#2f9e44" style="background: #2f9e44;" aria-label="Cyber Emerald"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="themes-studio-preview landing-reveal">
+                        <div class="themes-preview-frame">
+                            <div class="nook-profile-card" id="theme-studio-card" data-card-theme="default"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.5: ENTEGRASYONLAR BÖLÜMÜ -->
+            <section class="landing-section landing-integrations" id="entegrasyonlar">
+                <div class="landing-section-head landing-reveal">
+                    <span class="landing-section-eyebrow">ENTEGRASYONLAR</span>
+                    <h2 class="landing-section-title">Şifre istemeyen, salt-okunur ekosistem</h2>
+                    <p class="landing-section-desc">OAuth yetkisi veya hesap şifresi paylaşmadan yalnızca kullanıcı adınla herkese açık istatistiklerini köşene bağla.</p>
+                </div>
+
+                <div class="integrations-grid landing-reveal">
+                    <article class="integration-group-card">
+                        <div class="integration-group-head">
+                            <span class="integration-group-badge is-gaming">Gaming</span>
+                            <h3>Rekabetçi Oyunlar</h3>
+                        </div>
+                        <p class="integration-group-desc">Riot Games ve rekabetçi platformlardan güncel lig kademesi, LP/RR ve sezon zirvesi.</p>
+                        <ul class="integration-chip-list">
+                            <li class="integration-chip">Valorant</li>
+                            <li class="integration-chip">League of Legends</li>
+                            <li class="integration-chip">CS2 · FACEIT</li>
+                            <li class="integration-chip">Teamfight Tactics</li>
+                            <li class="integration-chip">Brawlhalla</li>
+                        </ul>
+                    </article>
+
+                    <article class="integration-group-card">
+                        <div class="integration-group-head">
+                            <span class="integration-group-badge is-widgets">Widgets</span>
+                            <h3>Yetenek &amp; Alışkanlık</h3>
+                        </div>
+                        <p class="integration-group-desc">Klavye hızın, satranç elon, günlük dil serin ve ritim sıralamaların tek bakışta görünür.</p>
+                        <ul class="integration-chip-list">
+                            <li class="integration-chip">Monkeytype</li>
+                            <li class="integration-chip">Chess.com</li>
+                            <li class="integration-chip">Lichess</li>
+                            <li class="integration-chip">Duolingo</li>
+                            <li class="integration-chip">osu!</li>
+                        </ul>
+                    </article>
+
+                    <article class="integration-group-card">
+                        <div class="integration-group-head">
+                            <span class="integration-group-badge is-showcase">Showcase</span>
+                            <h3>Kültür &amp; Arşiv</h3>
+                        </div>
+                        <p class="integration-group-desc">İzlediğin, oynadığın ve okuduğun yapımları afişleriyle Top 3 vitrininde sırala.</p>
+                        <ul class="integration-chip-list">
+                            <li class="integration-chip">Film &amp; Dizi</li>
+                            <li class="integration-chip">Anime &amp; Manga</li>
+                            <li class="integration-chip">Video Oyunları</li>
+                            <li class="integration-chip">Kitap &amp; Karakter</li>
+                            <li class="integration-chip is-soon">Yakında: Spotify &amp; Steam</li>
+                        </ul>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 2.6: HAKKINDA, MANİFESTO & HIZLI BAŞLANGIÇ + ALFA FOOTER -->
+            <section class="landing-section landing-about-wrap" id="hakkinda">
+                <div class="landing-about-content">
+                    <div class="landing-section-head landing-reveal">
+                        <span class="landing-section-eyebrow">HAKKINDA</span>
+                        <h2 class="landing-section-title">İnternette gürültüsüz, sana ait bir köşe</h2>
+                        <p class="landing-section-desc">Algoritmik akışlar ve reklam izleyicileri olmadan, yalnızca sevdiğin şeyleri ve kimliğini yansıtan yalın bir alan.</p>
+                    </div>
+
+                    <div class="about-pillars-grid landing-reveal">
+                        <div class="about-pillar-card">
+                            <h4>Sakin &amp; Reklamsız</h4>
+                            <p>Çerez profillemesi, takipçi yarışı veya reklam bandı yok. Ziyaretçin yalnızca senin kurduğun sahneyi görür.</p>
+                        </div>
+                        <div class="about-pillar-card">
+                            <h4>Koleksiyon Kartı Hissi</h4>
+                            <p>Sıradan alt alta link butonları yerine sabit 5:7 oranında, teması ve kenar dokusuyla yaşayan fiziksel kart estetiği.</p>
+                        </div>
+                        <div class="about-pillar-card">
+                            <h4>Tek Adreste Tüm Dünyan</h4>
+                            <p>Sosyal bağlantıların, rekabetçi derecelerin ve favori yapımların tek bir kısa Nook adresinde birleşir.</p>
+                        </div>
+                    </div>
+
+                    <form class="landing-claim-bar landing-reveal" id="landing-claim-form">
+                        <div class="landing-claim-input-wrap">
+                            <span class="landing-claim-prefix">nookhub.space/@</span>
+                            <input type="text" id="landing-claim-input" class="landing-claim-input" placeholder="kullanici_adin" maxlength="20" autocomplete="off" aria-label="İstediğin Nook kullanıcı adı">
+                        </div>
+                        <button type="submit" class="landing-claim-btn" id="landing-claim-btn">
+                            Köşeni Oluştur
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Sade Alfa Footer (Veri Politikası, API Bilgilendirmesi & Yasal Uyarı) -->
+                <footer class="landing-alfa-footer" id="landing-footer">
+                    <div class="alfa-footer-col">
+                        <h4>Gizlilik &amp; Veri Güvenliği</h4>
+                        <p>Kullanıcı verileri ve oturumlar Supabase altyapısında saklanır. Üçüncü taraf reklam izleyicisi, çerez profillemesi veya veri satışı barındırmaz. Altyapı: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> · Koruma: <a href="https://www.cloudflare.com/products/turnstile/" target="_blank" rel="noopener">Cloudflare Turnstile</a>.</p>
+                    </div>
+                    <div class="alfa-footer-col">
+                        <h4>Açık API'lar &amp; Veri Kullanımı</h4>
+                        <p>Nook; Riot Games, Monkeytype, Chess.com, Lichess ve FACEIT açık geliştirici araçlarını yalnızca oyuncuların kendi profil kartlarında başarımlarını ve derecelerini sergilemeleri için salt-okunur (read-only) sorgular. Harici şifre veya hesap yetkisi talep edilmez. Canlı entegrasyon vitrinini <a href="/@apdi">@apdi örnek profilinde</a> inceleyebilirsiniz.</p>
+                    </div>
+                    <div class="alfa-footer-col">
+                        <h4>Yasal Uyarı &amp; Telif</h4>
+                        <p style="font-size: 0.74rem; line-height: 1.45; opacity: 0.85; margin-bottom: 6px;">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+                        <p style="font-size: 0.74rem; opacity: 0.6;">&copy; 2026 Nook. Tüm hakları saklıdır. Alfa sürümüdür.</p>
+                    </div>
+                </footer>
+            </section>
         </main>
     </div>
 

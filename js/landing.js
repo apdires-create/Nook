@@ -133,7 +133,7 @@
         document.querySelectorAll("[data-nook-card]").forEach(mount);
     }
 
-    window.NookProfileCard = { mountAll, mount, mountNext, themeOrder: THEME_ORDER, profiles: NOOK_PROFILES };
+    window.NookProfileCard = { mountAll, mount, mountNext, renderCard: render, themeOrder: THEME_ORDER, profiles: NOOK_PROFILES };
 })();
 // #endregion
 
@@ -427,6 +427,220 @@ function landingEkraniniBaslat() {
                 e.preventDefault();
                 if (submitBtn) submitBtn.click();
             }
+        });
+    }
+
+    // 8. Üst Menü Yumuşak Kaydırma & ScrollSpy
+    const landingScreen = document.getElementById('landing-screen');
+    const navBrand = document.querySelector('.landing-nav-brand');
+    const heroScrollHint = document.getElementById('hero-scroll-hint');
+    const navLinks = [...document.querySelectorAll('.landing-nav-link[href^="#"]')];
+
+    const scrollToSection = (id) => {
+        const target = document.getElementById(id);
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    navLinks.forEach((link) => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = (link.getAttribute('href') || '').slice(1);
+            if (!targetId) return;
+            navLinks.forEach((l) => l.classList.toggle('is-active', l === link));
+            scrollToSection(targetId);
+        });
+    });
+
+    if (navBrand) {
+        navBrand.addEventListener('click', (e) => {
+            e.preventDefault();
+            scrollToSection('hero');
+        });
+    }
+
+    if (heroScrollHint) {
+        heroScrollHint.addEventListener('click', (e) => {
+            e.preventDefault();
+            scrollToSection('kesfet');
+        });
+    }
+
+    if ('IntersectionObserver' in window && landingScreen) {
+        const observedIds = ['hero', 'kesfet', 'temalar', 'entegrasyonlar', 'hakkinda'];
+        const spyObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const id = entry.target.id;
+                if (id === 'hero') {
+                    navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.section === 'kesfet'));
+                    return;
+                }
+                navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.section === id));
+            });
+        }, { root: landingScreen, threshold: 0.45 });
+
+        observedIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) spyObserver.observe(el);
+        });
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { root: landingScreen, threshold: 0.14 });
+
+        document.querySelectorAll('.landing-reveal').forEach((el) => revealObserver.observe(el));
+    } else {
+        document.querySelectorAll('.landing-reveal').forEach((el) => el.classList.add('is-visible'));
+    }
+
+    // 9. Keşfet Bölümü: Canlı Kanat Önizleme Sekmeleri
+    const discoverStage = document.getElementById('discover-stage-card');
+    const discoverTabs = [...document.querySelectorAll('[data-discover-tab]')];
+    const DISCOVER_PREVIEWS = {
+        card: {
+            badge: '5:7 ANA KART',
+            sub: 'Ön & Arka Yüz',
+            rows: [
+                { rank: 'ÖN', tone: '', title: 'Kimlik, Kapak & 2 Satır Etiket', desc: 'Tıkla ve metinleri doğrudan sahnede düzenle', metric: '5:7 Oran' },
+                { rank: 'AR', tone: '', title: 'Sürükle-Bırak Bağlantılar', desc: 'GitHub, Spotify, Steam ve özel linklerin', metric: 'Çift Yüz' },
+                { rank: '🎨', tone: 'is-gold', title: 'Canlı Tema & Renk Önizleme', desc: 'Aydınlık/karanlık mod ve vurgu rengi ayarı', metric: 'OKLCH' }
+            ]
+        },
+        showcase: {
+            badge: 'SHOWCASE',
+            sub: 'Kültür Vitrini',
+            rows: [
+                { rank: '#1', tone: 'is-gold', title: 'Frieren: Beyond Journey\'s End', desc: '"Yolculuğun kendisini anlatan en sakin seri."', metric: 'Anime' },
+                { rank: '#2', tone: 'is-silver', title: 'Hollow Knight', desc: '"Keşif hissi ve atmosferi hâlâ rakipsiz."', metric: 'Oyun' },
+                { rank: '#3', tone: 'is-bronze', title: 'Interstellar', desc: '"Müzikleri ve zaman kurgusuyla başyapıt."', metric: 'Film' }
+            ]
+        },
+        gaming: {
+            badge: 'GAMING',
+            sub: 'Rekabetçi Kariyer',
+            rows: [
+                { rank: 'VAL', tone: 'is-gold', title: 'Valorant · Ascendant 2', desc: '68 RR · Peak: Immortal 1', metric: 'Riot ID' },
+                { rank: 'LOL', tone: 'is-silver', title: 'League of Legends · Emerald I', desc: '74 LP · %58 WR · Support', metric: 'TR1' },
+                { rank: 'CS2', tone: 'is-bronze', title: 'Counter-Strike 2 · Level 8', desc: '1,790 Elo · FACEIT', metric: 'FPS' }
+            ]
+        },
+        widgets: {
+            badge: 'WIDGETS',
+            sub: 'Yetenek & Alışkanlık',
+            rows: [
+                { rank: '⌨️', tone: 'is-gold', title: 'Monkeytype', desc: '60sn Test · %98 Doğruluk', metric: '128 WPM' },
+                { rank: '♟️', tone: 'is-silver', title: 'Chess.com / Lichess', desc: 'Rapid & Blitz canlı dereceler', metric: '1840 Elo' },
+                { rank: '🔥', tone: 'is-bronze', title: 'Duolingo & osu!', desc: 'Günlük seri ve global sıralama', metric: '420 Gün' }
+            ]
+        }
+    };
+
+    const renderDiscoverPreview = (key) => {
+        if (!discoverStage) return;
+        const data = DISCOVER_PREVIEWS[key] || DISCOVER_PREVIEWS.card;
+        discoverStage.classList.add('is-updating');
+        window.setTimeout(() => {
+            discoverStage.innerHTML = `
+                <div class="stage-preview-head">
+                    <span class="stage-preview-badge">${data.badge}</span>
+                    <span class="stage-preview-sub">${data.sub}</span>
+                </div>
+                <div class="stage-preview-list">
+                    ${data.rows.map((r) => `
+                        <div class="stage-preview-row">
+                            <div class="stage-preview-row-left">
+                                <span class="stage-preview-rank ${r.tone}">${r.rank}</span>
+                                <div class="stage-preview-row-text">
+                                    <strong>${r.title}</strong>
+                                    <span>${r.desc}</span>
+                                </div>
+                            </div>
+                            <span class="stage-preview-metric">${r.metric}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            discoverStage.classList.remove('is-updating');
+        }, 120);
+    };
+
+    if (discoverStage && discoverTabs.length > 0) {
+        renderDiscoverPreview('card');
+        discoverTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const key = tab.dataset.discoverTab;
+                discoverTabs.forEach((t) => {
+                    const active = t === tab;
+                    t.classList.toggle('is-active', active);
+                    t.setAttribute('aria-selected', String(active));
+                });
+                renderDiscoverPreview(key);
+            });
+        });
+    }
+
+    // 10. Temalar Bölümü: Canlı Tema Stüdyosu
+    const studioCard = document.getElementById('theme-studio-card');
+    const studioThemeBtns = [...document.querySelectorAll('[data-studio-theme]')];
+    const studioSwatchBtns = [...document.querySelectorAll('[data-studio-accent]')];
+    const studioState = {
+        name: 'apdi',
+        role: 'Tasarımcı & Oyuncu',
+        bio: 'Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek bir Nook kartında toplayan dijital koleksiyoncu.',
+        links: ['Valorant', 'Letterboxd', 'GitHub'],
+        theme: 'default',
+        accent: '#2ee5c5'
+    };
+
+    const renderThemeStudio = () => {
+        if (!studioCard || !window.NookProfileCard?.renderCard) return;
+        window.NookProfileCard.renderCard(studioCard, studioState, false);
+    };
+
+    if (studioCard) {
+        renderThemeStudio();
+        studioThemeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                studioState.theme = btn.dataset.studioTheme || 'default';
+                studioThemeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+                renderThemeStudio();
+            });
+        });
+        studioSwatchBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                studioState.accent = btn.dataset.studioAccent || '#2ee5c5';
+                studioSwatchBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+                renderThemeStudio();
+            });
+        });
+    }
+
+    // 11. Hakkında Bölümü: Hızlı Kullanıcı Adı Başlatıcısı (Claim CTA)
+    const claimForm = document.getElementById('landing-claim-form');
+    const claimInput = document.getElementById('landing-claim-input');
+    if (claimForm) {
+        claimForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawName = (claimInput?.value || '').trim().replace(/^@/, '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20);
+            scrollToSection('hero');
+            window.setTimeout(() => {
+                flipToBack('register');
+                if (usernameInput && rawName) {
+                    usernameInput.value = rawName;
+                }
+                if (rawName && emailInput) {
+                    emailInput.focus();
+                } else if (usernameInput) {
+                    usernameInput.focus();
+                }
+            }, 340);
         });
     }
 }
