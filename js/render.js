@@ -1285,6 +1285,12 @@ const RenderEngine = {
             if (backBtn) {
                 backBtn.title = "Listelere Geri Dön";
                 backBtn.onclick = () => {
+                    const topsContainer = document.getElementById('tops-container-wrap');
+                    if (topsContainer && topsContainer.classList.contains('has-expanded-item')) {
+                        topsContainer.classList.remove('has-expanded-item');
+                        topsContainer.querySelectorAll('.top-item-card.is-expanded, .top-item-unit.is-expanded').forEach(c => c.classList.remove('is-expanded'));
+                        return;
+                    }
                     tops.aktifListeId = null;
                     tops._manualMaster = true;
                     const compCard = document.getElementById('topsCompanionCard');
