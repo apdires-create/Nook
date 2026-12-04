@@ -1177,23 +1177,34 @@ EditManager.Appearance = {
         };
 
         const bindDrag = (el, onMove) => {
+            let activePointerId = null;
+
             el.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
                 e.preventDefault();
                 e.stopPropagation();
-                el.setPointerCapture(e.pointerId);
+                activePointerId = e.pointerId;
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
                 lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
                 onMove(e, true);
             });
             el.addEventListener('pointermove', (e) => {
-                if (!el.hasPointerCapture(e.pointerId)) return;
+                if (activePointerId === null || e.pointerId !== activePointerId) return;
+                e.preventDefault();
                 onMove(e, false);
             });
-            el.addEventListener('pointerup', (e) => {
-                if (el.hasPointerCapture(e.pointerId)) {
-                    el.releasePointerCapture(e.pointerId);
-                }
+            const endDrag = (e) => {
+                if (activePointerId === null || e.pointerId !== activePointerId) return;
+                activePointerId = null;
+                try {
+                    if (el.hasPointerCapture(e.pointerId)) {
+                        el.releasePointerCapture(e.pointerId);
+                    }
+                } catch (_) {}
                 onMove(e, true);
-            });
+            };
+            el.addEventListener('pointerup', endDrag);
+            el.addEventListener('pointercancel', endDrag);
         };
 
         bindDrag(svPad, (e, immediate) => {
@@ -1334,6 +1345,16 @@ EditManager.Appearance = {
             };
         }
 
+        if (nativeColorInput) {
+            const syncNativeValue = (e) => {
+                e.stopPropagation();
+                this.closePreviewColorPopover();
+                nativeColorInput.value = (this.previewCallbacks?.color || '#a855f7').slice(0, 7);
+            };
+            nativeColorInput.addEventListener('pointerdown', syncNativeValue);
+            nativeColorInput.addEventListener('click', syncNativeValue);
+        }
+
         if (eyedropperBtn) {
             eyedropperBtn.onclick = async (e) => {
                 e.stopPropagation();
@@ -1376,9 +1397,11 @@ EditManager.Appearance = {
         }
 
         if (nativeColorInput) {
-            nativeColorInput.oninput = (e) => {
+            const onNativeColorPicked = (e) => {
                 applyPickedColor(e.target.value);
             };
+            nativeColorInput.addEventListener('input', onNativeColorPicked);
+            nativeColorInput.addEventListener('change', onNativeColorPicked);
         }
     },
 
