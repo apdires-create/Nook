@@ -3289,14 +3289,30 @@ EditManager.TrophiesView = {
         const tiers = Array.isArray(meta.tiers) ? meta.tiers : [];
 
         // Aktif bölge belirleme (önce Riot ID etiketinden, yoksa mevcut kayıttan)
+        const RIOT_DEFAULT_TAGS = {
+            tr: 'TR1', euw: 'EUW', eune: 'EUNE', na: 'NA1',
+            kr: 'KR1', br: 'BR1', lan: 'LAN', las: 'LAS',
+            oce: 'OCE', jp: 'JP1', ru: 'RU1'
+        };
+        const RIOT_DEFAULT_TAG_SET = new Set(Object.values(RIOT_DEFAULT_TAGS));
         let aktifBolge = 'tr';
-        if (mevcutKullanici && mevcutKullanici.includes('#')) {
+        let riotNameVal = '';
+        let riotTagVal = '';
+
+        if (isRiotGame && mevcutKullanici) {
             const parsed = TrophiesManager.parseRiotId(mevcutKullanici);
-            if (parsed.displayRegion) {
+            riotNameVal = parsed.name || '';
+            riotTagVal = parsed.tag || '';
+            if (mevcutKullanici.includes('#') && parsed.displayRegion) {
                 aktifBolge = parsed.displayRegion.toLowerCase().replace(/[0-9]/g, '');
+            } else if (mevcutSnap.region) {
+                aktifBolge = String(mevcutSnap.region).toLowerCase().replace(/[0-9]/g, '');
             }
         } else if (mevcutSnap.region) {
             aktifBolge = String(mevcutSnap.region).toLowerCase().replace(/[0-9]/g, '');
+        }
+        if (isRiotGame && !riotTagVal) {
+            riotTagVal = RIOT_DEFAULT_TAGS[aktifBolge] || 'TR1';
         }
 
         const buildTierOptions = (selectedVal, defaultLabel) => {
@@ -3328,7 +3344,15 @@ EditManager.TrophiesView = {
             <div class="mt-form-field">
                 <label class="mt-field-label">${RenderEngine.escapeHtml(meta.girdiEtiket || 'Oyuncu Kimliği')}</label>
                 <div class="mt-form-row">
-                    <input type="text" class="mt-form-input mt-user-input" style="flex: 1; min-width: 0;" placeholder="${RenderEngine.escapeHtml(meta.placeholder || 'kullanıcı_adı')} (Örn: ${RenderEngine.escapeHtml(meta.ornek || '')})" value="${RenderEngine.escapeHtml(mevcutKullanici)}" maxlength="42" autocomplete="off" spellcheck="false">
+                    ${isRiotGame ? `
+                        <div class="mt-riot-id-group">
+                            <input type="text" class="mt-form-input mt-riot-name-input" placeholder="Oyuncu Adı" value="${RenderEngine.escapeHtml(riotNameVal)}" maxlength="32" autocomplete="off" spellcheck="false" aria-label="Riot Oyuncu Adı">
+                            <span class="mt-riot-hash" aria-hidden="true">#</span>
+                            <input type="text" class="mt-form-input mt-riot-tag-input" placeholder="${RenderEngine.escapeHtml(RIOT_DEFAULT_TAGS[aktifBolge] || 'TR1')}" value="${RenderEngine.escapeHtml(riotTagVal)}" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Riot Etiketi">
+                        </div>
+                    ` : `
+                        <input type="text" class="mt-form-input mt-user-input" style="flex: 1; min-width: 0;" placeholder="${RenderEngine.escapeHtml(meta.placeholder || 'kullanıcı_adı')} (Örn: ${RenderEngine.escapeHtml(meta.ornek || '')})" value="${RenderEngine.escapeHtml(mevcutKullanici)}" maxlength="42" autocomplete="off" spellcheck="false">
+                    `}
                     ${isRiotGame ? `
                         <select class="mt-form-input is-select mt-region-select" style="width: 78px; flex-shrink: 0; text-align: center; font-weight: 700;" title="Sunucu / Bölge Seçin">
                             <option value="tr" ${aktifBolge === 'tr' ? 'selected' : ''}>TR</option>
@@ -3467,16 +3491,68 @@ EditManager.TrophiesView = {
         const lookupBtn = formWrap.querySelector('.mt-form-lookup');
         const statusEl = formWrap.querySelector('.mt-lookup-status');
         const regionSelect = formWrap.querySelector('.mt-region-select');
+        const riotNameInput = formWrap.querySelector('.mt-riot-name-input');
+        const riotTagInput = formWrap.querySelector('.mt-riot-tag-input');
+
+        if (isRiotGame && riotNameInput && riotTagInput) {
+            riotNameInput.addEventListener('input', () => {
+                const raw = riotNameInput.value;
+                if (!raw.includes('#')) return;
+                const [nPart, ...rest] = raw.split('#');
+                const tPart = rest.join('').replace(/#/g, '').trim().toUpperCase();
+                riotNameInput.value = nPart.trimEnd();
+                if (tPart) {
+                    riotTagInput.value = tPart.slice(0, 8);
+                    const parsed = TrophiesManager.parseRiotId(`${riotNameInput.value}#${riotTagInput.value}`);
+                    if (regionSelect && parsed.displayRegion) {
+                        const rCode = parsed.displayRegion.toLowerCase();
+                        if ([...regionSelect.options].some(o => o.value === rCode)) {
+                            regionSelect.value = rCode;
+                        }
+                    }
+                }
+                riotTagInput.focus();
+                riotTagInput.select();
+            });
+
+            if (regionSelect) {
+                regionSelect.addEventListener('change', () => {
+                    const nextDefault = RIOT_DEFAULT_TAGS[regionSelect.value] || 'TR1';
+                    const curTag = riotTagInput.value.trim().toUpperCase();
+                    if (!curTag || RIOT_DEFAULT_TAG_SET.has(curTag)) {
+                        riotTagInput.value = nextDefault;
+                    }
+                    riotTagInput.placeholder = nextDefault;
+                });
+            }
+        }
+
+        const getCombinedUserInput = () => {
+            if (isRiotGame && riotNameInput) {
+                const n = riotNameInput.value.trim();
+                const t = riotTagInput ? riotTagInput.value.trim().replace(/^#/, '') : '';
+                if (!n) return '';
+                return t ? `${n}#${t}` : n;
+            }
+            const input = formWrap.querySelector('.mt-user-input');
+            return input ? input.value : '';
+        };
 
         const runLookup = async () => {
             const input = formWrap.querySelector('.mt-user-input');
             const secilenBolge = regionSelect ? regionSelect.value : '';
-            const check = TrophiesManager.validateInput(tur, input ? input.value : '', secilenBolge);
+            const check = TrophiesManager.validateInput(tur, getCombinedUserInput(), secilenBolge);
             if (!check.ok) {
                 EditManager.Global.toastGoster(check.error, 'warning');
                 return null;
             }
-            if (input && check.clean) input.value = check.clean;
+            if (isRiotGame && riotNameInput && riotTagInput && check.clean.includes('#')) {
+                const [cn, ct] = check.clean.split('#');
+                riotNameInput.value = cn;
+                riotTagInput.value = ct;
+            } else if (input && check.clean) {
+                input.value = check.clean;
+            }
 
             if (lookupBtn) {
                 lookupBtn.disabled = true;
@@ -3573,9 +3649,8 @@ EditManager.TrophiesView = {
 
         const kaydetAction = async (e) => {
             if (e) e.stopPropagation();
-            const input = formWrap.querySelector('.mt-user-input');
             const secilenBolge = regionSelect ? regionSelect.value : '';
-            const check = TrophiesManager.validateInput(tur, input ? input.value : '', secilenBolge);
+            const check = TrophiesManager.validateInput(tur, getCombinedUserInput(), secilenBolge);
             if (!check.ok) {
                 EditManager.Global.toastGoster(check.error, 'warning');
                 return;

@@ -792,6 +792,60 @@ textarea.inline-form-input {
     box-shadow: 0 0 0 2px var(--accent-glow, rgba(99, 102, 241, 0.25));
 }
 
+.mt-riot-id-group {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-btn, 10px);
+    overflow: hidden;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mt-riot-id-group:focus-within {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px var(--accent-glow, rgba(99, 102, 241, 0.25));
+}
+
+.mt-riot-id-group .mt-form-input {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.mt-riot-id-group .mt-form-input:focus {
+    box-shadow: none;
+}
+
+.mt-riot-name-input {
+    flex: 1;
+    min-width: 0;
+    padding-right: 6px;
+}
+
+.mt-riot-hash {
+    color: var(--accent-light, var(--text-secondary));
+    font-family: var(--font-mono, monospace);
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 0 2px;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.mt-riot-tag-input {
+    width: 62px;
+    flex-shrink: 0;
+    padding-left: 4px;
+    padding-right: 8px;
+    font-family: var(--font-mono, monospace);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
 .mt-form-input.is-select {
     cursor: pointer;
     background-color: rgba(0, 0, 0, 0.45);
