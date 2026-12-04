@@ -614,16 +614,7 @@ const Onboarding = {
 
         if (this._activeStepIndex + 1 < this._activeFlow.steps.length) {
             this._activeStepIndex += 1;
-            if (!this._keyHandler) {
-            this._keyHandler = (e) => {
-                if (e.key === 'Escape' && this._activeFlow) {
-                    this.closeOverlay(true);
-                }
-            };
-            window.addEventListener('keydown', this._keyHandler);
-        }
-
-        this._renderStep();
+            this._renderStep();
         } else {
             this.closeOverlay(true);
         }
