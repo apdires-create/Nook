@@ -245,9 +245,10 @@ async function oturumuKontrolEt() {
         const isRecoveryParam = urlParams.get('recovery') === 'true';
         const isRecoveryHash = hashStr.includes('type=recovery') || hashParams.get('type') === 'recovery';
         const isPasswordRecovery = isRecoveryParam || isRecoveryHash;
+        const authCode = urlParams.get('code');
+        const isEmailConfirm = hashParams.get('type') === 'signup' || urlParams.get('type') === 'signup' || Boolean(authCode && !isPasswordRecovery);
 
         // PKCE Flow: URL query (?code=...) ile gelindiyse oturuma çevir
-        const authCode = urlParams.get('code');
         if (authCode && typeof supabaseClient.auth.exchangeCodeForSession === 'function') {
             try {
                 const { data: exchanged, error: exchErr } = await supabaseClient.auth.exchangeCodeForSession(authCode);
@@ -324,6 +325,16 @@ async function oturumuKontrolEt() {
                     const targetBase = (typeof buildProfileUrl === 'function') ? buildProfileUrl(aktifKullaniciAdi) : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
                     const sep = targetBase.includes('?') ? '&' : '?';
                     window.location.replace(`${targetBase}${sep}recovery=true`);
+                    return;
+                }
+            }
+
+            // E-posta onayıyla (signup / PKCE code) gelindiyse ve başka bir sayfadaysa kendi profiline yönlendir.
+            if (isEmailConfirm && aktifKullaniciAdi) {
+                const currentU = (typeof KULLANICI_ADI !== 'undefined' && KULLANICI_ADI) ? KULLANICI_ADI : new URLSearchParams(window.location.search).get('user');
+                if (!currentU || currentU.toLowerCase() !== aktifKullaniciAdi.toLowerCase()) {
+                    const targetBase = (typeof buildProfileUrl === 'function') ? buildProfileUrl(aktifKullaniciAdi) : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
+                    window.location.replace(targetBase);
                     return;
                 }
             }
@@ -613,7 +624,9 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
         password,
         options: {
             data: { kullanici_adi: temizKullaniciAdi },
-            emailRedirectTo: `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(temizKullaniciAdi)}`,
+            emailRedirectTo: (typeof buildProfileUrl === 'function')
+                ? buildProfileUrl(temizKullaniciAdi)
+                : `${window.location.origin}/@${encodeURIComponent(temizKullaniciAdi)}`,
             captchaToken: aktifToken
         }
     });
