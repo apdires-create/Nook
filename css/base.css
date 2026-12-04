@@ -929,6 +929,7 @@ height: clamp(48px, 5.9vh, 60px);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 2cqw;
 }
 
 .companion-brand {
@@ -968,6 +969,10 @@ height: clamp(48px, 5.9vh, 60px);
     color: var(--text-primary);
     letter-spacing: -0.01em;
     margin: 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .companion-close-btn {

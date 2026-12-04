@@ -3271,7 +3271,7 @@ EditManager.TrophiesView = {
 
         const detailTitle = document.getElementById('trophiesDetailTitle');
         if (detailTitle) {
-            detailTitle.textContent = `${meta.baslik} Düzenle`;
+            detailTitle.textContent = meta.baslik;
         }
 
         const detailBody = document.getElementById('trophiesDetailBody');
