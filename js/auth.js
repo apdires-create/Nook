@@ -795,7 +795,6 @@ function authModaliniBaslat() {
     const userTriggerBtn = document.getElementById('profile-user-trigger');
     const userDropdown = document.getElementById('profile-user-dropdown');
     const navAccountBtn = document.getElementById('nav-item-account');
-    const navCopyLinkBtn = document.getElementById('nav-item-copy-link');
     const navLogoutBtn = document.getElementById('nav-item-logout');
 
     const modal = document.getElementById('auth-modal');
@@ -954,31 +953,6 @@ function authModaliniBaslat() {
             if (!userDropdown.contains(e.target) && !userTriggerBtn.contains(e.target)) {
                 userDropdown.classList.remove('is-open');
             }
-        });
-    }
-
-    const profilLinkiniKopyala = async () => {
-        const hedefUser = (typeof KULLANICI_ADI !== 'undefined' && KULLANICI_ADI)
-            ? KULLANICI_ADI
-            : ((typeof kartVerisi !== 'undefined' && kartVerisi?.kullanici_adi) || aktifKullaniciAdi || null);
-        if (!hedefUser) {
-            toastBildirimiGoster("Kopyalanacak profil bulunamadı.", 3000, 'warning');
-            return;
-        }
-        const url = (typeof buildProfileUrl === 'function') ? buildProfileUrl(hedefUser) : `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(hedefUser)}`;
-        try {
-            await navigator.clipboard.writeText(url);
-            toastBildirimiGoster("Profil bağlantısı panoya kopyalandı!", 3000, 'success');
-        } catch (e) {
-            console.warn("Clipboard kopyalama hatası:", e);
-            toastBildirimiGoster("Bağlantı kopyalanamadı, lütfen tarayıcı adres çubuğunu kullanın.", 3000, 'warning');
-        }
-    };
-
-    if (navCopyLinkBtn) {
-        navCopyLinkBtn.addEventListener('click', () => {
-            if (userDropdown) userDropdown.classList.remove('is-open');
-            profilLinkiniKopyala();
         });
     }
 

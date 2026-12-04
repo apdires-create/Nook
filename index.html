@@ -710,13 +710,6 @@
                         </svg>
                         Hesabım
                     </button>
-                    <button type="button" class="user-dropdown-item" id="nav-item-copy-link">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
-                        Sayfa Linkini Kopyala
-                    </button>
                     <button type="button" class="user-dropdown-item" id="nav-item-sections">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
                             <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -1170,27 +1163,6 @@
                         </span>
                         <span class="theme-market-switch-label">Sahip Olunmayanları Gizle</span>
                     </button>
-                    <button type="button" class="theme-market-customize-btn" id="theme-market-customize-btn">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                        </svg>
-                        <span>Temayı Ayarla</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Ürün Detay Görünümü -->
-            <div class="theme-market-detail-view" id="theme-market-detail-view" style="display: none;">
-                <button type="button" class="theme-detail-back-btn" id="theme-detail-back-btn">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="19" y1="12" x2="5" y2="12"></line>
-                        <polyline points="12 19 5 12 12 5"></polyline>
-                    </svg>
-                    <span>Kataloğa Dön</span>
-                </button>
-                <div class="theme-detail-body" id="theme-detail-body">
-                    <!-- Detay içeriği JS ile doldurulur -->
                 </div>
             </div>
         </div>
@@ -1230,27 +1202,16 @@
             </div>
         </div>
         <div class="theme-preview-bar-inner">
-            <div class="theme-preview-bar-info">
-                <span class="theme-preview-pulse-dot" aria-hidden="true"></span>
-                <span class="theme-preview-bar-title" id="preview-bar-theme-name">Obsidian Minimal</span>
-            </div>
             <div class="theme-preview-bar-controls">
                 <button type="button" class="theme-preview-ctrl-btn" id="preview-mode-toggle" title="Görünüm Modunu Değiştir" aria-label="Görünüm Modunu Değiştir">
                     <span id="preview-mode-icon" aria-hidden="true">🌙</span>
+                    <span class="preview-ctrl-label">Mod Değiş</span>
                 </button>
-                <div class="preview-mobile-picker-wrap">
-                    <button type="button" class="theme-preview-ctrl-btn preview-mobile-picker-btn" id="preview-mobile-picker-btn" title="Renk Seçici" aria-label="Renk Seçici">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m2 22 1-1h3l9-9"></path>
-                            <path d="M3 21v-3l9-9"></path>
-                            <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path>
-                        </svg>
-                    </button>
-                    <input type="color" id="preview-native-color-input" class="nook-color-native-input" aria-label="Renk Seçici">
-                </div>
                 <button type="button" class="theme-preview-ctrl-btn" id="preview-color-btn" title="Vurgu Rengini Değiştir" aria-label="Vurgu Rengini Değiştir" aria-expanded="false" aria-controls="preview-color-popover">
                     <span class="preview-color-dot" id="preview-color-dot"></span>
+                    <span class="preview-ctrl-label">Renk Seç</span>
                 </button>
+                <input type="color" id="preview-native-color-input" class="nook-color-native-input" aria-label="Renk Seçici">
             </div>
             <div class="theme-preview-bar-actions">
                 <button type="button" class="theme-preview-btn is-cancel" id="preview-btn-cancel">
@@ -1258,7 +1219,7 @@
                     <span id="preview-btn-cancel-text">Geri Dön</span>
                 </button>
                 <button type="button" class="theme-preview-btn is-action" id="preview-btn-action">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <svg id="preview-btn-action-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     <span id="preview-btn-action-text">Kaydet</span>
                 </button>
             </div>

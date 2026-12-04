@@ -810,23 +810,22 @@ const EditManager = {
                 <div class="tag-picker-panel">
                     <div class="tag-picker-header">
                         <div>
-                            <h3 class="tag-picker-title">Etiket Düzenle</h3>
-                            <p class="tag-picker-desc">Etiketlerini 2 satıra sürükleyip diz, havuzdan seç veya yenisini yaz.</p>
+                            <h3 class="tag-picker-title">Etiket Ekle &amp; Düzenle</h3>
+                            <p class="tag-picker-desc">Seni anlatan kelimeleri doğrudan yazıp ekle (En fazla 6 etiket).</p>
                         </div>
                         <button type="button" class="tag-picker-close" id="tag-picker-close">&times;</button>
                     </div>
-                    <div class="tag-picker-stage" id="tagPickerStage"></div>
-                    <div class="tag-search-box">
-                        <span class="tag-search-icon">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                        </span>
-                        <input type="text" id="tag-search-input" class="tag-search-input" placeholder="Etiket ara veya yeni etiket yaz..." maxlength="20" autocomplete="off">
-                        <span class="tag-search-count" id="tagSearchCount">0/20</span>
+                    <div class="tag-custom-compose">
+                        <div class="tag-custom-input-row">
+                            <div class="tag-custom-input-wrap">
+                                <input type="text" id="tag-search-input" class="tag-custom-input" placeholder="Kendi etiketini yaz..." maxlength="20" autocomplete="off">
+                                <span class="tag-search-count" id="tagSearchCount">0/20</span>
+                            </div>
+                            <button type="button" class="tag-custom-add-btn" id="tag-add-submit-btn" disabled>Ekle</button>
+                        </div>
+                        <p class="tag-custom-hint">Örn: Tasarımcı, Indie Dev, Gece Kuşu, FPS, Fotoğraf...</p>
                     </div>
-                    <div class="tag-pool-wrap" id="tagPoolWrap"></div>
+                    <div class="tag-picker-stage" id="tagPickerStage" style="display: none;"></div>
                 </div>
             `;
             document.body.appendChild(tagModal);
@@ -1326,7 +1325,6 @@ EditManager.Appearance = {
         });
 
         const eyedropperBtn = document.getElementById('preview-eyedropper-btn');
-        const mobilePickerBtn = document.getElementById('preview-mobile-picker-btn');
         const nativeColorInput = document.getElementById('preview-native-color-input');
         const applyPickedColor = (hex) => {
             if (!hex || !this.previewCallbacks) return;
@@ -1335,15 +1333,6 @@ EditManager.Appearance = {
             this._syncPreviewControlsUI(false);
             this.previewCallbacks.onColorChange?.(hex, null);
         };
-
-        if (mobilePickerBtn && nativeColorInput) {
-            mobilePickerBtn.onclick = (e) => {
-                e.stopPropagation();
-                this.closePreviewColorPopover();
-                nativeColorInput.value = (this.previewCallbacks?.color || '#a855f7').slice(0, 7);
-                nativeColorInput.click();
-            };
-        }
 
         if (nativeColorInput) {
             const syncNativeValue = (e) => {
@@ -1824,6 +1813,9 @@ EditManager.Global = {
             }
 
             this.toastGoster("Değişiklikler başarıyla kaydedildi!");
+            if (typeof Onboarding !== 'undefined' && typeof Onboarding.onFirstProfileSaved === 'function') {
+                Onboarding.onFirstProfileSaved();
+            }
         } catch (err) {
             console.error("Kaydetme hatası:", err);
             const errStr = (err.message || '').toLowerCase();
@@ -2235,9 +2227,10 @@ EditManager.Vitrin = {
             e.stopPropagation();
 
             const front = kartVerisi.front_data || {};
+            const rawFieldVal = front[fieldName] || '';
             const guncelDeger = (fieldName === 'gorunen_isim')
                 ? (front.gorunen_isim || kartVerisi.kullanici_adi || '')
-                : (front[fieldName] || '');
+                : (fieldName === 'unvan' && String(rawFieldVal).trim() === 'Nook Üyesi' ? '' : rawFieldVal);
 
             // Düzenleme bayraklarını ve görsel sınıfları aktif et
             el.classList.add('is-input-active');
@@ -2289,9 +2282,10 @@ EditManager.Vitrin = {
                     yeniDeger = yeniDeger.substring(0, maxLen);
                 }
 
+                const rawEskiDeger = (front[fieldName] || '').trim();
                 const eskiDeger = (fieldName === 'gorunen_isim')
                     ? (front.gorunen_isim || kartVerisi.kullanici_adi || '').trim()
-                    : (front[fieldName] || '').trim();
+                    : (fieldName === 'unvan' && rawEskiDeger === 'Nook Üyesi' ? '' : rawEskiDeger);
 
                 if (kaydet) {
                     if (fieldName === 'gorunen_isim') {
@@ -4128,28 +4122,44 @@ EditManager.TrophyPicker = {
 };
 // #endregion
 
-// #region 7: ETİKET SEÇİCİ VE HAVUZ YÖNETİMİ (TAG PICKER)
+// #region 7: ETİKET SEÇİCİ YÖNETİMİ (TAG PICKER)
 EditManager.TagPicker = {
     init() {
         const closeBtn = document.getElementById('tag-picker-close');
         const backdrop = document.getElementById('tag-picker-backdrop');
         const searchInput = document.getElementById('tag-search-input');
+        const addBtn = document.getElementById('tag-add-submit-btn');
 
         if (closeBtn) closeBtn.onclick = () => this.kapat();
         if (backdrop) backdrop.onclick = () => this.kapat();
 
+        const submitCurrentInput = () => {
+            if (!searchInput) return;
+            const temiz = searchInput.value.replace(/\s+/g, ' ').trim();
+            if (!temiz) return;
+            const eklendi = this.etiketEkle(temiz);
+            if (eklendi) {
+                searchInput.value = '';
+                this.updateSearchCount('');
+                searchInput.focus();
+            }
+        };
+
+        if (addBtn) {
+            addBtn.onclick = (e) => {
+                e.stopPropagation();
+                submitCurrentInput();
+            };
+        }
+
         if (searchInput) {
             searchInput.oninput = (e) => {
                 this.updateSearchCount(e.target.value);
-                this.filtrele(e.target.value);
             };
             searchInput.onkeydown = (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    const temiz = searchInput.value.replace(/\s+/g, ' ').trim();
-                    if (temiz) {
-                        this.etiketSec(temiz);
-                    }
+                    submitCurrentInput();
                 }
             };
         }
@@ -4157,10 +4167,18 @@ EditManager.TagPicker = {
 
     updateSearchCount(val = '') {
         const countEl = document.getElementById('tagSearchCount');
-        if (!countEl) return;
-        const len = String(val || '').replace(/\s+/g, ' ').trim().length;
-        countEl.textContent = `${len}/20`;
-        countEl.classList.toggle('is-near-limit', len >= 18);
+        const addBtn = document.getElementById('tag-add-submit-btn');
+        const temiz = String(val || '').replace(/\s+/g, ' ').trim();
+        const len = temiz.length;
+        const mevcutTags = Array.isArray(kartVerisi.front_data?.tags) ? kartVerisi.front_data.tags : [];
+
+        if (countEl) {
+            countEl.textContent = `${len}/20`;
+            countEl.classList.toggle('is-near-limit', len >= 18);
+        }
+        if (addBtn) {
+            addBtn.disabled = len === 0 || len > 20 || mevcutTags.length >= 6;
+        }
     },
 
     ac() {
@@ -4171,19 +4189,12 @@ EditManager.TagPicker = {
         if (searchInput) {
             searchInput.value = '';
         }
+        const mevcutTags = Array.isArray(kartVerisi.front_data?.tags) ? kartVerisi.front_data.tags : [];
+        this.renderStage(mevcutTags);
         this.updateSearchCount('');
-
-        this.havuzuCiz('');
         modal.classList.add('is-open');
 
-        if (typeof Onboarding !== 'undefined' && typeof Onboarding.onTagPickerOpened === 'function') {
-            Onboarding.onTagPickerOpened();
-        }
-
-        // Mobilde sanal klavyenin ekranı kapatıp aramayı tetiklememesi için focus'u yalnızca masaüstünde yap
-        if (searchInput && window.innerWidth >= 900) {
-            setTimeout(() => searchInput.focus(), 50);
-        }
+        setTimeout(() => searchInput?.focus(), 60);
     },
 
     kapat() {
@@ -4191,13 +4202,24 @@ EditManager.TagPicker = {
         if (modal) modal.classList.remove('is-open');
     },
 
-    filtrele(arama) {
-        this.havuzuCiz(arama);
-    },
-
     renderStage(mevcutTags) {
         const stageEl = document.getElementById('tagPickerStage');
+        const searchInput = document.getElementById('tag-search-input');
         if (!stageEl) return;
+
+        if (searchInput) {
+            const dolu = mevcutTags.length >= 6;
+            searchInput.disabled = dolu;
+            searchInput.placeholder = dolu ? 'Maksimum 6 etikete ulaştın' : 'Kendi etiketini yaz...';
+        }
+
+        if (!Array.isArray(mevcutTags) || mevcutTags.length === 0) {
+            stageEl.style.display = 'none';
+            stageEl.innerHTML = '';
+            return;
+        }
+
+        stageEl.style.display = 'flex';
 
         const [r1Count, r2Count] = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.normalizeTagRows === 'function')
             ? RenderEngine.normalizeTagRows(mevcutTags, kartVerisi.front_data?.tag_rows)
@@ -4268,111 +4290,78 @@ EditManager.TagPicker = {
                 e.stopPropagation();
                 const pill = btn.closest('.tag-picker-active-pill');
                 if (pill && pill.dataset.tag) {
-                    this.etiketSec(pill.dataset.tag);
+                    this.etiketKaldir(pill.dataset.tag);
                 }
             };
         });
     },
 
-    havuzuCiz(arama = '') {
-        const wrap = document.getElementById('tagPoolWrap');
-        if (!wrap) return;
-
-        const mevcutTags = Array.isArray(kartVerisi.front_data?.tags) ? kartVerisi.front_data.tags : [];
-        this.renderStage(mevcutTags);
-
-        const havuz = (typeof TAG_HAVUZU !== 'undefined' && Array.isArray(TAG_HAVUZU)) ? TAG_HAVUZU : [
-            "Coder", "Developer", "Designer", "Gamer", "Music", "Stylist", "Sci-Fi", "Anime",
-            "Minimalist", "Writer", "Artist", "Cyberpunk", "Photographer", "Reader", "Coffee", "Tech"
-        ];
-
-        const temizArama = arama.replace(/\s+/g, ' ').trim();
-        const filtreMetni = temizArama.toLowerCase();
-        const filtrelenmis = havuz.filter(tag => tag.toLowerCase().includes(filtreMetni));
-
-        const tamHavuzEslesmesi = havuz.some(tag => tag.toLowerCase() === filtreMetni);
-        const zatenSeciliMi = mevcutTags.some(tag => tag.toLowerCase() === filtreMetni);
-
-        let createItemHtml = '';
-        if (temizArama && !tamHavuzEslesmesi && !zatenSeciliMi && temizArama.length <= 20) {
-            createItemHtml = `
-                <div class="tag-pool-item tag-pool-create" data-tag="${EditManager.escapeHtml(temizArama)}">
-                    <span>+</span>
-                    <span>"${EditManager.escapeHtml(temizArama)}" etiketini oluştur ve ekle</span>
-                </div>
-            `;
-        }
-
-        const havuzHeaderHtml = `<div class="tag-picker-section-title">Etiket Havuzu</div>`;
-        const havuzItemsHtml = filtrelenmis.map(tag => {
-            const secili = mevcutTags.some(t => t.toLowerCase() === tag.toLowerCase());
-            return `
-                <div class="tag-pool-item ${secili ? 'is-already-selected' : ''}" data-tag="${EditManager.escapeHtml(tag)}">
-                    <span>${secili ? '✓' : '+'}</span>
-                    <span>${EditManager.escapeHtml(tag)}</span>
-                </div>
-            `;
-        }).join('');
-
-        if (!createItemHtml && filtrelenmis.length === 0) {
-            wrap.innerHTML = `<div class="tag-pool-empty">Eşleşen etiket bulunamadı.</div>`;
-            return;
-        }
-
-        wrap.innerHTML = createItemHtml + havuzHeaderHtml + havuzItemsHtml;
-
-        wrap.querySelectorAll('.tag-pool-item').forEach(item => {
-            item.onclick = (e) => {
-                e.stopPropagation();
-                const tag = item.dataset.tag;
-                this.etiketSec(tag);
-            };
-        });
-    },
-
-    etiketSec(tag) {
-        if (!tag) return;
+    etiketEkle(tag) {
+        if (!tag) return false;
         const temizTag = tag.replace(/\s+/g, ' ').trim();
-        if (!temizTag) return;
+        if (!temizTag) return false;
 
         if (temizTag.length > 20) {
             EditManager.Global.toastGoster("Etiket en fazla 20 karakter olabilir!", 'warning');
-            return;
+            return false;
         }
 
         if (!kartVerisi.front_data) kartVerisi.front_data = {};
         if (!Array.isArray(kartVerisi.front_data.tags)) kartVerisi.front_data.tags = [];
 
         const tags = kartVerisi.front_data.tags;
+        if (tags.some(t => t.toLowerCase() === temizTag.toLowerCase())) {
+            EditManager.Global.toastGoster("Bu etiket zaten ekli.", 'warning');
+            return false;
+        }
+
+        if (tags.length >= 6) {
+            EditManager.Global.toastGoster("En fazla 6 etiket ekleyebilirsin!", 'warning');
+            return false;
+        }
+
+        const [r1, r2] = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.normalizeTagRows === 'function')
+            ? RenderEngine.normalizeTagRows(tags, kartVerisi.front_data.tag_rows)
+            : [tags.length, 0];
+
+        if (r1 < 3 && r2 === 0 && temizTag.length <= 12) {
+            tags.push(temizTag);
+            kartVerisi.front_data.tag_rows = [r1 + 1, 0];
+        } else if (r1 <= r2 && r1 < 4) {
+            tags.splice(r1, 0, temizTag);
+            kartVerisi.front_data.tag_rows = [r1 + 1, r2];
+        } else {
+            tags.push(temizTag);
+            kartVerisi.front_data.tag_rows = [r1, r2 + 1];
+        }
+
+        this.renderStage(tags);
+        this.updateSearchCount('');
+        RenderEngine.vitrinCiz(kartVerisi);
+        EditManager.Vitrin.init();
+        EditManager.Global.degisiklikYapildi();
+        return true;
+    },
+
+    etiketKaldir(tag) {
+        if (!tag || !Array.isArray(kartVerisi.front_data?.tags)) return;
+        const temizTag = tag.replace(/\s+/g, ' ').trim();
+        const tags = kartVerisi.front_data.tags;
         const [r1, r2] = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.normalizeTagRows === 'function')
             ? RenderEngine.normalizeTagRows(tags, kartVerisi.front_data.tag_rows)
             : [tags.length, 0];
 
         const mevcutIndex = tags.findIndex(t => t.toLowerCase() === temizTag.toLowerCase());
-        if (mevcutIndex !== -1) {
-            const nextR1 = mevcutIndex < r1 ? Math.max(0, r1 - 1) : r1;
-            const nextR2 = mevcutIndex >= r1 ? Math.max(0, r2 - 1) : r2;
-            tags.splice(mevcutIndex, 1);
-            kartVerisi.front_data.tag_rows = (nextR1 === 0 && nextR2 > 0) ? [nextR2, 0] : [nextR1, nextR2];
-        } else {
-            if (tags.length >= 6) {
-                EditManager.Global.toastGoster("En fazla 6 etiket seçebilirsiniz!", 'warning');
-                return;
-            }
-            if (r1 < 3 && r2 === 0 && temizTag.length <= 12) {
-                tags.push(temizTag);
-                kartVerisi.front_data.tag_rows = [r1 + 1, 0];
-            } else if (r1 <= r2 && r1 < 4) {
-                tags.splice(r1, 0, temizTag);
-                kartVerisi.front_data.tag_rows = [r1 + 1, r2];
-            } else {
-                tags.push(temizTag);
-                kartVerisi.front_data.tag_rows = [r1, r2 + 1];
-            }
-        }
+        if (mevcutIndex === -1) return;
+
+        const nextR1 = mevcutIndex < r1 ? Math.max(0, r1 - 1) : r1;
+        const nextR2 = mevcutIndex >= r1 ? Math.max(0, r2 - 1) : r2;
+        tags.splice(mevcutIndex, 1);
+        kartVerisi.front_data.tag_rows = (nextR1 === 0 && nextR2 > 0) ? [nextR2, 0] : [nextR1, nextR2];
 
         const searchInput = document.getElementById('tag-search-input');
-        this.havuzuCiz(searchInput?.value || '');
+        this.renderStage(tags);
+        this.updateSearchCount(searchInput?.value || '');
         RenderEngine.vitrinCiz(kartVerisi);
         EditManager.Vitrin.init();
         EditManager.Global.degisiklikYapildi();
@@ -4814,10 +4803,6 @@ EditManager.MediaSearchModal = {
         EditManager.CompanionViews?.init();
         EditManager.Global.degisiklikYapildi();
 
-        if (typeof Onboarding !== 'undefined' && typeof Onboarding.onShowcaseItemAdded === 'function') {
-            Onboarding.onShowcaseItemAdded();
-        }
-
         if (typeof tumGorselleriPreloadEt === 'function') {
             tumGorselleriPreloadEt(kartVerisi);
         }
@@ -4898,6 +4883,9 @@ EditManager.Sections = {
         if (typeof isOwner === 'undefined' || !isOwner) return;
         const modal = document.getElementById('section-manager-modal');
         if (!modal) return;
+        if (typeof Onboarding !== 'undefined' && typeof Onboarding.onAddSectionTriggered === 'function') {
+            Onboarding.onAddSectionTriggered();
+        }
         this.renderListe();
         modal.classList.add('is-open');
     },

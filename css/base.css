@@ -156,7 +156,7 @@ html, body {
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
-.card-container:not(.is-flipping):not(.is-flipped) .nook-card {
+.card-container:not(.is-flipping):not(.is-flip-peeking):not(.is-flipped) .nook-card {
     transform-style: flat;
 }
 
@@ -190,7 +190,7 @@ body.is-pointer-dragging * {
     z-index: 2;
 }
 
-.card-container:not(.is-flipping):not(.is-flipped) .card-front {
+.card-container:not(.is-flipping):not(.is-flip-peeking):not(.is-flipped) .card-front {
     transform: none;
 }
 
@@ -199,7 +199,7 @@ body.is-pointer-dragging * {
     z-index: 1;
 }
 
-.card-container.is-flipping .card-front {
+.card-container:is(.is-flipping, .is-flip-peeking) .card-front {
     transform: rotateY(0deg) translateZ(1px);
 }
 

@@ -65,6 +65,9 @@ async function tumVerileriCek() {
         kartVerisi.auth_id = profil.auth_id;
         kartVerisi.kullanici_adi = profil.kullanici_adi;
         kartVerisi.front_data = guvenliObje(profil.front_data);
+        if (typeof kartVerisi.front_data.unvan === 'string' && kartVerisi.front_data.unvan.trim() === 'Nook Üyesi') {
+            kartVerisi.front_data.unvan = '';
+        }
         kartVerisi.links = guvenliDizi(profil.links);
         const rawTops = guvenliObje(profil.tops);
         let normalizeTops = { aktifListeId: null, listeler: [] };

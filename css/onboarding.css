@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Nook Onboarding & Ziyaretçi İpucu Stilleri (Hover, Mobil Dots & Flip İkonu)
+   Nook Kendi Kendini Anlatan UX, 3D Flip-Peek & Sıralı Buton İpuçları
    ========================================================================== */
 
-/* Masaüstü: Ziyaretçi modunda ön yüzde tıklama imleci (3D eğilme olmadan net görünüm) */
+/* Masaüstü: Ziyaretçi modunda ön yüzde tıklama imleci */
 @media (min-width: 900px) and (hover: hover) {
     body:not(.is-owner) #profileStage:not(.has-companion-open) #cardContainer .nook-card {
         cursor: pointer;
@@ -16,7 +16,7 @@
     }
 }
 
-/* Banner Üzeri Akıllı Flip Rozeti (İlk açılışta "Çevir", çevrildikten sonra kompakt ikon) */
+/* Banner Üzeri Akıllı Flip Rozeti (İlk açılışta ve girişsiz ziyaretçide "Çevir", çevrildikten sonra kompakt ikon) */
 .mobile-flip-hint {
     position: absolute;
     top: clamp(10px, 2cqh, 14px);
@@ -30,11 +30,11 @@
     align-items: center;
     justify-content: center;
     gap: 0;
-    background: rgba(10, 12, 16, 0.56);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(10, 12, 16, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.94);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     cursor: pointer;
     pointer-events: auto;
@@ -43,6 +43,7 @@
                 gap 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                 background-color 0.2s ease,
                 border-color 0.2s ease,
+                box-shadow 0.25s ease,
                 transform 0.2s ease;
 }
 
@@ -64,14 +65,21 @@
                 opacity 0.2s ease;
 }
 
-body:not(.is-owner) .mobile-flip-hint.is-expanded {
+.mobile-flip-hint.is-expanded {
     padding: 0 11px 0 8px;
     gap: 5px;
 }
 
-body:not(.is-owner) .mobile-flip-hint.is-expanded .mobile-flip-hint-label {
+.mobile-flip-hint.is-expanded .mobile-flip-hint-label {
     max-width: 60px;
     opacity: 1;
+}
+
+.mobile-flip-hint.is-peeking {
+    background: rgba(14, 18, 28, 0.84);
+    border-color: rgba(46, 229, 197, 0.72);
+    box-shadow: 0 4px 14px rgba(46, 229, 197, 0.28), 0 2px 8px rgba(0, 0, 0, 0.35);
+    transform: scale(1.05);
 }
 
 .mobile-flip-hint:hover {
@@ -89,7 +97,7 @@ body:not(.is-owner) .mobile-flip-hint.is-expanded .mobile-flip-hint-label {
     .mobile-flip-hint {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
-        background: rgba(10, 12, 16, 0.72);
+        background: rgba(10, 12, 16, 0.74);
     }
 
     #mobileDeckDots {
@@ -107,6 +115,11 @@ body:not(.is-owner) .mobile-flip-hint.is-expanded .mobile-flip-hint-label {
         gap: 6px;
         height: 10px;
         pointer-events: none;
+        transition: transform 0.25s ease;
+    }
+
+    #mobileDeckDots.is-peeking {
+        transform: translateX(-50%) scale(1.18);
     }
 
     .mobile-deck-dot {
@@ -120,6 +133,10 @@ body:not(.is-owner) .mobile-flip-hint.is-expanded .mobile-flip-hint-label {
                     opacity 0.25s ease;
     }
 
+    #mobileDeckDots.is-peeking .mobile-deck-dot:not(.is-active) {
+        background: rgba(46, 229, 197, 0.85);
+    }
+
     .mobile-deck-dot.is-active {
         width: 18px;
         background: rgba(255, 255, 255, 0.92);
@@ -127,16 +144,12 @@ body:not(.is-owner) .mobile-flip-hint.is-expanded .mobile-flip-hint-label {
 }
 
 /* ==========================================================================
-   Hesap Sahibi Onboarding: Nook Mor Gün Batımı & Turkuaz Marka Kimliği
+   1. Tek Eylemli Kart Çevirme Kilidi (Hesap Sahibi İlk Giriş)
    ========================================================================== */
 .nook-onboarding-overlay {
-    --ob-bg-top: rgba(34, 18, 61, 0.94);
-    --ob-bg-bottom: rgba(15, 8, 28, 0.96);
     --ob-teal: #2ee5c5;
-    --ob-teal-hover: #62f2d8;
-    --ob-teal-ink: #06241f;
     --ob-sunset: #c94b8c;
-    --ob-backdrop: rgba(10, 6, 20, 0.74);
+    --ob-backdrop: rgba(8, 5, 18, 0.68);
 
     position: fixed;
     inset: 0;
@@ -144,48 +157,33 @@ body:not(.is-owner) .mobile-flip-hint.is-expanded .mobile-flip-hint-label {
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.28s ease, visibility 0.28s ease;
+    transition: opacity 0.26s ease, visibility 0.26s ease;
 }
 
 .nook-onboarding-overlay.is-active {
     pointer-events: auto;
     opacity: 1;
     visibility: visible;
-}
-
-.nook-onboarding-overlay.is-active.is-action-step {
-    pointer-events: none;
-}
-
-.nook-onboarding-backdrop {
-    position: fixed;
-    inset: 0;
-    background: transparent;
-    pointer-events: auto;
-}
-
-.nook-onboarding-overlay.is-action-step .nook-onboarding-backdrop {
-    pointer-events: none;
+    cursor: pointer;
 }
 
 .nook-onboarding-spotlight {
     position: fixed;
-    border-radius: 14px;
+    border-radius: var(--card-radius, 24px);
     box-shadow: 0 0 0 9999px var(--ob-backdrop),
-                0 0 0 1.5px rgba(46, 229, 197, 0.58),
-                0 0 28px rgba(46, 229, 197, 0.24),
-                0 0 46px rgba(201, 75, 140, 0.22);
+                0 0 0 1.5px rgba(46, 229, 197, 0.65),
+                0 0 28px rgba(46, 229, 197, 0.26),
+                0 0 46px rgba(201, 75, 140, 0.2);
     pointer-events: none;
-    transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                border-radius 0.28s ease;
+    transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .nook-onboarding-overlay.is-active .nook-onboarding-spotlight {
-        animation: nookSpotlightPulse 3.2s ease-in-out infinite;
+        animation: nookSpotlightPulse 2.8s ease-in-out infinite;
     }
 }
 
@@ -198,198 +196,190 @@ body:not(.is-owner) .mobile-flip-hint.is-expanded .mobile-flip-hint-label {
     }
     50% {
         box-shadow: 0 0 0 9999px var(--ob-backdrop),
-                    0 0 0 2px rgba(46, 229, 197, 0.78),
-                    0 0 34px rgba(46, 229, 197, 0.34),
+                    0 0 0 2px rgba(46, 229, 197, 0.85),
+                    0 0 34px rgba(46, 229, 197, 0.36),
                     0 0 54px rgba(201, 75, 140, 0.28);
     }
 }
 
-.nook-onboarding-tooltip {
+.nook-flip-lock-pill {
     position: fixed;
-    width: min(336px, calc(100vw - 24px));
-    padding: 16px 18px;
-    border-radius: 18px;
-    background:
-        radial-gradient(circle at 12% 0%, rgba(201, 75, 140, 0.2), transparent 55%),
-        radial-gradient(circle at 92% 100%, rgba(46, 229, 197, 0.14), transparent 52%),
-        linear-gradient(160deg, var(--ob-bg-top) 0%, var(--ob-bg-bottom) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 20px 48px rgba(5, 2, 12, 0.65),
-                0 0 0 1px rgba(46, 229, 197, 0.12);
-    color: #f6f3fb;
-    pointer-events: auto;
-    overflow: hidden;
-    z-index: calc(var(--z-modal, 10000) + 30);
-    transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                top 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nook-onboarding-tooltip::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 18px;
-    right: 18px;
-    height: 2px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(201, 75, 140, 0.85) 0%, rgba(46, 229, 197, 0.9) 100%);
-    opacity: 0.9;
-    pointer-events: none;
-}
-
-.nook-onboarding-tooltip.is-step-entering .nook-onboarding-body {
-    animation: nookTooltipStepIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes nookTooltipStepIn {
-    0% {
-        opacity: 0;
-        transform: translateY(5px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.nook-onboarding-tooltip-head {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-
-.nook-onboarding-head-left {
-    display: flex;
-    align-items: center;
+    justify-content: center;
     gap: 9px;
-    min-width: 0;
+    max-width: min(340px, calc(100vw - 24px));
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: linear-gradient(155deg, rgba(30, 16, 54, 0.96) 0%, rgba(13, 8, 26, 0.97) 100%);
+    border: 1px solid rgba(46, 229, 197, 0.42);
+    box-shadow: 0 16px 36px rgba(4, 2, 10, 0.65), 0 0 22px rgba(46, 229, 197, 0.18);
+    color: #f8f6fc;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    pointer-events: none;
+    z-index: calc(var(--z-modal, 10000) + 30);
+    transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.2s ease;
 }
 
-.nook-onboarding-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 10px;
+.nook-flip-lock-pill-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(46, 229, 197, 0.26);
+    background: rgba(46, 229, 197, 0.16);
     color: var(--ob-teal);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.nook-onboarding-icon img {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-    display: block;
+.nook-flip-lock-pill.is-nudged {
+    animation: nookFlipPillNudge 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
-.nook-onboarding-step-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(46, 229, 197, 0.12);
-    border: 1px solid rgba(46, 229, 197, 0.28);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ob-teal);
-    line-height: 1.2;
+@keyframes nookFlipPillNudge {
+    0%, 100% { transform: scale(1); }
+    35% { transform: scale(1.06); }
+    70% { transform: scale(0.98); }
 }
 
-.nook-onboarding-skip-btn {
-    background: none;
-    border: none;
-    padding: 4px 8px;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    color: rgba(194, 180, 214, 0.72);
-    cursor: pointer;
-    transition: color 0.2s ease, background-color 0.2s ease;
+/* ==========================================================================
+   2. Sıralı Mikro-Hareketler (Affordances: Kart Ekle, Tema Morph & Paylaş)
+   ========================================================================== */
+
+/* Önizleme modundayken tüm buton uyaranlarını dondur */
+body.is-theme-previewing .has-affordance-nudge,
+body.is-theme-previewing .has-affordance-pulse {
+    animation: none !important;
 }
 
-.nook-onboarding-skip-btn:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
+/* Aşama A (Masaüstü): Sağ kenar "+" Kart Ekle kulakçığı */
+@media (prefers-reduced-motion: no-preference) {
+    body.is-owner:not(.is-theme-previewing) .card-flag-btn.flag-add.has-affordance-nudge:not(:hover) {
+        border-color: color-mix(in oklch, var(--accent-color, #2ee5c5) 70%, var(--border-highlight));
+        animation: nookAddFlagNudge 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    body.is-owner:not(.is-theme-previewing) .card-flag-btn.flag-add.has-affordance-nudge:not(:hover) .flag-icon {
+        color: var(--text-primary);
+    }
 }
 
-.nook-onboarding-title {
-    margin: 0 0 6px 0;
-    font-size: 15.5px;
-    font-weight: 700;
-    line-height: 1.32;
-    letter-spacing: -0.01em;
-    color: #ffffff;
+@keyframes nookAddFlagNudge {
+    0%, 72%, 100% {
+        transform: translateX(0) scale(1);
+        box-shadow: var(--shadow-row);
+    }
+    82% {
+        transform: translateX(7px) scale(1.05);
+        box-shadow: 0 4px 16px var(--accent-glow, rgba(46, 229, 197, 0.32));
+    }
+    90% {
+        transform: translateX(3px) scale(1.02);
+    }
 }
 
-.nook-onboarding-desc {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.54;
-    color: #d6cbe8;
+/* Aşama B: Üst Bar "Tema" Butonu — 4 Tema Stili Arasında Canlı Tasarım Geçişi */
+body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph {
+    transition: background-color 0.48s ease,
+                color 0.48s ease,
+                border-color 0.48s ease,
+                border-radius 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.48s ease,
+                transform 0.22s ease;
 }
 
-.nook-onboarding-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 15px;
+/* CLS Önleyici: Font geçişlerinde buton genişliğinin titrememesi için sabit metin kutusu */
+@media (min-width: 381px) and (max-width: 899px),
+       (min-width: 1221px) and (min-height: 741px) {
+    body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph .login-text {
+        display: inline-block;
+        width: 44px;
+        text-align: center;
+        overflow: visible;
+    }
 }
 
-.nook-onboarding-dots {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    min-height: 8px;
-}
-
-.nook-onboarding-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.22);
-    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.24s ease;
-}
-
-.nook-onboarding-dot.is-active {
-    width: 16px;
-    background: var(--ob-teal);
-}
-
-.nook-onboarding-next-btn {
-    margin-left: auto;
-    padding: 8px 16px;
+body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[data-theme-morph="obsidian"] {
+    background: #0b0b10;
+    color: #f5f3ff;
+    border-color: rgba(168, 85, 247, 0.72);
     border-radius: 11px;
-    border: none;
-    background: var(--ob-teal);
-    color: var(--ob-teal-ink);
-    font-family: inherit;
-    font-size: 12.5px;
+    box-shadow: 0 4px 16px rgba(168, 85, 247, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[data-theme-morph="obsidian"] .login-text {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 14.5px;
+    font-style: italic;
     font-weight: 700;
-    letter-spacing: 0.01em;
-    cursor: pointer;
-    box-shadow: 0 6px 18px rgba(46, 229, 197, 0.26);
-    transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    letter-spacing: 0.02em;
 }
 
-.nook-onboarding-next-btn:hover {
-    background: var(--ob-teal-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(46, 229, 197, 0.36);
+body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[data-theme-morph="paper"] {
+    background: #f4efe6;
+    color: #26211b;
+    border-color: rgba(138, 110, 78, 0.65);
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(38, 33, 27, 0.24);
 }
 
-.nook-onboarding-next-btn:active {
-    transform: scale(0.97);
+body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[data-theme-morph="paper"] .login-text {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 12.8px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[data-theme-morph="grid"] {
+    background:
+        linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px) 0 0 / 8px 8px,
+        linear-gradient(0deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px) 0 0 / 8px 8px,
+        #0c1628;
+    color: #e0f2fe;
+    border-color: rgba(56, 189, 248, 0.72);
+    border-radius: 5px;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.24);
+}
+
+body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[data-theme-morph="grid"] .login-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11.8px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[data-theme-morph="default"] {
+    border-color: rgba(46, 229, 197, 0.62);
+    box-shadow: 0 4px 14px rgba(46, 229, 197, 0.2);
+}
+
+/* Aşama C: Üst Bar "Paylaş" Butonu — İlk Kayıt Sonrası Zarif Parıltı */
+@media (prefers-reduced-motion: no-preference) {
+    body.is-owner:not(.is-theme-previewing) #nav-share-btn.has-affordance-pulse:not(:hover) {
+        color: var(--text-primary);
+        border-color: color-mix(in oklch, var(--accent-color, #2ee5c5) 75%, var(--border-highlight));
+        animation: nookShareBtnPulse 3.8s ease-in-out infinite;
+    }
+}
+
+@keyframes nookShareBtnPulse {
+    0%, 68%, 100% {
+        transform: scale(1);
+        box-shadow: none;
+    }
+    80% {
+        transform: scale(1.09);
+        box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent-color, #2ee5c5) 22%, transparent),
+                    0 4px 14px var(--accent-glow, rgba(46, 229, 197, 0.28));
+    }
+    88% {
+        transform: scale(1.03);
+    }
 }

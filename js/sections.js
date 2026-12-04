@@ -100,6 +100,9 @@ const SectionManager = {
         if (typeof Router !== 'undefined' && typeof Router.syncMobileDeckDots === 'function') {
             Router.syncMobileDeckDots();
         }
+        if (isUserOwner && typeof Onboarding !== 'undefined' && typeof Onboarding.evaluateAffordances === 'function') {
+            Onboarding.evaluateAffordances();
+        }
     }
 };
 window.SectionManager = SectionManager;

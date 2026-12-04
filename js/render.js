@@ -19,17 +19,28 @@ const RenderEngine = {
 
         if (bannerImg) {
             const safeBanner = this.getGorselUrl(front.banner_url);
-            bannerImg.src = (safeBanner && safeBanner !== '#') ? safeBanner : defaultBanner;
-            bannerImg.onerror = () => { bannerImg.src = defaultBanner; };
+            const hasCustomBanner = Boolean(safeBanner && safeBanner !== '#');
+            bannerImg.src = hasCustomBanner ? safeBanner : defaultBanner;
+            bannerImg.onerror = () => {
+                bannerImg.src = defaultBanner;
+                bannerImg.closest('.banner-box')?.classList.add('is-default-media');
+            };
+            bannerImg.closest('.banner-box')?.classList.toggle('is-default-media', !hasCustomBanner);
         }
         if (avatarImg) {
             const safeAvatar = this.getGorselUrl(front.pfp_url || front.avatar_url);
-            avatarImg.src = (safeAvatar && safeAvatar !== '#') ? safeAvatar : defaultAvatar;
-            avatarImg.onerror = () => { avatarImg.src = defaultAvatar; };
+            const hasCustomAvatar = Boolean(safeAvatar && safeAvatar !== '#');
+            avatarImg.src = hasCustomAvatar ? safeAvatar : defaultAvatar;
+            avatarImg.onerror = () => {
+                avatarImg.src = defaultAvatar;
+                avatarImg.closest('.avatar-box')?.classList.add('is-default-media');
+            };
+            avatarImg.closest('.avatar-box')?.classList.toggle('is-default-media', !hasCustomAvatar);
         }
         if (profileName) profileName.textContent = isim;
         if (profileTitle) {
-            const temizUnvan = typeof front.unvan === 'string' ? front.unvan.trim() : '';
+            const rawUnvan = typeof front.unvan === 'string' ? front.unvan.trim() : '';
+            const temizUnvan = rawUnvan === 'Nook Üyesi' ? '' : rawUnvan;
             profileTitle.textContent = temizUnvan;
             profileTitle.classList.toggle('is-empty', !temizUnvan);
         }

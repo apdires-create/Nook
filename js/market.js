@@ -7,13 +7,8 @@ const ThemeMarket = {
     modalEl: null,
     gridEl: null,
     catalogViewEl: null,
-    detailViewEl: null,
-    detailBodyEl: null,
     filterBtnEl: null,
     footerEl: null,
-    customizeBtnEl: null,
-    selectedTheme: null,
-    selectedOwnedThemeId: null,
     hideUnowned: (() => {
         try { return localStorage.getItem('nook_market_hide_unowned') === '1'; } catch { return false; }
     })(),
@@ -52,11 +47,8 @@ const ThemeMarket = {
         this.modalEl = document.getElementById('theme-market-modal');
         this.gridEl = document.getElementById('theme-market-grid');
         this.catalogViewEl = document.getElementById('theme-market-catalog-view');
-        this.detailViewEl = document.getElementById('theme-market-detail-view');
-        this.detailBodyEl = document.getElementById('theme-detail-body');
         this.filterBtnEl = document.getElementById('theme-market-owned-filter');
         this.footerEl = document.getElementById('theme-market-footer');
-        this.customizeBtnEl = document.getElementById('theme-market-customize-btn');
         this.previewBarEl = document.getElementById('theme-preview-bar');
 
         if (!this.modalEl || !this.gridEl) return;
@@ -86,29 +78,11 @@ const ThemeMarket = {
             };
         }
 
-        // Alt "Temayı Ayarla" Butonu
-        if (this.customizeBtnEl) {
-            this.customizeBtnEl.onclick = (e) => {
-                e.stopPropagation();
-                const targetId = this.selectedOwnedThemeId || this.getActiveThemeId();
-                const theme = this.themesCatalog.find(t => t.id === targetId) || this.themesCatalog.find(t => t.id === 'default');
-                if (theme) {
-                    this.onizlemeBaslat(theme, { isOwnedEdit: true });
-                }
-            };
-        }
-
         // Kapatma butonu & backdrop
         const closeBtn = document.getElementById('theme-market-close-btn');
         const backdrop = document.getElementById('theme-market-backdrop');
         if (closeBtn) closeBtn.onclick = () => this.kapat();
         if (backdrop) backdrop.onclick = () => this.kapat();
-
-        // Geri Butonu
-        const backBtn = document.getElementById('theme-detail-back-btn');
-        if (backBtn) {
-            backBtn.onclick = () => this.katalogGoster();
-        }
 
         // Önizleme Barı İptal Butonu
         const cancelPreviewBtn = document.getElementById('preview-btn-cancel');
@@ -202,10 +176,9 @@ const ThemeMarket = {
         this.filterBtnEl.setAttribute('aria-checked', String(this.hideUnowned));
     },
 
-    async ac(options = {}) {
+    async ac() {
         if (!this.modalEl) return;
         const isUserOwner = typeof isOwner !== 'undefined' && isOwner;
-        this.selectedOwnedThemeId = options.selectedThemeId || this.getActiveThemeId();
         if (this.filterBtnEl) {
             this.filterBtnEl.style.display = isUserOwner ? 'inline-flex' : 'none';
             this._syncFilterBtn();
@@ -213,7 +186,9 @@ const ThemeMarket = {
         if (this.footerEl) {
             this.footerEl.style.display = isUserOwner ? 'flex' : 'none';
         }
-        this.katalogGoster();
+        if (isUserOwner && typeof Onboarding !== 'undefined' && typeof Onboarding.onThemeMarketOpened === 'function') {
+            Onboarding.onThemeMarketOpened();
+        }
         this.modalEl.classList.add('is-open');
 
         // Veritabanından güncel temaları ve kullanıcının envanterini paralel yükle
@@ -226,10 +201,6 @@ const ThemeMarket = {
         } catch (e) {
             console.warn('[ThemeMarket] Katalog/Envanter yükleme hatası:', e);
             this.katalogCiz();
-        }
-
-        if (isUserOwner && typeof Onboarding !== 'undefined' && typeof Onboarding.onThemeMarketOpened === 'function') {
-            Onboarding.onThemeMarketOpened();
         }
     },
 
@@ -292,29 +263,9 @@ const ThemeMarket = {
         }
     },
 
-    async kapat(options = {}) {
+    kapat() {
         if (!this.modalEl) return;
-        const isUserOwner = typeof isOwner !== 'undefined' && isOwner;
-        const activeThemeId = this.getActiveThemeId();
-        const isCatalogVisible = !this.catalogViewEl || this.catalogViewEl.style.display !== 'none';
-
-        if (!options.force && isUserOwner && isCatalogVisible && this.selectedOwnedThemeId && this.selectedOwnedThemeId !== activeThemeId) {
-            const cikisOnayi = await this.onayKutusuGoster(
-                'Tema Aktifleştirilmedi',
-                'Seçtiğiniz temayı aktifleştirmediniz. Çıkmak istediğinize emin misiniz?',
-                'Yine de Çık'
-            );
-            if (!cikisOnayi) return;
-        }
-
         this.modalEl.classList.remove('is-open');
-        this.selectedOwnedThemeId = null;
-    },
-
-    katalogGoster() {
-        if (this.catalogViewEl) this.catalogViewEl.style.display = 'block';
-        if (this.detailViewEl) this.detailViewEl.style.display = 'none';
-        this.selectedTheme = null;
     },
 
     getActiveThemeId() {
@@ -371,17 +322,13 @@ const ThemeMarket = {
         const isUserOwner = typeof isOwner !== 'undefined' && isOwner;
         const activeThemeId = this.getActiveThemeId();
 
-        if (isUserOwner && !this.selectedOwnedThemeId) {
-            this.selectedOwnedThemeId = activeThemeId;
-        }
-
         // Sahip olunanları filtrele (aktif ise)
         let listToRender = [...this.themesCatalog];
         if (isUserOwner && this.hideUnowned) {
             listToRender = listToRender.filter(t => this.userInventory.has(t.id) || t.id === activeThemeId);
         }
 
-        // Sıralama: 1. Kullanımda -> 2. Sahip Olunanlar -> 3. Sahip Olunmayanlar
+        // Sıralama: 1. Kullanımda (her zaman sol üstte) -> 2. Sahip Olunanlar -> 3. Sahip Olunmayanlar
         const getPriority = (t) => {
             if (t.id === activeThemeId) return 0;
             if (this.userInventory.has(t.id)) return 1;
@@ -392,8 +339,7 @@ const ThemeMarket = {
         this.gridEl.innerHTML = listToRender.map(theme => {
             const isCurrentActive = (theme.id === activeThemeId);
             const isOwned = this.userInventory.has(theme.id) || isCurrentActive;
-            const isFree = theme.price_cents === 0;
-            const isSelected = isUserOwner && isOwned && (theme.id === this.selectedOwnedThemeId);
+            const isFree = Number(theme.price_cents || 0) === 0;
 
             let priceLabel = `$${(Number(theme.price_cents || 0) / 100).toFixed(2)}`;
             let priceClass = '';
@@ -415,10 +361,9 @@ const ThemeMarket = {
             const safeIcon = this.escapeHtml(theme.banner_icon || '🎨');
 
             return `
-                <div class="theme-market-card ${isCurrentActive ? 'is-active' : ''} ${isSelected ? 'is-selected' : ''}" data-theme-id="${safeId}" role="button" tabindex="0">
+                <div class="theme-market-card ${isCurrentActive ? 'is-active' : ''}" data-theme-id="${safeId}" role="button" tabindex="0">
                     <div class="theme-card-banner">
                         <span class="theme-card-banner-placeholder">${safeIcon}</span>
-                        ${isCurrentActive ? '<span class="theme-active-badge">Kullanımda</span>' : ''}
                     </div>
                     <div class="theme-card-body">
                         <div class="theme-card-header">
@@ -431,107 +376,19 @@ const ThemeMarket = {
             `;
         }).join('');
 
-        // Kart tıklamaları: sahip olunanda taslak seçimi, sahip olunmayanda detay ekranı
+        // Kart tıklaması: sahip olunan veya olunmayan her temada doğrudan canlı önizlemeye fırlat
         this.gridEl.querySelectorAll('.theme-market-card').forEach(card => {
-            card.onclick = () => {
+            card.onclick = async () => {
                 const themeId = card.dataset.themeId;
                 const theme = this.themesCatalog.find(t => t.id === themeId);
                 if (!theme) return;
 
-                const isOwned = this.userInventory.has(theme.id) || theme.id === activeThemeId;
-                if (isUserOwner && isOwned) {
-                    this.selectedOwnedThemeId = theme.id;
-                    this.gridEl.querySelectorAll('.theme-market-card').forEach(c => {
-                        c.classList.toggle('is-selected', c.dataset.themeId === theme.id);
-                    });
-                    if (typeof Onboarding !== 'undefined' && typeof Onboarding.onThemeSelectedInMarket === 'function') {
-                        Onboarding.onThemeSelectedInMarket();
-                    }
-                    return;
-                }
-
-                this.detayGoster(theme);
-            };
-        });
-    },
-
-    detayGoster(theme) {
-        if (!this.catalogViewEl || !this.detailViewEl || !this.detailBodyEl) return;
-
-        const isUserOwner = typeof isOwner !== 'undefined' && isOwner;
-        const isLanding = typeof KULLANICI_ADI === 'undefined' || !KULLANICI_ADI;
-        const isOwned = this.userInventory.has(theme.id);
-        const isFree = Number(theme.price_cents || 0) === 0;
-
-        // Kullanıcı sahip olduğu bir temada detay açmak isterse Görünüm modalına yönlendir
-        if (isUserOwner && isOwned) {
-            this.kapat({ skipReturn: true });
-            if (typeof EditManager !== 'undefined' && EditManager.Appearance) {
-                EditManager.Appearance.ac();
-                EditManager.Appearance.temaSec(theme.id);
-            }
-            return;
-        }
-
-        this.selectedTheme = theme;
-        this.catalogViewEl.style.display = 'none';
-        this.detailViewEl.style.display = 'flex';
-
-        const currentActiveTheme = this.getActiveThemeId();
-        const isCurrentActive = currentActiveTheme === theme.id;
-
-        let actionBtnHtml = '';
-
-        if (isCurrentActive) {
-            actionBtnHtml = `<button type="button" class="theme-detail-btn" style="background: rgba(255,255,255,0.08); color: var(--text-tertiary); cursor: default;" disabled>Kullanımda</button>`;
-        } else if (isOwned) {
-            actionBtnHtml = `<button type="button" class="theme-detail-btn" style="background: rgba(255,255,255,0.08); color: var(--text-tertiary); cursor: default;" disabled>Sahipsin</button>`;
-        } else if (isFree) {
-            actionBtnHtml = `<button type="button" class="theme-detail-btn is-buy" id="theme-btn-claim">Ücretsiz Al</button>`;
-        } else {
-            actionBtnHtml = `<button type="button" class="theme-detail-btn is-buy" id="theme-btn-buy">Satın Al — $${(theme.price_cents / 100).toFixed(2)}</button>`;
-        }
-
-        // Önizleme butonu giriş yapmış kullanıcılar için görünür (başka profildeyse kendi sayfasına dönme onayı ister)
-        const isAuthenticated = (typeof aktifKullaniciOturumu !== 'undefined' && Boolean(aktifKullaniciOturumu)) && (typeof aktifKullaniciAdi !== 'undefined' && Boolean(aktifKullaniciAdi));
-        const canPreview = isUserOwner ? !isLanding : isAuthenticated;
-        const previewBtnHtml = canPreview ? `<button type="button" class="theme-detail-btn is-preview" id="theme-btn-preview">Canlı Önizle</button>` : '';
-
-        const safeName = this.escapeHtml(theme.name);
-        const safeDesc = this.escapeHtml(theme.description || '');
-        const safeIcon = this.escapeHtml(theme.banner_icon || '🎨');
-
-        this.detailBodyEl.innerHTML = `
-            <div class="theme-detail-hero">
-                <span style="font-size: 3.5rem;">${safeIcon}</span>
-            </div>
-            <div class="theme-detail-meta">
-                <h3 class="theme-detail-title">${safeName}</h3>
-                <span class="theme-card-price ${isOwned || isFree ? 'is-free' : ''}">
-                    ${isCurrentActive ? 'Kullanımda' : (isOwned ? 'Sahipsin' : (isFree ? 'Ücretsiz' : `$${(Number(theme.price_cents || 0) / 100).toFixed(2)}`))}
-                </span>
-            </div>
-            <p class="theme-detail-desc">${safeDesc}</p>
-            <div class="theme-detail-actions">
-                ${previewBtnHtml}
-                ${actionBtnHtml}
-            </div>
-        `;
-
-        // Aksiyon Butonları Bağlantıları
-        const previewBtn = document.getElementById('theme-btn-preview');
-        const claimBtn = document.getElementById('theme-btn-claim');
-        const buyBtn = document.getElementById('theme-btn-buy');
-
-        if (previewBtn) {
-            previewBtn.onclick = async () => {
-                if (!(typeof isOwner !== 'undefined' && isOwner) && typeof aktifKullaniciAdi !== 'undefined' && aktifKullaniciAdi) {
+                if (!isUserOwner && typeof aktifKullaniciAdi !== 'undefined' && aktifKullaniciAdi) {
                     const onay = await this.onayKutusuGoster(
                         'Kendi Sayfana Dön',
                         `"${theme.name}" temasını canlı önizlemek için kendi sayfana dönmek ister misin?`,
                         'Sayfama Dön'
                     );
-
                     if (!onay) return;
                     sessionStorage.setItem('nook_pending_preview_theme', theme.id);
                     const targetUrl = (typeof buildProfileUrl === 'function')
@@ -540,17 +397,10 @@ const ThemeMarket = {
                     window.location.href = targetUrl;
                     return;
                 }
+
                 this.onizlemeBaslat(theme);
             };
-        }
-
-        if (claimBtn) {
-            claimBtn.onclick = () => this.satinAl(theme);
-        }
-
-        if (buyBtn) {
-            buyBtn.onclick = () => this.satinAl(theme);
-        }
+        });
     },
 
     onayKutusuGoster(baslik, aciklama, onayMetni = 'Onayla') {
@@ -608,6 +458,34 @@ const ThemeMarket = {
         });
     },
 
+    _configurePreviewActionBtn(theme, isOwned) {
+        const actionBtn = document.getElementById('preview-btn-action');
+        const actionTextEl = document.getElementById('preview-btn-action-text');
+        const actionIconEl = document.getElementById('preview-btn-action-icon');
+        if (!actionBtn) return;
+
+        const isFree = Number(theme?.price_cents || 0) === 0;
+        actionBtn.className = 'theme-preview-btn is-action';
+
+        if (isOwned) {
+            if (actionTextEl) actionTextEl.textContent = 'Kaydet';
+            else actionBtn.textContent = 'Kaydet';
+            if (actionIconEl) actionIconEl.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+            actionBtn.onclick = () => this.onizlemeyiKaydet(theme);
+        } else if (isFree) {
+            if (actionTextEl) actionTextEl.textContent = 'Ücretsiz Edin';
+            else actionBtn.textContent = 'Ücretsiz Edin';
+            if (actionIconEl) actionIconEl.innerHTML = '<path d="M7 17L17 7"></path><polyline points="7 7 17 7 17 17"></polyline>';
+            actionBtn.onclick = () => this.satinAl(theme);
+        } else {
+            const label = `$${(Number(theme.price_cents || 0) / 100).toFixed(2)} Edin`;
+            if (actionTextEl) actionTextEl.textContent = label;
+            else actionBtn.textContent = label;
+            if (actionIconEl) actionIconEl.innerHTML = '<path d="M7 17L17 7"></path><polyline points="7 7 17 7 17 17"></polyline>';
+            actionBtn.onclick = () => this.satinAl(theme);
+        }
+    },
+
     /**
      * Canlı Önizleme & Tema Düzenleme Motoru
      * Kartın state'ini geçici olarak ezer ve yüzen önizleme/düzenleme barını açar
@@ -629,8 +507,8 @@ const ThemeMarket = {
             };
         }
 
-        // Modalı uyarısız kapat ki kullanıcı kartı tam görebilsin
-        await this.kapat({ force: true });
+        // Modalı kapat ki kullanıcı kartı tam görebilsin
+        this.kapat();
 
         // Kart düzenleme araçlarını dondur (inceleme modu)
         document.body.classList.add('is-theme-previewing');
@@ -654,43 +532,17 @@ const ThemeMarket = {
 
         // Yüzen Barı Göster ve Yapılandır
         if (this.previewBarEl) {
-            const titleEl = document.getElementById('preview-bar-theme-name');
-            const actionBtn = document.getElementById('preview-btn-action');
-            const actionTextEl = document.getElementById('preview-btn-action-text');
             const cancelBtn = document.getElementById('preview-btn-cancel');
             const cancelTextEl = document.getElementById('preview-btn-cancel-text');
 
-            if (titleEl) {
-                titleEl.textContent = theme.name || 'Tema';
-            }
-
             if (cancelTextEl) {
-                cancelTextEl.textContent = isOwnedEdit ? 'İptal' : 'Geri Dön';
+                cancelTextEl.textContent = 'Geri Dön';
             }
             if (cancelBtn) {
-                cancelBtn.onclick = () => this.onizlemeyiBitir(true, { returnToMarket: true, selectedThemeId: theme.id });
+                cancelBtn.onclick = () => this.onizlemeyiBitir(true, { returnToMarket: true });
             }
 
-            if (actionBtn) {
-                const isFree = Number(theme.price_cents || 0) === 0;
-                if (isOwned) {
-                    if (actionTextEl) actionTextEl.textContent = 'Kaydet';
-                    else actionBtn.textContent = 'Kaydet';
-                    actionBtn.className = 'theme-preview-btn is-action';
-                    actionBtn.onclick = () => this.onizlemeyiKaydet(theme);
-                } else if (isFree) {
-                    if (actionTextEl) actionTextEl.textContent = 'Ücretsiz Al';
-                    else actionBtn.textContent = 'Ücretsiz Al';
-                    actionBtn.className = 'theme-preview-btn is-action';
-                    actionBtn.onclick = () => this.satinAl(theme);
-                } else {
-                    const label = `Satın Al ($${(Number(theme.price_cents || 0) / 100).toFixed(2)})`;
-                    if (actionTextEl) actionTextEl.textContent = label;
-                    else actionBtn.textContent = label;
-                    actionBtn.className = 'theme-preview-btn is-action';
-                    actionBtn.onclick = () => this.satinAl(theme);
-                }
-            }
+            this._configurePreviewActionBtn(theme, isOwned);
 
             if (typeof EditManager !== 'undefined' && EditManager.Appearance?.setupPreviewControls) {
                 EditManager.Appearance.setupPreviewControls({
@@ -708,10 +560,6 @@ const ThemeMarket = {
             }
 
             this.previewBarEl.style.display = 'block';
-        }
-
-        if (typeof Onboarding !== 'undefined' && typeof Onboarding.onThemePreviewStarted === 'function') {
-            Onboarding.onThemePreviewStarted();
         }
     },
 
@@ -780,6 +628,9 @@ const ThemeMarket = {
                 if (typeof window.toastBildirimiGoster === 'function') {
                     window.toastBildirimiGoster('Görünüm ayarları kaydedildi!', 3000, 'success');
                 }
+                if (typeof Onboarding !== 'undefined' && typeof Onboarding.onFirstProfileSaved === 'function') {
+                    Onboarding.onFirstProfileSaved();
+                }
             } catch (err) {
                 console.error('[ThemeMarket] Görünüm kaydedilemedi:', err);
                 if (typeof window.toastBildirimiGoster === 'function') {
@@ -840,7 +691,7 @@ const ThemeMarket = {
         this._originalSnapshot = null;
 
         if (options.returnToMarket) {
-            await this.ac({ selectedThemeId: options.selectedThemeId });
+            await this.ac();
         }
     },
 
@@ -878,8 +729,8 @@ const ThemeMarket = {
                 if (this.userInventory.has(theme.id)) {
                     this._bekleyenOdemeTakibiTemizle();
                     this.katalogCiz();
-                    if (this.detailViewEl && this.detailViewEl.style.display !== 'none' && this.selectedTheme?.id === theme.id) {
-                        this.detayGoster(theme);
+                    if (this._previewState && this._previewState.themeId === theme.id) {
+                        this._configurePreviewActionBtn(theme, true);
                     }
                     if (typeof window.toastBildirimiGoster === 'function') {
                         window.toastBildirimiGoster(`"${theme.name}" teması envanterine eklendi!`, 3500, 'success');

@@ -36,32 +36,7 @@ let aktifKullaniciAdi = null;
 let isOwner = false;
 // #endregion
 
-// #region 2: TAG HAVUZU
-const TAG_HAVUZU = [
-    "Coder",
-    "Developer",
-    "Designer",
-    "Gamer",
-    "Music",
-    "Stylist",
-    "Sci-Fi",
-    "Anime",
-    "Minimalist",
-    "Writer",
-    "Artist",
-    "Cyberpunk",
-    "Photographer",
-    "Reader",
-    "Coffee",
-    "Tech",
-    "Open Source",
-    "Student",
-    "Indie",
-    "Creator"
-];
-// #endregion
-
-// #region 3: KART VERİSİ ŞABLONU (POSTGRESQL PROFILES TABLO ŞEMASIYLA BİREBİR UYUMLU)
+// #region 2: KART VERİSİ ŞABLONU (POSTGRESQL PROFILES TABLO ŞEMASIYLA BİREBİR UYUMLU)
 let kartVerisi = {
     auth_id: null,
     kullanici_adi: "",

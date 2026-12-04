@@ -115,12 +115,8 @@ const Router = {
             });
         }
 
-        // Ön yüz akıllı "Çevir" rozeti (Yalnızca giriş yapmamış ziyaretçilerde metin açık başlar)
+        // Ön yüz akıllı "Çevir" rozeti
         if (cardFlipHintBtn) {
-            const isLoggedIn = typeof aktifKullaniciOturumu !== 'undefined' && Boolean(aktifKullaniciOturumu);
-            if (!isLoggedIn && !this.isFlipped) {
-                cardFlipHintBtn.classList.add('is-expanded');
-            }
             cardFlipHintBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 this.setFlipped(true);
@@ -488,7 +484,10 @@ const Router = {
 
         if (flipped) {
             const hintBtn = document.getElementById('cardFlipHintBtn');
-            if (hintBtn) hintBtn.classList.remove('is-expanded');
+            if (hintBtn) hintBtn.classList.remove('is-expanded', 'is-peeking');
+        }
+        if (typeof Onboarding !== 'undefined' && typeof Onboarding.onCardFlipped === 'function') {
+            Onboarding.onCardFlipped(flipped);
         }
 
         const finish = () => {
@@ -920,9 +919,6 @@ const Router = {
                 this._companionTimer = null;
                 if (typeof SpotlightEngine !== 'undefined' && typeof SpotlightEngine.wake === 'function') {
                     SpotlightEngine.wake();
-                }
-                if (typeof Onboarding !== 'undefined' && typeof Onboarding.onWingOpened === 'function') {
-                    Onboarding.onWingOpened(normalizedType);
                 }
             }, isDesktop ? 430 : animDuration + 20);
 

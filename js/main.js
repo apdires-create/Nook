@@ -154,11 +154,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (typeof Onboarding !== 'undefined') {
             Onboarding.init(typeof kartVerisi !== 'undefined' ? kartVerisi?.onboarding : null);
-            if (typeof isOwner !== 'undefined' && isOwner) {
-                setTimeout(() => {
-                    Onboarding.startOwnerTour();
-                }, 520);
-            }
+            setTimeout(() => {
+                Onboarding.startSessionUX();
+            }, 500);
         }
     } else {
         document.documentElement.classList.remove('is-profile-loading');

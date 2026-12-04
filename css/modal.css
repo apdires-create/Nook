@@ -249,6 +249,17 @@
     border-color: rgba(16, 185, 129, 0.35);
 }
 
+.theme-card-price.is-active-theme {
+    background: var(--accent-surface-hover);
+    color: var(--accent-ink);
+    border-color: var(--accent-color);
+}
+
+.theme-market-card.is-active {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--accent-color) 45%, transparent), var(--shadow-row);
+}
+
 .theme-card-desc {
     font-size: 0.82rem;
     color: var(--text-tertiary);
@@ -261,19 +272,14 @@
     overflow: hidden;
 }
 
-.theme-market-card.is-selected {
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 1px var(--accent-color), var(--shadow-elevated), 0 0 16px var(--accent-glow);
-}
-
 .theme-market-footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 12px;
-    padding-top: 16px;
-    margin-top: 16px;
+    padding-top: 14px;
+    margin-top: 14px;
     border-top: 1px solid var(--border-soft);
 }
 
@@ -332,151 +338,69 @@
     background: var(--accent-contrast, #ffffff);
 }
 
-.theme-market-customize-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-radius: var(--radius-btn, 10px);
-    background: var(--accent-color);
-    color: var(--accent-contrast, #ffffff);
-    border: none;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 14px var(--accent-glow);
-    transition: filter 0.18s ease, transform 0.18s ease;
+/* 📱 Mobil Tema Marketi: 2 Sütunlu Kompakt Katalog (Aktif Tema Daima Sol Üstte) */
+@media (max-width: 600px) {
+    .theme-market-header {
+        padding: 13px 16px;
+    }
+
+    .theme-market-title {
+        font-size: 1.02rem;
+    }
+
+    .theme-market-content {
+        padding: 12px;
+    }
+
+    .theme-market-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .theme-card-banner {
+        height: 58px;
+    }
+
+    .theme-card-banner-placeholder {
+        font-size: 1.5rem;
+    }
+
+    .theme-card-body {
+        padding: 10px;
+        gap: 5px;
+    }
+
+    .theme-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .theme-card-name {
+        font-size: 0.85rem;
+        line-height: 1.25;
+    }
+
+    .theme-card-price {
+        font-size: 0.68rem;
+        padding: 2px 7px;
+    }
+
+    .theme-card-desc {
+        font-size: 0.73rem;
+        line-height: 1.35;
+    }
+
+    .theme-market-footer {
+        padding-top: 10px;
+        margin-top: 10px;
+    }
 }
 
-.theme-market-customize-btn:hover {
-    filter: brightness(1.08);
-    transform: translateY(-1px);
-}
-
-.theme-market-customize-btn:active {
-    transform: scale(0.97);
-}
-
-/* Detay Görünümü */
-.theme-market-detail-view {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.theme-detail-back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 0;
-    transition: color 0.15s ease, transform 0.15s ease;
-    align-self: flex-start;
-}
-
-.theme-detail-back-btn:hover {
-    color: var(--text-primary);
-    transform: translateX(-3px);
-}
-
-.theme-detail-hero {
-    width: 100%;
-    height: 160px;
-    border-radius: var(--radius-item);
-    background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-recessed) 100%);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--border-soft);
-}
-
-.theme-detail-hero img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.theme-detail-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.theme-detail-title {
-    font-size: 1.25rem;
-    font-weight: 750;
-    color: var(--text-primary);
-    margin: 0;
-}
-
-.theme-detail-desc {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
-    margin: 0;
-}
-
-.theme-detail-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 8px;
-}
-
-.theme-detail-btn {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 18px;
-    border-radius: var(--radius-btn, 12px);
-    font-size: 0.92rem;
-    font-weight: 700;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s ease;
-}
-
-.theme-detail-btn.is-buy {
-    background: var(--accent-color);
-    color: var(--accent-contrast, #ffffff);
-    box-shadow: 0 4px 14px var(--accent-glow);
-}
-
-.theme-detail-btn.is-buy:hover {
-    filter: brightness(1.1);
-    transform: translateY(-1px);
-}
-
-.theme-detail-btn.is-apply {
-    background: #10b981;
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
-}
-
-.theme-detail-btn.is-apply:hover {
-    filter: brightness(1.1);
-    transform: translateY(-1px);
-}
-
-.theme-detail-btn.is-preview {
-    background: var(--surface-2);
-    color: var(--text-primary);
-    border: 1px solid var(--border-highlight);
-}
-
-.theme-detail-btn.is-preview:hover {
-    background: var(--surface-hover);
+@media (max-width: 330px) {
+    .theme-market-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* #region 6: CANLI ÖNİZLEME YÜZEN BARI (LIVE PREVIEW BAR) */
@@ -487,14 +411,14 @@
     transform: translateX(-50%) translateY(0);
     z-index: var(--z-modal, 10000);
     width: auto;
-    max-width: 90vw;
+    max-width: 92vw;
     background: color-mix(in oklch, var(--bg-card) 92%, transparent);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border-highlight);
     border-radius: var(--radius-pill);
     box-shadow: var(--modal-shadow), 0 0 20px var(--accent-glow);
-    padding: 7px 12px 7px 16px;
+    padding: 7px 10px;
     animation: previewBarSlideUp 0.3s var(--ease-spring);
     transition: transform 0.3s var(--ease-spring), opacity 0.25s ease;
 }
@@ -513,34 +437,7 @@
 .theme-preview-bar-inner {
     display: flex;
     align-items: center;
-    gap: 16px;
-}
-
-.theme-preview-bar-info {
-    display: flex;
-    align-items: center;
     gap: 10px;
-}
-
-.theme-preview-pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #38bdf8;
-    box-shadow: 0 0 10px #38bdf8;
-    animation: previewDotPulse 1.8s infinite;
-}
-
-@keyframes previewDotPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.85); }
-}
-
-.theme-preview-bar-title {
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    white-space: nowrap;
 }
 
 .theme-preview-bar-actions {
@@ -553,10 +450,12 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 14px;
+    height: 36px;
+    padding: 0 15px;
     border-radius: var(--radius-pill);
     font-size: 0.82rem;
     font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
     border: none;
     transition: all 0.2s ease;
@@ -580,72 +479,51 @@
     box-shadow: 0 4px 12px var(--accent-glow);
 }
 
-
-/* Önizleme Barı Kontrolleri (Mod & Renk) */
+/* Önizleme Barı Kontrolleri (Kontürlü Mod Değiş & Renk Seç Hapları) */
 .theme-preview-bar-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding-left: 14px;
-    border-left: 1px solid var(--border-soft);
+    gap: 8px;
+    padding-right: 10px;
+    border-right: 1px solid var(--border-soft);
 }
 
 .theme-preview-ctrl-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--border-soft);
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-highlight);
     background: var(--surface-2);
     color: var(--text-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 7px;
     cursor: pointer;
-    font-size: 0.88rem;
-    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    font-family: inherit;
+    font-size: 0.81rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .theme-preview-ctrl-btn:hover {
     background: var(--surface-hover);
-    border-color: var(--border-highlight);
+    border-color: var(--accent-color);
     transform: translateY(-1px);
 }
 
 .theme-preview-ctrl-btn[aria-expanded="true"] {
     border-color: var(--accent-color);
+    background: var(--accent-surface);
     box-shadow: 0 0 10px var(--accent-glow);
 }
 
-.preview-mobile-picker-wrap {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.preview-mobile-picker-btn {
-    display: none;
+.preview-ctrl-label {
+    line-height: 1;
 }
 
 @media (max-width: 899px) {
-    .preview-mobile-picker-btn {
-        display: inline-flex;
-    }
-
-    .preview-mobile-picker-wrap .nook-color-native-input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0.001;
-        pointer-events: auto;
-        cursor: pointer;
-        z-index: 2;
-        border: none;
-        padding: 0;
-        margin: 0;
-    }
-
     .nook-color-hue {
         height: 18px;
     }
@@ -657,12 +535,13 @@
 }
 
 .preview-color-dot {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     border-radius: 50%;
     background: var(--accent-color);
-    border: 2px solid rgba(255, 255, 255, 0.75);
+    border: 2px solid rgba(255, 255, 255, 0.78);
     box-shadow: 0 0 8px var(--accent-glow);
+    flex-shrink: 0;
 }
 
 /* Önizleme Barı Üstünde Açılan Mini Renk Popover'ı */
@@ -722,44 +601,36 @@
     box-shadow: 0 0 8px var(--accent-glow);
 }
 
-/* 📱 Mobil Boyutlandırma: Tema Önizleme Barı */
+/* 📱 Mobil Boyutlandırma: Tema Önizleme Barı (Üstte Kontürlü Kontroller, Altta Geri & Kaydet) */
 @media (max-width: 640px) {
     .theme-preview-bar {
         width: calc(100% - 24px);
-        max-width: 420px;
-        padding: 10px 14px;
-        border-radius: 18px;
-        bottom: max(16px, env(safe-area-inset-bottom, 16px));
+        max-width: 400px;
+        padding: 10px 12px;
+        border-radius: 20px;
+        bottom: max(14px, env(safe-area-inset-bottom, 14px));
     }
 
     .theme-preview-bar-inner {
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-    }
-
-    .theme-preview-bar-info {
-        flex: 1 1 auto;
-        min-width: 0;
-        justify-content: flex-start;
-        gap: 8px;
-    }
-
-    .theme-preview-bar-title {
-        font-size: 0.84rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .theme-preview-bar-hint {
-        display: none !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
     }
 
     .theme-preview-bar-controls {
-        border-left: none;
-        padding-left: 0;
-        flex-shrink: 0;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        border-right: none;
+        padding-right: 0;
+    }
+
+    .theme-preview-ctrl-btn {
+        flex: 0 1 auto;
+        height: 35px;
+        padding: 0 14px;
+        font-size: 0.79rem;
     }
 
     .theme-preview-bar-actions {

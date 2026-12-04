@@ -128,6 +128,9 @@ const ShareManager = {
 
     async ac() {
         if (!this.modalEl) return;
+        if (typeof Onboarding !== 'undefined' && typeof Onboarding.onShareOpened === 'function') {
+            Onboarding.onShareOpened();
+        }
         const username = this.getViewedUsername();
         const url = this.getViewedProfileUrl();
 
