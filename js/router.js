@@ -21,9 +21,6 @@ const Router = {
         const triggerTrophiesBtn = document.getElementById('triggerTrophiesBtn');
         const triggerWidgetsBtn = document.getElementById('triggerWidgetsBtn');
         const triggerAchievementsBtn = document.getElementById('triggerAchievementsBtn');
-        const companionCloseBtn = document.getElementById('companionCloseBtn');
-        const showcaseDetailCloseBtn = document.getElementById('showcaseDetailCloseBtn');
-        const trophiesCloseBtn = document.getElementById('trophiesCloseBtn');
 
         // Flip butonu (Arka yüzden ön yüze)
         if (flipToFrontBtn) {
@@ -88,27 +85,6 @@ const Router = {
         };
         if (triggerAddSectionBtn) triggerAddSectionBtn.addEventListener('click', openSectionManager);
         if (mobileAddSectionCardBtn) mobileAddSectionCardBtn.addEventListener('click', openSectionManager);
-
-        // Eşlikçi Kart Kapat Butonları
-        if (companionCloseBtn) {
-            companionCloseBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.toggleCompanion(false);
-            });
-        }
-        if (showcaseDetailCloseBtn) {
-            showcaseDetailCloseBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.toggleCompanion(false);
-            });
-        }
-
-        if (trophiesCloseBtn) {
-            trophiesCloseBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.toggleCompanion(false);
-            });
-        }
 
         // Dokunmatik yatay swipe (kaydırma) motorunu başlat
         if (typeof TouchGestureManager !== 'undefined') {

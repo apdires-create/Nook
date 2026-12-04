@@ -4885,22 +4885,6 @@ EditManager.Sections = {
             };
         }
 
-        // Kanat başlıklarındaki "Alanı Kaldır" butonları (düzenleme modu gerektirmez)
-        const trophiesDelBtn = document.getElementById('trophiesSectionDeleteBtn');
-        if (trophiesDelBtn) {
-            trophiesDelBtn.onclick = (e) => {
-                e.stopPropagation();
-                this.kaldir(window._activeLeftWingMode || 'gaming');
-            };
-        }
-        const showcaseDelBtn = document.getElementById('showcaseSectionDeleteBtn');
-        if (showcaseDelBtn) {
-            showcaseDelBtn.onclick = (e) => {
-                e.stopPropagation();
-                this.kaldir('showcase');
-            };
-        }
-
         SectionManager.flaglariGuncelle(kartVerisi);
 
         // Tek seferlik göç: aktif_alanlar hiç kaydedilmemişse içerikten çıkarılan listeyi sessizce kaydet
