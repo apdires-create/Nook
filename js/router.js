@@ -24,7 +24,6 @@ const Router = {
         const companionCloseBtn = document.getElementById('companionCloseBtn');
         const showcaseDetailCloseBtn = document.getElementById('showcaseDetailCloseBtn');
         const trophiesCloseBtn = document.getElementById('trophiesCloseBtn');
-        const trophiesDetailCloseBtn = document.getElementById('trophiesDetailCloseBtn');
 
         // Flip butonu (Arka yüzden ön yüze)
         if (flipToFrontBtn) {
@@ -106,12 +105,6 @@ const Router = {
 
         if (trophiesCloseBtn) {
             trophiesCloseBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.toggleCompanion(false);
-            });
-        }
-        if (trophiesDetailCloseBtn) {
-            trophiesDetailCloseBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 this.toggleCompanion(false);
             });
