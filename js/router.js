@@ -6,6 +6,91 @@ const Router = {
     isFlipping: false,
     _flipTimeout: null,
     _cancelPending: null,
+    _historyDepth: 0,
+    _handlingPopstate: false,
+
+    pushNavState(kind = 'step') {
+        if (this._handlingPopstate || typeof history === 'undefined' || typeof history.pushState !== 'function') return;
+        try {
+            this._historyDepth += 1;
+            history.pushState({ nookNav: kind, depth: this._historyDepth }, '');
+        } catch (_) {}
+    },
+
+    _closeTopOpenModal() {
+        const activeModals = Array.from(document.querySelectorAll(
+            '.image-cropper-modal.is-open, .tops-search-modal.is-open, .tops-setup-modal.is-open, .tag-picker-modal.is-open, .trophy-picker-modal.is-open, .block-delete-modal.is-open, .auth-modal.is-open'
+        ));
+        if (activeModals.length === 0) return false;
+
+        const confirmModal = activeModals.find(m => m.id === 'block-delete-modal');
+        const topModal = confirmModal || activeModals[activeModals.length - 1];
+        if (topModal.id === 'cropper-modal') {
+            const cancelBtn = document.getElementById('cropper-cancel-btn');
+            if (cancelBtn) cancelBtn.click();
+            else topModal.classList.remove('is-open');
+        } else if (topModal.id === 'section-manager-modal') {
+            if (window.EditManager?.Sections) window.EditManager.Sections.kapat();
+            else topModal.classList.remove('is-open');
+        } else if (topModal.id === 'trophy-picker-modal') {
+            if (window.EditManager?.TrophyPicker) window.EditManager.TrophyPicker.kapat();
+            else topModal.classList.remove('is-open');
+        } else if (topModal.id === 'tops-search-modal') {
+            if (window.EditManager?.MediaSearchModal) window.EditManager.MediaSearchModal.kapat();
+            else topModal.classList.remove('is-open');
+        } else if (topModal.id === 'tops-setup-modal') {
+            if (window.EditManager?.TopsSetupModal) window.EditManager.TopsSetupModal.kapat();
+            else topModal.classList.remove('is-open');
+        } else if (topModal.id === 'tag-picker-modal') {
+            if (window.EditManager?.TagPicker) window.EditManager.TagPicker.kapat();
+            else topModal.classList.remove('is-open');
+        } else if (topModal.id === 'block-delete-modal') {
+            const cancelBtn = document.getElementById('block-delete-cancel');
+            if (cancelBtn) cancelBtn.click();
+            else topModal.classList.remove('is-open');
+        } else {
+            topModal.classList.remove('is-open');
+        }
+        return true;
+    },
+
+    stepBackCompanion() {
+        const stage = document.getElementById('profileStage');
+        if (!stage || !stage.classList.contains('has-companion-open')) return false;
+
+        if (stage.classList.contains('is-showcase-active')) {
+            const topsContainer = document.getElementById('tops-container-wrap');
+            if (topsContainer && topsContainer.classList.contains('has-expanded-item')) {
+                topsContainer.classList.remove('has-expanded-item');
+                topsContainer.querySelectorAll('.top-item-card.is-expanded, .top-item-unit.is-expanded').forEach(c => c.classList.remove('is-expanded'));
+                return true;
+            }
+            if (typeof kartVerisi !== 'undefined' && kartVerisi?.tops?.aktifListeId) {
+                kartVerisi.tops.aktifListeId = null;
+                kartVerisi.tops._manualMaster = true;
+                const compCard = document.getElementById('topsCompanionCard');
+                if (compCard) compCard.classList.remove('is-detail-editing');
+                if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.companionCiz === 'function') {
+                    RenderEngine.companionCiz(kartVerisi.tops);
+                }
+                return true;
+            }
+        }
+
+        if (stage.classList.contains('is-trophies-active') && window._activeTrophyDetail) {
+            window._activeTrophyDetail = null;
+            window._manualTrophyMaster = true;
+            const trophiesCompanion = document.getElementById('trophiesCompanionCard');
+            if (trophiesCompanion) trophiesCompanion.classList.remove('is-detail-editing');
+            if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.trophiesCiz === 'function' && typeof kartVerisi !== 'undefined') {
+                RenderEngine.trophiesCiz(kartVerisi);
+            }
+            return true;
+        }
+
+        this.toggleCompanion(false);
+        return true;
+    },
 
     init() {
         this.cardContainer = document.getElementById('cardContainer');
@@ -275,59 +360,27 @@ const Router = {
             });
         }
 
+        // Tarayıcı Geri Tuşu (popstate): Açık modal / oyun / liste / yan karttan kademeli çıkış
+        window.addEventListener('popstate', () => {
+            if (this._historyDepth > 0) this._historyDepth -= 1;
+            this._handlingPopstate = true;
+            try {
+                if (this._closeTopOpenModal()) return;
+                if (this.stepBackCompanion()) return;
+                if (this.isFlipped) {
+                    this.setFlipped(false);
+                }
+            } finally {
+                this._handlingPopstate = false;
+            }
+        });
+
         // Klavye Kısayolları (ESC)
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                // 1. En üstteki açık modalı öncelikle kapat (Z-index hiyerarşisine göre)
-                const activeModals = Array.from(document.querySelectorAll(
-                    '.image-cropper-modal.is-open, .tops-search-modal.is-open, .tops-setup-modal.is-open, .tag-picker-modal.is-open, .trophy-picker-modal.is-open, .block-delete-modal.is-open, .auth-modal.is-open'
-                ));
-                if (activeModals.length > 0) {
-                    // Onay pop-up'ı (z-confirm) her zaman en üstte durur; DOM sırasından bağımsız olarak önce onu kapat
-                    const confirmModal = activeModals.find(m => m.id === 'block-delete-modal');
-                    const topModal = confirmModal || activeModals[activeModals.length - 1];
-                    if (topModal.id === 'cropper-modal') {
-                        const cancelBtn = document.getElementById('cropper-cancel-btn');
-                        if (cancelBtn) cancelBtn.click();
-                        else topModal.classList.remove('is-open');
-                    } else if (topModal.id === 'section-manager-modal') {
-                        if (window.EditManager?.Sections) window.EditManager.Sections.kapat();
-                        else topModal.classList.remove('is-open');
-                    } else if (topModal.id === 'trophy-picker-modal') {
-                        if (window.EditManager?.TrophyPicker) window.EditManager.TrophyPicker.kapat();
-                        else topModal.classList.remove('is-open');
-                    } else if (topModal.id === 'tops-search-modal') {
-                        if (window.EditManager?.MediaSearchModal) window.EditManager.MediaSearchModal.kapat();
-                        else topModal.classList.remove('is-open');
-                    } else if (topModal.id === 'tops-setup-modal') {
-                        if (window.EditManager?.TopsSetupModal) window.EditManager.TopsSetupModal.kapat();
-                        else topModal.classList.remove('is-open');
-                    } else if (topModal.id === 'tag-picker-modal') {
-                        if (window.EditManager?.TagPicker) window.EditManager.TagPicker.kapat();
-                        else topModal.classList.remove('is-open');
-                    } else if (topModal.id === 'block-delete-modal') {
-                        const cancelBtn = document.getElementById('block-delete-cancel');
-                        if (cancelBtn) cancelBtn.click();
-                        else topModal.classList.remove('is-open');
-                    } else {
-                        topModal.classList.remove('is-open');
-                    }
-                    return;
-                }
-
-                // 2. Modal yoksa sahne hiyerarşisindeki adımları kapat
-                const stage = document.getElementById('profileStage');
-                const topsContainer = document.getElementById('tops-container-wrap');
-
-                if (topsContainer && topsContainer.classList.contains('has-expanded-item')) {
-                    topsContainer.classList.remove('has-expanded-item');
-                    topsContainer.querySelectorAll('.top-item-card.is-expanded').forEach(c => c.classList.remove('is-expanded'));
-                    return;
-                }
-
-                if (stage && stage.classList.contains('has-companion-open')) {
-                    this.toggleCompanion(false);
-                } else if (this.isFlipped) {
+                if (this._closeTopOpenModal()) return;
+                if (this.stepBackCompanion()) return;
+                if (this.isFlipped) {
                     this.setFlipped(false);
                 }
             }
@@ -665,6 +718,9 @@ const Router = {
             stage.classList.remove('is-companion-closing');
 
             const wasAnyOpen = stage.classList.contains('has-companion-open');
+            if (!wasAnyOpen) {
+                this.pushNavState('wing');
+            }
             const isLeftModeSwitch = wasAnyOpen && isTrophiesOpen && ['gaming', 'widgets', 'achievements'].includes(normalizedType) && currentLeftMode !== normalizedType;
             const deckOrder = this.getDeckOrder();
             const fullDeckOrder = ['achievements', 'widgets', 'gaming', 'main', 'showcase', 'add-card'];

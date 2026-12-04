@@ -450,6 +450,9 @@ const RenderEngine = {
                     const trophyId = item.dataset.trophyId;
                     if (trophyId) {
                         window._activeTrophyDetail = trophyId;
+                        if (typeof Router !== 'undefined' && typeof Router.pushNavState === 'function') {
+                            Router.pushNavState('trophy-detail');
+                        }
                         this.trophiesCiz(kart);
                     }
                 };
@@ -1208,6 +1211,9 @@ const RenderEngine = {
                     const listId = item.dataset.listId;
                     if (listId) {
                         tops.aktifListeId = listId;
+                        if (typeof Router !== 'undefined' && typeof Router.pushNavState === 'function') {
+                            Router.pushNavState('showcase-detail');
+                        }
                         this.companionCiz(tops);
                     }
                 };
@@ -1449,6 +1455,9 @@ const RenderEngine = {
                             topsContainer.classList.add('has-expanded-item');
                             unit.classList.add('is-expanded');
                             card.classList.add('is-expanded');
+                            if (typeof Router !== 'undefined' && typeof Router.pushNavState === 'function') {
+                                Router.pushNavState('showcase-item');
+                            }
                         }
                     });
                 });
