@@ -142,20 +142,20 @@
     --confirm-btn-cancel-bg: var(--surface-2);
     --confirm-btn-cancel-hover: var(--surface-hover);
 
-    --color-tier-gold: #b45309;
-    --color-tier-gold-glow: rgba(217, 119, 6, 0.24);
-    --color-tier-gold-border: rgba(217, 119, 6, 0.58);
-    --color-tier-gold-bg: rgba(245, 158, 11, 0.14);
+    --color-tier-gold: #854d0e;
+    --color-tier-gold-glow: rgba(180, 83, 9, 0.16);
+    --color-tier-gold-border: rgba(180, 83, 9, 0.78);
+    --color-tier-gold-bg: rgba(245, 158, 11, 0.18);
 
-    --color-tier-silver: #475569;
-    --color-tier-silver-glow: rgba(100, 116, 139, 0.22);
-    --color-tier-silver-border: rgba(100, 116, 139, 0.52);
-    --color-tier-silver-bg: rgba(148, 163, 184, 0.16);
+    --color-tier-silver: #334155;
+    --color-tier-silver-glow: rgba(71, 85, 105, 0.14);
+    --color-tier-silver-border: rgba(71, 85, 105, 0.72);
+    --color-tier-silver-bg: rgba(148, 163, 184, 0.20);
 
-    --color-tier-bronze: #b4430a;
-    --color-tier-bronze-glow: rgba(194, 65, 12, 0.22);
-    --color-tier-bronze-border: rgba(194, 65, 12, 0.52);
-    --color-tier-bronze-bg: rgba(234, 88, 12, 0.13);
+    --color-tier-bronze: #9a3412;
+    --color-tier-bronze-glow: rgba(154, 52, 18, 0.14);
+    --color-tier-bronze-border: rgba(154, 52, 18, 0.72);
+    --color-tier-bronze-bg: rgba(234, 88, 12, 0.16);
 
     --skeleton-base-bg: var(--surface-1);
     --skeleton-shimmer-bg: linear-gradient(
