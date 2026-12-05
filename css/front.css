@@ -117,11 +117,41 @@
     border: 1.5px dashed var(--border-highlight);
     border-left: none;
     box-shadow: var(--shadow-row);
+    overflow: hidden;
+    gap: 0;
 }
 
 .card-flag-btn.flag-add .flag-icon {
     color: var(--text-secondary);
     filter: none;
+    flex-shrink: 0;
+}
+
+.flag-add-label {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+    transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s ease,
+                margin 0.25s ease;
+}
+
+.stage:not(.has-companion-open) .card-container:not(.is-flipped) .card-flag-btn.flag-add.is-expanded {
+    width: auto;
+    min-width: clamp(36px, 7.6cqw, 46px);
+    padding: 0 13px 0 11px;
+    gap: 7px;
+}
+
+.stage:not(.has-companion-open) .card-container:not(.is-flipped) .card-flag-btn.flag-add.is-expanded .flag-add-label {
+    max-width: 120px;
+    opacity: 1;
 }
 
 .card-flag-btn.flag-add:hover {

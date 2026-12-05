@@ -547,6 +547,12 @@ const Router = {
         const dotsEl = document.getElementById('mobileDeckDots');
         if (!dotsEl) return;
         const order = this.getDeckOrder();
+        if (order.length <= 1) {
+            dotsEl.innerHTML = '';
+            dotsEl.style.display = 'none';
+            return;
+        }
+        dotsEl.style.display = '';
         const currentPos = this.getCurrentDeckPosition();
         const activeIndex = Math.max(0, order.indexOf(currentPos));
 
@@ -719,6 +725,9 @@ const Router = {
             const wasAnyOpen = stage.classList.contains('has-companion-open');
             if (!wasAnyOpen) {
                 this.pushNavState('wing');
+            }
+            if (!isDesktop && typeof Onboarding !== 'undefined' && typeof Onboarding.onMobileDeckNavigated === 'function') {
+                Onboarding.onMobileDeckNavigated();
             }
             const isLeftModeSwitch = wasAnyOpen && isTrophiesOpen && ['gaming', 'widgets', 'achievements'].includes(normalizedType) && currentLeftMode !== normalizedType;
             const deckOrder = this.getDeckOrder();

@@ -9,45 +9,17 @@ const Onboarding = {
     _activePeekAnim: null,
     _activeDeckPeekAnims: [],
     _peekCancelCleanup: null,
+    _mobilePeekScheduleTimer: null,
     _themeMorphTimer: null,
     _themeMorphIndex: 0,
-    _addNudgeFallbackTimer: null,
-    _sessionAddNudgeRetired: false,
 
     TOKENS: {
         FLIP_DISCOVERED: 'flip_discovered',
-        ADD_SECTION_SEEN: 'add_section_seen',
+        DESKTOP_ADD_CARD_SEEN: 'desktop_add_card_seen',
+        MOBILE_SWIPE_PEEK_SEEN: 'mobile_swipe_peek_seen',
         THEME_BTN_SEEN: 'theme_btn_seen',
         FIRST_PROFILE_SAVED: 'first_profile_saved',
         SHARE_BTN_SEEN: 'share_btn_seen'
-    },
-
-    _getStorageKey() {
-        const id = (typeof aktifKullaniciOturumu !== 'undefined' && aktifKullaniciOturumu?.user?.id)
-            || (typeof kartVerisi !== 'undefined' && (kartVerisi?.auth_id || kartVerisi?.kullanici_adi))
-            || 'guest';
-        return 'nook_onboarding_' + String(id).toLowerCase();
-    },
-
-    _readLocalTokens() {
-        if (!this._isAuthenticated()) return {};
-        try {
-            const raw = localStorage.getItem(this._getStorageKey());
-            if (!raw) return {};
-            const parsed = JSON.parse(raw);
-            return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
-        } catch {
-            return {};
-        }
-    },
-
-    _writeLocalTokens() {
-        if (!this._isAuthenticated()) return;
-        try {
-            localStorage.setItem(this._getStorageKey(), JSON.stringify(this._seenTokens));
-        } catch {
-            // Storage dolu veya erişilemezse sessizce geç
-        }
     },
 
     _isAuthenticated() {
@@ -59,8 +31,40 @@ const Onboarding = {
             || (typeof EditManager !== 'undefined' && Boolean(EditManager.Appearance?._actualOwner));
     },
 
+    _getStorageKey() {
+        if (this._isAuthenticated()) {
+            const id = aktifKullaniciOturumu?.user?.id
+                || (typeof kartVerisi !== 'undefined' && (kartVerisi?.auth_id || kartVerisi?.kullanici_adi))
+                || 'user';
+            return 'nook_onboarding_' + String(id).toLowerCase();
+        }
+        return 'nook_onboarding_guest';
+    },
+
+    _readLocalTokens() {
+        if (this._isAuthenticated() && !this._isEffectiveOwner()) return {};
+        try {
+            const raw = localStorage.getItem(this._getStorageKey());
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } catch {
+            return {};
+        }
+    },
+
+    _writeLocalTokens() {
+        if (this._isAuthenticated() && !this._isEffectiveOwner()) return;
+        try {
+            localStorage.setItem(this._getStorageKey(), JSON.stringify(this._seenTokens));
+        } catch {
+            // Storage dolu veya erişilemezse sessizce geç
+        }
+    },
+
     syncFromProfile(onboardingData) {
-        const remote = (onboardingData && typeof onboardingData === 'object' && !Array.isArray(onboardingData))
+        const isOwnerMode = this._isEffectiveOwner();
+        const remote = (isOwnerMode && onboardingData && typeof onboardingData === 'object' && !Array.isArray(onboardingData))
             ? onboardingData
             : {};
         const local = this._readLocalTokens();
@@ -71,15 +75,17 @@ const Onboarding = {
         });
 
         // Geriye dönük uyumluluk: Eski ana turu veya tema marketini görmüş hesapları tekrar kilitleme
-        if (merged.owner_core) {
-            merged[this.TOKENS.FLIP_DISCOVERED] = true;
-        }
-        if (merged.theme_market_once) {
-            merged[this.TOKENS.THEME_BTN_SEEN] = true;
+        if (isOwnerMode) {
+            if (merged.owner_core) {
+                merged[this.TOKENS.FLIP_DISCOVERED] = true;
+            }
+            if (merged.theme_market_once) {
+                merged[this.TOKENS.THEME_BTN_SEEN] = true;
+            }
         }
 
         this._seenTokens = merged;
-        if (typeof kartVerisi !== 'undefined' && kartVerisi && this._isEffectiveOwner()) {
+        if (typeof kartVerisi !== 'undefined' && kartVerisi && isOwnerMode) {
             kartVerisi.onboarding = { ...merged };
         }
     },
@@ -92,9 +98,13 @@ const Onboarding = {
             hintBtn.classList.remove('is-expanded');
             return;
         }
-        const shouldExpand = this._isEffectiveOwner()
-            ? this.hasToken(this.TOKENS.FLIP_DISCOVERED)
-            : !this._isAuthenticated();
+
+        // Giriş yapmış ziyaretçide metin gösterme; sahipse veya girişsiz ziyaretçiyse token'a göre göster
+        if (this._isAuthenticated() && !this._isEffectiveOwner()) {
+            hintBtn.classList.remove('is-expanded');
+            return;
+        }
+        const shouldExpand = !this._seenTokens[this.TOKENS.FLIP_DISCOVERED];
         hintBtn.classList.toggle('is-expanded', shouldExpand);
     },
 
@@ -124,7 +134,11 @@ const Onboarding = {
     },
 
     consumeToken(key) {
-        if (!key || this._seenTokens[key]) return;
+        if (!key) return;
+        // Giriş yapmış ziyaretçinin kendi token'larını başkasının profilinde tüketme
+        if (this._isAuthenticated() && !this._isEffectiveOwner()) return;
+        if (this._seenTokens[key]) return;
+
         this._seenTokens[key] = true;
         if (typeof kartVerisi !== 'undefined' && kartVerisi && this._isEffectiveOwner()) {
             kartVerisi.onboarding = { ...(kartVerisi.onboarding || {}), [key]: true };
@@ -133,7 +147,9 @@ const Onboarding = {
             }
         }
         this._writeLocalTokens();
-        this._persistToSupabase();
+        if (this._isEffectiveOwner()) {
+            this._persistToSupabase();
+        }
     },
 
     async _persistToSupabase() {
@@ -177,7 +193,7 @@ const Onboarding = {
             return;
         }
 
-        // 2. GİRİŞ YAPMIŞ ZİYARETÇİ: Kendi kartından mekaniği zaten biliyor
+        // 2. GİRİŞ YAPMIŞ ZİYARETÇİ: Kendi kartından mekaniği zaten biliyor, hiçbir ipucu gösterme
         if (this._isAuthenticated()) {
             if (hintBtn) {
                 hintBtn.classList.remove('is-expanded');
@@ -185,23 +201,33 @@ const Onboarding = {
             return;
         }
 
-        // 3. GİRİŞ YAPMAMIŞ ZİYARETÇİ: Her gelişte "Çevir" rozeti açık + tek seferlik pürüzsüz 3D Flip-Peek
-        if (hintBtn && !isFlipped) {
-            hintBtn.classList.add('is-expanded');
+        // 3. GİRİŞ YAPMAMIŞ ZİYARETÇİ: İlk kez görüyorsa "Çevir" + 3D Flip-Peek, sonra localStorage'a yaz
+        if (!this._seenTokens[this.TOKENS.FLIP_DISCOVERED]) {
+            if (hintBtn && !isFlipped) {
+                hintBtn.classList.add('is-expanded');
+            }
+            this.playCardFlipPeek({
+                delayMs: 320,
+                onComplete: () => this.consumeToken(this.TOKENS.FLIP_DISCOVERED)
+            });
+        } else if (hintBtn) {
+            hintBtn.classList.remove('is-expanded');
         }
-        this.playCardFlipPeek({ delayMs: 260 });
     },
     // #endregion
 
     // #region 3: PÜRÜZSÜZ 3D FLIP-PEEK KOREOGRAFİSİ (SIFIR BULANIKLIK, DOKUNUŞTA İPTAL)
-    playCardFlipPeek({ delayMs = 0 } = {}) {
+    playCardFlipPeek({ delayMs = 0, onComplete = null } = {}) {
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reducedMotion) return;
+        if (reducedMotion) {
+            if (typeof onComplete === 'function') onComplete();
+            return;
+        }
 
         let startTimer = null;
         let finished = false;
 
-        const cancelPeek = () => {
+        const cancelPeek = (completed = false) => {
             if (finished) return;
             finished = true;
             if (startTimer) {
@@ -220,10 +246,12 @@ const Onboarding = {
                 this._peekCancelCleanup();
                 this._peekCancelCleanup = null;
             }
+            if (completed && typeof onComplete === 'function') {
+                onComplete();
+            }
         };
 
-        // Kullanıcı ekrana dokunduğu / tıkladığı an peek animasyonunu sıfır gecikmeyle temizle
-        const onUserInteract = () => cancelPeek();
+        const onUserInteract = () => cancelPeek(false);
         window.addEventListener('pointerdown', onUserInteract, { passive: true, capture: true, once: true });
         window.addEventListener('touchstart', onUserInteract, { passive: true, capture: true, once: true });
         this._peekCancelCleanup = () => {
@@ -247,7 +275,7 @@ const Onboarding = {
                 cardContainer.classList.contains('is-flipping') ||
                 typeof nookCard.animate !== 'function'
             ) {
-                cancelPeek();
+                cancelPeek(false);
                 return;
             }
 
@@ -270,8 +298,8 @@ const Onboarding = {
             });
 
             this._activePeekAnim = anim;
-            anim.onfinish = () => cancelPeek();
-            anim.oncancel = () => cancelPeek();
+            anim.onfinish = () => cancelPeek(true);
+            anim.oncancel = () => cancelPeek(false);
         };
 
         if (delayMs > 0) {
@@ -441,27 +469,67 @@ const Onboarding = {
     },
     // #endregion
 
-    // #region 5: SIRALI MİKRO-HAREKET KUYRUĞU (KART EKLE -> TEMA MORPH -> PAYLAŞ)
+    // #region 5: KART ÇEVİRME SONRASI MOBİL PEEK & SIRALI MİKRO-HAREKETLER
     onCardFlipped(isFlipped) {
+        // Arka yüze çevrildiyse bekleyen mobil peek zamanlayıcısını iptal et
+        if (this._mobilePeekScheduleTimer) {
+            clearTimeout(this._mobilePeekScheduleTimer);
+            this._mobilePeekScheduleTimer = null;
+        }
+
         if (isFlipped) {
             if (this._isFlipLockActive) {
                 this._closeOwnerFlipLock(true);
-            } else if (this._isEffectiveOwner() && this.hasToken(this.TOKENS.FLIP_DISCOVERED)) {
+            } else if (!this._isAuthenticated() || this._isEffectiveOwner()) {
                 this.consumeToken(this.TOKENS.FLIP_DISCOVERED);
             }
             return;
         }
 
-        // Kart ön yüze döndüğünde sıralı uyaranları değerlendir
+        // Kart arkadan tekrar ön yüze döndüğünde:
         if (this._isEffectiveOwner()) {
-            setTimeout(() => this.evaluateAffordances(), 560);
+            this.evaluateAffordances();
         }
+
+        // Mobilde ve giriş yapmış ziyaretçi değilse: arkadan öne döndükten birkaç saniye sonra kaydırma peek'ini tetikle
+        if (window.innerWidth < 900 && !(this._isAuthenticated() && !this._isEffectiveOwner())) {
+            this._scheduleMobileSwipePeek();
+        }
+    },
+
+    _scheduleMobileSwipePeek() {
+        if (this._mobilePeekScheduleTimer) {
+            clearTimeout(this._mobilePeekScheduleTimer);
+            this._mobilePeekScheduleTimer = null;
+        }
+        if (this._seenTokens[this.TOKENS.MOBILE_SWIPE_PEEK_SEEN]) return;
+
+        const deckOrder = (typeof Router !== 'undefined' && typeof Router.getDeckOrder === 'function')
+            ? Router.getDeckOrder()
+            : ['main'];
+        // Sayfanın yan kartı yoksa peek mekanizması tamamen gizli kalır ve token harcanmaz
+        if (deckOrder.length <= 1) return;
+
+        this._mobilePeekScheduleTimer = setTimeout(() => {
+            this._mobilePeekScheduleTimer = null;
+            this.playMobileDeckPeek();
+        }, 1900);
     },
 
     onAddSectionTriggered() {
         if (!this._isEffectiveOwner()) return;
-        this.consumeToken(this.TOKENS.ADD_SECTION_SEEN);
+        this.consumeToken(this.TOKENS.DESKTOP_ADD_CARD_SEEN);
         this.evaluateAffordances();
+    },
+
+    onMobileDeckNavigated() {
+        if (this._mobilePeekScheduleTimer) {
+            clearTimeout(this._mobilePeekScheduleTimer);
+            this._mobilePeekScheduleTimer = null;
+        }
+        if (window.innerWidth < 900 && (!this._isAuthenticated() || this._isEffectiveOwner())) {
+            this.consumeToken(this.TOKENS.MOBILE_SWIPE_PEEK_SEEN);
+        }
     },
 
     onThemeMarketOpened() {
@@ -486,11 +554,11 @@ const Onboarding = {
     _clearAllAffordanceVisuals() {
         const addBtn = document.getElementById('triggerAddSectionBtn');
         const shareBtn = document.getElementById('nav-share-btn');
-        if (addBtn) addBtn.classList.remove('has-affordance-nudge');
-        if (shareBtn) shareBtn.classList.remove('has-affordance-pulse');
-        if (this._addNudgeFallbackTimer) {
-            clearTimeout(this._addNudgeFallbackTimer);
-            this._addNudgeFallbackTimer = null;
+        if (addBtn) {
+            addBtn.classList.remove('has-affordance-nudge', 'has-empty-plus-spin', 'is-expanded');
+        }
+        if (shareBtn) {
+            shareBtn.classList.remove('has-affordance-pulse');
         }
         this._stopThemeMorph();
     },
@@ -502,41 +570,28 @@ const Onboarding = {
         if (document.body.classList.contains('is-theme-previewing')) return;
         if (this.hasToken(this.TOKENS.FLIP_DISCOVERED)) return;
 
-        // Zaten en az bir yan kart eklenmişse kart ekleme uyaranını kalıcı olarak kapat
         const aktifAlanSayisi = (typeof SectionManager !== 'undefined' && typeof SectionManager.aktifAlanlariAl === 'function')
             ? SectionManager.aktifAlanlariAl().length
             : 0;
-        if (aktifAlanSayisi > 0 && this.hasToken(this.TOKENS.ADD_SECTION_SEEN)) {
-            this.consumeToken(this.TOKENS.ADD_SECTION_SEEN);
-        }
+        const addBtn = document.getElementById('triggerAddSectionBtn');
 
-        const isMob = window.innerWidth < 900;
-
-        // Aşama A: Hiç yeni kart eklenmediyse Kart Ekle uyaranı
-        if (aktifAlanSayisi === 0 && this.hasToken(this.TOKENS.ADD_SECTION_SEEN) && !this._sessionAddNudgeRetired) {
-            if (isMob) {
-                this.playMobileDeckPeek();
-                return;
+        // Masaüstü: "+ Yeni Kart Ekle" token butonu & boş durumda + dönme hareketi
+        if (addBtn && !addBtn.hidden) {
+            if (this.hasToken(this.TOKENS.DESKTOP_ADD_CARD_SEEN)) {
+                addBtn.classList.add('is-expanded', 'has-affordance-nudge');
             }
-            const addBtn = document.getElementById('triggerAddSectionBtn');
-            if (addBtn && !addBtn.hidden && addBtn.offsetParent !== null) {
-                addBtn.classList.add('has-affordance-nudge');
-                // Tek kart kullananları darlamamak için 3 nazik döngü (~15 sn) sonunda sırayı Tema butonuna devret
-                this._addNudgeFallbackTimer = setTimeout(() => {
-                    this._sessionAddNudgeRetired = true;
-                    this.evaluateAffordances();
-                }, 15000);
-                return;
+            if (aktifAlanSayisi === 0) {
+                addBtn.classList.add('has-empty-plus-spin');
             }
         }
 
-        // Aşama B: Tema butonu henüz hiç tetiklenmediyse 4 tema stili arasında geçiş yap
+        // Üst Bar Tema Butonu: henüz hiç açılmadıysa 4 tema stili arasında geçiş yap
         if (this.hasToken(this.TOKENS.THEME_BTN_SEEN)) {
             this._startThemeMorph();
             return;
         }
 
-        // Aşama C: İlk kayıt yapıldıysa ve Paylaş henüz hiç tetiklenmediyse Paylaş butonunu canlandır
+        // İlk kayıt sonrası Paylaş butonu henüz tıklanmadıysa zarif parıltı
         if (this._seenTokens[this.TOKENS.FIRST_PROFILE_SAVED] && this.hasToken(this.TOKENS.SHARE_BTN_SEEN)) {
             const shareBtn = document.getElementById('nav-share-btn');
             if (shareBtn) {
@@ -545,76 +600,117 @@ const Onboarding = {
         }
     },
 
-    // Mobil Deste Swipe Peek: Ana kartı hafif sola kaydırıp sağdaki "İlk Kartını Ekle" kartının ucunu gösterir
+    // Mobil Deste Swipe Peek: Kartın arkadan öne dönüşünden sonra gerçek komşu kartı sağdan/soldan gösterir
     playMobileDeckPeek() {
+        if (this._seenTokens[this.TOKENS.MOBILE_SWIPE_PEEK_SEEN]) return;
+        if (this._isAuthenticated() && !this._isEffectiveOwner()) return;
+
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const stage = document.getElementById('profileStage');
         const mainCard = document.getElementById('cardContainer');
-        const addCard = document.getElementById('addSectionCompanionCard');
         const dots = document.getElementById('mobileDeckDots');
+        const deckOrder = (typeof Router !== 'undefined' && typeof Router.getDeckOrder === 'function')
+            ? Router.getDeckOrder()
+            : ['main'];
+
+        if (deckOrder.length <= 1) return;
+
+        const mainIdx = deckOrder.indexOf('main');
+        const hasRight = mainIdx !== -1 && mainIdx < deckOrder.length - 1;
+        const neighborPos = hasRight ? deckOrder[mainIdx + 1] : deckOrder[Math.max(0, mainIdx - 1)];
+        const dir = hasRight ? -1 : 1; // -1: main sola kayar (sağdaki kart görünür), 1: main sağa kayar (soldaki kart görünür)
+        const neighborEl = (typeof Router !== 'undefined' && typeof Router.getDeckElementForPosition === 'function')
+            ? Router.getDeckElementForPosition(neighborPos)
+            : null;
+
+        const hasOpenModal = document.querySelector(
+            '.auth-modal.is-open, .image-cropper-modal.is-open, .tag-picker-modal.is-open, ' +
+            '.block-delete-modal.is-open, .tops-setup-modal.is-open, .tops-search-modal.is-open, ' +
+            '.trophy-picker-modal.is-open, .share-profile-modal.is-open, .theme-market-modal.is-open'
+        );
 
         if (
             reducedMotion ||
             !stage ||
             !mainCard ||
-            !addCard ||
+            !neighborEl ||
+            hasOpenModal ||
             stage.classList.contains('has-companion-open') ||
             mainCard.classList.contains('is-flipped') ||
+            mainCard.classList.contains('is-flipping') ||
+            document.body.classList.contains('is-theme-previewing') ||
             typeof mainCard.animate !== 'function'
         ) {
-            this.consumeToken(this.TOKENS.ADD_SECTION_SEEN);
-            this.evaluateAffordances();
             return;
         }
 
+        // Eğer komşu sol kanat kartıysa (gaming/widgets/achievements), peek anında boş görünmemesi için içeriğini hazırla
+        if (['gaming', 'widgets', 'achievements'].includes(neighborPos)) {
+            window._activeLeftWingMode = neighborPos;
+            if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.trophiesCiz === 'function' && typeof kartVerisi !== 'undefined') {
+                RenderEngine.trophiesCiz(kartVerisi);
+            }
+        } else if (neighborPos === 'showcase') {
+            if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.companionCiz === 'function' && typeof kartVerisi !== 'undefined') {
+                RenderEngine.companionCiz(kartVerisi.tops);
+            }
+        }
+
         let cleaned = false;
-        const finishDeckPeek = () => {
+        const finishDeckPeek = (markSeen = true) => {
             if (cleaned) return;
             cleaned = true;
             this._activeDeckPeekAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
             this._activeDeckPeekAnims = [];
-            addCard.classList.remove('is-deck-visible');
+            neighborEl.classList.remove('is-deck-visible');
             if (dots) dots.classList.remove('is-peeking');
-            window.removeEventListener('touchstart', finishDeckPeek, { capture: true });
-            window.removeEventListener('pointerdown', finishDeckPeek, { capture: true });
-            this.consumeToken(this.TOKENS.ADD_SECTION_SEEN);
-            setTimeout(() => this.evaluateAffordances(), 450);
+            window.removeEventListener('touchstart', onUserTouch, { capture: true });
+            window.removeEventListener('pointerdown', onUserTouch, { capture: true });
+            if (markSeen) {
+                this.consumeToken(this.TOKENS.MOBILE_SWIPE_PEEK_SEEN);
+            }
         };
 
-        window.addEventListener('touchstart', finishDeckPeek, { passive: true, capture: true, once: true });
-        window.addEventListener('pointerdown', finishDeckPeek, { passive: true, capture: true, once: true });
+        const onUserTouch = () => finishDeckPeek(true);
+        window.addEventListener('touchstart', onUserTouch, { passive: true, capture: true, once: true });
+        window.addEventListener('pointerdown', onUserTouch, { passive: true, capture: true, once: true });
 
-        addCard.classList.add('is-deck-visible');
+        neighborEl.classList.add('is-deck-visible');
         if (dots) dots.classList.add('is-peeking');
 
         const stepPx = (typeof Router !== 'undefined' && typeof Router._getMobileDeckStepPx === 'function')
             ? Router._getMobileDeckStepPx(mainCard)
             : Math.min(window.innerWidth + 24, (mainCard.offsetWidth || 320) + 20);
-        const peekOffset = 52;
+        const peekOffset = 88;
+        const mainPeakX = dir * peekOffset;
+        const mainMidX = dir * (peekOffset - 12);
+        const neighborRestX = dir < 0 ? stepPx : -stepPx;
+        const neighborPeakX = neighborRestX + mainPeakX;
+        const neighborMidX = neighborRestX + mainMidX;
 
         const a1 = mainCard.animate([
             { transform: 'translate3d(0, 0, 0)', offset: 0 },
-            { transform: `translate3d(-${peekOffset}px, 0, 0)`, offset: 0.42 },
-            { transform: `translate3d(-${peekOffset - 8}px, 0, 0)`, offset: 0.62 },
+            { transform: `translate3d(${mainPeakX}px, 0, 0)`, offset: 0.42 },
+            { transform: `translate3d(${mainMidX}px, 0, 0)`, offset: 0.65 },
             { transform: 'translate3d(0, 0, 0)', offset: 1 }
         ], {
-            duration: 980,
+            duration: 1120,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
         });
 
-        const a2 = addCard.animate([
-            { transform: `translate3d(${stepPx}px, 0, 0)`, opacity: 0.92, offset: 0 },
-            { transform: `translate3d(${stepPx - peekOffset}px, 0, 0)`, opacity: 1, offset: 0.42 },
-            { transform: `translate3d(${stepPx - peekOffset + 8}px, 0, 0)`, opacity: 1, offset: 0.62 },
-            { transform: `translate3d(${stepPx}px, 0, 0)`, opacity: 0.92, offset: 1 }
+        const a2 = neighborEl.animate([
+            { transform: `translate3d(${neighborRestX}px, 0, 0)`, opacity: 0.94, offset: 0 },
+            { transform: `translate3d(${neighborPeakX}px, 0, 0)`, opacity: 1, offset: 0.42 },
+            { transform: `translate3d(${neighborMidX}px, 0, 0)`, opacity: 1, offset: 0.65 },
+            { transform: `translate3d(${neighborRestX}px, 0, 0)`, opacity: 0.94, offset: 1 }
         ], {
-            duration: 980,
+            duration: 1120,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
         });
 
         this._activeDeckPeekAnims = [a1, a2];
-        a1.onfinish = () => finishDeckPeek();
-        a1.oncancel = () => finishDeckPeek();
+        a1.onfinish = () => finishDeckPeek(true);
+        a1.oncancel = () => finishDeckPeek(true);
     },
 
     // Tema Butonu 4 Tasarım Arasında Geçiş Döngüsü

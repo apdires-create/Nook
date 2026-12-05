@@ -80,6 +80,12 @@ const SectionManager = {
         const addBtn = document.getElementById('triggerAddSectionBtn');
         if (addBtn) addBtn.hidden = !isUserOwner || aktif.length >= this.TUM_ALANLAR.length;
 
+        const flagsWrapper = document.getElementById('cardFlagsWrapper');
+        if (flagsWrapper) {
+            const hasVisibleFlags = aktif.length > 0 || (isUserOwner && aktif.length < this.TUM_ALANLAR.length);
+            flagsWrapper.style.display = hasVisibleFlags ? '' : 'none';
+        }
+
         // Açık olan bir kanat artık pasifse (veya ilk kart eklendikten sonra 'add-card' açık kaldıysa) kapat
         const stage = document.getElementById('profileStage');
         if (stage && stage.classList.contains('has-companion-open') && typeof Router !== 'undefined') {

@@ -254,19 +254,33 @@
 
 /* Önizleme modundayken tüm buton uyaranlarını dondur */
 body.is-theme-previewing .has-affordance-nudge,
-body.is-theme-previewing .has-affordance-pulse {
+body.is-theme-previewing .has-affordance-pulse,
+body.is-theme-previewing .has-empty-plus-spin {
     animation: none !important;
 }
 
-/* Aşama A (Masaüstü): Sağ kenar "+" Kart Ekle kulakçığı */
+/* Aşama A (Masaüstü): Hiç yan kart yokken "+" ikonu sakin 180° döner */
 @media (prefers-reduced-motion: no-preference) {
+    body.is-owner:not(.is-theme-previewing) .card-flag-btn.flag-add.has-empty-plus-spin:not(:hover) .flag-icon {
+        color: var(--text-primary);
+        animation: nookAddPlusSpin 8.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
     body.is-owner:not(.is-theme-previewing) .card-flag-btn.flag-add.has-affordance-nudge:not(:hover) {
         border-color: color-mix(in oklch, var(--accent-color, #2ee5c5) 70%, var(--border-highlight));
         animation: nookAddFlagNudge 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
+}
 
-    body.is-owner:not(.is-theme-previewing) .card-flag-btn.flag-add.has-affordance-nudge:not(:hover) .flag-icon {
-        color: var(--text-primary);
+@keyframes nookAddPlusSpin {
+    0%, 78% {
+        transform: rotate(0deg) scale(1);
+    }
+    86% {
+        transform: rotate(180deg) scale(1.12);
+    }
+    92%, 100% {
+        transform: rotate(180deg) scale(1);
     }
 }
 
