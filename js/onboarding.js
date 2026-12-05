@@ -283,18 +283,16 @@ const Onboarding = {
             if (hintBtn) hintBtn.classList.add('is-peeking');
 
             const isMob = window.innerWidth < 900;
-            const peakAngle = isMob ? 19 : 16;
-            const midAngle = isMob ? 11 : 9;
+            const peakAngle = isMob ? 15 : 13;
 
             const anim = nookCard.animate([
-                { transform: 'rotateY(0deg)', offset: 0 },
-                { transform: `rotateY(${peakAngle}deg)`, offset: 0.36 },
-                { transform: `rotateY(${midAngle}deg)`, offset: 0.56 },
-                { transform: `rotateY(${peakAngle - 3}deg)`, offset: 0.74 },
+                { transform: 'rotateY(0deg)', offset: 0, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                { transform: `rotateY(${peakAngle}deg)`, offset: 0.42, easing: 'ease-in-out' },
+                { transform: `rotateY(${peakAngle - 1.5}deg)`, offset: 0.58, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
                 { transform: 'rotateY(0deg)', offset: 1 }
             ], {
-                duration: 940,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                duration: 1550,
+                fill: 'none'
             });
 
             this._activePeekAnim = anim;
@@ -681,31 +679,31 @@ const Onboarding = {
         const stepPx = (typeof Router !== 'undefined' && typeof Router._getMobileDeckStepPx === 'function')
             ? Router._getMobileDeckStepPx(mainCard)
             : Math.min(window.innerWidth + 24, (mainCard.offsetWidth || 320) + 20);
-        const peekOffset = 88;
+        const peekOffset = 82;
         const mainPeakX = dir * peekOffset;
-        const mainMidX = dir * (peekOffset - 12);
+        const mainHoldX = dir * (peekOffset - 4);
         const neighborRestX = dir < 0 ? stepPx : -stepPx;
         const neighborPeakX = neighborRestX + mainPeakX;
-        const neighborMidX = neighborRestX + mainMidX;
+        const neighborHoldX = neighborRestX + mainHoldX;
 
         const a1 = mainCard.animate([
-            { transform: 'translate3d(0, 0, 0)', offset: 0 },
-            { transform: `translate3d(${mainPeakX}px, 0, 0)`, offset: 0.42 },
-            { transform: `translate3d(${mainMidX}px, 0, 0)`, offset: 0.65 },
+            { transform: 'translate3d(0, 0, 0)', offset: 0, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            { transform: `translate3d(${mainPeakX}px, 0, 0)`, offset: 0.4, easing: 'ease-in-out' },
+            { transform: `translate3d(${mainHoldX}px, 0, 0)`, offset: 0.58, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             { transform: 'translate3d(0, 0, 0)', offset: 1 }
         ], {
-            duration: 1120,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+            duration: 1560,
+            fill: 'none'
         });
 
         const a2 = neighborEl.animate([
-            { transform: `translate3d(${neighborRestX}px, 0, 0)`, opacity: 0.94, offset: 0 },
-            { transform: `translate3d(${neighborPeakX}px, 0, 0)`, opacity: 1, offset: 0.42 },
-            { transform: `translate3d(${neighborMidX}px, 0, 0)`, opacity: 1, offset: 0.65 },
+            { transform: `translate3d(${neighborRestX}px, 0, 0)`, opacity: 0.94, offset: 0, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            { transform: `translate3d(${neighborPeakX}px, 0, 0)`, opacity: 1, offset: 0.4, easing: 'ease-in-out' },
+            { transform: `translate3d(${neighborHoldX}px, 0, 0)`, opacity: 1, offset: 0.58, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             { transform: `translate3d(${neighborRestX}px, 0, 0)`, opacity: 0.94, offset: 1 }
         ], {
-            duration: 1120,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+            duration: 1560,
+            fill: 'none'
         });
 
         this._activeDeckPeekAnims = [a1, a2];
@@ -736,7 +734,7 @@ const Onboarding = {
 
         applyNext();
         if (this._themeMorphTimer) clearInterval(this._themeMorphTimer);
-        this._themeMorphTimer = setInterval(applyNext, 2300);
+        this._themeMorphTimer = setInterval(applyNext, 4800);
     },
 
     _pauseThemeMorph() {

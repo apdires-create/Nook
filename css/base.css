@@ -160,6 +160,10 @@ html, body {
     transform-style: flat;
 }
 
+.card-container.is-flip-peeking .nook-card {
+    transition: none !important;
+}
+
 .card-container.is-flipped .nook-card {
     transform: rotateY(180deg);
 }
@@ -199,8 +203,12 @@ body.is-pointer-dragging * {
     z-index: 1;
 }
 
-.card-container:is(.is-flipping, .is-flip-peeking) .card-front {
+.card-container.is-flipping .card-front {
     transform: rotateY(0deg) translateZ(1px);
+}
+
+.card-container.is-flip-peeking .card-front {
+    transform: rotateY(0deg);
 }
 
 .card-container.is-flipping .card-back {

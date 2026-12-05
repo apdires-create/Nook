@@ -259,28 +259,50 @@ body.is-theme-previewing .has-empty-plus-spin {
     animation: none !important;
 }
 
-/* Aşama A (Masaüstü): Hiç yan kart yokken "+" ikonu sakin 180° döner */
+/* Aşama A (Masaüstü): Hiç yan kart yokken "+" ikonu birkaç tur gökkuşağı renkleriyle döner */
 @media (prefers-reduced-motion: no-preference) {
     body.is-owner:not(.is-theme-previewing) .card-flag-btn.flag-add.has-empty-plus-spin:not(:hover) .flag-icon {
-        color: var(--text-primary);
-        animation: nookAddPlusSpin 8.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        animation: nookAddPlusSpin 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     body.is-owner:not(.is-theme-previewing) .card-flag-btn.flag-add.has-affordance-nudge:not(:hover) {
         border-color: color-mix(in oklch, var(--accent-color, #2ee5c5) 70%, var(--border-highlight));
-        animation: nookAddFlagNudge 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        animation: nookAddFlagNudge 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 }
 
 @keyframes nookAddPlusSpin {
-    0%, 78% {
+    0%, 74% {
         transform: rotate(0deg) scale(1);
+        color: var(--text-secondary);
+        filter: none;
     }
-    86% {
-        transform: rotate(180deg) scale(1.12);
+    79% {
+        color: #2ee5c5;
+        filter: drop-shadow(0 0 6px rgba(46, 229, 197, 0.6));
     }
-    92%, 100% {
-        transform: rotate(180deg) scale(1);
+    84% {
+        transform: rotate(280deg) scale(1.14);
+        color: #a855f7;
+        filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.65));
+    }
+    89% {
+        color: #f472b6;
+        filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.65));
+    }
+    93% {
+        color: #f59e0b;
+        filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.6));
+    }
+    96% {
+        transform: rotate(720deg) scale(1.06);
+        color: #10b981;
+        filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.5));
+    }
+    100% {
+        transform: rotate(720deg) scale(1);
+        color: var(--text-secondary);
+        filter: none;
     }
 }
 
@@ -298,14 +320,14 @@ body.is-theme-previewing .has-empty-plus-spin {
     }
 }
 
-/* Aşama B: Üst Bar "Tema" Butonu — 4 Tema Stili Arasında Canlı Tasarım Geçişi */
+/* Aşama B: Üst Bar "Tema" Butonu — 4 Tema Stili Arasında Sakin Tasarım Geçişi */
 body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph {
-    transition: background-color 0.48s ease,
-                color 0.48s ease,
-                border-color 0.48s ease,
-                border-radius 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.48s ease,
-                transform 0.22s ease;
+    transition: background-color 0.9s ease,
+                color 0.9s ease,
+                border-color 0.9s ease,
+                border-radius 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.9s ease,
+                transform 0.25s ease;
 }
 
 /* CLS Önleyici: Font geçişlerinde buton genişliğinin titrememesi için sabit metin kutusu */
