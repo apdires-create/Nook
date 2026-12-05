@@ -142,9 +142,20 @@
     --confirm-btn-cancel-bg: var(--surface-2);
     --confirm-btn-cancel-hover: var(--surface-hover);
 
-    --color-tier-gold: #d97706;
+    --color-tier-gold: #b45309;
+    --color-tier-gold-glow: rgba(217, 119, 6, 0.24);
+    --color-tier-gold-border: rgba(217, 119, 6, 0.58);
+    --color-tier-gold-bg: rgba(245, 158, 11, 0.14);
+
     --color-tier-silver: #475569;
-    --color-tier-bronze: #c2410c;
+    --color-tier-silver-glow: rgba(100, 116, 139, 0.22);
+    --color-tier-silver-border: rgba(100, 116, 139, 0.52);
+    --color-tier-silver-bg: rgba(148, 163, 184, 0.16);
+
+    --color-tier-bronze: #b4430a;
+    --color-tier-bronze-glow: rgba(194, 65, 12, 0.22);
+    --color-tier-bronze-border: rgba(194, 65, 12, 0.52);
+    --color-tier-bronze-bg: rgba(234, 88, 12, 0.13);
 
     --skeleton-base-bg: var(--surface-1);
     --skeleton-shimmer-bg: linear-gradient(
@@ -304,22 +315,22 @@
        (İstediğiniz zaman bu hex ve rgba değerlerini doğrudan değiştirebilirsiniz)
        ======================================================== */
     /* 1. ALTIN (Champagne Gold) */
-    --color-tier-gold: #f59e0b;
-    --color-tier-gold-glow: rgba(245, 158, 11, 0.45);
-    --color-tier-gold-border: rgba(245, 158, 11, 0.75);
-    --color-tier-gold-bg: rgba(245, 158, 11, 0.08);
+    --color-tier-gold: #fbbf24;
+    --color-tier-gold-glow: rgba(245, 158, 11, 0.38);
+    --color-tier-gold-border: rgba(245, 158, 11, 0.68);
+    --color-tier-gold-bg: rgba(245, 158, 11, 0.14);
 
     /* 2. PLATİN / GÜMÜŞ (Cyan/Ice Tinted Silver) */
-    --color-tier-silver: #94a3b8; /* veya hafif parıltılı #38bdf8 */
-    --color-tier-silver-glow: rgba(148, 163, 184, 0.35);
-    --color-tier-silver-border: rgba(186, 204, 226, 0.65);
-    --color-tier-silver-bg: rgba(148, 163, 184, 0.08);
+    --color-tier-silver: #cbd5e1;
+    --color-tier-silver-glow: rgba(148, 163, 184, 0.30);
+    --color-tier-silver-border: rgba(203, 213, 225, 0.55);
+    --color-tier-silver-bg: rgba(148, 163, 184, 0.14);
 
     /* 3. BAKIR / BRONZ (Deep Copper) */
-    --color-tier-bronze: #ea580c;
-    --color-tier-bronze-glow: rgba(234, 88, 12, 0.35);
-    --color-tier-bronze-border: rgba(234, 88, 12, 0.60);
-    --color-tier-bronze-bg: rgba(234, 88, 12, 0.08);
+    --color-tier-bronze: #fb923c;
+    --color-tier-bronze-glow: rgba(234, 88, 12, 0.32);
+    --color-tier-bronze-border: rgba(234, 88, 12, 0.58);
+    --color-tier-bronze-bg: rgba(234, 88, 12, 0.13);
 
     /* Skeleton & Shimmer */
     --skeleton-base-bg: rgba(255, 255, 255, 0.04);

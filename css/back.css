@@ -698,28 +698,37 @@ body.is-owner .top-item-unit:active {
 /* Altın Sıra ve Rozet */
 .top-item-card.tier-gold {
     border-color: var(--color-tier-gold-border);
+    background-image: linear-gradient(135deg, var(--color-tier-gold-bg) 0%, transparent 55%);
+    box-shadow: 0 4px 16px var(--color-tier-gold-glow);
 }
 .top-item-rank.tier-gold {
     color: var(--color-tier-gold);
     background: var(--color-tier-gold-bg);
+    border: 1px solid var(--color-tier-gold-border);
 }
 
 /* Gümüş Sıra ve Rozet */
 .top-item-card.tier-silver {
     border-color: var(--color-tier-silver-border);
+    background-image: linear-gradient(135deg, var(--color-tier-silver-bg) 0%, transparent 55%);
+    box-shadow: 0 3px 12px var(--color-tier-silver-glow);
 }
 .top-item-rank.tier-silver {
     color: var(--color-tier-silver);
     background: var(--color-tier-silver-bg);
+    border: 1px solid var(--color-tier-silver-border);
 }
 
 /* Bronz Sıra ve Rozet */
 .top-item-card.tier-bronze {
     border-color: var(--color-tier-bronze-border);
+    background-image: linear-gradient(135deg, var(--color-tier-bronze-bg) 0%, transparent 55%);
+    box-shadow: 0 3px 12px var(--color-tier-bronze-glow);
 }
 .top-item-rank.tier-bronze {
     color: var(--color-tier-bronze);
     background: var(--color-tier-bronze-bg);
+    border: 1px solid var(--color-tier-bronze-border);
 }
 
 /* 📝 BAĞIMSIZ KULLANICI YORUMU ÇEKMECESİ (DRAWER) */

@@ -550,6 +550,43 @@
     box-shadow: var(--shadow-row);
 }
 
+/* Altın / Gümüş / Bronz Hiyerarşi (Editoryal Kağıt Estetiği) */
+[data-theme="paper-minimal"] .top-item-card.tier-gold {
+    border-color: var(--color-tier-gold-border);
+    border-bottom: 2px solid var(--color-tier-gold);
+    background-image: linear-gradient(135deg, var(--color-tier-gold-bg) 0%, transparent 60%);
+    box-shadow: var(--shadow-row), 0 3px 14px var(--color-tier-gold-glow);
+}
+[data-theme="paper-minimal"] .top-item-rank.tier-gold {
+    color: var(--color-tier-gold);
+    background: var(--color-tier-gold-bg);
+    border: 1px solid var(--color-tier-gold-border);
+}
+
+[data-theme="paper-minimal"] .top-item-card.tier-silver {
+    border-color: var(--color-tier-silver-border);
+    border-bottom: 2px solid var(--color-tier-silver);
+    background-image: linear-gradient(135deg, var(--color-tier-silver-bg) 0%, transparent 60%);
+    box-shadow: var(--shadow-row), 0 3px 12px var(--color-tier-silver-glow);
+}
+[data-theme="paper-minimal"] .top-item-rank.tier-silver {
+    color: var(--color-tier-silver);
+    background: var(--color-tier-silver-bg);
+    border: 1px solid var(--color-tier-silver-border);
+}
+
+[data-theme="paper-minimal"] .top-item-card.tier-bronze {
+    border-color: var(--color-tier-bronze-border);
+    border-bottom: 2px solid var(--color-tier-bronze);
+    background-image: linear-gradient(135deg, var(--color-tier-bronze-bg) 0%, transparent 60%);
+    box-shadow: var(--shadow-row), 0 3px 12px var(--color-tier-bronze-glow);
+}
+[data-theme="paper-minimal"] .top-item-rank.tier-bronze {
+    color: var(--color-tier-bronze);
+    background: var(--color-tier-bronze-bg);
+    border: 1px solid var(--color-tier-bronze-border);
+}
+
 [data-theme="paper-minimal"] .top-item-card.is-expanded {
     background: var(--accent-surface);
     border-color: var(--border-highlight);
