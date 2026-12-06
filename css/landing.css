@@ -101,13 +101,13 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(16, 7, 34, 0.16);
+    background: rgba(16, 7, 34, 0.06);
     opacity: 0;
     transition: opacity 0.45s ease;
 }
 
 .landing-screen.is-scrolled .landing-ocean-scene {
-    filter: blur(11px) brightness(0.92) saturate(1.1);
+    filter: blur(12px) brightness(1.02) saturate(1.12);
 }
 
 .landing-screen.is-scrolled .landing-ocean-scene::after {
@@ -159,20 +159,21 @@
 
 .ocean-ambient-reflection {
     position: absolute;
-    left: 12%;
-    right: 12%;
-    bottom: 12%;
-    height: 36vh;
+    left: 8%;
+    right: 8%;
+    bottom: 6%;
+    height: 38vh;
+    z-index: 2;
     background:
-        radial-gradient(ellipse 60% 50% at 32% 55%, rgba(46, 229, 197, 0.14) 0%, transparent 70%),
-        radial-gradient(ellipse 55% 48% at 72% 45%, rgba(168, 85, 247, 0.16) 0%, transparent 72%);
-    filter: blur(40px);
-    opacity: 0.65;
+        radial-gradient(ellipse 62% 52% at 30% 58%, rgba(46, 229, 197, 0.20) 0%, transparent 72%),
+        radial-gradient(ellipse 56% 50% at 74% 48%, rgba(192, 108, 245, 0.18) 0%, transparent 74%);
+    filter: blur(42px);
+    opacity: 0.78;
     transition: opacity 0.55s ease;
 }
 
 .landing-screen.is-scrolled .ocean-ambient-reflection {
-    opacity: 0.9;
+    opacity: 1;
 }
 
 .ocean-clouds-wrap {
