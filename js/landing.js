@@ -611,7 +611,7 @@ function landingEkraniniBaslat() {
                 peakLabel: 'ZİRVE',
                 peak: 'Immortal 1',
                 peakEmblem: 'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png',
-                banner: 'assets/images/valo-banner.jpg',
+                banner: 'assets/images/valo-banner-2.jpg',
                 accent: '#ff4655'
             },
             {
@@ -624,7 +624,7 @@ function landingEkraniniBaslat() {
                 peakLabel: 'ZİRVE',
                 peak: 'Diamond IV',
                 peakEmblem: 'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/diamond.svg',
-                banner: 'assets/images/lol-banner.jpg',
+                banner: 'assets/images/lol-banner-2.jpg',
                 accent: '#c89b3c'
             },
             {
@@ -637,7 +637,7 @@ function landingEkraniniBaslat() {
                 peakLabel: 'ZİRVE',
                 peak: 'Level 9',
                 peakFaceitLevel: '9',
-                banner: 'assets/images/cs-banner.jpg',
+                banner: 'assets/images/cs2-banner.jpg',
                 accent: '#de6b2c'
             }
         ],
