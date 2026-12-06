@@ -546,46 +546,176 @@ function landingEkraniniBaslat() {
         document.querySelectorAll('.landing-reveal').forEach((el) => el.classList.add('is-visible'));
     }
 
-    // 9. Keşfet Bölümü: Canlı Kanat Önizleme Sekmeleri
+    // 9. Keşfet Bölümü: Gerçek Bileşen Önizleme Sekmeleri
     const discoverStage = document.getElementById('discover-stage-card');
     const discoverTabs = [...document.querySelectorAll('[data-discover-tab]')];
     const DISCOVER_PREVIEWS = {
         card: {
             badge: '5:7 ANA KART',
             sub: 'Ön & Arka Yüz',
-            rows: [
-                { rank: 'ÖN', tone: '', title: 'Kimlik, Kapak & 2 Satır Etiket', desc: 'Tıkla ve metinleri doğrudan sahnede düzenle', metric: '5:7 Oran' },
-                { rank: 'AR', tone: '', title: 'Sürükle-Bırak Bağlantılar', desc: 'GitHub, Spotify, Steam ve özel linklerin', metric: 'Çift Yüz' },
-                { rank: '🎨', tone: 'is-gold', title: 'Canlı Tema & Renk Önizleme', desc: 'Aydınlık/karanlık mod ve vurgu rengi ayarı', metric: 'OKLCH' }
-            ]
+            type: 'card'
         },
         showcase: {
             badge: 'SHOWCASE',
-            sub: 'Kültür Vitrini',
-            rows: [
-                { rank: '#1', tone: 'is-gold', title: 'Frieren: Beyond Journey\'s End', desc: '"Yolculuğun kendisini anlatan en sakin seri."', metric: 'Anime' },
-                { rank: '#2', tone: 'is-silver', title: 'Hollow Knight', desc: '"Keşif hissi ve atmosferi hâlâ rakipsiz."', metric: 'Oyun' },
-                { rank: '#3', tone: 'is-bronze', title: 'Interstellar', desc: '"Müzikleri ve zaman kurgusuyla başyapıt."', metric: 'Film' }
+            sub: 'Altın · Gümüş · Bronz',
+            type: 'showcase',
+            items: [
+                {
+                    rank: '#1',
+                    tier: 'tier-gold',
+                    title: "Frieren: Beyond Journey's End",
+                    quote: '"Yolculuğun kendisini anlatan en sakin seri."',
+                    category: 'Anime',
+                    poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg'
+                },
+                {
+                    rank: '#2',
+                    tier: 'tier-silver',
+                    title: 'Hollow Knight',
+                    quote: '"Keşif hissi ve atmosferi hâlâ rakipsiz."',
+                    category: 'Oyun',
+                    poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/367520/library_600x900.jpg'
+                },
+                {
+                    rank: '#3',
+                    tier: 'tier-bronze',
+                    title: 'Arcane',
+                    quote: '"Her karesi tablo gibi işlenmiş bir anlatı."',
+                    category: 'Dizi',
+                    poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/536/1340287.jpg'
+                }
             ]
         },
         gaming: {
             badge: 'GAMING',
             sub: 'Rekabetçi Kariyer',
-            rows: [
-                { rank: 'VAL', tone: 'is-gold', title: 'Valorant · Ascendant 2', desc: '68 RR · Peak: Immortal 1', metric: 'Riot ID' },
-                { rank: 'LOL', tone: 'is-silver', title: 'League of Legends · Emerald I', desc: '74 LP · %58 WR · Support', metric: 'TR1' },
-                { rank: 'CS2', tone: 'is-bronze', title: 'Counter-Strike 2 · Level 8', desc: '1,790 Elo · FACEIT', metric: 'FPS' }
+            type: 'gaming',
+            items: [
+                {
+                    game: 'Valorant',
+                    rank: 'Ascendant 2',
+                    detail: '68 RR · Peak: Immortal 1',
+                    tag: 'Riot ID',
+                    banner: 'assets/images/valo-banner.jpg'
+                },
+                {
+                    game: 'League of Legends',
+                    rank: 'Emerald I',
+                    detail: '74 LP · %58 WR · Support',
+                    tag: 'TR1',
+                    banner: 'assets/images/lol-banner.jpg'
+                },
+                {
+                    game: 'Counter-Strike 2',
+                    rank: 'FACEIT Level 8',
+                    detail: '1,790 Elo · %54 Win',
+                    tag: 'FPS',
+                    banner: 'assets/images/cs-banner.jpg'
+                }
             ]
         },
         widgets: {
             badge: 'WIDGETS',
             sub: 'Yetenek & Alışkanlık',
-            rows: [
-                { rank: '⌨️', tone: 'is-gold', title: 'Monkeytype', desc: '60sn Test · %98 Doğruluk', metric: '128 WPM' },
-                { rank: '♟️', tone: 'is-silver', title: 'Chess.com / Lichess', desc: 'Rapid & Blitz canlı dereceler', metric: '1840 Elo' },
-                { rank: '🔥', tone: 'is-bronze', title: 'Duolingo & osu!', desc: 'Günlük seri ve global sıralama', metric: '420 Gün' }
+            type: 'widgets',
+            items: [
+                {
+                    brand: 'Monkeytype',
+                    metric: '128 WPM',
+                    sub: '60sn Test · %98 Doğruluk',
+                    badge: 'Klavye'
+                },
+                {
+                    brand: 'Chess.com / Lichess',
+                    metric: '1840 Elo',
+                    sub: 'Rapid & Blitz canlı dereceler',
+                    badge: 'Satranç'
+                },
+                {
+                    brand: 'Duolingo & osu!',
+                    metric: '420 Gün',
+                    sub: 'Kesintisiz seri & global sıralama',
+                    badge: 'Ritim & Dil'
+                }
             ]
         }
+    };
+
+    const buildDiscoverBody = (data) => {
+        if (data.type === 'card') {
+            return `
+                <div class="discover-dual-card-wrap">
+                    <div class="discover-mini-face is-front">
+                        <div class="discover-mini-banner"><span>NOOK</span></div>
+                        <div class="discover-mini-avatar">A</div>
+                        <strong class="discover-mini-name">@apdi</strong>
+                        <span class="discover-mini-role">Tasarımcı &amp; Oyuncu</span>
+                        <p class="discover-mini-bio">Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek kartta toplayan dijital köşe.</p>
+                        <div class="discover-mini-pills">
+                            <span>Valorant</span><span>Letterboxd</span><span>GitHub</span>
+                        </div>
+                    </div>
+                    <div class="discover-mini-face is-back">
+                        <div class="discover-mini-back-head">Arka Yüz · Bağlantılar</div>
+                        <div class="discover-mini-link-row"><span>GitHub</span><span>@apdi</span></div>
+                        <div class="discover-mini-link-row"><span>Spotify</span><span>Çalma Listesi</span></div>
+                        <div class="discover-mini-link-row"><span>Steam</span><span>Profil</span></div>
+                        <div class="discover-mini-wing-bar">
+                            <span>Showcase</span><span>Gaming</span><span>Widgets</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        if (data.type === 'showcase') {
+            return `
+                <div class="discover-showcase-list">
+                    ${data.items.map((item) => `
+                        <div class="discover-showcase-item ${item.tier}">
+                            <img src="${item.poster}" alt="${item.title}" class="discover-showcase-poster" loading="lazy" decoding="async">
+                            <div class="discover-showcase-body">
+                                <div class="discover-showcase-top">
+                                    <span class="discover-tier-badge ${item.tier}">${item.rank}</span>
+                                    <span class="discover-cat-pill">${item.category}</span>
+                                </div>
+                                <strong>${item.title}</strong>
+                                <p>${item.quote}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        if (data.type === 'gaming') {
+            return `
+                <div class="discover-gaming-list">
+                    ${data.items.map((item) => `
+                        <div class="discover-gaming-card" style="background-image: linear-gradient(95deg, rgba(13, 7, 24, 0.92) 28%, rgba(13, 7, 24, 0.58) 100%), url('${item.banner}');">
+                            <div class="discover-gaming-info">
+                                <span class="discover-gaming-title">${item.game}</span>
+                                <strong class="discover-gaming-rank">${item.rank}</strong>
+                                <span class="discover-gaming-detail">${item.detail}</span>
+                            </div>
+                            <span class="discover-gaming-tag">${item.tag}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        return `
+            <div class="discover-widgets-list">
+                ${data.items.map((item) => `
+                    <div class="discover-widget-card">
+                        <div class="discover-widget-left">
+                            <span class="discover-widget-badge">${item.badge}</span>
+                            <strong>${item.brand}</strong>
+                            <span>${item.sub}</span>
+                        </div>
+                        <div class="discover-widget-metric">${item.metric}</div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
     };
 
     const renderDiscoverPreview = (key) => {
@@ -598,20 +728,7 @@ function landingEkraniniBaslat() {
                     <span class="stage-preview-badge">${data.badge}</span>
                     <span class="stage-preview-sub">${data.sub}</span>
                 </div>
-                <div class="stage-preview-list">
-                    ${data.rows.map((r) => `
-                        <div class="stage-preview-row">
-                            <div class="stage-preview-row-left">
-                                <span class="stage-preview-rank ${r.tone}">${r.rank}</span>
-                                <div class="stage-preview-row-text">
-                                    <strong>${r.title}</strong>
-                                    <span>${r.desc}</span>
-                                </div>
-                            </div>
-                            <span class="stage-preview-metric">${r.metric}</span>
-                        </div>
-                    `).join('')}
-                </div>
+                ${buildDiscoverBody(data)}
             `;
             discoverStage.classList.remove('is-updating');
         }, 120);

@@ -1375,9 +1375,9 @@
 }
 
 .discover-stage-card {
-    width: min(410px, 100%);
+    width: min(440px, 100%);
     min-height: 410px;
-    padding: 22px;
+    padding: 20px;
     border-radius: var(--landing-radius-panel);
     background: linear-gradient(165deg, rgba(34, 18, 61, 0.84), rgba(13, 7, 24, 0.94));
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1386,9 +1386,364 @@
     -webkit-backdrop-filter: blur(16px);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     box-sizing: border-box;
     transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* 7.1.1 Çift Yüzlü 5:7 Ana Kart Önizlemesi */
+.discover-dual-card-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+    align-items: stretch;
+}
+
+.discover-mini-face {
+    aspect-ratio: 5 / 7;
+    border-radius: 14px;
+    background: rgba(16, 10, 30, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+}
+
+.discover-mini-face.is-front {
+    align-items: center;
+    text-align: center;
+    padding-bottom: 12px;
+}
+
+.discover-mini-banner {
+    width: 100%;
+    height: 30%;
+    background: linear-gradient(135deg, rgba(var(--landing-teal-rgb), 0.36), rgba(92, 42, 134, 0.6));
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.discover-mini-banner span {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: var(--landing-teal);
+    color: var(--landing-teal-ink);
+}
+
+.discover-mini-avatar {
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+    border-radius: 50%;
+    background: #1a1030;
+    border: 2px solid var(--landing-teal);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #ffffff;
+}
+
+.discover-mini-name {
+    margin-top: 6px;
+    font-size: 0.84rem;
+    color: #ffffff;
+}
+
+.discover-mini-role {
+    font-size: 0.66rem;
+    color: var(--landing-teal);
+    margin-top: 2px;
+}
+
+.discover-mini-bio {
+    margin: auto 10px;
+    font-size: 0.64rem;
+    line-height: 1.4;
+    color: var(--landing-text-muted);
+}
+
+.discover-mini-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    padding: 0 8px;
+}
+
+.discover-mini-pills span {
+    font-size: 0.58rem;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--landing-text-muted);
+}
+
+.discover-mini-face.is-back {
+    padding: 12px 10px;
+    gap: 7px;
+}
+
+.discover-mini-back-head {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--landing-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.discover-mini-link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.68rem;
+    color: #ffffff;
+}
+
+.discover-mini-link-row span:last-child {
+    color: var(--landing-text-muted);
+    font-size: 0.62rem;
+}
+
+.discover-mini-wing-bar {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.discover-mini-wing-bar span {
+    text-align: center;
+    padding: 5px 2px;
+    border-radius: 6px;
+    background: rgba(var(--landing-teal-rgb), 0.12);
+    border: 1px solid rgba(var(--landing-teal-rgb), 0.25);
+    color: var(--landing-teal);
+    font-size: 0.56rem;
+    font-weight: 600;
+}
+
+/* 7.1.2 Showcase (Afiş + Altın/Gümüş/Bronz) */
+.discover-showcase-list,
+.discover-gaming-list,
+.discover-widgets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+}
+
+.discover-showcase-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.discover-showcase-item.tier-gold {
+    border-color: var(--color-tier-gold-border);
+    background-image: linear-gradient(135deg, var(--color-tier-gold-bg) 0%, transparent 55%);
+    box-shadow: 0 4px 14px var(--color-tier-gold-glow);
+}
+
+.discover-showcase-item.tier-silver {
+    border-color: var(--color-tier-silver-border);
+    background-image: linear-gradient(135deg, var(--color-tier-silver-bg) 0%, transparent 55%);
+}
+
+.discover-showcase-item.tier-bronze {
+    border-color: var(--color-tier-bronze-border);
+    background-image: linear-gradient(135deg, var(--color-tier-bronze-bg) 0%, transparent 55%);
+}
+
+.discover-showcase-poster {
+    width: 46px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 7px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.discover-showcase-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.discover-showcase-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.discover-tier-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+}
+
+.discover-tier-badge.tier-gold {
+    color: var(--color-tier-gold);
+    background: var(--color-tier-gold-bg);
+    border: 1px solid var(--color-tier-gold-border);
+}
+
+.discover-tier-badge.tier-silver {
+    color: var(--color-tier-silver);
+    background: var(--color-tier-silver-bg);
+    border: 1px solid var(--color-tier-silver-border);
+}
+
+.discover-tier-badge.tier-bronze {
+    color: var(--color-tier-bronze);
+    background: var(--color-tier-bronze-bg);
+    border: 1px solid var(--color-tier-bronze-border);
+}
+
+.discover-cat-pill {
+    font-size: 0.65rem;
+    color: var(--landing-text-faint);
+}
+
+.discover-showcase-body strong {
+    font-size: 0.86rem;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.discover-showcase-body p {
+    margin: 0;
+    font-size: 0.72rem;
+    color: var(--landing-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 7.1.3 Gaming (Gerçek Oyun Bannerları) */
+.discover-gaming-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    border-radius: 13px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.discover-gaming-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.discover-gaming-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--landing-teal);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.discover-gaming-rank {
+    font-size: 0.92rem;
+    color: #ffffff;
+}
+
+.discover-gaming-detail {
+    font-size: 0.72rem;
+    color: var(--landing-text-muted);
+}
+
+.discover-gaming-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: rgba(13, 7, 24, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+/* 7.1.4 Widgets (Yetenek & Alışkanlık) */
+.discover-widget-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.discover-widget-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.discover-widget-badge {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--landing-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.discover-widget-left strong {
+    font-size: 0.88rem;
+    color: #ffffff;
+}
+
+.discover-widget-left span:last-child {
+    font-size: 0.73rem;
+    color: var(--landing-text-muted);
+}
+
+.discover-widget-metric {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: rgba(var(--landing-teal-rgb), 0.14);
+    border: 1px solid rgba(var(--landing-teal-rgb), 0.34);
+    color: var(--landing-teal);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .discover-stage-card.is-updating {
