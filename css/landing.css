@@ -1458,16 +1458,24 @@
     transform: translateX(56%) translateY(12px) scale(0.86) rotate(5deg);
 }
 
+.discover-deck-stage.is-count-2 .deck-card[data-deck-idx="0"].is-focus {
+    transform: translateX(-20%) translateY(-6px) scale(1);
+}
+
+.discover-deck-stage.is-count-2 .deck-card[data-deck-idx="1"].is-focus {
+    transform: translateX(20%) translateY(-6px) scale(1);
+}
+
 .deck-card.is-pair-left {
     z-index: 2;
-    opacity: 0.82;
-    transform: translateX(-46%) translateY(10px) scale(0.9) rotate(-4deg);
+    opacity: 0.88;
+    transform: translateX(-48%) translateY(10px) scale(0.92) rotate(-3deg);
 }
 
 .deck-card.is-pair-right {
     z-index: 2;
-    opacity: 0.82;
-    transform: translateX(46%) translateY(10px) scale(0.9) rotate(4deg);
+    opacity: 0.88;
+    transform: translateX(48%) translateY(10px) scale(0.92) rotate(3deg);
 }
 
 .deck-card:not(.is-focus):hover {
@@ -1580,17 +1588,19 @@
 .deck-back-links {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
     padding: 13px 14px;
     flex: 1;
-    justify-content: center;
+    min-height: 0;
 }
 
 .deck-back-row {
+    flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 9px 11px;
+    padding: 8px 12px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.055);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -2599,12 +2609,20 @@
         transform: translateX(36%) translateY(10px) scale(0.86) rotate(4deg);
     }
 
+    .discover-deck-stage.is-count-2 .deck-card[data-deck-idx="0"].is-focus {
+        transform: translateX(-14%) translateY(-4px) scale(1);
+    }
+
+    .discover-deck-stage.is-count-2 .deck-card[data-deck-idx="1"].is-focus {
+        transform: translateX(14%) translateY(-4px) scale(1);
+    }
+
     .deck-card.is-pair-left {
-        transform: translateX(-32%) translateY(10px) scale(0.88) rotate(-4deg);
+        transform: translateX(-34%) translateY(10px) scale(0.88) rotate(-3deg);
     }
 
     .deck-card.is-pair-right {
-        transform: translateX(32%) translateY(10px) scale(0.88) rotate(4deg);
+        transform: translateX(34%) translateY(10px) scale(0.88) rotate(3deg);
     }
 
     .themes-list {
