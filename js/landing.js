@@ -471,22 +471,46 @@ function landingEkraniniBaslat() {
 
     if (landingScreen) {
         let scrollRaf = null;
-        const updateScrollBackdrop = () => {
-            scrollRaf = null;
+        let currentP = 0;
+        let targetP = 0;
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const applyBackdropProgress = (p) => {
+            landingScreen.style.setProperty('--landing-scroll-p', p.toFixed(4));
+            landingScreen.classList.toggle('is-scrolled', p > 0.02);
+        };
+
+        const tickBackdrop = () => {
+            const diff = targetP - currentP;
+            if (Math.abs(diff) < 0.001) {
+                currentP = targetP;
+                applyBackdropProgress(currentP);
+                scrollRaf = null;
+                return;
+            }
+            currentP += diff * 0.04;
+            applyBackdropProgress(currentP);
+            scrollRaf = requestAnimationFrame(tickBackdrop);
+        };
+
+        const updateScrollTarget = () => {
             const vh = landingScreen.clientHeight || window.innerHeight || 800;
             const start = vh * 0.22;
             const end = vh * 0.78;
             const raw = (landingScreen.scrollTop - start) / Math.max(1, end - start);
-            const progress = Math.max(0, Math.min(1, raw));
-            landingScreen.style.setProperty('--landing-scroll-p', progress.toFixed(3));
-            landingScreen.classList.toggle('is-scrolled', progress > 0.02);
-        };
-        landingScreen.addEventListener('scroll', () => {
-            if (!scrollRaf) {
-                scrollRaf = requestAnimationFrame(updateScrollBackdrop);
+            targetP = Math.max(0, Math.min(1, raw));
+            if (reducedMotion) {
+                currentP = targetP;
+                applyBackdropProgress(currentP);
+                return;
             }
-        }, { passive: true });
-        updateScrollBackdrop();
+            if (!scrollRaf) {
+                scrollRaf = requestAnimationFrame(tickBackdrop);
+            }
+        };
+
+        landingScreen.addEventListener('scroll', updateScrollTarget, { passive: true });
+        updateScrollTarget();
     }
 
     if ('IntersectionObserver' in window && landingScreen) {
