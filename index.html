@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="assets/images/nook.png">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@600;700&family=Nunito:wght@600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <meta name="theme-color" content="#0b0e14">
     <!-- Merkezi Tema Kaydı & Erken Bootstrap (Zero Waste Critical Asset Loading) -->
     <script>
@@ -292,7 +292,7 @@
                         <img src="assets/images/nook.png" alt="Nook" class="landing-hero-logo-img" fetchpriority="high" decoding="sync">
                     </h1>
                     <p class="landing-hero-subtitle">
-                        Sana ait kişisel bir köşe: sevdiğin yapımları sırala, rekorlarını sergile ve kimliğini tek bir kartta paylaş.
+                        Nook; sosyal bağlantılarını, rekabetçi oyun derecelerini, yetenek istatistiklerini ve favori yapımlarını reklamsız, 5:7 boyutunda tek bir kişisel profil kartında toplayan dijital köşendir.
                     </p>
                     <div class="landing-hero-cta-group">
                         <button class="landing-hero-cta-btn" id="hero-start-btn">
@@ -327,18 +327,18 @@
                             <!-- Arka Yüz: Giriş ve Kayıt Formu -->
                             <div class="flip-card-back">
                                 <div class="landing-box" id="main-landing-box">
-                                    <button class="landing-box-close" id="flip-back-btn">&times;</button>
+                                    <button class="landing-box-close" id="flip-back-btn" aria-label="Giriş formunu kapat">&times;</button>
                                     <h2 id="landing-main-title" class="landing-title">Nook</h2>
                                     
                                     <div class="landing-form-container" id="landing-main-form">
                                         <div id="landing-username-group">
-                                            <input type="text" id="landing-username" class="landing-auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" autocomplete="off">
+                                            <input type="text" id="landing-username" class="landing-auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" aria-label="Kullanıcı adı" autocomplete="off">
                                         </div>
                                         <div>
-                                            <input type="email" id="landing-email" class="landing-auth-input" placeholder="E-posta" autocomplete="email">
+                                            <input type="email" id="landing-email" class="landing-auth-input" placeholder="E-posta" aria-label="E-posta adresi" autocomplete="email">
                                         </div>
                                         <div>
-                                            <input type="password" id="landing-password" class="landing-auth-input" placeholder="Şifre">
+                                            <input type="password" id="landing-password" class="landing-auth-input" placeholder="Şifre" aria-label="Şifre">
                                         </div>
                                         <div class="landing-aux-links" id="landing-aux-links">
                                             <button type="button" class="auth-link-btn" id="landing-forgot-trigger">Şifremi unuttum</button>
@@ -496,15 +496,34 @@
                         </div>
 
                         <div class="themes-accent-bar">
-                            <span class="themes-accent-label">Vurgu Rengi</span>
-                            <div class="themes-accent-swatches" id="landing-theme-swatches">
-                                <button type="button" class="studio-swatch is-active" data-studio-accent="#2ee5c5" style="background: #2ee5c5;" aria-label="Turkuaz Deniz"></button>
-                                <button type="button" class="studio-swatch" data-studio-accent="#a855f7" style="background: #a855f7;" aria-label="Void Violet"></button>
-                                <button type="button" class="studio-swatch" data-studio-accent="#e03131" style="background: #e03131;" aria-label="Blood Obsidian"></button>
-                                <button type="button" class="studio-swatch" data-studio-accent="#f59f00" style="background: #f59f00;" aria-label="Amber Gold"></button>
-                                <button type="button" class="studio-swatch" data-studio-accent="#3b5bdb" style="background: #3b5bdb;" aria-label="Sapphire Abyss"></button>
-                                <button type="button" class="studio-swatch" data-studio-accent="#f472b6" style="background: #f472b6;" aria-label="Gün Batımı Pembe"></button>
-                                <button type="button" class="studio-swatch" data-studio-accent="#2f9e44" style="background: #2f9e44;" aria-label="Cyber Emerald"></button>
+                            <span class="themes-accent-label">Vurgu &amp; Mod</span>
+                            <div class="themes-accent-controls">
+                                <div class="themes-accent-swatches" id="landing-theme-swatches">
+                                    <button type="button" class="studio-swatch is-active" data-studio-accent="#2ee5c5" style="background: #2ee5c5;" aria-label="Turkuaz Deniz"></button>
+                                    <button type="button" class="studio-swatch" data-studio-accent="#a855f7" style="background: #a855f7;" aria-label="Void Violet"></button>
+                                    <button type="button" class="studio-swatch" data-studio-accent="#e03131" style="background: #e03131;" aria-label="Blood Obsidian"></button>
+                                    <button type="button" class="studio-swatch" data-studio-accent="#f59f00" style="background: #f59f00;" aria-label="Amber Gold"></button>
+                                    <button type="button" class="studio-swatch" data-studio-accent="#3b5bdb" style="background: #3b5bdb;" aria-label="Sapphire Abyss"></button>
+                                    <button type="button" class="studio-swatch" data-studio-accent="#f472b6" style="background: #f472b6;" aria-label="Gün Batımı Pembe"></button>
+                                    <button type="button" class="studio-swatch" data-studio-accent="#2f9e44" style="background: #2f9e44;" aria-label="Cyber Emerald"></button>
+                                </div>
+                                <button type="button" class="themes-mode-toggle-btn" id="landing-theme-mode-toggle" aria-pressed="false" aria-label="Açık veya koyu moda geç">
+                                    <svg class="mode-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                    </svg>
+                                    <svg class="mode-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="5"></circle>
+                                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                    </svg>
+                                    <span id="landing-theme-mode-label">Koyu</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -567,33 +586,32 @@
                             <li class="integration-chip">Anime &amp; Manga</li>
                             <li class="integration-chip">Video Oyunları</li>
                             <li class="integration-chip">Kitap &amp; Karakter</li>
-                            <li class="integration-chip is-soon">Yakında: Spotify &amp; Steam</li>
                         </ul>
                     </article>
                 </div>
             </section>
 
-            <!-- 2.6: HAKKINDA, MANİFESTO & HIZLI BAŞLANGIÇ + ALFA FOOTER -->
+            <!-- 2.6: BAŞLA / AKSİYON ÇAĞRISI BÖLÜMÜ -->
             <section class="landing-section landing-about-wrap" id="hakkinda">
                 <div class="landing-about-content">
                     <div class="landing-section-head landing-reveal">
-                        <span class="landing-section-eyebrow">HAKKINDA</span>
-                        <h2 class="landing-section-title">İnternette gürültüsüz, sana ait bir köşe</h2>
-                        <p class="landing-section-desc">Algoritmik akışlar ve reklam izleyicileri olmadan, yalnızca sevdiğin şeyleri ve kimliğini yansıtan yalın bir alan.</p>
+                        <span class="landing-section-eyebrow">HEMEN BAŞLA</span>
+                        <h2 class="landing-section-title">Kendi adresini al, kartını kur ve paylaş</h2>
+                        <p class="landing-section-desc">Dakikalar içinde kullanıcı adını kap; temandan oyun istatistiklerine kadar her detayı kişiselleştir ve tek bir bağlantıyla paylaş.</p>
                     </div>
 
                     <div class="about-pillars-grid landing-reveal">
                         <div class="about-pillar-card">
-                            <h4>Sakin &amp; Reklamsız</h4>
-                            <p>Çerez profillemesi, takipçi yarışı veya reklam bandı yok. Ziyaretçin yalnızca senin kurduğun sahneyi görür.</p>
+                            <h4>1. Alan Adını Al</h4>
+                            <p>Sana özel <strong>nookhub.space/@kullanici_adin</strong> adresini seç ve hesabını saniyeler içinde oluştur.</p>
                         </div>
                         <div class="about-pillar-card">
-                            <h4>Koleksiyon Kartı Hissi</h4>
-                            <p>Sıradan alt alta link butonları yerine sabit 5:7 oranında, teması ve kenar dokusuyla yaşayan fiziksel kart estetiği.</p>
+                            <h4>2. Profilini Özelleştir</h4>
+                            <p>Temanı, açık/koyu modunu, vurgu rengini, oyun kanatlarını ve Top 3 vitrinini zevkine göre düzenle.</p>
                         </div>
                         <div class="about-pillar-card">
-                            <h4>Tek Adreste Tüm Dünyan</h4>
-                            <p>Sosyal bağlantıların, rekabetçi derecelerin ve favori yapımların tek bir kısa Nook adresinde birleşir.</p>
+                            <h4>3. İnsanlarla Paylaş</h4>
+                            <p>Sosyal medya biyografine, Discord profiline veya arkadaşlarına tek bir kart bağlantısı bırak.</p>
                         </div>
                     </div>
 
@@ -611,24 +629,24 @@
                         </button>
                     </form>
                 </div>
-
-                <!-- Sade Alfa Footer (Veri Politikası, API Bilgilendirmesi & Yasal Uyarı) -->
-                <footer class="landing-alfa-footer" id="landing-footer">
-                    <div class="alfa-footer-col">
-                        <h4>Gizlilik &amp; Veri Güvenliği</h4>
-                        <p>Kullanıcı verileri ve oturumlar Supabase altyapısında saklanır. Üçüncü taraf reklam izleyicisi, çerez profillemesi veya veri satışı barındırmaz. Altyapı: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> · Koruma: <a href="https://www.cloudflare.com/products/turnstile/" target="_blank" rel="noopener">Cloudflare Turnstile</a>.</p>
-                    </div>
-                    <div class="alfa-footer-col">
-                        <h4>Açık API'lar &amp; Veri Kullanımı</h4>
-                        <p>Nook; Riot Games, Monkeytype, Chess.com, Lichess ve FACEIT açık geliştirici araçlarını yalnızca oyuncuların kendi profil kartlarında başarımlarını ve derecelerini sergilemeleri için salt-okunur (read-only) sorgular. Harici şifre veya hesap yetkisi talep edilmez. Canlı entegrasyon vitrinini <a href="/@apdi">@apdi örnek profilinde</a> inceleyebilirsiniz.</p>
-                    </div>
-                    <div class="alfa-footer-col">
-                        <h4>Yasal Uyarı &amp; Telif</h4>
-                        <p style="font-size: 0.74rem; line-height: 1.45; opacity: 0.85; margin-bottom: 6px;">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
-                        <p style="font-size: 0.74rem; opacity: 0.6;">&copy; 2026 Nook. Tüm hakları saklıdır. Alfa sürümüdür.</p>
-                    </div>
-                </footer>
             </section>
+
+            <!-- Sade Alfa Footer (Aksiyon Çağrısından Sonra, Sayfanın En Altında) -->
+            <footer class="landing-alfa-footer" id="landing-footer">
+                <div class="alfa-footer-col">
+                    <h4>Gizlilik &amp; Veri Güvenliği</h4>
+                    <p>Kullanıcı verileri ve oturumlar Supabase altyapısında saklanır. Üçüncü taraf reklam izleyicisi, çerez profillemesi veya veri satışı barındırmaz. Altyapı: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> · Koruma: <a href="https://www.cloudflare.com/products/turnstile/" target="_blank" rel="noopener">Cloudflare Turnstile</a>.</p>
+                </div>
+                <div class="alfa-footer-col">
+                    <h4>Açık API'lar &amp; Veri Kullanımı</h4>
+                    <p>Nook; Riot Games, Monkeytype, Chess.com, Lichess ve FACEIT açık geliştirici araçlarını yalnızca oyuncuların kendi profil kartlarında başarımlarını ve derecelerini sergilemeleri için salt-okunur (read-only) sorgular. Harici şifre veya hesap yetkisi talep edilmez. Canlı entegrasyon vitrinini <a href="/@apdi">@apdi örnek profilinde</a> inceleyebilirsiniz.</p>
+                </div>
+                <div class="alfa-footer-col">
+                    <h4>Yasal Uyarı &amp; Telif</h4>
+                    <p class="alfa-footer-note">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+                    <p class="alfa-footer-copy">&copy; 2026 Nook. Tüm hakları saklıdır. Alfa sürümüdür.</p>
+                </div>
+            </footer>
         </main>
     </div>
 

@@ -8,16 +8,16 @@
     const THEME_ORDER = ["default", "obsidian", "paper", "grid"];
 
     const NOOK_PROFILES = [
-        { name: "Luna", role: "Professional Backlog Ignorer", bio: "Currently pretending I'll finish Hollow Knight before buying another indie game. My Steam wishlist has become its own ecosystem.", links: ["Steam", "Backloggd", "GitHub"], theme: "default", accent: "#7fdcff" },
-        { name: "Sable", role: "Freelance Vibes Consultant", bio: "Designs interfaces, then spends four hours picking the border-radius. It's a whole personality now.", links: ["Dribbble", "Behance", "GitHub"], theme: "obsidian", accent: "#c084fc" },
-        { name: "Wren", role: "Self-Appointed Playlist Curator", bio: "Makes a new playlist for every mood, every season, and one specifically for 'walking home in the rain thinking about anime.'", links: ["Spotify", "Letterboxd"], theme: "paper", accent: "#e08b4f" },
-        { name: "Dex", role: "Undefeated at Losing Save Files", bio: "Lost 40 hours of a Stardew Valley save to a coffee spill. Rebuilt the farm out of spite. It's better now.", links: ["Steam", "itch.io", "GitHub"], theme: "grid", accent: "#4f8cff" },
-        { name: "Mira", role: "Part-Time Main Character", bio: "Ranks anime openings more seriously than actual life decisions. Currently three rewatches deep into Frieren.", links: ["AniList", "Spotify", "Twitch"], theme: "default", accent: "#e879f9" },
-        { name: "Nyx", role: "Full-Time Manga Chapter Refresher", bio: "Checks for new chapters every day at 9am like it's a job. Technically it kind of is now.", links: ["AniList", "GitHub", "Bionluk"], theme: "obsidian", accent: "#f472b6" },
-        { name: "Kite", role: "Chronic Tab Hoarder", bio: "137 browser tabs open, 4 of them are things I actually need. The rest are just... company, I guess.", links: ["GitHub", "Letterboxd"], theme: "paper", accent: "#d4a373" },
-        { name: "Yuki", role: "Backyard Astronomer, Indoor Cat", bio: "Owns a telescope. Has used it twice. Mostly just likes knowing it's there, like a very expensive houseplant.", links: ["GitHub", "Letterboxd", "Spotify"], theme: "grid", accent: "#2ee5c5" },
-        { name: "Rook", role: "Amateur Speedrunner, Professional Rage Quitter", bio: "PB is 12:04. Personal worst is throwing the controller across the room at 11:58. Working on both.", links: ["Twitch", "YouTube"], theme: "default", accent: "#fbbf24" },
-        { name: "Ash", role: "Certified Overthinker of Character Builds", bio: "Spent longer theorycrafting a Baldur's Gate 3 party comp than actually playing the game. No regrets.", links: ["Steam", "GitHub"], theme: "obsidian", accent: "#fb7185" }
+        { name: "Luna", role: "Oyun Koleksiyoncusu", bio: "Hollow Knight'ı bitirmeden yeni bir indie oyun almamaya çalışıyor. Steam istek listesi artık başlı başına bir ekosistem.", links: ["Steam", "Backloggd", "GitHub"], theme: "default", accent: "#7fdcff" },
+        { name: "Sable", role: "Arayüz Tasarımcısı", bio: "Arayüz tasarlıyor, sonra dört saat boyunca doğru köşe yuvarlaklığını seçmeye çalışıyor. Artık bir yaşam biçimi.", links: ["Dribbble", "Behance", "GitHub"], theme: "obsidian", accent: "#c084fc" },
+        { name: "Wren", role: "Çalma Listesi Küratörü", bio: "Her ruh hali, her mevsim ve özellikle yağmurda eve yürürken dinlenebilecek anime müzikleri için ayrı liste yapıyor.", links: ["Spotify", "Letterboxd"], theme: "paper", accent: "#e08b4f" },
+        { name: "Dex", role: "Kayıt Dosyası Mağduru", bio: "Kahve dökülünce 40 saatlik Stardew Valley çiftliğini kaybetti. İnadına sıfırdan kurdu; şimdi çok daha iyi.", links: ["Steam", "itch.io", "GitHub"], theme: "grid", accent: "#4f8cff" },
+        { name: "Mira", role: "Yarı Zamanlı Başrol", bio: "Anime açılışlarını hayat kararlarından daha ciddiye alıyor. Şu sıralar Frieren'i üçüncü kez izliyor.", links: ["AniList", "Spotify", "Twitch"], theme: "default", accent: "#e879f9" },
+        { name: "Nyx", role: "Manga Okuyucusu", bio: "Her sabah saat 09.00'da yeni bölüm çıkmış mı diye kontrol ediyor. Teknik olarak artık tam zamanlı bir iş sayılır.", links: ["AniList", "GitHub", "Bionluk"], theme: "obsidian", accent: "#f472b6" },
+        { name: "Kite", role: "Sekme Biriktiricisi", bio: "Tarayıcıda 137 sekme açık, sadece 4 tanesi gerçekten lazım. Geri kalanı ise ekranı boş bırakmamak için arkadaşlık ediyor.", links: ["GitHub", "Letterboxd"], theme: "paper", accent: "#d4a373" },
+        { name: "Yuki", role: "Balkon Astronomu", bio: "Bir teleskobu var. Şimdiye kadar iki kez kullandı. Genelde çok pahalı bir salon bitkisi gibi köşede durmasını seviyor.", links: ["GitHub", "Letterboxd", "Spotify"], theme: "grid", accent: "#2ee5c5" },
+        { name: "Rook", role: "Amatör Speedrunner", bio: "Kişisel rekoru 12:04. En kötü anısı ise 11:58'de kontrolcüyü yere bırakmak. İkisi üzerinde de çalışıyor.", links: ["Twitch", "YouTube"], theme: "default", accent: "#fbbf24" },
+        { name: "Ash", role: "Karakter Yapılandırma Uzmanı", bio: "Baldur's Gate 3'te parti kurgulamaya, oyunun kendisinden daha fazla saat harcadı. Hiç pişman değil.", links: ["Steam", "GitHub"], theme: "obsidian", accent: "#fb7185" }
     ];
 
     const STORAGE_PREFIX = "nook_last_profile__";
@@ -55,7 +55,9 @@
     function render(container, profile, isEntering) {
         const liveAccent = profile.accent || "#2ee5c5";
         const themeId = profile.theme || "default";
+        const mode = profile.mode || "dark";
         container.setAttribute("data-card-theme", themeId);
+        container.setAttribute("data-card-mode", mode);
         container.style.setProperty("--card-accent", liveAccent);
         container.style.setProperty("--card-accent-ink", getAccentInk(liveAccent));
 
@@ -467,6 +469,14 @@ function landingEkraniniBaslat() {
         });
     }
 
+    if (landingScreen) {
+        const updateScrollBackdrop = () => {
+            landingScreen.classList.toggle('is-scrolled', landingScreen.scrollTop > 80);
+        };
+        landingScreen.addEventListener('scroll', updateScrollBackdrop, { passive: true });
+        updateScrollBackdrop();
+    }
+
     if ('IntersectionObserver' in window && landingScreen) {
         const observedIds = ['hero', 'kesfet', 'temalar', 'entegrasyonlar', 'hakkinda'];
         const spyObserver = new IntersectionObserver((entries) => {
@@ -590,13 +600,16 @@ function landingEkraniniBaslat() {
     const studioCard = document.getElementById('theme-studio-card');
     const studioThemeBtns = [...document.querySelectorAll('[data-studio-theme]')];
     const studioSwatchBtns = [...document.querySelectorAll('[data-studio-accent]')];
+    const studioModeBtn = document.getElementById('landing-theme-mode-toggle');
+    const studioModeLabel = document.getElementById('landing-theme-mode-label');
     const studioState = {
         name: 'apdi',
         role: 'Tasarımcı & Oyuncu',
         bio: 'Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek bir Nook kartında toplayan dijital koleksiyoncu.',
         links: ['Valorant', 'Letterboxd', 'GitHub'],
         theme: 'default',
-        accent: '#2ee5c5'
+        accent: '#2ee5c5',
+        mode: 'dark'
     };
 
     const renderThemeStudio = () => {
@@ -620,6 +633,16 @@ function landingEkraniniBaslat() {
                 renderThemeStudio();
             });
         });
+        if (studioModeBtn) {
+            studioModeBtn.addEventListener('click', () => {
+                studioState.mode = studioState.mode === 'dark' ? 'light' : 'dark';
+                const isLight = studioState.mode === 'light';
+                studioModeBtn.classList.toggle('is-light', isLight);
+                studioModeBtn.setAttribute('aria-pressed', String(isLight));
+                if (studioModeLabel) studioModeLabel.textContent = isLight ? 'Açık' : 'Koyu';
+                renderThemeStudio();
+            });
+        }
     }
 
     // 11. Hakkında Bölümü: Hızlı Kullanıcı Adı Başlatıcısı (Claim CTA)

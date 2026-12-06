@@ -31,6 +31,7 @@
     --landing-danger-light: #fca5a5;
 
     --landing-font-primary: 'Montserrat', sans-serif;
+    --landing-font-display: 'Nunito', 'Montserrat', sans-serif;
     --font-mono: 'Roboto Mono', monospace;
 
     --landing-fw-regular: 400;
@@ -93,6 +94,24 @@
     pointer-events: none;
     overflow: hidden;
     z-index: 1;
+    transition: filter 0.45s ease, opacity 0.45s ease;
+}
+
+.landing-ocean-scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 5, 22, 0.56);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+.landing-screen.is-scrolled .landing-ocean-scene {
+    filter: blur(6px) brightness(0.72);
+}
+
+.landing-screen.is-scrolled .landing-ocean-scene::after {
+    opacity: 1;
 }
 
 .ocean-sky-glow {
@@ -916,6 +935,110 @@
     color: var(--landing-text-muted);
     font-weight: 500;
 }
+
+/* Açık Mod (Light Mode) Stüdyo Kartı Varyasyonları */
+.nook-profile-card[data-card-mode="light"] {
+    background: color-mix(in oklab, var(--card-accent) 4%, #f8fafc);
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 22px 50px rgba(8, 4, 20, 0.42);
+    color: #0f172a;
+}
+
+.nook-profile-card[data-card-mode="light"] .user-card-preview-banner {
+    background: linear-gradient(135deg, color-mix(in oklab, var(--card-accent) 26%, #e2e8f0), color-mix(in oklab, var(--card-accent) 12%, #f1f5f9));
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+.nook-profile-card[data-card-mode="light"] .user-card-preview-avatar {
+    border-color: #f8fafc;
+}
+
+.nook-profile-card[data-card-mode="light"] .user-card-preview-name {
+    color: #0f172a;
+}
+
+.nook-profile-card[data-card-mode="light"] .user-card-preview-role {
+    color: color-mix(in oklab, var(--card-accent) 72%, #0f172a) !important;
+}
+
+.nook-profile-card[data-card-mode="light"] .user-card-preview-bio {
+    color: #475569;
+}
+
+.nook-profile-card[data-card-mode="light"] .user-card-preview-tags {
+    border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.nook-profile-card[data-card-mode="light"] .user-card-preview-pill {
+    background: rgba(15, 23, 42, 0.05);
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #334155;
+}
+
+.nook-profile-card[data-card-theme="obsidian"][data-card-mode="light"] {
+    background: color-mix(in oklab, var(--card-accent) 4%, #f4f4f6);
+    border-color: rgba(15, 23, 42, 0.16);
+}
+
+.nook-profile-card[data-card-theme="obsidian"][data-card-mode="light"] .user-card-preview-banner {
+    background-color: color-mix(in oklab, var(--card-accent) 12%, #e4e4e7);
+    background-image:
+        repeating-linear-gradient(45deg, rgba(15, 23, 42, 0.045) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(-45deg, rgba(15, 23, 42, 0.045) 0 1px, transparent 1px 22px),
+        linear-gradient(135deg, color-mix(in oklab, var(--card-accent) 16%, #ececef), #e4e4e7);
+}
+
+.nook-profile-card[data-card-theme="paper"][data-card-mode="light"] {
+    background: color-mix(in oklab, var(--card-accent) 5%, #f5efe6);
+    border-color: color-mix(in oklab, var(--card-accent) 22%, rgba(74, 58, 42, 0.18));
+    color: #2b2118;
+}
+
+.nook-profile-card[data-card-theme="paper"][data-card-mode="light"] .user-card-preview-banner {
+    background-color: color-mix(in oklab, var(--card-accent) 14%, #ebe1d2);
+    background-image:
+        repeating-linear-gradient(0deg, rgba(74, 58, 42, 0.06) 0 1px, transparent 1px 20px),
+        repeating-linear-gradient(90deg, rgba(74, 58, 42, 0.05) 0 1px, transparent 1px 20px);
+    border-bottom-color: rgba(74, 58, 42, 0.14);
+}
+
+.nook-profile-card[data-card-theme="paper"][data-card-mode="light"] .user-card-preview-avatar {
+    border-color: #f5efe6;
+}
+
+.nook-profile-card[data-card-theme="paper"][data-card-mode="light"] .user-card-preview-name {
+    color: #2b2118;
+}
+
+.nook-profile-card[data-card-theme="paper"][data-card-mode="light"] .user-card-preview-bio {
+    color: #5c4b3b;
+}
+
+.nook-profile-card[data-card-theme="paper"][data-card-mode="light"] .user-card-preview-pill {
+    background: rgba(74, 58, 42, 0.07);
+    border-color: rgba(74, 58, 42, 0.16);
+    color: #4a3a2a;
+}
+
+.nook-profile-card[data-card-theme="grid"][data-card-mode="light"] {
+    background: color-mix(in oklab, var(--card-accent) 5%, #f1f5f9);
+    border-color: color-mix(in oklab, var(--card-accent) 32%, rgba(15, 23, 42, 0.16));
+}
+
+.nook-profile-card[data-card-theme="grid"][data-card-mode="light"] .user-card-preview-banner {
+    background-color: color-mix(in oklab, var(--card-accent) 12%, #e2e8f0);
+    background-image:
+        linear-gradient(to right, color-mix(in oklab, var(--card-accent) 22%, rgba(15, 23, 42, 0.07)) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in oklab, var(--card-accent) 22%, rgba(15, 23, 42, 0.07)) 1px, transparent 1px),
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px;
+}
+
+.nook-profile-card[data-card-theme="grid"][data-card-mode="light"] .user-card-preview-avatar {
+    border-color: #f1f5f9;
+}
+
 /* #endregion */
 
 /* #region 6: AUTH KUTUSU (ARKA YÜZ) */
@@ -1111,10 +1234,11 @@
 
 .landing-section-title {
     margin: 0 0 10px;
-    font-size: clamp(1.75rem, 2.7vw, 2.5rem);
-    font-weight: var(--landing-fw-extrabold);
+    font-family: var(--landing-font-display);
+    font-size: clamp(1.85rem, 2.85vw, 2.65rem);
+    font-weight: 600;
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     color: #ffffff;
 }
 
@@ -1452,11 +1576,57 @@
     color: var(--landing-text-primary);
 }
 
+.themes-accent-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
 .themes-accent-swatches {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
+}
+
+.themes-mode-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--landing-radius-pill);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--landing-text-primary);
+    font-family: var(--landing-font-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--landing-transition-fast), border-color var(--landing-transition-fast), transform var(--landing-transition-fast);
+}
+
+.themes-mode-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.themes-mode-toggle-btn .mode-icon-sun {
+    display: none;
+}
+
+.themes-mode-toggle-btn.is-light {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: #ffffff;
+    color: #0d0718;
+}
+
+.themes-mode-toggle-btn.is-light .mode-icon-moon {
+    display: none;
+}
+
+.themes-mode-toggle-btn.is-light .mode-icon-sun {
+    display: inline-block;
 }
 
 .studio-swatch {
@@ -1485,8 +1655,9 @@
 }
 
 .themes-preview-frame {
-    width: clamp(310px, 24vw, 390px);
-    height: clamp(420px, 31vw, 500px);
+    width: clamp(295px, 23vw, 370px);
+    aspect-ratio: 5 / 7;
+    height: auto;
 }
 
 /* 7.3 Entegrasyonlar Bölümü */
@@ -1591,9 +1762,9 @@
 
 /* 7.4 Hakkında, Manifesto & Claim CTA */
 .landing-about-wrap {
-    justify-content: space-between;
-    padding-bottom: 24px;
-    gap: 40px;
+    justify-content: center;
+    padding-bottom: 64px;
+    gap: 36px;
 }
 
 .landing-about-content {
@@ -1620,8 +1791,9 @@
 
 .about-pillar-card h4 {
     margin: 0 0 8px;
-    font-size: 0.98rem;
-    font-weight: 700;
+    font-family: var(--landing-font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
     color: #ffffff;
 }
 
@@ -1708,11 +1880,24 @@
 /* #region 8: SADE ALFA FOOTER (VERİ POLİTİKASI & SHOUTOUT) */
 .landing-alfa-footer {
     border-top: 1px solid var(--landing-border-soft);
-    padding: 32px 0 12px;
+    padding: 36px 4% 36px;
     display: grid;
     grid-template-columns: 1.4fr 1.4fr 1fr;
     gap: 36px;
     box-sizing: border-box;
+    background: rgba(10, 5, 22, 0.45);
+}
+
+.alfa-footer-note {
+    font-size: 0.74rem !important;
+    line-height: 1.45 !important;
+    opacity: 0.85;
+    margin-bottom: 6px !important;
+}
+
+.alfa-footer-copy {
+    font-size: 0.74rem !important;
+    opacity: 0.6;
 }
 
 .alfa-footer-col h4 {
@@ -1750,6 +1935,10 @@
     .landing-hero,
     .landing-section {
         scroll-snap-align: start;
+    }
+
+    .landing-alfa-footer {
+        scroll-snap-align: end;
     }
 }
 
@@ -1842,8 +2031,9 @@
     }
 
     .themes-preview-frame {
-        width: min(360px, 92vw);
-        height: 440px;
+        width: min(350px, 90vw);
+        aspect-ratio: 5 / 7;
+        height: auto;
     }
 
     .landing-alfa-footer {
