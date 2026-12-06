@@ -72,6 +72,7 @@
     scroll-behavior: smooth;
     position: relative;
     z-index: 10;
+    --landing-scroll-p: 0;
     opacity: 0;
     transition: opacity 0.22s ease;
     background: linear-gradient(
@@ -94,7 +95,10 @@
     pointer-events: none;
     overflow: hidden;
     z-index: 1;
-    transition: filter 0.45s ease, opacity 0.45s ease;
+    filter: blur(calc(var(--landing-scroll-p, 0) * 12px))
+            brightness(calc(1 + var(--landing-scroll-p, 0) * 0.02))
+            saturate(calc(1 + var(--landing-scroll-p, 0) * 0.12));
+    transition: filter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .landing-ocean-scene::after {
@@ -102,16 +106,8 @@
     position: absolute;
     inset: 0;
     background: rgba(16, 7, 34, 0.06);
-    opacity: 0;
-    transition: opacity 0.45s ease;
-}
-
-.landing-screen.is-scrolled .landing-ocean-scene {
-    filter: blur(12px) brightness(1.02) saturate(1.12);
-}
-
-.landing-screen.is-scrolled .landing-ocean-scene::after {
-    opacity: 1;
+    opacity: var(--landing-scroll-p, 0);
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ocean-sky-glow {
@@ -121,12 +117,10 @@
         radial-gradient(ellipse 95% 52% at 50% 16%, rgba(224, 96, 158, 0.44) 0%, rgba(154, 54, 148, 0.22) 48%, transparent 78%),
         radial-gradient(circle at 22% 14%, rgba(244, 134, 178, 0.18) 0%, transparent 45%),
         radial-gradient(circle at 82% 18%, rgba(46, 229, 197, 0.12) 0%, transparent 42%);
-    transition: opacity 0.55s ease, transform 0.55s ease;
-}
-
-.landing-screen.is-scrolled .ocean-sky-glow {
-    opacity: 0.88;
-    transform: scale(1.04);
+    opacity: calc(1 - var(--landing-scroll-p, 0) * 0.12);
+    transform: scale(calc(1 + var(--landing-scroll-p, 0) * 0.04));
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ocean-ambient-stars {
@@ -168,12 +162,8 @@
         radial-gradient(ellipse 62% 52% at 30% 58%, rgba(46, 229, 197, 0.20) 0%, transparent 72%),
         radial-gradient(ellipse 56% 50% at 74% 48%, rgba(192, 108, 245, 0.18) 0%, transparent 74%);
     filter: blur(42px);
-    opacity: 0.78;
-    transition: opacity 0.55s ease;
-}
-
-.landing-screen.is-scrolled .ocean-ambient-reflection {
-    opacity: 1;
+    opacity: calc(0.72 + var(--landing-scroll-p, 0) * 0.28);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ocean-clouds-wrap {

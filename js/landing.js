@@ -470,10 +470,22 @@ function landingEkraniniBaslat() {
     }
 
     if (landingScreen) {
+        let scrollRaf = null;
         const updateScrollBackdrop = () => {
-            landingScreen.classList.toggle('is-scrolled', landingScreen.scrollTop > 80);
+            scrollRaf = null;
+            const vh = landingScreen.clientHeight || window.innerHeight || 800;
+            const start = vh * 0.22;
+            const end = vh * 0.78;
+            const raw = (landingScreen.scrollTop - start) / Math.max(1, end - start);
+            const progress = Math.max(0, Math.min(1, raw));
+            landingScreen.style.setProperty('--landing-scroll-p', progress.toFixed(3));
+            landingScreen.classList.toggle('is-scrolled', progress > 0.02);
         };
-        landingScreen.addEventListener('scroll', updateScrollBackdrop, { passive: true });
+        landingScreen.addEventListener('scroll', () => {
+            if (!scrollRaf) {
+                scrollRaf = requestAnimationFrame(updateScrollBackdrop);
+            }
+        }, { passive: true });
         updateScrollBackdrop();
     }
 
