@@ -579,8 +579,9 @@ function landingEkraniniBaslat() {
                 type: 'showcase',
                 heading: 'Anime & Dizi',
                 items: [
-                    { rank: '#1', tier: 'tier-gold', title: "Frieren", note: 'En sakin yolculuk.', poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg' },
-                    { rank: '#2', tier: 'tier-silver', title: 'Arcane', note: 'Her karesi tablo.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/536/1340287.jpg' }
+                    { rank: '#1', tier: 'tier-gold', title: 'Frieren', note: 'En sakin yolculuk.', poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg' },
+                    { rank: '#2', tier: 'tier-silver', title: 'Arcane', note: 'Her karesi tablo.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/536/1340287.jpg' },
+                    { rank: '#3', tier: 'tier-bronze', title: 'Edgerunners', note: 'Kısa ama çarpıcı.', poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx120377-ayZPoxiWt4Li.jpg' }
                 ]
             },
             {
@@ -588,7 +589,8 @@ function landingEkraniniBaslat() {
                 heading: 'Oyun Vitrini',
                 items: [
                     { rank: '#1', tier: 'tier-gold', title: 'Hollow Knight', note: 'Atmosferi rakipsiz.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/367520/library_600x900.jpg' },
-                    { rank: '#2', tier: 'tier-silver', title: 'Elden Ring', note: 'Keşif duygusu zirve.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/library_600x900.jpg' }
+                    { rank: '#2', tier: 'tier-silver', title: 'Elden Ring', note: 'Keşif duygusu zirve.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/library_600x900.jpg' },
+                    { rank: '#3', tier: 'tier-bronze', title: 'Hades', note: 'Akıcılığı kusursuz.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145360/library_600x900.jpg' }
                 ]
             },
             {
@@ -596,7 +598,8 @@ function landingEkraniniBaslat() {
                 heading: 'Dizi Seçkisi',
                 items: [
                     { rank: '#1', tier: 'tier-gold', title: 'Breaking Bad', note: 'Kurgusu ders gibi.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg' },
-                    { rank: '#2', tier: 'tier-silver', title: 'Severance', note: 'Gerilimi kusursuz.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg' }
+                    { rank: '#2', tier: 'tier-silver', title: 'Severance', note: 'Gerilimi kusursuz.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg' },
+                    { rank: '#3', tier: 'tier-bronze', title: 'Mr. Robot', note: 'Siber anlatının zirvesi.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/211/528026.jpg' }
                 ]
             }
         ],
@@ -606,8 +609,9 @@ function landingEkraniniBaslat() {
                 game: 'Valorant',
                 tag: 'RIOT ID',
                 rank: 'Ascendant 2',
-                sub: '68 RR · %56 WR',
-                peak: 'Peak: Immortal 1',
+                score: '68 RR · %56 WR',
+                peakLabel: 'ZİRVE',
+                peak: 'Immortal 1',
                 banner: 'assets/images/valo-banner.jpg',
                 accent: '#ff4655'
             },
@@ -616,8 +620,9 @@ function landingEkraniniBaslat() {
                 game: 'League of Legends',
                 tag: 'TR1',
                 rank: 'Emerald I',
-                sub: '74 LP · Support',
-                peak: 'Peak: Diamond IV',
+                score: '74 LP · Support',
+                peakLabel: 'ZİRVE',
+                peak: 'Diamond IV',
                 banner: 'assets/images/lol-banner.jpg',
                 accent: '#c89b3c'
             },
@@ -626,8 +631,9 @@ function landingEkraniniBaslat() {
                 game: 'Counter-Strike 2',
                 tag: 'FACEIT',
                 rank: 'Level 8',
-                sub: '1,790 Elo · %54 Win',
-                peak: 'Peak: Level 9',
+                score: '1,790 Elo · %54 Win',
+                peakLabel: 'ZİRVE',
+                peak: 'Level 9',
                 banner: 'assets/images/cs-banner.jpg',
                 accent: '#de6b2c'
             }
@@ -638,7 +644,7 @@ function landingEkraniniBaslat() {
                 name: 'Monkeytype',
                 tag: 'KLAVYE',
                 metric: '128 WPM',
-                sub: '60sn · %98 Doğruluk',
+                chips: ['60sn Test', '%98 Doğruluk'],
                 accent: '#e2b714'
             },
             {
@@ -646,7 +652,7 @@ function landingEkraniniBaslat() {
                 name: 'Chess.com',
                 tag: 'SATRANÇ',
                 metric: '1840 Elo',
-                sub: 'Rapid & Blitz canlı',
+                chips: ['Rapid 1840', 'Blitz 1765'],
                 accent: '#81b64c'
             },
             {
@@ -654,7 +660,7 @@ function landingEkraniniBaslat() {
                 name: 'Duolingo',
                 tag: 'SERİ',
                 metric: '420 Gün',
-                sub: 'Kesintisiz günlük hedef',
+                chips: ['Günlük Hedef', '14.2K XP'],
                 accent: '#58cc02'
             }
         ]
@@ -699,14 +705,19 @@ function landingEkraniniBaslat() {
         }
         if (card.type === 'gaming') {
             return `
-                <div class="deck-gaming-banner" style="background-image: linear-gradient(180deg, rgba(13,7,24,0.18) 0%, rgba(13,7,24,0.92) 95%), url('${card.banner}');">
+                <div class="deck-gaming-banner" style="background-image: linear-gradient(180deg, rgba(13,7,24,0.12) 0%, rgba(13,7,24,0.92) 95%), url('${card.banner}');">
                     <span class="deck-gaming-tag" style="border-color: ${card.accent};">${card.tag}</span>
                     <span class="deck-gaming-game">${card.game}</span>
                 </div>
                 <div class="deck-gaming-body">
-                    <strong class="deck-gaming-rank" style="color: ${card.accent};">${card.rank}</strong>
-                    <span class="deck-gaming-sub">${card.sub}</span>
-                    <div class="deck-gaming-peak">${card.peak}</div>
+                    <div class="deck-gaming-stat-box is-current" style="border-color: color-mix(in oklab, ${card.accent} 45%, transparent);">
+                        <strong class="deck-gaming-rank" style="color: ${card.accent};">${card.rank}</strong>
+                        <span class="deck-gaming-sub">${card.score}</span>
+                    </div>
+                    <div class="deck-gaming-stat-box is-peak">
+                        <span class="deck-gaming-peak-label">${card.peakLabel}</span>
+                        <strong class="deck-gaming-peak-val">${card.peak}</strong>
+                    </div>
                 </div>
             `;
         }
@@ -714,8 +725,10 @@ function landingEkraniniBaslat() {
             <div class="deck-wing-head"><span>WIDGET</span><strong>${card.tag}</strong></div>
             <div class="deck-widget-body">
                 <strong class="deck-widget-name">${card.name}</strong>
-                <div class="deck-widget-metric" style="color: ${card.accent}; border-color: ${card.accent};">${card.metric}</div>
-                <span class="deck-widget-sub">${card.sub}</span>
+                <div class="deck-widget-metric" style="color: ${card.accent}; border-color: color-mix(in oklab, ${card.accent} 50%, transparent); background: color-mix(in oklab, ${card.accent} 12%, transparent);">${card.metric}</div>
+                <div class="deck-widget-chips">
+                    ${card.chips.map((c) => `<span>${c}</span>`).join('')}
+                </div>
             </div>
         `;
     };
