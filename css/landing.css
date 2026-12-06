@@ -95,16 +95,13 @@
     pointer-events: none;
     overflow: hidden;
     z-index: 1;
-    filter: blur(calc(var(--landing-scroll-p, 0) * 5px))
-            brightness(calc(1 + var(--landing-scroll-p, 0) * 0.02))
-            saturate(calc(1 + var(--landing-scroll-p, 0) * 0.12));
 }
 
 .landing-ocean-scene::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(16, 7, 34, 0.06);
+    background: rgba(10, 5, 22, 0.56);
     opacity: var(--landing-scroll-p, 0);
 }
 
@@ -142,8 +139,7 @@
     right: -10%;
     top: 8%;
     height: 26vh;
-    background: radial-gradient(ellipse 75% 55% at 50% 45%, rgba(245, 132, 180, 0.28) 0%, transparent 72%);
-    filter: blur(32px);
+    background: radial-gradient(ellipse 75% 55% at 50% 45%, rgba(245, 132, 180, 0.24) 0%, rgba(245, 132, 180, 0.08) 45%, transparent 75%);
     opacity: 0.92;
 }
 
@@ -155,9 +151,8 @@
     height: 38vh;
     z-index: 2;
     background:
-        radial-gradient(ellipse 62% 52% at 30% 58%, rgba(46, 229, 197, 0.20) 0%, transparent 72%),
-        radial-gradient(ellipse 56% 50% at 74% 48%, rgba(192, 108, 245, 0.18) 0%, transparent 74%);
-    filter: blur(42px);
+        radial-gradient(ellipse 62% 52% at 30% 58%, rgba(46, 229, 197, 0.16) 0%, rgba(46, 229, 197, 0.05) 45%, transparent 74%),
+        radial-gradient(ellipse 56% 50% at 74% 48%, rgba(192, 108, 245, 0.14) 0%, rgba(192, 108, 245, 0.04) 45%, transparent 76%);
     opacity: calc(0.72 + var(--landing-scroll-p, 0) * 0.28);
 }
 
@@ -179,7 +174,6 @@
     left: 0;
     width: 200%;
     height: 100%;
-    filter: blur(10px);
     will-change: transform;
 }
 
@@ -510,14 +504,12 @@
     gap: 6px;
     padding: 7px 14px;
     border-radius: var(--landing-radius-pill);
-    background: rgba(22, 12, 40, 0.52);
+    background: rgba(22, 12, 40, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: var(--landing-text-muted);
     font-size: 0.78rem;
     font-weight: var(--landing-fw-semibold);
     text-decoration: none;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     transition: color var(--landing-transition-fast), border-color var(--landing-transition-fast), transform var(--landing-transition-fast);
 }
 
@@ -600,8 +592,6 @@
     font-size: 0.92rem;
     font-weight: var(--landing-fw-medium);
     transition: all var(--landing-transition-fast);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
 }
 
 .landing-hero-demo-link strong {
@@ -693,11 +683,9 @@
     border-radius: var(--landing-radius-panel);
     background: linear-gradient(
         165deg,
-        color-mix(in oklab, var(--card-accent) 14%, rgba(36, 16, 64, 0.78)),
-        color-mix(in oklab, var(--card-accent) 6%, rgba(13, 7, 24, 0.95))
+        color-mix(in oklab, var(--card-accent) 14%, rgba(32, 15, 58, 0.94)),
+        color-mix(in oklab, var(--card-accent) 6%, rgba(13, 7, 24, 0.98))
     );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border: 1px solid color-mix(in oklab, var(--card-accent) 26%, rgba(255, 255, 255, 0.14));
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 22px 52px rgba(9, 4, 18, 0.65);
     font-family: var(--landing-font-primary);
@@ -712,9 +700,8 @@
     content: '';
     position: absolute;
     inset: -30px;
-    background: radial-gradient(circle at center, var(--card-accent) 0%, transparent 65%);
-    filter: blur(40px);
-    opacity: 0.22;
+    background: radial-gradient(circle at center, var(--card-accent) 0%, transparent 62%);
+    opacity: 0.18;
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
@@ -769,8 +756,7 @@
     position: absolute;
     top: 12px;
     right: 14px;
-    background: rgba(10, 6, 20, 0.62);
-    backdrop-filter: blur(8px);
+    background: rgba(10, 6, 20, 0.84);
     border: 1px solid color-mix(in oklab, var(--card-accent) 48%, rgba(255, 255, 255, 0.15));
     font-size: 10px;
     font-weight: 700;
@@ -1072,9 +1058,7 @@
 .landing-box {
     width: 100%; 
     height: 100%;
-    background: linear-gradient(165deg, rgba(42, 20, 74, 0.72), rgba(16, 8, 32, 0.96));
-    backdrop-filter: blur(16px); 
-    -webkit-backdrop-filter: blur(16px);
+    background: linear-gradient(165deg, rgba(38, 18, 68, 0.94), rgba(14, 7, 28, 0.98));
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 22px 52px rgba(9, 4, 18, 0.65);
     border-radius: var(--landing-radius-panel);
@@ -1313,13 +1297,11 @@
     gap: 14px;
     padding: 16px 18px;
     border-radius: var(--landing-radius-card);
-    background: rgba(22, 12, 40, 0.54);
+    background: rgba(22, 12, 40, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--landing-text-primary);
     cursor: pointer;
     font-family: var(--landing-font-primary);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     transition: background var(--landing-transition-fast), border-color var(--landing-transition-fast), transform var(--landing-transition-fast);
 }
 
@@ -1379,11 +1361,9 @@
     min-height: 410px;
     padding: 20px;
     border-radius: var(--landing-radius-panel);
-    background: linear-gradient(165deg, rgba(34, 18, 61, 0.84), rgba(13, 7, 24, 0.94));
+    background: linear-gradient(165deg, rgba(32, 17, 58, 0.94), rgba(13, 7, 24, 0.98));
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 24px 56px rgba(9, 4, 18, 0.65);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -1893,13 +1873,11 @@
     gap: 12px;
     padding: 15px;
     border-radius: var(--landing-radius-card);
-    background: rgba(22, 12, 40, 0.54);
+    background: rgba(22, 12, 40, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--landing-text-primary);
     cursor: pointer;
     font-family: var(--landing-font-primary);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     transition: background var(--landing-transition-fast), border-color var(--landing-transition-fast), transform var(--landing-transition-fast);
 }
 
@@ -2052,10 +2030,8 @@
 .integration-group-card {
     padding: 24px;
     border-radius: var(--landing-radius-panel);
-    background: rgba(22, 12, 40, 0.58);
+    background: rgba(22, 12, 40, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.11);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -2165,11 +2141,9 @@
 .about-pillar-card {
     padding: 20px 22px;
     border-radius: var(--landing-radius-card);
-    background: rgba(22, 12, 40, 0.52);
+    background: rgba(22, 12, 40, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
 }
 
 .about-pillar-card h4 {
@@ -2194,11 +2168,9 @@
     max-width: 620px;
     padding: 8px;
     border-radius: var(--landing-radius-pill);
-    background: rgba(16, 8, 32, 0.78);
+    background: rgba(16, 8, 32, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 18px 42px rgba(9, 4, 18, 0.55);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
 }
 
 .landing-claim-input-wrap {
