@@ -135,24 +135,24 @@
 
 .ocean-horizon-mist {
     position: absolute;
-    left: -10%;
-    right: -10%;
-    top: 8%;
-    height: 26vh;
-    background: radial-gradient(ellipse 75% 55% at 50% 45%, rgba(245, 132, 180, 0.24) 0%, rgba(245, 132, 180, 0.08) 45%, transparent 75%);
+    left: -12%;
+    right: -12%;
+    top: 4%;
+    height: 34vh;
+    background: radial-gradient(ellipse 46% 48% at 50% 50%, rgba(245, 132, 180, 0.24) 0%, rgba(245, 132, 180, 0.08) 42%, transparent 72%);
     opacity: 0.92;
 }
 
 .ocean-ambient-reflection {
     position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: 6%;
-    height: 38vh;
+    left: -10%;
+    right: -10%;
+    bottom: -4%;
+    height: 46vh;
     z-index: 2;
     background:
-        radial-gradient(ellipse 62% 52% at 30% 58%, rgba(46, 229, 197, 0.22) 0%, rgba(46, 229, 197, 0.07) 45%, transparent 74%),
-        radial-gradient(ellipse 56% 50% at 74% 48%, rgba(192, 108, 245, 0.20) 0%, rgba(192, 108, 245, 0.06) 45%, transparent 76%);
+        radial-gradient(ellipse 34% 42% at 32% 55%, rgba(46, 229, 197, 0.22) 0%, rgba(46, 229, 197, 0.07) 42%, transparent 72%),
+        radial-gradient(ellipse 32% 40% at 72% 50%, rgba(192, 108, 245, 0.20) 0%, rgba(192, 108, 245, 0.06) 42%, transparent 72%);
     opacity: calc(0.75 + var(--landing-scroll-p, 0) * 0.25);
     will-change: transform, opacity;
 }
@@ -1368,229 +1368,282 @@
 }
 
 .discover-stage-card {
-    width: min(440px, 100%);
-    min-height: 410px;
-    padding: 20px;
-    border-radius: var(--landing-radius-panel);
-    background: linear-gradient(165deg, rgba(32, 17, 58, 0.94), rgba(13, 7, 24, 0.98));
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 24px 56px rgba(9, 4, 18, 0.65);
+    width: 100%;
+    min-height: 360px;
     display: flex;
-    flex-direction: column;
-    gap: 14px;
-    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* 7.1.1 Çift Yüzlü 5:7 Ana Kart Önizlemesi */
-.discover-dual-card-wrap {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    flex: 1;
-    align-items: stretch;
+/* 7.1.1 5:7 Hareketli Kart Destesi (Deck) */
+.discover-deck-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(320px, 28vw, 390px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.discover-mini-face {
+.deck-card {
+    position: absolute;
+    width: clamp(195px, 16.5vw, 240px);
     aspect-ratio: 5 / 7;
-    border-radius: 14px;
-    background: rgba(16, 10, 30, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    background: linear-gradient(165deg, rgba(30, 16, 54, 0.96), rgba(12, 6, 24, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 18px 42px rgba(6, 2, 16, 0.58);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.45s ease,
+                box-shadow 0.45s ease,
+                border-color 0.45s ease;
 }
 
-.discover-mini-face.is-front {
-    align-items: center;
-    text-align: center;
-    padding-bottom: 12px;
+.deck-card.is-focus {
+    z-index: 5;
+    opacity: 1;
+    transform: translateX(0) translateY(-6px) scale(1);
+    border-color: rgba(var(--landing-teal-rgb), 0.5);
+    box-shadow: 0 26px 56px rgba(6, 2, 16, 0.78), 0 0 24px rgba(var(--landing-teal-rgb), 0.16);
 }
 
-.discover-mini-banner {
+.deck-card.is-prev {
+    z-index: 2;
+    opacity: 0.76;
+    transform: translateX(-56%) translateY(12px) scale(0.86) rotate(-5deg);
+}
+
+.deck-card.is-next {
+    z-index: 2;
+    opacity: 0.76;
+    transform: translateX(56%) translateY(12px) scale(0.86) rotate(5deg);
+}
+
+.deck-card.is-pair-left {
+    z-index: 2;
+    opacity: 0.82;
+    transform: translateX(-46%) translateY(10px) scale(0.9) rotate(-4deg);
+}
+
+.deck-card.is-pair-right {
+    z-index: 2;
+    opacity: 0.82;
+    transform: translateX(46%) translateY(10px) scale(0.9) rotate(4deg);
+}
+
+.deck-card:not(.is-focus):hover {
+    opacity: 0.95;
+}
+
+/* Ana Kart Ön & Arka Yüz */
+.deck-face-banner {
     width: 100%;
-    height: 30%;
-    background: linear-gradient(135deg, rgba(var(--landing-teal-rgb), 0.36), rgba(92, 42, 134, 0.6));
+    height: 29%;
+    background: linear-gradient(135deg, rgba(var(--landing-teal-rgb), 0.38), rgba(92, 42, 134, 0.65));
     display: flex;
     justify-content: flex-end;
     align-items: flex-start;
-    padding: 8px;
+    padding: 10px;
     box-sizing: border-box;
 }
 
-.discover-mini-banner span {
+.deck-face-banner span,
+.deck-back-head span,
+.deck-wing-head span {
     font-family: var(--font-mono);
     font-size: 0.58rem;
     font-weight: 700;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 99px;
-    background: var(--landing-teal);
-    color: var(--landing-teal-ink);
+    background: rgba(var(--landing-teal-rgb), 0.16);
+    border: 1px solid rgba(var(--landing-teal-rgb), 0.4);
+    color: var(--landing-teal);
 }
 
-.discover-mini-avatar {
-    width: 38px;
-    height: 38px;
-    margin-top: -19px;
+.deck-face-avatar {
+    width: 44px;
+    height: 44px;
+    margin: -22px auto 0;
     border-radius: 50%;
     background: #1a1030;
-    border: 2px solid var(--landing-teal);
+    border: 2.5px solid var(--landing-teal);
     display: grid;
     place-items: center;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     color: #ffffff;
 }
 
-.discover-mini-name {
-    margin-top: 6px;
-    font-size: 0.84rem;
+.deck-face-name {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 0.95rem;
     color: #ffffff;
 }
 
-.discover-mini-role {
-    font-size: 0.66rem;
+.deck-face-role {
+    text-align: center;
+    font-size: 0.7rem;
     color: var(--landing-teal);
     margin-top: 2px;
 }
 
-.discover-mini-bio {
-    margin: auto 10px;
-    font-size: 0.64rem;
-    line-height: 1.4;
+.deck-face-bio {
+    margin: auto 14px;
+    text-align: center;
+    font-size: 0.68rem;
+    line-height: 1.45;
     color: var(--landing-text-muted);
 }
 
-.discover-mini-pills {
+.deck-face-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 5px;
     justify-content: center;
-    padding: 0 8px;
+    padding: 0 12px 14px;
 }
 
-.discover-mini-pills span {
-    font-size: 0.58rem;
-    padding: 2px 6px;
+.deck-face-pills span {
+    font-size: 0.6rem;
+    padding: 3px 8px;
     border-radius: 99px;
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--landing-text-muted);
 }
 
-.discover-mini-face.is-back {
-    padding: 12px 10px;
-    gap: 7px;
-}
-
-.discover-mini-back-head {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    color: var(--landing-text-faint);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding-bottom: 5px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.discover-mini-link-row {
+.deck-back-head,
+.deck-wing-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 7px 9px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.68rem;
+    gap: 8px;
+    padding: 13px 13px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.deck-back-head strong,
+.deck-wing-head strong {
+    font-size: 0.76rem;
     color: #ffffff;
 }
 
-.discover-mini-link-row span:last-child {
-    color: var(--landing-text-muted);
-    font-size: 0.62rem;
+.deck-back-links {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 13px;
+    flex: 1;
 }
 
-.discover-mini-wing-bar {
-    margin-top: auto;
+.deck-back-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 0.72rem;
+    color: #ffffff;
+}
+
+.deck-back-row span {
+    font-size: 0.64rem;
+    color: var(--landing-text-muted);
+}
+
+.deck-back-wings {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
+    gap: 5px;
+    padding: 0 13px 13px;
 }
 
-.discover-mini-wing-bar span {
+.deck-back-wings span {
     text-align: center;
-    padding: 5px 2px;
-    border-radius: 6px;
+    padding: 6px 2px;
+    border-radius: 7px;
     background: rgba(var(--landing-teal-rgb), 0.12);
     border: 1px solid rgba(var(--landing-teal-rgb), 0.25);
     color: var(--landing-teal);
-    font-size: 0.56rem;
+    font-size: 0.58rem;
     font-weight: 600;
 }
 
-/* 7.1.2 Showcase (Afiş + Altın/Gümüş/Bronz) */
-.discover-showcase-list,
-.discover-gaming-list,
-.discover-widgets-list {
+/* Showcase 5:7 Kartları */
+.deck-showcase-rows {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
+    padding: 12px;
     flex: 1;
     justify-content: center;
 }
 
-.discover-showcase-item {
+.deck-showcase-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 9px 11px;
-    border-radius: 13px;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 11px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.discover-showcase-item.tier-gold {
+.deck-showcase-row.tier-gold {
     border-color: var(--color-tier-gold-border);
-    background-image: linear-gradient(135deg, var(--color-tier-gold-bg) 0%, transparent 55%);
-    box-shadow: 0 4px 14px var(--color-tier-gold-glow);
+    background-image: linear-gradient(135deg, var(--color-tier-gold-bg) 0%, transparent 60%);
 }
 
-.discover-showcase-item.tier-silver {
+.deck-showcase-row.tier-silver {
     border-color: var(--color-tier-silver-border);
-    background-image: linear-gradient(135deg, var(--color-tier-silver-bg) 0%, transparent 55%);
+    background-image: linear-gradient(135deg, var(--color-tier-silver-bg) 0%, transparent 60%);
 }
 
-.discover-showcase-item.tier-bronze {
-    border-color: var(--color-tier-bronze-border);
-    background-image: linear-gradient(135deg, var(--color-tier-bronze-bg) 0%, transparent 55%);
-}
-
-.discover-showcase-poster {
-    width: 46px;
+.deck-showcase-row img {
+    width: 44px;
     aspect-ratio: 2 / 3;
     object-fit: cover;
-    border-radius: 7px;
+    border-radius: 6px;
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.discover-showcase-body {
+.deck-showcase-meta {
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 3px;
 }
 
-.discover-showcase-top {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.deck-showcase-meta strong {
+    font-size: 0.78rem;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.deck-showcase-meta p {
+    margin: 0;
+    font-size: 0.66rem;
+    color: var(--landing-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .discover-tier-badge {
+    align-self: flex-start;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 5px;
@@ -1608,133 +1661,95 @@
     border: 1px solid var(--color-tier-silver-border);
 }
 
-.discover-tier-badge.tier-bronze {
-    color: var(--color-tier-bronze);
-    background: var(--color-tier-bronze-bg);
-    border: 1px solid var(--color-tier-bronze-border);
-}
-
-.discover-cat-pill {
-    font-size: 0.65rem;
-    color: var(--landing-text-faint);
-}
-
-.discover-showcase-body strong {
-    font-size: 0.86rem;
-    color: #ffffff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.discover-showcase-body p {
-    margin: 0;
-    font-size: 0.72rem;
-    color: var(--landing-text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* 7.1.3 Gaming (Gerçek Oyun Bannerları) */
-.discover-gaming-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 15px;
-    border-radius: 13px;
+/* Gaming 5:7 Kartları */
+.deck-gaming-banner {
+    height: 56%;
     background-size: cover;
     background-position: center;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-}
-
-.discover-gaming-info {
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    justify-content: space-between;
+    box-sizing: border-box;
 }
 
-.discover-gaming-title {
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: var(--landing-teal);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.discover-gaming-rank {
-    font-size: 0.92rem;
+.deck-gaming-tag {
+    align-self: flex-end;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(13, 7, 24, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     color: #ffffff;
 }
 
-.discover-gaming-detail {
+.deck-gaming-game {
+    font-family: var(--landing-font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.deck-gaming-body {
+    flex: 1;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+}
+
+.deck-gaming-rank {
+    font-size: 1rem;
+}
+
+.deck-gaming-sub {
     font-size: 0.72rem;
     color: var(--landing-text-muted);
 }
 
-.discover-gaming-tag {
+.deck-gaming-peak {
+    margin-top: auto;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 4px 8px;
-    border-radius: 7px;
-    background: rgba(13, 7, 24, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-    flex-shrink: 0;
+    font-size: 0.66rem;
+    color: var(--landing-text-faint);
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* 7.1.4 Widgets (Yetenek & Alışkanlık) */
-.discover-widget-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 15px;
-    border-radius: 13px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.discover-widget-left {
+/* Widget 5:7 Kartları */
+.deck-widget-body {
+    flex: 1;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
 }
 
-.discover-widget-badge {
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    color: var(--landing-text-faint);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.discover-widget-left strong {
-    font-size: 0.88rem;
+.deck-widget-name {
+    font-family: var(--landing-font-display);
+    font-size: 1.08rem;
     color: #ffffff;
 }
 
-.discover-widget-left span:last-child {
-    font-size: 0.73rem;
-    color: var(--landing-text-muted);
+.deck-widget-metric {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid currentColor;
 }
 
-.discover-widget-metric {
-    font-family: var(--font-mono);
-    font-size: 0.84rem;
-    font-weight: 700;
-    padding: 6px 10px;
-    border-radius: 9px;
-    background: rgba(var(--landing-teal-rgb), 0.14);
-    border: 1px solid rgba(var(--landing-teal-rgb), 0.34);
-    color: var(--landing-teal);
-    white-space: nowrap;
-    flex-shrink: 0;
+.deck-widget-sub {
+    font-size: 0.74rem;
+    color: var(--landing-text-muted);
 }
 
 .discover-stage-card.is-updating {
@@ -2389,7 +2404,31 @@
 
     .discover-stage-card {
         width: 100%;
-        min-height: 320px;
+        min-height: 310px;
+    }
+
+    .discover-deck-stage {
+        height: 295px;
+    }
+
+    .deck-card {
+        width: clamp(165px, 44vw, 200px);
+    }
+
+    .deck-card.is-prev {
+        transform: translateX(-36%) translateY(10px) scale(0.86) rotate(-4deg);
+    }
+
+    .deck-card.is-next {
+        transform: translateX(36%) translateY(10px) scale(0.86) rotate(4deg);
+    }
+
+    .deck-card.is-pair-left {
+        transform: translateX(-32%) translateY(10px) scale(0.88) rotate(-4deg);
+    }
+
+    .deck-card.is-pair-right {
+        transform: translateX(32%) translateY(10px) scale(0.88) rotate(4deg);
     }
 
     .themes-list {

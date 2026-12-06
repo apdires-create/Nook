@@ -546,196 +546,255 @@ function landingEkraniniBaslat() {
         document.querySelectorAll('.landing-reveal').forEach((el) => el.classList.add('is-visible'));
     }
 
-    // 9. Keşfet Bölümü: Gerçek Bileşen Önizleme Sekmeleri
+    // 9. Keşfet Bölümü: 5:7 Hareketli Kart Destesi Önizlemeleri
     const discoverStage = document.getElementById('discover-stage-card');
     const discoverTabs = [...document.querySelectorAll('[data-discover-tab]')];
-    const DISCOVER_PREVIEWS = {
-        card: {
-            badge: '5:7 ANA KART',
-            sub: 'Ön & Arka Yüz',
-            type: 'card'
-        },
-        showcase: {
-            badge: 'SHOWCASE',
-            sub: 'Altın · Gümüş · Bronz',
-            type: 'showcase',
-            items: [
-                {
-                    rank: '#1',
-                    tier: 'tier-gold',
-                    title: "Frieren: Beyond Journey's End",
-                    quote: '"Yolculuğun kendisini anlatan en sakin seri."',
-                    category: 'Anime',
-                    poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg'
-                },
-                {
-                    rank: '#2',
-                    tier: 'tier-silver',
-                    title: 'Hollow Knight',
-                    quote: '"Keşif hissi ve atmosferi hâlâ rakipsiz."',
-                    category: 'Oyun',
-                    poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/367520/library_600x900.jpg'
-                },
-                {
-                    rank: '#3',
-                    tier: 'tier-bronze',
-                    title: 'Arcane',
-                    quote: '"Her karesi tablo gibi işlenmiş bir anlatı."',
-                    category: 'Dizi',
-                    poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/536/1340287.jpg'
-                }
-            ]
-        },
-        gaming: {
-            badge: 'GAMING',
-            sub: 'Rekabetçi Kariyer',
-            type: 'gaming',
-            items: [
-                {
-                    game: 'Valorant',
-                    rank: 'Ascendant 2',
-                    detail: '68 RR · Peak: Immortal 1',
-                    tag: 'Riot ID',
-                    banner: 'assets/images/valo-banner.jpg'
-                },
-                {
-                    game: 'League of Legends',
-                    rank: 'Emerald I',
-                    detail: '74 LP · %58 WR · Support',
-                    tag: 'TR1',
-                    banner: 'assets/images/lol-banner.jpg'
-                },
-                {
-                    game: 'Counter-Strike 2',
-                    rank: 'FACEIT Level 8',
-                    detail: '1,790 Elo · %54 Win',
-                    tag: 'FPS',
-                    banner: 'assets/images/cs-banner.jpg'
-                }
-            ]
-        },
-        widgets: {
-            badge: 'WIDGETS',
-            sub: 'Yetenek & Alışkanlık',
-            type: 'widgets',
-            items: [
-                {
-                    brand: 'Monkeytype',
-                    metric: '128 WPM',
-                    sub: '60sn Test · %98 Doğruluk',
-                    badge: 'Klavye'
-                },
-                {
-                    brand: 'Chess.com / Lichess',
-                    metric: '1840 Elo',
-                    sub: 'Rapid & Blitz canlı dereceler',
-                    badge: 'Satranç'
-                },
-                {
-                    brand: 'Duolingo & osu!',
-                    metric: '420 Gün',
-                    sub: 'Kesintisiz seri & global sıralama',
-                    badge: 'Ritim & Dil'
-                }
-            ]
-        }
+    let discoverActiveKey = 'card';
+    let discoverFocusIdx = 0;
+    let discoverDeckTimer = null;
+    let discoverHovered = false;
+
+    const DISCOVER_DECKS = {
+        card: [
+            {
+                type: 'front',
+                name: '@apdi',
+                role: 'Tasarımcı & Oyuncu',
+                bio: 'Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek kartta toplayan köşe.',
+                pills: ['Valorant', 'Letterboxd', 'GitHub']
+            },
+            {
+                type: 'back',
+                title: 'Bağlantılar',
+                links: [
+                    { label: 'GitHub', sub: '@apdi' },
+                    { label: 'Spotify', sub: 'Çalma Listesi' },
+                    { label: 'Steam', sub: 'Kütüphane' },
+                    { label: 'Letterboxd', sub: 'Favoriler' }
+                ]
+            }
+        ],
+        showcase: [
+            {
+                type: 'showcase',
+                heading: 'Anime & Dizi',
+                items: [
+                    { rank: '#1', tier: 'tier-gold', title: "Frieren", note: 'En sakin yolculuk.', poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg' },
+                    { rank: '#2', tier: 'tier-silver', title: 'Arcane', note: 'Her karesi tablo.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/536/1340287.jpg' }
+                ]
+            },
+            {
+                type: 'showcase',
+                heading: 'Oyun Vitrini',
+                items: [
+                    { rank: '#1', tier: 'tier-gold', title: 'Hollow Knight', note: 'Atmosferi rakipsiz.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/367520/library_600x900.jpg' },
+                    { rank: '#2', tier: 'tier-silver', title: 'Elden Ring', note: 'Keşif duygusu zirve.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/library_600x900.jpg' }
+                ]
+            },
+            {
+                type: 'showcase',
+                heading: 'Dizi Seçkisi',
+                items: [
+                    { rank: '#1', tier: 'tier-gold', title: 'Breaking Bad', note: 'Kurgusu ders gibi.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg' },
+                    { rank: '#2', tier: 'tier-silver', title: 'Severance', note: 'Gerilimi kusursuz.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg' }
+                ]
+            }
+        ],
+        gaming: [
+            {
+                type: 'gaming',
+                game: 'Valorant',
+                tag: 'RIOT ID',
+                rank: 'Ascendant 2',
+                sub: '68 RR · %56 WR',
+                peak: 'Peak: Immortal 1',
+                banner: 'assets/images/valo-banner.jpg',
+                accent: '#ff4655'
+            },
+            {
+                type: 'gaming',
+                game: 'League of Legends',
+                tag: 'TR1',
+                rank: 'Emerald I',
+                sub: '74 LP · Support',
+                peak: 'Peak: Diamond IV',
+                banner: 'assets/images/lol-banner.jpg',
+                accent: '#c89b3c'
+            },
+            {
+                type: 'gaming',
+                game: 'Counter-Strike 2',
+                tag: 'FACEIT',
+                rank: 'Level 8',
+                sub: '1,790 Elo · %54 Win',
+                peak: 'Peak: Level 9',
+                banner: 'assets/images/cs-banner.jpg',
+                accent: '#de6b2c'
+            }
+        ],
+        widgets: [
+            {
+                type: 'widget',
+                name: 'Monkeytype',
+                tag: 'KLAVYE',
+                metric: '128 WPM',
+                sub: '60sn · %98 Doğruluk',
+                accent: '#e2b714'
+            },
+            {
+                type: 'widget',
+                name: 'Chess.com',
+                tag: 'SATRANÇ',
+                metric: '1840 Elo',
+                sub: 'Rapid & Blitz canlı',
+                accent: '#81b64c'
+            },
+            {
+                type: 'widget',
+                name: 'Duolingo',
+                tag: 'SERİ',
+                metric: '420 Gün',
+                sub: 'Kesintisiz günlük hedef',
+                accent: '#58cc02'
+            }
+        ]
     };
 
-    const buildDiscoverBody = (data) => {
-        if (data.type === 'card') {
+    const renderDeckCardInner = (card) => {
+        if (card.type === 'front') {
             return `
-                <div class="discover-dual-card-wrap">
-                    <div class="discover-mini-face is-front">
-                        <div class="discover-mini-banner"><span>NOOK</span></div>
-                        <div class="discover-mini-avatar">A</div>
-                        <strong class="discover-mini-name">@apdi</strong>
-                        <span class="discover-mini-role">Tasarımcı &amp; Oyuncu</span>
-                        <p class="discover-mini-bio">Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek kartta toplayan dijital köşe.</p>
-                        <div class="discover-mini-pills">
-                            <span>Valorant</span><span>Letterboxd</span><span>GitHub</span>
-                        </div>
-                    </div>
-                    <div class="discover-mini-face is-back">
-                        <div class="discover-mini-back-head">Arka Yüz · Bağlantılar</div>
-                        <div class="discover-mini-link-row"><span>GitHub</span><span>@apdi</span></div>
-                        <div class="discover-mini-link-row"><span>Spotify</span><span>Çalma Listesi</span></div>
-                        <div class="discover-mini-link-row"><span>Steam</span><span>Profil</span></div>
-                        <div class="discover-mini-wing-bar">
-                            <span>Showcase</span><span>Gaming</span><span>Widgets</span>
-                        </div>
-                    </div>
-                </div>
+                <div class="deck-face-banner"><span>ÖN YÜZ</span></div>
+                <div class="deck-face-avatar">A</div>
+                <strong class="deck-face-name">${card.name}</strong>
+                <span class="deck-face-role">${card.role}</span>
+                <p class="deck-face-bio">${card.bio}</p>
+                <div class="deck-face-pills">${card.pills.map((p) => `<span>${p}</span>`).join('')}</div>
             `;
         }
-        if (data.type === 'showcase') {
+        if (card.type === 'back') {
             return `
-                <div class="discover-showcase-list">
-                    ${data.items.map((item) => `
-                        <div class="discover-showcase-item ${item.tier}">
-                            <img src="${item.poster}" alt="${item.title}" class="discover-showcase-poster" loading="lazy" decoding="async">
-                            <div class="discover-showcase-body">
-                                <div class="discover-showcase-top">
-                                    <span class="discover-tier-badge ${item.tier}">${item.rank}</span>
-                                    <span class="discover-cat-pill">${item.category}</span>
-                                </div>
-                                <strong>${item.title}</strong>
-                                <p>${item.quote}</p>
+                <div class="deck-back-head"><span>ARKA YÜZ</span><strong>${card.title}</strong></div>
+                <div class="deck-back-links">
+                    ${card.links.map((l) => `<div class="deck-back-row"><strong>${l.label}</strong><span>${l.sub}</span></div>`).join('')}
+                </div>
+                <div class="deck-back-wings"><span>Showcase</span><span>Gaming</span><span>Widgets</span></div>
+            `;
+        }
+        if (card.type === 'showcase') {
+            return `
+                <div class="deck-wing-head"><span>SHOWCASE</span><strong>${card.heading}</strong></div>
+                <div class="deck-showcase-rows">
+                    ${card.items.map((it) => `
+                        <div class="deck-showcase-row ${it.tier}">
+                            <img src="${it.poster}" alt="${it.title}" loading="lazy" decoding="async">
+                            <div class="deck-showcase-meta">
+                                <span class="discover-tier-badge ${it.tier}">${it.rank}</span>
+                                <strong>${it.title}</strong>
+                                <p>${it.note}</p>
                             </div>
                         </div>
                     `).join('')}
                 </div>
             `;
         }
-        if (data.type === 'gaming') {
+        if (card.type === 'gaming') {
             return `
-                <div class="discover-gaming-list">
-                    ${data.items.map((item) => `
-                        <div class="discover-gaming-card" style="background-image: linear-gradient(95deg, rgba(13, 7, 24, 0.92) 28%, rgba(13, 7, 24, 0.58) 100%), url('${item.banner}');">
-                            <div class="discover-gaming-info">
-                                <span class="discover-gaming-title">${item.game}</span>
-                                <strong class="discover-gaming-rank">${item.rank}</strong>
-                                <span class="discover-gaming-detail">${item.detail}</span>
-                            </div>
-                            <span class="discover-gaming-tag">${item.tag}</span>
-                        </div>
-                    `).join('')}
+                <div class="deck-gaming-banner" style="background-image: linear-gradient(180deg, rgba(13,7,24,0.18) 0%, rgba(13,7,24,0.92) 95%), url('${card.banner}');">
+                    <span class="deck-gaming-tag" style="border-color: ${card.accent};">${card.tag}</span>
+                    <span class="deck-gaming-game">${card.game}</span>
+                </div>
+                <div class="deck-gaming-body">
+                    <strong class="deck-gaming-rank" style="color: ${card.accent};">${card.rank}</strong>
+                    <span class="deck-gaming-sub">${card.sub}</span>
+                    <div class="deck-gaming-peak">${card.peak}</div>
                 </div>
             `;
         }
         return `
-            <div class="discover-widgets-list">
-                ${data.items.map((item) => `
-                    <div class="discover-widget-card">
-                        <div class="discover-widget-left">
-                            <span class="discover-widget-badge">${item.badge}</span>
-                            <strong>${item.brand}</strong>
-                            <span>${item.sub}</span>
-                        </div>
-                        <div class="discover-widget-metric">${item.metric}</div>
-                    </div>
-                `).join('')}
+            <div class="deck-wing-head"><span>WIDGET</span><strong>${card.tag}</strong></div>
+            <div class="deck-widget-body">
+                <strong class="deck-widget-name">${card.name}</strong>
+                <div class="deck-widget-metric" style="color: ${card.accent}; border-color: ${card.accent};">${card.metric}</div>
+                <span class="deck-widget-sub">${card.sub}</span>
             </div>
         `;
     };
 
+    const applyDeckPositions = () => {
+        if (!discoverStage) return;
+        const cards = [...discoverStage.querySelectorAll('.deck-card')];
+        const total = cards.length;
+        cards.forEach((el, idx) => {
+            el.classList.remove('is-focus', 'is-prev', 'is-next', 'is-pair-left', 'is-pair-right');
+            if (total === 2) {
+                if (idx === discoverFocusIdx) {
+                    el.classList.add('is-focus');
+                } else {
+                    el.classList.add(idx < discoverFocusIdx ? 'is-pair-left' : 'is-pair-right');
+                }
+            } else {
+                if (idx === discoverFocusIdx) {
+                    el.classList.add('is-focus');
+                } else if (idx === (discoverFocusIdx - 1 + total) % total) {
+                    el.classList.add('is-prev');
+                } else {
+                    el.classList.add('is-next');
+                }
+            }
+        });
+    };
+
     const renderDiscoverPreview = (key) => {
         if (!discoverStage) return;
-        const data = DISCOVER_PREVIEWS[key] || DISCOVER_PREVIEWS.card;
+        discoverActiveKey = DISCOVER_DECKS[key] ? key : 'card';
+        discoverFocusIdx = 0;
+        const deck = DISCOVER_DECKS[discoverActiveKey];
         discoverStage.classList.add('is-updating');
         window.setTimeout(() => {
             discoverStage.innerHTML = `
-                <div class="stage-preview-head">
-                    <span class="stage-preview-badge">${data.badge}</span>
-                    <span class="stage-preview-sub">${data.sub}</span>
+                <div class="discover-deck-stage is-count-${deck.length}">
+                    ${deck.map((card, idx) => `
+                        <div class="deck-card" data-deck-idx="${idx}" role="button" tabindex="0" aria-label="Kartı öne getir">
+                            ${renderDeckCardInner(card)}
+                        </div>
+                    `).join('')}
                 </div>
-                ${buildDiscoverBody(data)}
             `;
+            applyDeckPositions();
+            discoverStage.querySelectorAll('.deck-card').forEach((el) => {
+                const bringToFront = () => {
+                    discoverFocusIdx = parseInt(el.dataset.deckIdx || '0', 10);
+                    applyDeckPositions();
+                };
+                el.addEventListener('click', bringToFront);
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        bringToFront();
+                    }
+                });
+            });
             discoverStage.classList.remove('is-updating');
         }, 120);
     };
 
+    const startDiscoverCycle = () => {
+        if (discoverDeckTimer) clearInterval(discoverDeckTimer);
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        discoverDeckTimer = window.setInterval(() => {
+            if (document.hidden || discoverHovered) return;
+            const deck = DISCOVER_DECKS[discoverActiveKey];
+            if (!deck || deck.length <= 1) return;
+            discoverFocusIdx = (discoverFocusIdx + 1) % deck.length;
+            applyDeckPositions();
+        }, 3600);
+    };
+
     if (discoverStage && discoverTabs.length > 0) {
         renderDiscoverPreview('card');
+        startDiscoverCycle();
+        discoverStage.addEventListener('mouseenter', () => { discoverHovered = true; });
+        discoverStage.addEventListener('mouseleave', () => { discoverHovered = false; });
         discoverTabs.forEach((tab) => {
             tab.addEventListener('click', () => {
                 const key = tab.dataset.discoverTab;
@@ -745,6 +804,7 @@ function landingEkraniniBaslat() {
                     t.setAttribute('aria-selected', String(active));
                 });
                 renderDiscoverPreview(key);
+                startDiscoverCycle();
             });
         });
     }
