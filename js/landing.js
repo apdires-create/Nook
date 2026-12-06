@@ -649,10 +649,14 @@ function landingEkraniniBaslat() {
                 tag: '60SN TEST',
                 metric: '128',
                 unit: 'WPM',
-                barLabel: 'Doğruluk',
-                barValue: '%98',
+                heroSub: 'İngilizce 1k · Canlı Hız',
+                stats: [
+                    { k: 'Doğruluk', v: '%98' },
+                    { k: 'Tutarlılık', v: '%91' }
+                ],
                 barPct: 98,
-                sub: 'Tutarlılık %91 · EN 1k',
+                footerLabel: '15sn En İyi',
+                footerVal: '141 WPM',
                 accent: '#e2b714'
             },
             {
@@ -662,11 +666,14 @@ function landingEkraniniBaslat() {
                 tag: 'SATRANÇ',
                 metric: '1840',
                 unit: 'ELO',
+                heroSub: 'Rapid Puanı · @apdi',
                 modes: [
                     { k: 'Rapid', v: '1840' },
                     { k: 'Blitz', v: '1765' },
                     { k: 'Bullet', v: '1710' }
                 ],
+                footerLabel: 'Galibiyet',
+                footerVal: '%58 · 1,240 Oyun',
                 accent: '#81b64c'
             },
             {
@@ -676,8 +683,14 @@ function landingEkraniniBaslat() {
                 tag: 'SERİ',
                 metric: '420',
                 unit: 'GÜN',
+                heroSub: 'Kesintisiz Günlük Seri',
+                stats: [
+                    { k: 'Lig', v: 'Zümrüt' },
+                    { k: 'Toplam XP', v: '14.2K' }
+                ],
                 days: ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'],
-                sub: '14.2K XP · Zümrüt Ligi',
+                footerLabel: 'Aktif Dil',
+                footerVal: 'İspanyolca · B1',
                 accent: '#58cc02'
             }
         ]
@@ -773,28 +786,27 @@ function landingEkraniniBaslat() {
                 </div>
             `;
         }
-        let widgetBottom = '';
+        let widgetMiddle = '';
         if (card.kind === 'monkeytype') {
-            widgetBottom = `
-                <div class="deck-widget-progress-wrap">
-                    <div class="deck-widget-progress-head"><span>${card.barLabel}</span><strong>${card.barValue}</strong></div>
-                    <div class="deck-widget-progress-track"><div class="deck-widget-progress-fill" style="width: ${card.barPct}%; background: ${card.accent};"></div></div>
-                    <span class="deck-widget-sub">${card.sub}</span>
+            widgetMiddle = `
+                <div class="deck-widget-stats-row">
+                    ${card.stats.map((s) => `<div class="deck-widget-stat-cell"><span>${s.k}</span><strong>${s.v}</strong></div>`).join('')}
                 </div>
+                <div class="deck-widget-progress-track"><div class="deck-widget-progress-fill" style="width: ${card.barPct}%; background: ${card.accent};"></div></div>
             `;
         } else if (card.kind === 'chess') {
-            widgetBottom = `
+            widgetMiddle = `
                 <div class="deck-widget-mode-grid">
                     ${card.modes.map((m) => `<div class="deck-widget-mode-cell"><span>${m.k}</span><strong>${m.v}</strong></div>`).join('')}
                 </div>
             `;
         } else {
-            widgetBottom = `
-                <div class="deck-widget-streak-wrap">
-                    <div class="deck-widget-streak-dots">
-                        ${card.days.map((d) => `<span style="border-color: ${card.accent}; background: color-mix(in oklab, ${card.accent} 22%, transparent); color: ${card.accent};">${d}</span>`).join('')}
-                    </div>
-                    <span class="deck-widget-sub">${card.sub}</span>
+            widgetMiddle = `
+                <div class="deck-widget-stats-row">
+                    ${card.stats.map((s) => `<div class="deck-widget-stat-cell"><span>${s.k}</span><strong>${s.v}</strong></div>`).join('')}
+                </div>
+                <div class="deck-widget-streak-dots">
+                    ${card.days.map((d) => `<span style="border-color: ${card.accent}; background: color-mix(in oklab, ${card.accent} 22%, transparent); color: ${card.accent};">${d}</span>`).join('')}
                 </div>
             `;
         }
@@ -804,11 +816,20 @@ function landingEkraniniBaslat() {
                 <span>${card.tag}</span>
             </div>
             <div class="deck-widget-body">
-                <div class="deck-widget-hero" style="border-color: color-mix(in oklab, ${card.accent} 40%, transparent); background: color-mix(in oklab, ${card.accent} 10%, transparent);">
-                    <strong class="deck-widget-metric" style="color: ${card.accent};">${card.metric}</strong>
-                    <span class="deck-widget-unit">${card.unit}</span>
+                <div class="deck-widget-hero" style="border-color: color-mix(in oklab, ${card.accent} 38%, transparent); background: radial-gradient(circle at 50% 35%, color-mix(in oklab, ${card.accent} 18%, transparent), rgba(255,255,255,0.03));">
+                    <div class="deck-widget-hero-val">
+                        <strong class="deck-widget-metric" style="color: ${card.accent};">${card.metric}</strong>
+                        <span class="deck-widget-unit">${card.unit}</span>
+                    </div>
+                    <span class="deck-widget-hero-sub">${card.heroSub}</span>
                 </div>
-                ${widgetBottom}
+                <div class="deck-widget-middle">
+                    ${widgetMiddle}
+                </div>
+                <div class="deck-widget-footer-bar">
+                    <span>${card.footerLabel}</span>
+                    <strong>${card.footerVal}</strong>
+                </div>
             </div>
         `;
     };
