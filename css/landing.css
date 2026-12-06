@@ -1289,7 +1289,7 @@
 /* 7.1 Keşfet Bölümü */
 .discover-grid {
     display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
+    grid-template-columns: 0.94fr 1.06fr;
     gap: clamp(24px, 3.5vw, 52px);
     align-items: center;
 }
@@ -1413,7 +1413,7 @@
 .discover-deck-stage {
     position: relative;
     width: 100%;
-    height: clamp(320px, 28vw, 390px);
+    height: clamp(390px, 32vw, 460px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1421,9 +1421,9 @@
 
 .deck-card {
     position: absolute;
-    width: clamp(195px, 16.5vw, 240px);
+    width: clamp(240px, 19.5vw, 295px);
     aspect-ratio: 5 / 7;
-    border-radius: 18px;
+    border-radius: 20px;
     background: linear-gradient(165deg, rgba(30, 16, 54, 0.96), rgba(12, 6, 24, 0.98));
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 18px 42px rgba(6, 2, 16, 0.58);
@@ -1477,12 +1477,17 @@
 /* Ana Kart Ön & Arka Yüz */
 .deck-face-banner {
     width: 100%;
-    height: 29%;
-    background: linear-gradient(135deg, rgba(var(--landing-teal-rgb), 0.38), rgba(92, 42, 134, 0.65));
+    height: 31%;
+    background-color: #201238;
+    background-image:
+        radial-gradient(circle at 20% 25%, rgba(var(--landing-teal-rgb), 0.42), transparent 55%),
+        radial-gradient(circle at 82% 75%, rgba(201, 75, 140, 0.36), transparent 55%),
+        linear-gradient(135deg, rgba(var(--landing-teal-rgb), 0.25), rgba(66, 26, 108, 0.72));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     justify-content: flex-end;
     align-items: flex-start;
-    padding: 10px;
+    padding: 12px;
     box-sizing: border-box;
 }
 
@@ -1490,9 +1495,9 @@
 .deck-back-head span,
 .deck-wing-head span {
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 99px;
     background: rgba(var(--landing-teal-rgb), 0.16);
     border: 1px solid rgba(var(--landing-teal-rgb), 0.4);
@@ -1500,56 +1505,60 @@
 }
 
 .deck-face-avatar {
-    width: 44px;
-    height: 44px;
-    margin: -22px auto 0;
+    width: 54px;
+    height: 54px;
+    margin: -27px auto 0;
     border-radius: 50%;
-    background: #1a1030;
+    background: linear-gradient(145deg, #271745, #140b26);
     border: 2.5px solid var(--landing-teal);
+    box-shadow: 0 0 0 4px rgba(13, 7, 24, 0.85), 0 8px 20px rgba(var(--landing-teal-rgb), 0.28);
     display: grid;
     place-items: center;
+    font-family: var(--landing-font-display);
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 1.15rem;
     color: #ffffff;
 }
 
 .deck-face-name {
     text-align: center;
-    margin-top: 8px;
-    font-size: 0.95rem;
+    margin-top: 10px;
+    font-family: var(--landing-font-display);
+    font-size: 1.15rem;
     color: #ffffff;
 }
 
-.deck-face-role {
+.deck-face-handle {
     text-align: center;
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     color: var(--landing-teal);
     margin-top: 2px;
+    font-weight: 600;
 }
 
 .deck-face-bio {
-    margin: auto 14px;
+    margin: auto 16px;
     text-align: center;
-    font-size: 0.68rem;
-    line-height: 1.45;
+    font-size: 0.74rem;
+    line-height: 1.5;
     color: var(--landing-text-muted);
 }
 
 .deck-face-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
     justify-content: center;
-    padding: 0 12px 14px;
+    padding: 0 14px 16px;
 }
 
 .deck-face-pills span {
-    font-size: 0.6rem;
-    padding: 3px 8px;
+    font-size: 0.66rem;
+    padding: 4px 10px;
     border-radius: 99px;
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: var(--landing-text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--landing-text-primary);
 }
 
 .deck-back-head,
@@ -1558,56 +1567,76 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 13px 13px 10px;
+    padding: 13px 14px 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .deck-back-head strong,
 .deck-wing-head strong {
-    font-size: 0.76rem;
+    font-size: 0.82rem;
     color: #ffffff;
 }
 
 .deck-back-links {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    padding: 12px 13px;
+    gap: 8px;
+    padding: 13px 14px;
     flex: 1;
+    justify-content: center;
 }
 
 .deck-back-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 10px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 0.72rem;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.78rem;
     color: #ffffff;
 }
 
-.deck-back-row span {
-    font-size: 0.64rem;
+.deck-back-row-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.deck-back-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(var(--landing-teal-rgb), 0.14);
+    border: 1px solid rgba(var(--landing-teal-rgb), 0.3);
+    color: var(--landing-teal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.deck-back-sub {
+    font-size: 0.68rem;
     color: var(--landing-text-muted);
 }
 
 .deck-back-wings {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-    padding: 0 13px 13px;
+    gap: 6px;
+    padding: 0 14px 14px;
 }
 
 .deck-back-wings span {
     text-align: center;
-    padding: 6px 2px;
-    border-radius: 7px;
+    padding: 7px 2px;
+    border-radius: 8px;
     background: rgba(var(--landing-teal-rgb), 0.12);
     border: 1px solid rgba(var(--landing-teal-rgb), 0.25);
     color: var(--landing-teal);
-    font-size: 0.58rem;
+    font-size: 0.64rem;
     font-weight: 600;
 }
 
@@ -1615,20 +1644,37 @@
 .deck-showcase-rows {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 9px 10px;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px;
     flex: 1;
-    justify-content: center;
 }
 
 .deck-showcase-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 7px;
-    border-radius: 9px;
+    gap: 10px;
+    padding: 7px 9px;
+    border-radius: 11px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.deck-showcase-row.is-hero-item {
+    padding: 9px 10px;
+    box-shadow: 0 6px 18px var(--color-tier-gold-glow);
+}
+
+.deck-showcase-row.is-hero-item img {
+    width: 48px;
+}
+
+.deck-showcase-row.is-hero-item p {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
 
 .deck-showcase-row.tier-gold {
@@ -1647,22 +1693,23 @@
 }
 
 .deck-showcase-row img {
-    width: 34px;
+    width: 38px;
     aspect-ratio: 2 / 3;
     object-fit: cover;
-    border-radius: 5px;
+    border-radius: 6px;
     flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .deck-showcase-meta {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
 }
 
 .deck-showcase-meta strong {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
@@ -1671,7 +1718,8 @@
 
 .deck-showcase-meta p {
     margin: 0;
-    font-size: 0.61rem;
+    font-size: 0.66rem;
+    line-height: 1.35;
     color: var(--landing-text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -1681,10 +1729,10 @@
 .discover-tier-badge {
     align-self: flex-start;
     font-family: var(--font-mono);
-    font-size: 0.56rem;
+    font-size: 0.6rem;
     font-weight: 700;
-    padding: 1px 5px;
-    border-radius: 4px;
+    padding: 1px 6px;
+    border-radius: 5px;
 }
 
 .discover-tier-badge.tier-gold {
@@ -1707,10 +1755,10 @@
 
 /* Gaming 5:7 Kartları */
 .deck-gaming-banner {
-    height: 48%;
+    height: 46%;
     background-size: cover;
     background-position: center;
-    padding: 11px;
+    padding: 13px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1720,111 +1768,255 @@
 .deck-gaming-tag {
     align-self: flex-end;
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 6px;
-    background: rgba(13, 7, 24, 0.78);
+    background: rgba(13, 7, 24, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #ffffff;
 }
 
 .deck-gaming-game {
     font-family: var(--landing-font-display);
-    font-size: 1rem;
+    font-size: 1.15rem;
     font-weight: 600;
     color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
 
 .deck-gaming-body {
     flex: 1;
-    padding: 10px 11px;
+    padding: 12px 13px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 7px;
+    gap: 9px;
 }
 
 .deck-gaming-stat-box {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 7px 10px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.045);
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.deck-gaming-stat-box.is-peak {
-    flex-direction: row;
+.deck-gaming-stat-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.deck-gaming-emblem {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
+}
+
+.deck-gaming-peak-emblem {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.deck-faceit-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    background: rgba(222, 107, 44, 0.16);
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.deck-faceit-badge.is-sm {
+    width: 20px;
+    height: 20px;
+    font-size: 0.66rem;
+    border-width: 1.5px;
+}
+
+.deck-gaming-stat-box.is-peak {
     justify-content: space-between;
-    padding: 6px 10px;
+    padding: 8px 11px;
+}
+
+.deck-gaming-peak-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .deck-gaming-rank {
-    font-size: 0.88rem;
+    font-size: 0.96rem;
 }
 
 .deck-gaming-sub {
-    font-size: 0.66rem;
+    font-size: 0.72rem;
     color: var(--landing-text-muted);
 }
 
 .deck-gaming-peak-label {
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-size: 0.62rem;
     color: var(--landing-text-faint);
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
 }
 
 .deck-gaming-peak-val {
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: #ffffff;
 }
 
 /* Widget 5:7 Kartları */
+.deck-widget-head-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
 .deck-widget-body {
     flex: 1;
-    padding: 14px 12px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.deck-widget-hero {
+    flex: 1;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    gap: 12px;
-}
-
-.deck-widget-name {
-    font-family: var(--landing-font-display);
-    font-size: 1.05rem;
-    color: #ffffff;
+    gap: 2px;
+    padding: 14px 10px;
 }
 
 .deck-widget-metric {
     font-family: var(--font-mono);
-    font-size: 1.2rem;
-    font-weight: 700;
-    padding: 9px 16px;
-    border-radius: 12px;
-    border: 1px solid currentColor;
+    font-size: 2.1rem;
+    line-height: 1.05;
+    font-weight: 800;
 }
 
-.deck-widget-chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    margin-top: 2px;
-}
-
-.deck-widget-chips span {
-    font-size: 0.62rem;
-    padding: 3px 8px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+.deck-widget-unit {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
     color: var(--landing-text-muted);
+}
+
+.deck-widget-progress-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.deck-widget-progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--landing-text-muted);
+}
+
+.deck-widget-progress-head strong {
+    color: #ffffff;
+    font-family: var(--font-mono);
+}
+
+.deck-widget-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.deck-widget-progress-fill {
+    height: 100%;
+    border-radius: 99px;
+}
+
+.deck-widget-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.deck-widget-mode-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.deck-widget-mode-cell span {
+    font-size: 0.62rem;
+    color: var(--landing-text-faint);
+}
+
+.deck-widget-mode-cell strong {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: #ffffff;
+}
+
+.deck-widget-streak-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.deck-widget-streak-dots {
+    display: flex;
+    gap: 5px;
+}
+
+.deck-widget-streak-dots span {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+}
+
+.deck-widget-sub {
+    font-size: 0.68rem;
+    color: var(--landing-text-muted);
+    text-align: center;
 }
 
 .discover-stage-card.is-updating {
