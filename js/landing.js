@@ -514,15 +514,11 @@ function landingEkraniniBaslat() {
     }
 
     if ('IntersectionObserver' in window && landingScreen) {
-        const observedIds = ['hero', 'kesfet', 'temalar', 'entegrasyonlar', 'hakkinda'];
+        const observedIds = ['hero', 'kesfet', 'temalar', 'hakkinda'];
         const spyObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (!entry.isIntersecting) return;
                 const id = entry.target.id;
-                if (id === 'hero') {
-                    navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.section === 'kesfet'));
-                    return;
-                }
                 navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.section === id));
             });
         }, { root: landingScreen, threshold: 0.45 });
