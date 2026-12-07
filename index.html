@@ -261,6 +261,8 @@
                 <span class="landing-nav-badge">ALFA</span>
             </a>
 
+            <span id="landing-mobile-section-label" class="landing-mobile-section-label" aria-live="polite"></span>
+
             <div class="landing-nav-links" aria-label="Bölüm Gezintisi">
                 <a href="#hero" class="landing-nav-link is-active" data-section="hero">Başlangıç</a>
                 <a href="#kesfet" class="landing-nav-link" data-section="kesfet">Keşfet</a>
@@ -294,98 +296,33 @@
                         <img src="assets/images/nook.png" alt="Nook" class="landing-hero-logo-img" fetchpriority="high" decoding="sync">
                     </h1>
                     <p class="landing-hero-subtitle">
-                        Nook; sosyal bağlantılarını, rekabetçi oyun derecelerini, yetenek istatistiklerini ve favori yapımlarını reklamsız, 5:7 boyutunda tek bir kişisel profil kartında toplayan dijital köşendir.
+                        Nook; tüm bağlantılarını tek adreste toplarken oyun derecelerini, kültür vitrinini ve canlı widget'larını 5:7 boyutunda kişisel bir profil kartında sergilemeni sağlar.
                     </p>
                     <div class="landing-hero-cta-group">
                         <button class="landing-hero-cta-btn" id="hero-start-btn">
-                            Kayıt Ol
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            Köşeni Oluştur
+                            <svg class="hero-cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                 <polyline points="12 5 19 12 12 19"></polyline>
                             </svg>
                         </button>
-                        <a href="/@apdi" class="landing-hero-demo-link" id="hero-demo-link" title="Örnek Profili İncele (@apdi)">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                            <span>Örnek Profil: <strong>@apdi</strong></span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="landing-demo-arrow">
-                                <line x1="7" y1="17" x2="17" y2="7"></line>
-                                <polyline points="7 7 17 7 17 17"></polyline>
+                        <a href="#kesfet" class="landing-hero-discover-btn" id="hero-discover-btn">
+                            <span>Keşfet</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
                         </a>
                     </div>
                 </div>
 
                 <div class="landing-hero-right">
-                    <div class="tilted-visual-wrapper">
-                        <div class="flip-card-inner" id="hero-flip-card">
-                            <!-- Ön Yüz: Dinamik Demo Profil Kartı -->
-                            <div class="flip-card-front" id="flip-front-trigger" style="cursor: pointer;" title="Giriş / Kayıt için tıkla">
-                                <div class="nook-profile-card nook-user-card-preview" data-nook-card data-nook-key="hero-card"></div>
-                            </div>
-
-                            <!-- Arka Yüz: Giriş ve Kayıt Formu -->
-                            <div class="flip-card-back">
-                                <div class="landing-box" id="main-landing-box">
-                                    <button class="landing-box-close" id="flip-back-btn" aria-label="Giriş formunu kapat">&times;</button>
-                                    <h2 id="landing-main-title" class="landing-title">Nook</h2>
-                                    
-                                    <div class="landing-form-container" id="landing-main-form">
-                                        <div id="landing-username-group">
-                                            <input type="text" id="landing-username" class="landing-auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" aria-label="Kullanıcı adı" autocomplete="off">
-                                        </div>
-                                        <div>
-                                            <input type="email" id="landing-email" class="landing-auth-input" placeholder="E-posta" aria-label="E-posta adresi" autocomplete="email">
-                                        </div>
-                                        <div>
-                                            <input type="password" id="landing-password" class="landing-auth-input" placeholder="Şifre" aria-label="Şifre">
-                                        </div>
-                                        <div class="landing-aux-links" id="landing-aux-links">
-                                            <button type="button" class="auth-link-btn" id="landing-forgot-trigger">Şifremi unuttum</button>
-                                        </div>
-                                        <div class="auth-error-box" id="landing-error-box" style="display: none;"></div>
-                                        
-                                        <div id="landing-turnstile" class="cf-turnstile"></div>
-
-                                        <button id="landing-submit-btn" class="landing-submit-btn">Giriş Yap</button>
-                                        
-                                        <div class="landing-auth-switch">
-                                            <span id="landing-switch-text">Hesabın yok mu?</span>
-                                            <button type="button" id="landing-switch-action" class="landing-auth-switch-btn">Kayıt Ol</button>
-                                        </div>
-                                    </div>
-
-                                    <div class="landing-form-container" id="landing-forgot-form" style="display: none;">
-                                        <p class="auth-info-desc">Hesabına kayıtlı e-posta adresini gir, sana şifre sıfırlama bağlantısı gönderelim.</p>
-                                        <div>
-                                            <input type="email" id="landing-forgot-email" class="landing-auth-input" placeholder="E-posta" autocomplete="email">
-                                        </div>
-                                        <div class="auth-error-box" id="landing-forgot-error-box" style="display: none;"></div>
-                                        <div id="landing-forgot-turnstile" class="cf-turnstile"></div>
-                                        <button id="landing-forgot-submit-btn" class="landing-submit-btn">Sıfırlama Bağlantısı Gönder</button>
-                                        <div class="landing-auth-switch">
-                                            <button type="button" id="landing-forgot-back-btn" class="landing-auth-switch-btn">← Giriş Yap'a Dön</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <div id="hero-card-slot" class="landing-card-slot"></div>
                 </div>
-                <a href="#kesfet" class="landing-hero-scroll-hint" id="hero-scroll-hint" aria-label="Keşfet bölümüne kaydır">
-                    <span>Keşfet</span>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                </a>
             </section>
 
             <!-- 2.3: KEŞFET BÖLÜMÜ (Çift Yüzlü Kart & Kanat Sistemi) -->
             <section class="landing-section landing-discover" id="kesfet">
                 <div class="landing-section-head landing-reveal">
-                    <span class="landing-section-eyebrow">KEŞFET</span>
                     <h2 class="landing-section-title">Tek bir link listesi değil, kişisel bir kart destesi!</h2>
                 </div>
 
@@ -460,7 +397,6 @@
                 <div class="themes-studio-grid">
                     <div class="themes-studio-controls landing-reveal">
                         <div class="landing-section-head">
-                            <span class="landing-section-eyebrow">TEMALAR</span>
                             <h2 class="landing-section-title">Dört farklı dünya, senin vurgu rengin</h2>
                             <p class="landing-section-desc">Tipografi, yüzey dokusu ve OKLab dinamik renk motoruyla kartının tüm atmosferini tek dokunuşla değiştir.</p>
                         </div>
@@ -539,41 +475,17 @@
 
             <!-- 2.5: BAŞLA / AKSİYON ÇAĞRISI BÖLÜMÜ -->
             <section class="landing-section landing-about-wrap" id="hakkinda">
-                <div class="landing-about-content">
-                    <div class="landing-section-head landing-reveal">
-                        <span class="landing-section-eyebrow">HEMEN BAŞLA</span>
-                        <h2 class="landing-section-title">Kendi adresini al, kartını kur ve paylaş</h2>
-                        <p class="landing-section-desc">Dakikalar içinde kullanıcı adını kap; temandan oyun istatistiklerine kadar her detayı kişiselleştir ve tek bir bağlantıyla paylaş.</p>
-                    </div>
-
-                    <div class="about-pillars-grid landing-reveal">
-                        <div class="about-pillar-card">
-                            <h4>1. Alan Adını Al</h4>
-                            <p>Sana özel <strong>nookhub.space/@kullanici_adin</strong> adresini seç ve hesabını saniyeler içinde oluştur.</p>
-                        </div>
-                        <div class="about-pillar-card">
-                            <h4>2. Profilini Özelleştir</h4>
-                            <p>Temanı, açık/koyu modunu, vurgu rengini, oyun kanatlarını ve Top 3 vitrinini zevkine göre düzenle.</p>
-                        </div>
-                        <div class="about-pillar-card">
-                            <h4>3. İnsanlarla Paylaş</h4>
-                            <p>Sosyal medya biyografine, Discord profiline veya arkadaşlarına tek bir kart bağlantısı bırak.</p>
+                <div class="landing-about-grid">
+                    <div class="landing-about-content">
+                        <div class="landing-section-head landing-reveal">
+                            <h2 class="landing-section-title">5 dakikada dijital kimliğin hazır!</h2>
+                            <p class="landing-section-desc">Kullanıcı adını seç, profilini temalar ve oyun dereceleriyle özelleştir, tek bağlantıyla herkesle paylaş.</p>
                         </div>
                     </div>
 
-                    <form class="landing-claim-bar landing-reveal" id="landing-claim-form">
-                        <div class="landing-claim-input-wrap">
-                            <span class="landing-claim-prefix">nookhub.space/@</span>
-                            <input type="text" id="landing-claim-input" class="landing-claim-input" placeholder="kullanici_adin" maxlength="20" autocomplete="off" aria-label="İstediğin Nook kullanıcı adı">
-                        </div>
-                        <button type="submit" class="landing-claim-btn" id="landing-claim-btn">
-                            Köşeni Oluştur
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                <polyline points="12 5 19 12 12 19"></polyline>
-                            </svg>
-                        </button>
-                    </form>
+                    <div class="landing-about-right">
+                        <div id="about-card-slot" class="landing-card-slot"></div>
+                    </div>
                 </div>
             </section>
 

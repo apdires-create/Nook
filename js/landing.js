@@ -140,28 +140,67 @@
 // #endregion
 
 // #region 2: LANDING SAYFA VE FORM YÖNETİCİSİ
+function createAuthFlipCardHtml(prefix, cardKey) {
+    return `
+        <div class="tilted-visual-wrapper" id="${prefix}-visual-wrapper">
+            <div class="flip-card-inner" id="${prefix}-flip-card">
+                <div class="flip-card-front" id="${prefix}-flip-front-trigger" style="cursor: pointer;" title="Giriş / Kayıt için tıkla">
+                    <div class="nook-profile-card nook-user-card-preview" data-nook-card data-nook-key="${cardKey}"></div>
+                </div>
+                <div class="flip-card-back">
+                    <div class="landing-box" id="${prefix}-landing-box">
+                        <button type="button" class="landing-box-close" id="${prefix}-flip-back-btn" aria-label="Giriş formunu kapat">&times;</button>
+                        <h2 id="${prefix}-main-title" class="landing-title">Nook</h2>
+                        <div class="landing-form-container" id="${prefix}-main-form">
+                            <div class="landing-username-group" id="${prefix}-username-group">
+                                <input type="text" id="${prefix}-username" class="landing-auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" aria-label="Kullanıcı adı" autocomplete="off">
+                            </div>
+                            <div>
+                                <input type="email" id="${prefix}-email" class="landing-auth-input" placeholder="E-posta" aria-label="E-posta adresi" autocomplete="email">
+                            </div>
+                            <div>
+                                <input type="password" id="${prefix}-password" class="landing-auth-input" placeholder="Şifre" aria-label="Şifre">
+                            </div>
+                            <div class="landing-aux-links" id="${prefix}-aux-links">
+                                <button type="button" class="auth-link-btn" id="${prefix}-forgot-trigger">Şifremi unuttum</button>
+                            </div>
+                            <div class="auth-error-box" id="${prefix}-error-box" style="display: none;"></div>
+                            <div id="${prefix}-turnstile" class="cf-turnstile"></div>
+                            <button type="button" id="${prefix}-submit-btn" class="landing-submit-btn">Giriş Yap</button>
+                            <div class="landing-auth-switch">
+                                <span id="${prefix}-switch-text">Hesabın yok mu?</span>
+                                <button type="button" id="${prefix}-switch-action" class="landing-auth-switch-btn">Kayıt Ol</button>
+                            </div>
+                        </div>
+                        <div class="landing-form-container" id="${prefix}-forgot-form" style="display: none;">
+                            <p class="auth-info-desc">Hesabına kayıtlı e-posta adresini gir, sana şifre sıfırlama bağlantısı gönderelim.</p>
+                            <div>
+                                <input type="email" id="${prefix}-forgot-email" class="landing-auth-input" placeholder="E-posta" autocomplete="email">
+                            </div>
+                            <div class="auth-error-box" id="${prefix}-forgot-error-box" style="display: none;"></div>
+                            <div id="${prefix}-forgot-turnstile" class="cf-turnstile"></div>
+                            <button type="button" id="${prefix}-forgot-submit-btn" class="landing-submit-btn">Sıfırlama Bağlantısı Gönder</button>
+                            <div class="landing-auth-switch">
+                                <button type="button" id="${prefix}-forgot-back-btn" class="landing-auth-switch-btn">← Giriş Yap'a Dön</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
 function landingEkraniniBaslat() {
-    // 1. Profil kartlarını mount et
+    // 1. İki slota da birebir aynı kart bileşenini bas ve demo kartları mount et
+    const heroCardSlot = document.getElementById('hero-card-slot');
+    const aboutCardSlot = document.getElementById('about-card-slot');
+    if (heroCardSlot) heroCardSlot.innerHTML = createAuthFlipCardHtml('landing', 'hero-card');
+    if (aboutCardSlot) aboutCardSlot.innerHTML = createAuthFlipCardHtml('claim', 'claim-card');
     if (window.NookProfileCard) window.NookProfileCard.mountAll();
 
-    // 2. DOM Elemanları
-    const landingBox = document.getElementById('main-landing-box');
-    const mainTitle = document.getElementById('landing-main-title');
-    const usernameInput = document.getElementById('landing-username');
-    const emailInput = document.getElementById('landing-email');
-    const passwordInput = document.getElementById('landing-password');
-    const submitBtn = document.getElementById('landing-submit-btn');
-    const switchText = document.getElementById('landing-switch-text');
-    const switchBtn = document.getElementById('landing-switch-action');
-
-    const mainForm = document.getElementById('landing-main-form');
-    const forgotForm = document.getElementById('landing-forgot-form');
-    const forgotTrigger = document.getElementById('landing-forgot-trigger');
-    const forgotEmail = document.getElementById('landing-forgot-email');
-    const forgotSubmitBtn = document.getElementById('landing-forgot-submit-btn');
-    const forgotBackBtn = document.getElementById('landing-forgot-back-btn');
-    const auxLinks = document.getElementById('landing-aux-links');
-
+    // 2. Ortak DOM Elemanları
+    const landingScreen = document.getElementById('landing-screen');
     const navUserMenu = document.getElementById('landing-user-menu');
     const navUserTrigger = document.getElementById('landing-user-trigger');
     const navDropdown = document.getElementById('landing-nav-dropdown');
@@ -169,23 +208,227 @@ function landingEkraniniBaslat() {
     const navGoProfile = document.getElementById('landing-go-profile');
     const navLogoutBtn = document.getElementById('landing-logout-btn');
 
-    const flipCardInner = document.getElementById('hero-flip-card');
-    const visualWrapper = document.querySelector('.tilted-visual-wrapper');
-    const heroRight = document.querySelector('.landing-hero-right');
     const heroLoginBtn = document.getElementById('hero-login-btn');
     const heroStartBtn = document.getElementById('hero-start-btn');
-    const heroDemoLink = document.getElementById('hero-demo-link');
-    const flipFrontTrigger = document.getElementById('flip-front-trigger');
-    const flipBackBtn = document.getElementById('flip-back-btn');
+    const heroDiscoverBtn = document.getElementById('hero-discover-btn');
+    const mobileSectionLabel = document.getElementById('landing-mobile-section-label');
+    const mobileMq = window.matchMedia
+        ? window.matchMedia('(max-width: 900px), ((hover: none) and (pointer: coarse) and (max-width: 1380px)), ((max-width: 1120px) and (orientation: portrait))')
+        : null;
 
-    // Örnek Profil (@apdi) bağlantısını ortam desteğine göre (localhost / subfolder / prod) dinamik ayarla
-    if (heroDemoLink && typeof buildProfileUrl === 'function') {
-        heroDemoLink.href = buildProfileUrl('apdi');
+    let activeSectionId = 'hero';
+    let hoveredCardsCount = 0;
+    let autoRotateTimer = null;
+
+    const loginBasliklari = [
+        "Nook'a Dön",
+        "Kendi Köşene Geç",
+        "Tekrar Hoş Geldin",
+        "Kaldığın Yerden"
+    ];
+
+    const registerBasliklari = [
+        "Kendi Köşeni Yarat",
+        "Dijital Denize Açıl",
+        "Bir Nook İnşa Et",
+        "Kendine Bir Alan Aç"
+    ];
+
+    const rastgeleBaslikSec = (dizi) => dizi[Math.floor(Math.random() * dizi.length)];
+
+    function bindAuthCard(prefix) {
+        const visualWrapper = document.getElementById(`${prefix}-visual-wrapper`);
+        const flipCardInner = document.getElementById(`${prefix}-flip-card`);
+        const flipFrontTrigger = document.getElementById(`${prefix}-flip-front-trigger`);
+        const flipBackBtn = document.getElementById(`${prefix}-flip-back-btn`);
+        const landingBox = document.getElementById(`${prefix}-landing-box`);
+        const mainTitle = document.getElementById(`${prefix}-main-title`);
+        const usernameInput = document.getElementById(`${prefix}-username`);
+        const emailInput = document.getElementById(`${prefix}-email`);
+        const passwordInput = document.getElementById(`${prefix}-password`);
+        const submitBtn = document.getElementById(`${prefix}-submit-btn`);
+        const switchText = document.getElementById(`${prefix}-switch-text`);
+        const switchBtn = document.getElementById(`${prefix}-switch-action`);
+        const auxLinks = document.getElementById(`${prefix}-aux-links`);
+        const mainForm = document.getElementById(`${prefix}-main-form`);
+        const forgotForm = document.getElementById(`${prefix}-forgot-form`);
+        const forgotTrigger = document.getElementById(`${prefix}-forgot-trigger`);
+        const forgotEmail = document.getElementById(`${prefix}-forgot-email`);
+        const forgotSubmitBtn = document.getElementById(`${prefix}-forgot-submit-btn`);
+        const forgotBackBtn = document.getElementById(`${prefix}-forgot-back-btn`);
+        const turnstileId = `${prefix}-turnstile`;
+        const forgotTurnstileId = `${prefix}-forgot-turnstile`;
+        const errorBoxSelector = `#${prefix}-error-box`;
+
+        let isLoginMode = true;
+        if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
+
+        if (visualWrapper) {
+            visualWrapper.addEventListener('mouseenter', () => { hoveredCardsCount++; });
+            visualWrapper.addEventListener('mouseleave', () => { hoveredCardsCount = Math.max(0, hoveredCardsCount - 1); });
+        }
+
+        const flipToBack = (targetMode) => {
+            if (flipCardInner && !flipCardInner.classList.contains('is-flipped')) {
+                flipCardInner.classList.add('is-flipped');
+                if (visualWrapper) visualWrapper.classList.add('is-flat');
+                if (typeof turnstileWidgetiHazirla === 'function') {
+                    requestAnimationFrame(() => turnstileWidgetiHazirla(turnstileId));
+                }
+            }
+            if (targetMode === 'register' && isLoginMode && switchBtn) {
+                switchBtn.click();
+            } else if (targetMode === 'login' && !isLoginMode && switchBtn) {
+                switchBtn.click();
+            }
+        };
+
+        const flipToFront = () => {
+            if (flipCardInner && flipCardInner.classList.contains('is-flipped')) {
+                flipCardInner.classList.remove('is-flipped');
+                if (visualWrapper) visualWrapper.classList.remove('is-flat');
+            }
+        };
+
+        if (flipFrontTrigger) {
+            flipFrontTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                flipToBack(isLoginMode ? 'login' : 'register');
+            });
+        }
+
+        if (flipBackBtn) {
+            flipBackBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                flipToFront();
+            });
+        }
+
+        if (switchBtn) {
+            switchBtn.addEventListener('click', () => {
+                isLoginMode = !isLoginMode;
+                if (typeof authHataTemizle === 'function') authHataTemizle(errorBoxSelector);
+
+                if (isLoginMode) {
+                    if (landingBox) landingBox.classList.remove('register-mode');
+                    if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
+                    if (submitBtn) submitBtn.textContent = 'Giriş Yap';
+                    if (switchText) switchText.textContent = 'Hesabın yok mu?';
+                    switchBtn.textContent = 'Kayıt Ol';
+                    if (usernameInput) usernameInput.value = '';
+                    if (auxLinks) auxLinks.style.display = 'flex';
+                } else {
+                    if (landingBox) landingBox.classList.add('register-mode');
+                    if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(registerBasliklari);
+                    if (submitBtn) submitBtn.textContent = 'Kayıt Ol';
+                    if (switchText) switchText.textContent = 'Zaten hesabın var mı?';
+                    switchBtn.textContent = 'Giriş Yap';
+                    if (auxLinks) auxLinks.style.display = 'none';
+                }
+                if (typeof turnstileWidgetiHazirla === 'function') {
+                    requestAnimationFrame(() => turnstileWidgetiHazirla(turnstileId));
+                }
+            });
+        }
+
+        if (forgotTrigger && mainForm && forgotForm) {
+            forgotTrigger.addEventListener('click', () => {
+                if (typeof authHataTemizle === 'function') authHataTemizle();
+                mainForm.style.display = 'none';
+                forgotForm.style.display = 'flex';
+                if (mainTitle) mainTitle.textContent = 'Şifre Sıfırlama';
+                if (emailInput?.value && forgotEmail) forgotEmail.value = emailInput.value;
+                if (typeof turnstileWidgetiHazirla === 'function') {
+                    requestAnimationFrame(() => turnstileWidgetiHazirla(forgotTurnstileId));
+                }
+            });
+        }
+
+        if (forgotBackBtn && mainForm && forgotForm) {
+            forgotBackBtn.addEventListener('click', () => {
+                if (typeof authHataTemizle === 'function') authHataTemizle();
+                forgotForm.style.display = 'none';
+                mainForm.style.display = 'flex';
+                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
+                if (typeof turnstileWidgetiHazirla === 'function') {
+                    requestAnimationFrame(() => turnstileWidgetiHazirla(turnstileId));
+                }
+            });
+        }
+
+        if (forgotSubmitBtn) {
+            forgotSubmitBtn.addEventListener('click', async () => {
+                const email = forgotEmail?.value.trim();
+                forgotSubmitBtn.disabled = true;
+                forgotSubmitBtn.textContent = 'Gönderiliyor...';
+                if (typeof sistemeSifreSifirlamaGonder === 'function') {
+                    await sistemeSifreSifirlamaGonder(email, `#${prefix}-forgot-error-box`, forgotTurnstileId);
+                }
+                forgotSubmitBtn.disabled = false;
+                forgotSubmitBtn.textContent = 'Sıfırlama Bağlantısı Gönder';
+            });
+        }
+
+        if (submitBtn) {
+            submitBtn.addEventListener('click', async () => {
+                const email = emailInput?.value.trim();
+                const password = passwordInput?.value.trim();
+                if (!email || !password) {
+                    if (typeof authHataGoster === 'function') authHataGoster("E-posta ve şifre zorunludur!", errorBoxSelector);
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'İşleniyor...';
+
+                if (isLoginMode) {
+                    if (typeof sistemeGirisYap === 'function') {
+                        const ok = await sistemeGirisYap(email, password, turnstileId);
+                        if (!ok && prefix !== 'landing') {
+                            const fallbackErr = document.getElementById('landing-error-box')?.textContent?.trim();
+                            if (fallbackErr && typeof authHataGoster === 'function') authHataGoster(fallbackErr, errorBoxSelector);
+                        }
+                    }
+                } else {
+                    const username = usernameInput?.value.trim();
+                    if (!username || username.length < 3) {
+                        if (typeof authHataGoster === 'function') authHataGoster("En az 3 karakterli bir kullanıcı adı gereklidir!", errorBoxSelector);
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Kayıt Ol';
+                        return;
+                    }
+                    if (typeof sistemeKayitOl === 'function') {
+                        const ok = await sistemeKayitOl(email, password, username, turnstileId);
+                        if (!ok && prefix !== 'landing') {
+                            const fallbackErr = document.getElementById('landing-error-box')?.textContent?.trim();
+                            if (fallbackErr && typeof authHataGoster === 'function') authHataGoster(fallbackErr, errorBoxSelector);
+                        }
+                    }
+                }
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = isLoginMode ? 'Giriş Yap' : 'Kayıt Ol';
+            });
+        }
+
+        if (passwordInput && submitBtn) {
+            passwordInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitBtn.click();
+                }
+            });
+        }
+
+        return {
+            flipToBack,
+            flipToFront,
+            isFlipped: () => Boolean(flipCardInner && flipCardInner.classList.contains('is-flipped'))
+        };
     }
 
-    let isLandingLoginMode = true;
-    let isCardHovered = false;
-    let autoRotateTimer = null;
+    const heroCard = bindAuthCard('landing');
+    const aboutCard = bindAuthCard('claim');
 
     function stopCardRotation() {
         if (autoRotateTimer) {
@@ -199,75 +442,63 @@ function landingEkraniniBaslat() {
         if (document.hidden) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         autoRotateTimer = window.setInterval(() => {
-            if (document.hidden || isCardHovered) return;
-            if (flipCardInner && flipCardInner.classList.contains('is-flipped')) return;
+            if (document.hidden || hoveredCardsCount > 0) return;
+            if (heroCard.isFlipped() && aboutCard.isFlipped()) return;
             window.NookProfileCard?.mountNext();
         }, 8000);
     }
 
-    if (heroRight) {
-        heroRight.addEventListener('mouseenter', () => { isCardHovered = true; });
-        heroRight.addEventListener('mouseleave', () => { isCardHovered = false; });
-    }
-
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            stopCardRotation();
-        } else {
-            startCardRotation();
-        }
+        if (document.hidden) stopCardRotation();
+        else startCardRotation();
     });
 
     startCardRotation();
 
-    // 3. Form Modu ve Kart Dönüş Kontrolü
-    function flipToBack(targetMode) {
-        if (flipCardInner && !flipCardInner.classList.contains('is-flipped')) {
-            flipCardInner.classList.add('is-flipped');
-            if (visualWrapper) visualWrapper.classList.add('is-flat');
-            if (typeof turnstileWidgetiHazirla === 'function') {
-                requestAnimationFrame(() => turnstileWidgetiHazirla('landing-turnstile'));
-            }
-        }
-        if (targetMode === 'register' && isLandingLoginMode) {
-            if (switchBtn) switchBtn.click();
-        } else if (targetMode === 'login' && !isLandingLoginMode) {
-            if (switchBtn) switchBtn.click();
-        }
-    }
-
-    function flipToFront() {
-        if (flipCardInner && flipCardInner.classList.contains('is-flipped')) {
-            flipCardInner.classList.remove('is-flipped');
-            if (visualWrapper) visualWrapper.classList.remove('is-flat');
-        }
+    // 3. Aksiyon Butonları, Akıllı Yönlendirme & Başla Kartı Otomatik Açılış
+    let aboutAutoOpened = false;
+    const hakkindaEl = document.getElementById('hakkinda');
+    if ('IntersectionObserver' in window && hakkindaEl && landingScreen) {
+        const aboutAutoObs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting && !aboutAutoOpened && !aboutCard.isFlipped()) {
+                    aboutAutoOpened = true;
+                    window.setTimeout(() => {
+                        if (!aboutCard.isFlipped()) aboutCard.flipToBack('register');
+                    }, 260);
+                    aboutAutoObs.disconnect();
+                }
+            });
+        }, { root: landingScreen, threshold: 0.52 });
+        aboutAutoObs.observe(hakkindaEl);
     }
 
     if (heroLoginBtn) {
         heroLoginBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            flipToBack('login');
+            const isMobile = mobileMq ? mobileMq.matches : window.innerWidth <= 900;
+            const useBottomCard = isMobile || activeSectionId === 'temalar' || activeSectionId === 'hakkinda';
+            const targetSection = document.getElementById(useBottomCard ? 'hakkinda' : 'hero');
+            if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.setTimeout(() => {
+                if (useBottomCard) aboutCard.flipToBack('login');
+                else heroCard.flipToBack('login');
+            }, isMobile || activeSectionId === 'kesfet' || activeSectionId === 'temalar' ? 280 : 60);
         });
     }
 
     if (heroStartBtn) {
         heroStartBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            flipToBack('register');
+            heroCard.flipToBack('register');
         });
     }
 
-    if (flipFrontTrigger) {
-        flipFrontTrigger.addEventListener('click', (e) => {
-            e.stopPropagation();
-            flipToBack(isLandingLoginMode ? 'login' : 'register');
-        });
-    }
-
-    if (flipBackBtn) {
-        flipBackBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            flipToFront();
+    if (heroDiscoverBtn) {
+        heroDiscoverBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const kesfetEl = document.getElementById('kesfet');
+            if (kesfetEl) kesfetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
     }
 
@@ -304,138 +535,8 @@ function landingEkraniniBaslat() {
     window.landingOturumMenusuGuncelle = guncelleNavbarOturumMenusu;
     guncelleNavbarOturumMenusu();
 
-    // 5. Başlık Havuzları & Mod Değişimi
-    const loginBasliklari = [
-        "Nook'a Dön",
-        "Kendi Köşene Geç",
-        "Tekrar Hoş Geldin",
-        "Kaldığın Yerden"
-    ];
-
-    const registerBasliklari = [
-        "Kendi Köşeni Yarat",
-        "Dijital Denize Açıl",
-        "Bir Nook İnşa Et",
-        "Kendine Bir Alan Aç"
-    ];
-
-    const rastgeleBaslikSec = (dizi) => dizi[Math.floor(Math.random() * dizi.length)];
-    if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
-
-    if (switchBtn) {
-        switchBtn.addEventListener('click', () => {
-            isLandingLoginMode = !isLandingLoginMode;
-            if (typeof authHataTemizle === 'function') authHataTemizle();
-
-            if (isLandingLoginMode) {
-                if (landingBox) landingBox.classList.remove('register-mode');
-                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
-                if (submitBtn) submitBtn.textContent = 'Giriş Yap';
-                if (switchText) switchText.textContent = 'Hesabın yok mu?';
-                switchBtn.textContent = 'Kayıt Ol';
-                if (usernameInput) usernameInput.value = '';
-                if (auxLinks) auxLinks.style.display = 'flex';
-            } else {
-                if (landingBox) landingBox.classList.add('register-mode');
-                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(registerBasliklari);
-                if (submitBtn) submitBtn.textContent = 'Kayıt Ol';
-                if (switchText) switchText.textContent = 'Zaten hesabın var mı?';
-                switchBtn.textContent = 'Giriş Yap';
-                if (auxLinks) auxLinks.style.display = 'none';
-            }
-            if (typeof turnstileWidgetiHazirla === 'function') {
-                requestAnimationFrame(() => turnstileWidgetiHazirla('landing-turnstile'));
-            }
-        });
-    }
-
-    // 6. Şifremi Unuttum Formu
-    if (forgotTrigger && mainForm && forgotForm) {
-        forgotTrigger.addEventListener('click', () => {
-            if (typeof authHataTemizle === 'function') authHataTemizle();
-            mainForm.style.display = 'none';
-            forgotForm.style.display = 'flex';
-            if (mainTitle) mainTitle.textContent = 'Şifre Sıfırlama';
-            if (emailInput?.value && forgotEmail) forgotEmail.value = emailInput.value;
-            if (typeof turnstileWidgetiHazirla === 'function') {
-                requestAnimationFrame(() => turnstileWidgetiHazirla('landing-forgot-turnstile'));
-            }
-        });
-    }
-
-    if (forgotBackBtn && mainForm && forgotForm) {
-        forgotBackBtn.addEventListener('click', () => {
-            if (typeof authHataTemizle === 'function') authHataTemizle();
-            forgotForm.style.display = 'none';
-            mainForm.style.display = 'flex';
-            if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
-            if (typeof turnstileWidgetiHazirla === 'function') {
-                requestAnimationFrame(() => turnstileWidgetiHazirla('landing-turnstile'));
-            }
-        });
-    }
-
-    if (forgotSubmitBtn) {
-        forgotSubmitBtn.addEventListener('click', async () => {
-            const email = forgotEmail?.value.trim();
-            forgotSubmitBtn.disabled = true;
-            forgotSubmitBtn.textContent = 'Gönderiliyor...';
-            if (typeof sistemeSifreSifirlamaGonder === 'function') {
-                await sistemeSifreSifirlamaGonder(email, '#landing-forgot-error-box', 'landing-forgot-turnstile');
-            }
-            forgotSubmitBtn.disabled = false;
-            forgotSubmitBtn.textContent = 'Sıfırlama Bağlantısı Gönder';
-        });
-    }
-
-    // 7. Giriş / Kayıt Form Gönderimi
-    if (submitBtn) {
-        submitBtn.addEventListener('click', async () => {
-            const email = emailInput?.value.trim();
-            const password = passwordInput?.value.trim();
-            if (!email || !password) {
-                if (typeof authHataGoster === 'function') authHataGoster("E-posta ve şifre zorunludur!");
-                return;
-            }
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'İşleniyor...';
-
-            if (isLandingLoginMode) {
-                if (typeof sistemeGirisYap === 'function') {
-                    await sistemeGirisYap(email, password, 'landing-turnstile');
-                }
-            } else {
-                const username = usernameInput?.value.trim();
-                if (!username || username.length < 3) {
-                    if (typeof authHataGoster === 'function') authHataGoster("En az 3 karakterli bir kullanıcı adı gereklidir!");
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Kayıt Ol';
-                    return;
-                }
-                if (typeof sistemeKayitOl === 'function') {
-                    await sistemeKayitOl(email, password, username, 'landing-turnstile');
-                }
-            }
-
-            submitBtn.disabled = false;
-            submitBtn.textContent = isLandingLoginMode ? 'Giriş Yap' : 'Kayıt Ol';
-        });
-    }
-
-    if (passwordInput) {
-        passwordInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                if (submitBtn) submitBtn.click();
-            }
-        });
-    }
-
     // 8. Üst Menü Yumuşak Kaydırma & ScrollSpy
-    const landingScreen = document.getElementById('landing-screen');
     const navBrand = document.querySelector('.landing-nav-brand');
-    const heroScrollHint = document.getElementById('hero-scroll-hint');
     const navLinks = [...document.querySelectorAll('.landing-nav-link[href^="#"]')];
 
     const scrollToSection = (id) => {
@@ -459,13 +560,6 @@ function landingEkraniniBaslat() {
         navBrand.addEventListener('click', (e) => {
             e.preventDefault();
             scrollToSection('hero');
-        });
-    }
-
-    if (heroScrollHint) {
-        heroScrollHint.addEventListener('click', (e) => {
-            e.preventDefault();
-            scrollToSection('kesfet');
         });
     }
 
@@ -515,13 +609,29 @@ function landingEkraniniBaslat() {
 
     if ('IntersectionObserver' in window && landingScreen) {
         const observedIds = ['hero', 'kesfet', 'temalar', 'hakkinda'];
+        const SECTION_NAMES = {
+            hero: '',
+            kesfet: 'Keşfet',
+            temalar: 'Temalar',
+            hakkinda: 'Başla'
+        };
         const spyObserver = new IntersectionObserver((entries) => {
+            let bestEntry = null;
             entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                const id = entry.target.id;
-                navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.section === id));
+                if (entry.isIntersecting && (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio)) {
+                    bestEntry = entry;
+                }
             });
-        }, { root: landingScreen, threshold: 0.45 });
+            if (!bestEntry) return;
+            const id = bestEntry.target.id;
+            activeSectionId = id;
+            navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.section === id));
+            if (mobileSectionLabel) {
+                const label = SECTION_NAMES[id] || '';
+                mobileSectionLabel.textContent = label;
+                mobileSectionLabel.classList.toggle('is-visible', Boolean(label));
+            }
+        }, { root: landingScreen, threshold: [0.45, 0.65] });
 
         observedIds.forEach((id) => {
             const el = document.getElementById(id);
@@ -544,31 +654,53 @@ function landingEkraniniBaslat() {
 
     // 9. Keşfet Bölümü: 5:7 Hareketli Kart Destesi Önizlemeleri
     const discoverStage = document.getElementById('discover-stage-card');
+    const discoverTabsWrap = document.getElementById('discover-tabs');
     const discoverTabs = [...document.querySelectorAll('[data-discover-tab]')];
+    const DISCOVER_TAB_ORDER = ['card', 'showcase', 'gaming', 'widgets'];
     let discoverActiveKey = 'card';
     let discoverFocusIdx = 0;
-    let discoverDeckTimer = null;
-    let discoverHovered = false;
+    let tabCycleTimer = null;
+    let tabResumeTimer = null;
+    let discoverSectionVisible = true;
+    let discoverPointerInside = false;
 
     const DISCOVER_DECKS = {
         card: [
             {
                 type: 'front',
+                badge: 'PROFİL',
+                initial: 'A',
                 name: 'apdi',
                 handle: '@apdi',
                 role: 'Tasarımcı & Oyuncu',
                 bio: 'Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek kartta toplayan dijital köşe.',
-                pills: ['Valorant', 'Letterboxd', 'GitHub']
+                pills: ['Valorant', 'Letterboxd', 'GitHub'],
+                accent: '#2ee5c5',
+                accentRgb: '46, 229, 197'
             },
             {
-                type: 'back',
-                title: 'Bağlantılar',
-                links: [
-                    { label: 'GitHub', sub: '@apdi', icon: 'code' },
-                    { label: 'Spotify', sub: 'Çalma Listesi', icon: 'music' },
-                    { label: 'Steam', sub: 'Kütüphane', icon: 'game' },
-                    { label: 'Letterboxd', sub: 'Favoriler', icon: 'film' }
-                ]
+                type: 'front',
+                badge: 'PROFİL',
+                initial: 'M',
+                name: 'mert',
+                handle: '@mert',
+                role: 'Geliştirici & Satranç',
+                bio: 'Açık kaynak projelerini, klavye hızını ve günlük satranç elosunu tek bağlantıda topluyor.',
+                pills: ['GitHub', 'Chess.com', 'Monkeytype'],
+                accent: '#c084fc',
+                accentRgb: '192, 132, 252'
+            },
+            {
+                type: 'front',
+                badge: 'PROFİL',
+                initial: 'E',
+                name: 'ece',
+                handle: '@ece',
+                role: 'Sinema & Müzik',
+                bio: 'Favori filmlerini, dizi seçkilerini ve çalma listelerini kişisel vitrininde paylaşıyor.',
+                pills: ['Letterboxd', 'Spotify', 'Duolingo'],
+                accent: '#fbbf24',
+                accentRgb: '251, 191, 36'
             }
         ],
         showcase: [
@@ -696,13 +828,6 @@ function landingEkraniniBaslat() {
         ]
     };
 
-    const getDeckLinkIcon = (icon) => {
-        if (icon === 'code') return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>';
-        if (icon === 'music') return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
-        if (icon === 'game') return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><circle cx="16" cy="12" r="0.8" fill="currentColor"></circle></svg>';
-        return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="7" y1="4" x2="7" y2="20"></line><line x1="17" y1="4" x2="17" y2="20"></line></svg>';
-    };
-
     const getWidgetIcon = (kind) => {
         if (kind === 'monkeytype') return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><line x1="6" y1="10" x2="6.01" y2="10"></line><line x1="10" y1="10" x2="10.01" y2="10"></line><line x1="14" y1="10" x2="14.01" y2="10"></line><line x1="18" y1="10" x2="18.01" y2="10"></line><line x1="7" y1="14" x2="17" y2="14"></line></svg>';
         if (kind === 'chess') return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 4 3 4-2 5H9l-2-5 3-4-1-4z"></path><line x1="6" y1="20" x2="18" y2="20"></line></svg>';
@@ -711,32 +836,16 @@ function landingEkraniniBaslat() {
 
     const renderDeckCardInner = (card) => {
         if (card.type === 'front') {
+            const initial = card.initial || (card.name || 'N').charAt(0).toUpperCase();
             return `
                 <div class="deck-face-banner">
-                    <span class="deck-face-badge">ÖN YÜZ</span>
+                    <span class="deck-face-badge">${card.badge || 'PROFİL'}</span>
                 </div>
-                <div class="deck-face-avatar">A</div>
+                <div class="deck-face-avatar">${initial}</div>
                 <strong class="deck-face-name">${card.name}</strong>
                 <span class="deck-face-handle">${card.handle} · ${card.role}</span>
                 <p class="deck-face-bio">${card.bio}</p>
                 <div class="deck-face-pills">${card.pills.map((p) => `<span>${p}</span>`).join('')}</div>
-            `;
-        }
-        if (card.type === 'back') {
-            return `
-                <div class="deck-back-head"><span>ARKA YÜZ</span><strong>${card.title}</strong></div>
-                <div class="deck-back-links">
-                    ${card.links.map((l) => `
-                        <div class="deck-back-row">
-                            <div class="deck-back-row-left">
-                                <span class="deck-back-icon">${getDeckLinkIcon(l.icon)}</span>
-                                <strong>${l.label}</strong>
-                            </div>
-                            <span class="deck-back-sub">${l.sub}</span>
-                        </div>
-                    `).join('')}
-                </div>
-                <div class="deck-back-wings"><span>Showcase</span><span>Gaming</span><span>Widgets</span></div>
             `;
         }
         if (card.type === 'showcase') {
@@ -834,93 +943,357 @@ function landingEkraniniBaslat() {
         `;
     };
 
-    const applyDeckPositions = () => {
+    let activeDeckFocusIdx = 0;
+
+    const applyDeckPositions = (focusIdx = activeDeckFocusIdx) => {
         if (!discoverStage) return;
+        activeDeckFocusIdx = focusIdx;
         const cards = [...discoverStage.querySelectorAll('.deck-card')];
-        const total = cards.length;
         cards.forEach((el, idx) => {
-            el.classList.remove('is-focus', 'is-prev', 'is-next', 'is-pair-left', 'is-pair-right');
-            if (total === 2) {
-                if (idx === discoverFocusIdx) {
-                    el.classList.add('is-focus');
-                } else {
-                    el.classList.add(idx < discoverFocusIdx ? 'is-pair-left' : 'is-pair-right');
-                }
+            el.classList.remove('is-focus', 'is-prev', 'is-next', 'is-active-front');
+            if (idx === 0) {
+                el.classList.add('is-focus');
+            } else if (idx === 1) {
+                el.classList.add('is-prev');
             } else {
-                if (idx === discoverFocusIdx) {
-                    el.classList.add('is-focus');
-                } else if (idx === (discoverFocusIdx - 1 + total) % total) {
-                    el.classList.add('is-prev');
-                } else {
-                    el.classList.add('is-next');
-                }
+                el.classList.add('is-next');
             }
+            if (idx === activeDeckFocusIdx) {
+                el.classList.add('is-active-front');
+            }
+            el.style.zIndex = String(4 - Math.abs(idx - activeDeckFocusIdx));
         });
     };
 
-    const renderDiscoverPreview = (key) => {
+    let deckDwellTimer = null;
+    let renderSwapTimer = null;
+    let discoverTouchPaused = false;
+    let tabRemainingMs = 0;
+    let tabTimerStartedAt = 0;
+    const DESKTOP_TAB_DURATION_MS = 4500;
+    let desktopTabWaitingAtCap = false;
+    const MOBILE_DECK_DURATION_MS = 5200;
+    const MOBILE_RELEASE_RESUME_MS = 1100;
+    const isDiscoverMobile = () => (mobileMq ? mobileMq.matches : window.innerWidth <= 900);
+
+    const syncMobileDeckLayout = () => {
+        const stageEl = discoverStage?.querySelector('.discover-deck-stage');
+        if (!stageEl || !isDiscoverMobile()) return false;
+        const overflowX = Math.max(0, stageEl.scrollWidth - stageEl.clientWidth);
+        if (overflowX > 4) {
+            stageEl.style.setProperty('--deck-glide-x', `-${Math.round(overflowX)}px`);
+            stageEl.classList.remove('is-centered');
+            return true;
+        }
+        stageEl.style.setProperty('--deck-glide-x', '0px');
+        stageEl.classList.add('is-centered');
+        return false;
+    };
+
+    const syncTabProgressBar = (durationMs, active, reset = true) => {
+        if (!discoverTabsWrap) return;
+        if (!active) {
+            discoverTabsWrap.classList.remove('is-progress-running', 'is-progress-capped', 'is-progress-completing');
+            return;
+        }
+        if (reset) {
+            discoverTabsWrap.classList.remove('is-progress-running', 'is-progress-capped', 'is-progress-completing');
+            discoverTabsWrap.style.setProperty('--tab-cycle-ms', `${durationMs}ms`);
+            void discoverTabsWrap.offsetWidth;
+            discoverTabsWrap.classList.add('is-progress-running');
+        }
+    };
+
+    const capTabProgressBar = () => {
+        if (!discoverTabsWrap) return;
+        discoverTabsWrap.classList.remove('is-progress-running', 'is-progress-completing');
+        discoverTabsWrap.classList.add('is-progress-capped');
+    };
+
+    const advanceDiscoverTab = () => {
+        const curIdx = DISCOVER_TAB_ORDER.indexOf(discoverActiveKey);
+        const nextKey = DISCOVER_TAB_ORDER[(curIdx + 1) % DISCOVER_TAB_ORDER.length];
+        setActiveDiscoverTab(nextKey);
+    };
+
+    const stopDiscoverDeckMotion = () => {
+        if (deckDwellTimer) {
+            clearTimeout(deckDwellTimer);
+            deckDwellTimer = null;
+        }
+        const stageEl = discoverStage?.querySelector('.discover-deck-stage');
+        if (stageEl) {
+            stageEl.classList.remove('is-gliding', 'is-held');
+        }
+    };
+
+    const scheduleMobileTabAdvance = (durationMs) => {
+        if (deckDwellTimer) {
+            clearTimeout(deckDwellTimer);
+            deckDwellTimer = null;
+        }
+        tabRemainingMs = durationMs;
+        tabTimerStartedAt = Date.now();
+        syncTabProgressBar(durationMs, true);
+        deckDwellTimer = window.setTimeout(() => {
+            deckDwellTimer = null;
+            if (!document.hidden && discoverSectionVisible && !discoverPointerInside && !discoverTouchPaused) {
+                advanceDiscoverTab();
+            }
+        }, durationMs);
+    };
+
+    const startDiscoverMobileFlow = () => {
+        stopDiscoverDeckMotion();
+        if (document.hidden || !discoverSectionVisible || discoverPointerInside || discoverTouchPaused) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const stageEl = discoverStage?.querySelector('.discover-deck-stage');
+        if (!stageEl) return;
+
+        const needsGlide = syncMobileDeckLayout();
+        if (needsGlide) {
+            stageEl.classList.add('is-gliding');
+        }
+        scheduleMobileTabAdvance(MOBILE_DECK_DURATION_MS);
+    };
+
+    const renderDiscoverPreview = (key, onRendered, instant = false) => {
         if (!discoverStage) return;
+        if (renderSwapTimer) {
+            clearTimeout(renderSwapTimer);
+            renderSwapTimer = null;
+        }
         discoverActiveKey = DISCOVER_DECKS[key] ? key : 'card';
-        discoverFocusIdx = 0;
         const deck = DISCOVER_DECKS[discoverActiveKey];
-        discoverStage.classList.add('is-updating');
-        window.setTimeout(() => {
+
+        const commitRender = () => {
             discoverStage.innerHTML = `
-                <div class="discover-deck-stage is-count-${deck.length}">
-                    ${deck.map((card, idx) => `
-                        <div class="deck-card" data-deck-idx="${idx}" role="button" tabindex="0" aria-label="Kartı öne getir">
+                <div class="discover-deck-stage">
+                    ${deck.map((card, idx) => {
+                        const accentStyle = card.accent && card.accentRgb
+                            ? ` style="--landing-teal: ${card.accent}; --landing-teal-rgb: ${card.accentRgb};"`
+                            : '';
+                        return `
+                        <div class="deck-card" data-deck-idx="${idx}" tabindex="0"${accentStyle}>
                             ${renderDeckCardInner(card)}
                         </div>
-                    `).join('')}
+                    `;
+                    }).join('')}
                 </div>
             `;
-            applyDeckPositions();
-            discoverStage.querySelectorAll('.deck-card').forEach((el) => {
-                const bringToFront = () => {
-                    discoverFocusIdx = parseInt(el.dataset.deckIdx || '0', 10);
-                    applyDeckPositions();
-                };
-                el.addEventListener('click', bringToFront);
-                el.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        bringToFront();
+            applyDeckPositions(0);
+            syncMobileDeckLayout();
+            discoverStage.querySelectorAll('.deck-card').forEach((cardEl, idx) => {
+                cardEl.addEventListener('mouseenter', () => {
+                    if (isDiscoverMobile()) return;
+                    if (idx !== activeDeckFocusIdx) {
+                        applyDeckPositions(idx);
                     }
                 });
             });
-            discoverStage.classList.remove('is-updating');
+            if (instant) {
+                discoverStage.classList.remove('is-updating');
+                if (typeof onRendered === 'function') onRendered();
+                return;
+            }
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    discoverStage.classList.remove('is-updating');
+                    if (typeof onRendered === 'function') onRendered();
+                });
+            });
+        };
+
+        if (instant) {
+            commitRender();
+            return;
+        }
+
+        discoverStage.classList.add('is-updating');
+        renderSwapTimer = window.setTimeout(() => {
+            renderSwapTimer = null;
+            commitRender();
         }, 120);
     };
 
-    const startDiscoverCycle = () => {
-        if (discoverDeckTimer) clearInterval(discoverDeckTimer);
+    const setActiveDiscoverTab = (key, autoStartMobile = true, instant = false) => {
+        stopDiscoverDeckMotion();
+        desktopTabWaitingAtCap = false;
+        discoverTabs.forEach((t) => {
+            const active = t.dataset.discoverTab === key;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', String(active));
+        });
+        renderDiscoverPreview(key, () => {
+            if (autoStartMobile && isDiscoverMobile()) {
+                startDiscoverMobileFlow();
+            }
+        }, instant);
+    };
+
+    const stopDiscoverTabCycle = () => {
+        if (tabCycleTimer) {
+            clearTimeout(tabCycleTimer);
+            tabCycleTimer = null;
+        }
+        if (tabResumeTimer) {
+            clearTimeout(tabResumeTimer);
+            tabResumeTimer = null;
+        }
+        desktopTabWaitingAtCap = false;
+        syncTabProgressBar(DESKTOP_TAB_DURATION_MS, false);
+        stopDiscoverDeckMotion();
+    };
+
+    const scheduleDesktopTabNext = (delayMs = DESKTOP_TAB_DURATION_MS) => {
+        if (tabCycleTimer) {
+            clearTimeout(tabCycleTimer);
+            tabCycleTimer = null;
+        }
+        desktopTabWaitingAtCap = false;
+        syncTabProgressBar(DESKTOP_TAB_DURATION_MS, true, true);
+        tabCycleTimer = window.setTimeout(() => {
+            tabCycleTimer = null;
+            if (document.hidden || !discoverSectionVisible || isDiscoverMobile()) return;
+            if (discoverPointerInside) {
+                desktopTabWaitingAtCap = true;
+                capTabProgressBar();
+                return;
+            }
+            advanceDiscoverTab();
+            scheduleDesktopTabNext(DESKTOP_TAB_DURATION_MS);
+        }, delayMs);
+    };
+
+    const startDiscoverTabCycle = () => {
+        if (tabCycleTimer) {
+            clearTimeout(tabCycleTimer);
+            tabCycleTimer = null;
+        }
+        if (tabResumeTimer) {
+            clearTimeout(tabResumeTimer);
+            tabResumeTimer = null;
+        }
+        if (document.hidden || !discoverSectionVisible || discoverTouchPaused) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        discoverDeckTimer = window.setInterval(() => {
-            if (document.hidden || discoverHovered) return;
-            const deck = DISCOVER_DECKS[discoverActiveKey];
-            if (!deck || deck.length <= 1) return;
-            discoverFocusIdx = (discoverFocusIdx + 1) % deck.length;
-            applyDeckPositions();
-        }, 3600);
+        if (isDiscoverMobile()) {
+            if (!discoverPointerInside) startDiscoverMobileFlow();
+            return;
+        }
+        scheduleDesktopTabNext(DESKTOP_TAB_DURATION_MS);
     };
 
     if (discoverStage && discoverTabs.length > 0) {
-        renderDiscoverPreview('card');
-        startDiscoverCycle();
-        discoverStage.addEventListener('mouseenter', () => { discoverHovered = true; });
-        discoverStage.addEventListener('mouseleave', () => { discoverHovered = false; });
+        setActiveDiscoverTab('card', false);
+        startDiscoverTabCycle();
+
+        const kesfetSection = document.getElementById('kesfet');
+        if ('IntersectionObserver' in window && kesfetSection && landingScreen) {
+            const kesfetObs = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    discoverSectionVisible = entry.isIntersecting;
+                    if (discoverSectionVisible) startDiscoverTabCycle();
+                    else stopDiscoverTabCycle();
+                });
+            }, { root: landingScreen, threshold: 0.2 });
+            kesfetObs.observe(kesfetSection);
+        }
+
+        const isInsideDeckCard = (el) => Boolean(el && el.closest && el.closest('.deck-card'));
+
+        discoverStage.addEventListener('mouseover', (e) => {
+            if (!isInsideDeckCard(e.target) || discoverPointerInside) return;
+            discoverPointerInside = true;
+            if (isDiscoverMobile()) {
+                stopDiscoverTabCycle();
+            }
+        });
+
+        discoverStage.addEventListener('mouseout', (e) => {
+            if (!isInsideDeckCard(e.target) || isInsideDeckCard(e.relatedTarget)) return;
+            if (!discoverPointerInside) return;
+            discoverPointerInside = false;
+            if (isDiscoverMobile()) {
+                startDiscoverTabCycle();
+                return;
+            }
+            if (desktopTabWaitingAtCap) {
+                desktopTabWaitingAtCap = false;
+                if (discoverTabsWrap) {
+                    discoverTabsWrap.classList.remove('is-progress-capped');
+                    discoverTabsWrap.classList.add('is-progress-completing');
+                }
+                if (tabResumeTimer) clearTimeout(tabResumeTimer);
+                tabResumeTimer = window.setTimeout(() => {
+                    tabResumeTimer = null;
+                    if (document.hidden || !discoverSectionVisible || discoverPointerInside || isDiscoverMobile()) return;
+                    advanceDiscoverTab();
+                    scheduleDesktopTabNext(DESKTOP_TAB_DURATION_MS);
+                }, 150);
+            }
+        });
+
+        discoverStage.addEventListener('touchstart', () => {
+            discoverTouchPaused = true;
+            if (tabResumeTimer) {
+                clearTimeout(tabResumeTimer);
+                tabResumeTimer = null;
+            }
+            if (deckDwellTimer) {
+                clearTimeout(deckDwellTimer);
+                deckDwellTimer = null;
+                tabRemainingMs = Math.max(
+                    MOBILE_RELEASE_RESUME_MS,
+                    tabRemainingMs - (Date.now() - tabTimerStartedAt)
+                );
+            }
+            const stageEl = discoverStage.querySelector('.discover-deck-stage');
+            if (stageEl) stageEl.classList.add('is-held');
+        }, { passive: true });
+
+        const handleStageTouchRelease = () => {
+            discoverTouchPaused = false;
+            if (!isDiscoverMobile()) return;
+            if (tabResumeTimer) clearTimeout(tabResumeTimer);
+            tabResumeTimer = window.setTimeout(() => {
+                tabResumeTimer = null;
+                if (document.hidden || !discoverSectionVisible || discoverPointerInside || discoverTouchPaused) return;
+                const stageEl = discoverStage.querySelector('.discover-deck-stage');
+                if (stageEl) stageEl.classList.remove('is-held');
+                scheduleMobileTabAdvance(Math.max(MOBILE_RELEASE_RESUME_MS, tabRemainingMs));
+            }, MOBILE_RELEASE_RESUME_MS);
+        };
+
+        discoverStage.addEventListener('touchend', handleStageTouchRelease, { passive: true });
+        discoverStage.addEventListener('touchcancel', handleStageTouchRelease, { passive: true });
+
         discoverTabs.forEach((tab) => {
             tab.addEventListener('click', () => {
                 const key = tab.dataset.discoverTab;
-                discoverTabs.forEach((t) => {
-                    const active = t === tab;
-                    t.classList.toggle('is-active', active);
-                    t.setAttribute('aria-selected', String(active));
-                });
-                renderDiscoverPreview(key);
-                startDiscoverCycle();
+                discoverTouchPaused = false;
+                if (tabResumeTimer) {
+                    clearTimeout(tabResumeTimer);
+                    tabResumeTimer = null;
+                }
+                setActiveDiscoverTab(key, true, true);
+                if (!isDiscoverMobile()) {
+                    scheduleDesktopTabNext(DESKTOP_TAB_DURATION_MS);
+                }
             });
         });
+
+        const handleViewportChange = () => {
+            syncMobileDeckLayout();
+            if (discoverSectionVisible) {
+                startDiscoverTabCycle();
+            }
+        };
+        if (mobileMq && typeof mobileMq.addEventListener === 'function') {
+            mobileMq.addEventListener('change', handleViewportChange);
+        }
+        window.addEventListener('resize', () => {
+            syncMobileDeckLayout();
+        }, { passive: true });
     }
 
     // 10. Temalar Bölümü: Canlı Tema Stüdyosu
@@ -944,6 +1317,7 @@ function landingEkraniniBaslat() {
         window.NookProfileCard.renderCard(studioCard, studioState, false);
     };
 
+    const studioList = document.getElementById('landing-theme-list');
     if (studioCard) {
         renderThemeStudio();
         studioThemeBtns.forEach((btn) => {
@@ -951,8 +1325,54 @@ function landingEkraniniBaslat() {
                 studioState.theme = btn.dataset.studioTheme || 'default';
                 studioThemeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
                 renderThemeStudio();
+                if (studioList && (mobileMq ? mobileMq.matches : window.innerWidth <= 900)) {
+                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
             });
         });
+        if (studioList) {
+            let themeScrollRaf = null;
+            const syncThemeFromScroll = () => {
+                themeScrollRaf = null;
+                const isMobile = mobileMq ? mobileMq.matches : window.innerWidth <= 900;
+                if (!isMobile) {
+                    studioCard.style.removeProperty('--studio-tilt');
+                    studioCard.style.removeProperty('--studio-scale');
+                    studioCard.style.removeProperty('--studio-shift');
+                    return;
+                }
+                const listRect = studioList.getBoundingClientRect();
+                const centerX = listRect.left + listRect.width / 2;
+                const halfSpan = Math.max(120, listRect.width * 0.45);
+                let closestBtn = null;
+                let closestOffset = 0;
+                let minDiff = Infinity;
+                studioThemeBtns.forEach((btn) => {
+                    const r = btn.getBoundingClientRect();
+                    const rawOffset = (r.left + r.width / 2) - centerX;
+                    const diff = Math.abs(rawOffset);
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        closestBtn = btn;
+                        closestOffset = rawOffset / halfSpan;
+                    }
+                });
+                const clamped = Math.max(-1, Math.min(1, closestOffset));
+                studioCard.style.setProperty('--studio-tilt', `${(clamped * -14).toFixed(2)}deg`);
+                studioCard.style.setProperty('--studio-scale', (1 - Math.abs(clamped) * 0.08).toFixed(3));
+                studioCard.style.setProperty('--studio-shift', `${(clamped * -10).toFixed(1)}px`);
+                if (closestBtn && closestBtn.dataset.studioTheme !== studioState.theme) {
+                    studioState.theme = closestBtn.dataset.studioTheme || 'default';
+                    studioThemeBtns.forEach((b) => b.classList.toggle('is-active', b === closestBtn));
+                    renderThemeStudio();
+                }
+            };
+            studioList.addEventListener('scroll', () => {
+                if (!themeScrollRaf) {
+                    themeScrollRaf = requestAnimationFrame(syncThemeFromScroll);
+                }
+            }, { passive: true });
+        }
         studioSwatchBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 studioState.accent = btn.dataset.studioAccent || '#2ee5c5';
@@ -972,26 +1392,5 @@ function landingEkraniniBaslat() {
         }
     }
 
-    // 11. Hakkında Bölümü: Hızlı Kullanıcı Adı Başlatıcısı (Claim CTA)
-    const claimForm = document.getElementById('landing-claim-form');
-    const claimInput = document.getElementById('landing-claim-input');
-    if (claimForm) {
-        claimForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const rawName = (claimInput?.value || '').trim().replace(/^@/, '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20);
-            scrollToSection('hero');
-            window.setTimeout(() => {
-                flipToBack('register');
-                if (usernameInput && rawName) {
-                    usernameInput.value = rawName;
-                }
-                if (rawName && emailInput) {
-                    emailInput.focus();
-                } else if (usernameInput) {
-                    usernameInput.focus();
-                }
-            }, 340);
-        });
-    }
 }
 // #endregion
