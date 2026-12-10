@@ -596,6 +596,14 @@
                         </svg>
                         Alanları Yönet
                     </button>
+                    <button type="button" class="user-dropdown-item" id="nav-item-audio">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                        Müzik Ayarları
+                    </button>
                     <button type="button" class="user-dropdown-item text-danger" id="nav-item-logout">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -879,6 +887,130 @@
 
     </main>
 
+    <!-- ALT SES KAPSÜLÜ & SAĞ ALT MİNİ BUTON (FLOATING AUDIO DOCK) -->
+    <aside class="nook-audio-dock" id="nookAudioDock" aria-label="Fon Müziği ve Ses Kontrolü" hidden>
+        <!-- 1. İlk Açılış: Geniş Yatay Davetiye Barı (Tıklanınca hemen, aksi halde 5 sn sonra ortada küçülüp sağ alta kayar) -->
+        <div class="audio-invite-bar" id="audioInviteBar">
+            <button type="button" class="audio-invite-main" id="audioInviteMainBtn" aria-pressed="false">
+                <img src="" alt="" class="audio-invite-cover" id="audioInviteCover">
+                <span class="audio-invite-meta">
+                    <span class="audio-invite-title" id="audioInviteTitle">Nook Drift</span>
+                    <span class="audio-invite-sub">Profil Fon Müziği</span>
+                </span>
+                <span class="audio-invite-cta">
+                    <svg class="audio-icon-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                    <span class="audio-invite-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span id="audioInviteActionText">Dinle</span>
+                </span>
+            </button>
+            <button type="button" class="audio-invite-close" id="audioInviteCloseBtn" title="Küçült" aria-label="Ses davetini küçült">&times;</button>
+            <span class="audio-invite-morph-icon" aria-hidden="true">
+                <svg class="audio-corner-note-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+                <span class="audio-corner-eq"><i></i><i></i><i></i></span>
+            </span>
+        </div>
+
+        <!-- 2. Küçülmüş Durum: Sağ Alt Köşe Mini Buton -->
+        <button type="button" class="audio-corner-btn" id="audioCornerBtn" aria-expanded="false" aria-controls="audioDockPopover" title="Ses & Müzik">
+            <svg class="audio-corner-note-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <span class="audio-corner-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+
+        <!-- 3. Açılır Kontrol & Sahip Müzik Ayarları Paneli -->
+        <div class="audio-dock-popover" id="audioDockPopover" role="dialog" aria-label="Ses Kontrolleri">
+            <div class="audio-popover-header">
+                <img src="" alt="" class="audio-popover-cover" id="audioPopoverCover">
+                <div class="audio-popover-meta">
+                    <div class="audio-popover-title" id="audioPopoverTitle">Nook Drift</div>
+                    <div class="audio-popover-sub" id="audioPopoverSubtitle">Sıcak Ambient</div>
+                </div>
+                <button type="button" class="audio-popover-play-btn" id="audioPopoverPlayBtn" aria-pressed="false" title="Oynat">
+                    <svg class="audio-icon-play" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                    <svg class="audio-icon-pause" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                    </svg>
+                </button>
+                <button type="button" class="audio-popover-close-btn" id="audioPopoverCloseBtn" aria-label="Kapat">&times;</button>
+            </div>
+
+            <div class="audio-popover-body scrollable-fade">
+                <div class="audio-popover-controls">
+                    <label class="audio-volume-row" for="audioVolumeSlider">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <input type="range" id="audioVolumeSlider" class="audio-volume-slider" min="0" max="100" value="70" aria-label="Fon müziği ses düzeyi">
+                    </label>
+
+                    <button type="button" class="audio-switch-row" id="audioSfxToggleBtn" role="switch" aria-checked="true">
+                        <span>Arayüz Ses Efektleri</span>
+                        <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
+                    </button>
+                </div>
+
+                <!-- Yalnızca Profil Sahibi İçin Görünür (Kaydırılabilir Orta Alan) -->
+                <div class="audio-owner-settings" id="audioOwnerSettings" hidden>
+                    <div class="audio-owner-divider">
+                        <span>Müzik Ayarları</span>
+                        <span class="audio-owner-badge">Sahip</span>
+                    </div>
+
+                    <button type="button" class="audio-switch-row" id="audioOwnerEnabledToggle" role="switch" aria-checked="true">
+                        <span>Profilde Fon Müziği</span>
+                        <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
+                    </button>
+
+                    <button type="button" class="audio-switch-row" id="audioOwnerAutoToggle" role="switch" aria-checked="true">
+                        <span>Temaya Göre Otomatik</span>
+                        <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
+                    </button>
+
+                    <div class="audio-preset-list" id="audioOwnerPresetList"></div>
+
+                    <button type="button" class="audio-custom-upload-teaser" id="audioOwnerCustomUploadBtn">
+                        <span class="audio-custom-upload-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </span>
+                        <span class="audio-preset-meta">
+                            <span class="audio-custom-upload-title-row">
+                                <span class="audio-preset-name">Kendi Müziğini Ekle</span>
+                                <span class="audio-pro-badge">Pro · Yakında</span>
+                            </span>
+                            <span class="audio-preset-sub">Özel MP3 yükle ve döngü kesitini seç</span>
+                        </span>
+                    </button>
+
+                    <p class="audio-alpha-note">
+                        Mevcut hazır parçalar ve arayüz sesleri geçici alfa seçkisidir; ileride stüdyo kalitesinde seslerle güncellenecektir.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sabit Alt Kaydet Alanı (Yalnızca Sahip İçin Görünür) -->
+            <div class="audio-popover-footer" id="audioOwnerFooter" hidden>
+                <button type="button" class="audio-owner-save-btn" id="audioOwnerSaveBtn">Ayarları Kaydet</button>
+            </div>
+        </div>
+    </aside>
+
     <!-- AUTH MODAL (GİRİŞ & KAYIT) -->
     <div id="auth-modal" class="auth-modal">
         <div class="auth-modal-backdrop" id="auth-modal-backdrop"></div>
@@ -1033,12 +1165,20 @@
                 <div class="theme-market-grid" id="theme-market-grid">
                     <!-- Dinamik olarak JS (market.js) tarafından doldurulacak -->
                 </div>
-                <div class="theme-market-footer" id="theme-market-footer" style="display: none;">
+                <div class="theme-market-footer" id="theme-market-footer">
                     <button type="button" class="theme-market-filter-switch" id="theme-market-owned-filter" role="switch" aria-checked="false" style="display: none;">
                         <span class="theme-market-switch-track" aria-hidden="true">
                             <span class="theme-market-switch-thumb"></span>
                         </span>
                         <span class="theme-market-switch-label">Sahip Olunmayanları Gizle</span>
+                    </button>
+                    <button type="button" class="theme-market-video-btn" id="theme-market-video-teaser">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="5" width="15" height="14" rx="2.5"></rect>
+                            <polygon points="22 7 17 10.5 17 13.5 22 17 22 7"></polygon>
+                        </svg>
+                        <span>Özel Arka Plan Videosu</span>
+                        <span class="theme-card-price is-pro-soon">Pro · Yakında</span>
                     </button>
                 </div>
             </div>
@@ -1166,6 +1306,7 @@
     <!-- Modüler JS Katmanları -->
     <script src="js/config.js"></script>
     <script src="js/theme.js"></script>
+    <script src="js/audio.js"></script>
     <script src="js/trophies.js"></script>
     <script src="js/data.js"></script>
     <script src="js/render.js"></script>

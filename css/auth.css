@@ -196,6 +196,7 @@ html[data-mode="light"] .top-nav-mode-btn .mode-icon-moon {
 }
 
 body:not(.is-owner) #nav-item-sections,
+body:not(.is-owner) #nav-item-audio,
 body:not(.is-owner) #nav-item-appearance {
     display: none;
 }

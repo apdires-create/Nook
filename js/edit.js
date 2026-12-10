@@ -28,6 +28,9 @@ const EditManager = {
         if (this.TrophyPicker) this.TrophyPicker.init();
         if (this.TrophiesView) this.TrophiesView.init();
         if (this.Sections) this.Sections.init();
+        if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.syncOwnerState === 'function') {
+            AudioEngine.syncOwnerState(typeof isOwner !== 'undefined' && !!isOwner);
+        }
 
         document.body.classList.add('global-edit-mode');
     },
@@ -900,17 +903,21 @@ const EditManager = {
                                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                                 <span>Kitap</span>
                             </button>
+                            <button type="button" class="tops-type-btn" data-type="muzik">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                                <span>Müzik</span>
+                            </button>
                         </div>
                     </div>
 
                     <div class="tops-form-group">
                         <label class="tops-form-label" for="tops-name-input">Liste İsmi</label>
-                        <input type="text" id="tops-name-input" class="tops-form-input" placeholder="Örn: Favori Filmlerim, En İyiler" maxlength="32">
+                        <input type="text" id="tops-name-input" class="tops-form-input" placeholder="Örn: Favori Filmlerim, Favori Şarkılarım" maxlength="32">
                     </div>
 
                     <div class="tops-form-group">
                         <label class="tops-form-label" for="tops-link-url-input">Harici Bağlantı (URL)</label>
-                        <input type="url" id="tops-link-url-input" class="tops-form-input" placeholder="https://letterboxd.com/kullanici, steam vb.">
+                        <input type="url" id="tops-link-url-input" class="tops-form-input" placeholder="https://letterboxd.com/kullanici, open.spotify.com vb.">
                     </div>
 
                     <div class="tops-form-footer">
@@ -4406,14 +4413,15 @@ EditManager.TopsModal = {
 
                     // Eğer başlık boşsa veya varsayılansa, türe uygun dinamik isim öner
                     const nameInput = document.getElementById('tops-name-input');
-                    if (nameInput && (!nameInput.value.trim() || ['Favori Filmlerim', 'Favori Dizilerim', 'Favori Oyunlarım', 'Favori Animelerim', 'Favori Karakterlerim', 'Favori Kitaplarım', 'Favorilerim'].includes(nameInput.value.trim()))) {
+                    if (nameInput && (!nameInput.value.trim() || ['Favori Filmlerim', 'Favori Dizilerim', 'Favori Oyunlarım', 'Favori Animelerim', 'Favori Karakterlerim', 'Favori Kitaplarım', 'Favori Şarkılarım', 'Favorilerim'].includes(nameInput.value.trim()))) {
                         const ornekler = {
                             film: 'Favori Filmlerim',
                             dizi: 'Favori Dizilerim',
                             oyun: 'Favori Oyunlarım',
                             anime: 'Favori Animelerim',
                             karakter: 'Favori Karakterlerim',
-                            kitap: 'Favori Kitaplarım'
+                            kitap: 'Favori Kitaplarım',
+                            muzik: 'Favori Şarkılarım'
                         };
                         nameInput.value = ornekler[this.seciliTur] || 'Favorilerim';
                     }
@@ -4634,18 +4642,19 @@ EditManager.MediaSearchModal = {
         this.aktifIstekId++;
 
         const turBasliklari = {
-            film: { baslik: 'Film Ara', placeholder: 'Film adı yazın (Örn: Inception, Interstellar)...' },
-            dizi: { baslik: 'Dizi Ara', placeholder: 'Dizi adı yazın (Örn: Breaking Bad, Dark)...' },
-            oyun: { baslik: 'Oyun Ara', placeholder: 'Oyun adı yazın (Örn: Cyberpunk 2077, Elden Ring)...' },
-            anime: { baslik: 'Anime Ara', placeholder: 'Anime adı yazın (Örn: Death Note, Attack on Titan)...' },
-            karakter: { baslik: 'Karakter Ara', placeholder: 'Karakter adı yazın (Örn: Tyler Durden, Levi, Walter White)...' },
-            kitap: { baslik: 'Kitap Ara', placeholder: 'Kitap adı yazın (Örn: Dune, 1984, Yüzüklerin Efendisi)...' }
+            film: { baslik: 'Film Ara', placeholder: 'Film adı yazın (Örn: Inception, Interstellar)...', etiket: 'FİLM' },
+            dizi: { baslik: 'Dizi Ara', placeholder: 'Dizi adı yazın (Örn: Breaking Bad, Dark)...', etiket: 'DİZİ' },
+            oyun: { baslik: 'Oyun Ara', placeholder: 'Oyun adı yazın (Örn: Cyberpunk 2077, Elden Ring)...', etiket: 'OYUN' },
+            anime: { baslik: 'Anime Ara', placeholder: 'Anime adı yazın (Örn: Death Note, Attack on Titan)...', etiket: 'ANİME' },
+            karakter: { baslik: 'Karakter Ara', placeholder: 'Karakter adı yazın (Örn: Tyler Durden, Levi, Walter White)...', etiket: 'KARAKTER' },
+            kitap: { baslik: 'Kitap Ara', placeholder: 'Kitap adı yazın (Örn: Dune, 1984, Yüzüklerin Efendisi)...', etiket: 'KİTAP' },
+            muzik: { baslik: 'Müzik Ara', placeholder: 'Şarkı veya sanatçı adı yazın (Örn: Daft Punk, Sezen Aksu)...', etiket: 'MÜZİK' }
         };
 
         const config = turBasliklari[this.aramaTuru] || turBasliklari.film;
 
         if (titleEl) titleEl.textContent = config.baslik;
-        if (descEl) descEl.textContent = `Seçili kategori türü: ${this.aramaTuru.toUpperCase()} — Listedeki yapımlardan birini seçin.`;
+        if (descEl) descEl.textContent = `Seçili kategori türü: ${config.etiket} — Listedeki ${this.aramaTuru === 'muzik' ? 'parçalardan' : 'yapımlardan'} birini seçin.`;
         if (searchInput) {
             searchInput.value = '';
             searchInput.placeholder = config.placeholder;
@@ -4658,6 +4667,9 @@ EditManager.MediaSearchModal = {
 
     kapat() {
         this.aktifIstekId++;
+        if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.stopPreview === 'function') {
+            AudioEngine.stopPreview();
+        }
         const modal = document.getElementById('tops-search-modal');
         if (modal) modal.classList.remove('is-open');
     },
@@ -4705,21 +4717,49 @@ EditManager.MediaSearchModal = {
         const resultsWrap = document.getElementById('tops-search-results');
         if (!resultsWrap) return;
 
+        const isMusic = this.aramaTuru === 'muzik';
+        resultsWrap.classList.toggle('is-music-results', isMusic);
+
         if (!sonuclar || sonuclar.length === 0) {
             resultsWrap.innerHTML = `<div class="tops-search-empty">${EditManager.escapeHtml(mesaj)}</div>`;
             return;
         }
 
+        const turEtiketleri = {
+            film: 'FİLM',
+            dizi: 'DİZİ',
+            oyun: 'OYUN',
+            anime: 'ANİME',
+            karakter: 'KARAKTER',
+            kitap: 'KİTAP',
+            muzik: 'MÜZİK'
+        };
+        const turEtiketi = turEtiketleri[this.aramaTuru] || this.aramaTuru.toUpperCase();
+
         resultsWrap.innerHTML = sonuclar.map((item, idx) => {
             const rawAfis = item.afis_url || item.gorsel_url;
+            const posterClass = isMusic ? 'tops-search-poster is-square' : 'tops-search-poster';
             const posterHtml = rawAfis
-                ? `<img class="tops-search-poster" src="${EditManager.escapeHtml(rawAfis)}" alt="${EditManager.escapeHtml(item.baslik)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
-                : `<div class="tops-search-poster"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"></rect></svg></div>`;
+                ? `<img class="${posterClass}" src="${EditManager.escapeHtml(rawAfis)}" alt="${EditManager.escapeHtml(item.baslik)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+                : `<div class="${posterClass}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"></rect></svg></div>`;
 
             const skorHtml = item.skor ? `<span class="tops-search-score">★ ${EditManager.escapeHtml(item.skor)}</span>` : '';
+            const sureHtml = item.sure ? `<span class="tops-search-duration">${EditManager.escapeHtml(item.sure)}</span>` : '';
             const yilHtml = item.yil ? `<span class="tops-search-year">(${EditManager.escapeHtml(item.yil)})</span>` : '';
-            const altBilgi = item.seri || item.yazar || item.yonetmen || item.yayinci || item.studyo || (item.aciklama ? item.aciklama.slice(0, 60) : '');
-            const altBilgiHtml = altBilgi ? `<span class="tops-search-sub" style="font-size: 0.75rem; color: rgba(255,255,255,0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${EditManager.escapeHtml(altBilgi)}</span>` : '';
+            const altBilgi = isMusic
+                ? [item.sanatci, item.album].filter(Boolean).join(' — ')
+                : (item.seri || item.yazar || item.yonetmen || item.yayinci || item.studyo || (item.aciklama ? item.aciklama.slice(0, 60) : ''));
+            const altBilgiHtml = altBilgi ? `<span class="tops-search-sub">${EditManager.escapeHtml(altBilgi)}</span>` : '';
+
+            const isPlayingThis = !!(isMusic && item.onizleme_url && typeof AudioEngine !== 'undefined' && typeof AudioEngine.isPreviewPlaying === 'function' && AudioEngine.isPreviewPlaying(item.onizleme_url));
+            const isLoadingThis = !!(isPlayingThis && typeof AudioEngine !== 'undefined' && AudioEngine._previewLoading);
+            const previewBtnHtml = (isMusic && item.onizleme_url)
+                ? `<button type="button" class="tops-search-preview-btn${isLoadingThis ? ' is-loading' : (isPlayingThis ? ' is-playing' : '')}" data-preview-url="${EditManager.escapeHtml(item.onizleme_url)}" title="${isLoadingThis ? 'Yükleniyor...' : (isPlayingThis ? 'Önizlemeyi Durdur' : '30 sn Önizle')}" aria-label="${isLoadingThis ? 'Yükleniyor...' : (isPlayingThis ? 'Önizlemeyi Durdur' : '30 sn Önizle')}">
+                        <svg class="icon-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                        <svg class="icon-pause" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                        <svg class="icon-spinner" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"></circle><path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round"></path></svg>
+                   </button>`
+                : '';
 
             return `
                 <div class="tops-search-item" data-index="${idx}">
@@ -4729,15 +4769,27 @@ EditManager.MediaSearchModal = {
                         ${altBilgiHtml}
                         <div class="tops-search-meta">
                             ${skorHtml}
-                            <span class="tops-search-type">${this.aramaTuru.toUpperCase()}</span>
+                            ${sureHtml}
+                            <span class="tops-search-type">${turEtiketi}</span>
                         </div>
                     </div>
+                    ${previewBtnHtml}
                 </div>
             `;
         }).join('');
 
+        resultsWrap.querySelectorAll('.tops-search-preview-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const url = btn.dataset.previewUrl;
+                if (!url || typeof AudioEngine === 'undefined' || typeof AudioEngine.togglePreview !== 'function') return;
+                AudioEngine.togglePreview(url);
+            };
+        });
+
         resultsWrap.querySelectorAll('.tops-search-item').forEach(el => {
-            el.onclick = () => {
+            el.onclick = (e) => {
+                if (e.target.closest('.tops-search-preview-btn')) return;
                 const idx = parseInt(el.dataset.index, 10);
                 const secilen = sonuclar[idx];
                 if (secilen) {
@@ -4794,6 +4846,11 @@ EditManager.MediaSearchModal = {
         if (secilen.studyo) oge.studyo = secilen.studyo;
         if (secilen.seri) oge.seri = secilen.seri;
         if (secilen.yazar) oge.yazar = secilen.yazar;
+        if (secilen.sanatci) oge.sanatci = secilen.sanatci;
+        if (secilen.album) oge.album = secilen.album;
+        if (secilen.sure) oge.sure = secilen.sure;
+        if (secilen.onizleme_url) oge.onizleme_url = secilen.onizleme_url;
+        if (secilen.parca_linki) oge.parca_linki = secilen.parca_linki;
 
         aktifListe.ogeler.push(oge);
 

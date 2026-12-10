@@ -260,6 +260,15 @@
     box-shadow: 0 0 0 1px color-mix(in oklch, var(--accent-color) 45%, transparent), var(--shadow-row);
 }
 
+.theme-card-price.is-pro-soon {
+    background: var(--accent-surface);
+    color: var(--accent-light, var(--accent-color));
+    border-color: color-mix(in oklch, var(--accent-color) 38%, transparent);
+    white-space: nowrap;
+    font-size: 0.72rem;
+    padding: 2px 7px;
+}
+
 .theme-card-desc {
     font-size: 0.82rem;
     color: var(--text-tertiary);
@@ -275,12 +284,40 @@
 .theme-market-footer {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
     padding-top: 14px;
     margin-top: 14px;
     border-top: 1px solid var(--border-soft);
+}
+
+.theme-market-video-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px dashed color-mix(in oklch, var(--accent-color) 36%, var(--border-soft));
+    background: var(--surface-1);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.theme-market-video-btn svg {
+    color: var(--accent-light, var(--accent-color));
+    flex-shrink: 0;
+}
+
+.theme-market-video-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent-color);
+    color: var(--text-primary);
 }
 
 .theme-market-filter-switch {

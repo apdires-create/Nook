@@ -78,6 +78,22 @@ const ThemeMarket = {
             };
         }
 
+        // Özel Arka Plan Videosu (Pro · Yakında)
+        const videoTeaserBtn = document.getElementById('theme-market-video-teaser');
+        if (videoTeaserBtn) {
+            videoTeaserBtn.onclick = async (e) => {
+                e.stopPropagation();
+                const msg = 'Özel arka plan videosu (MP4/WebM) yükleme özelliği depolama altyapısı nedeniyle yakında Nook Pro ile eklenecek.';
+                if (typeof EditManager !== 'undefined' && EditManager.Global?.toastGoster) {
+                    EditManager.Global.toastGoster(msg, 'warning');
+                } else if (typeof window.toastBildirimiGoster === 'function') {
+                    window.toastBildirimiGoster(msg, 3500, 'warning');
+                } else {
+                    await this.onayKutusuGoster('Özel Arka Plan Videosu (Pro)', msg, 'Anladım');
+                }
+            };
+        }
+
         // Kapatma butonu & backdrop
         const closeBtn = document.getElementById('theme-market-close-btn');
         const backdrop = document.getElementById('theme-market-backdrop');
@@ -184,7 +200,7 @@ const ThemeMarket = {
             this._syncFilterBtn();
         }
         if (this.footerEl) {
-            this.footerEl.style.display = isUserOwner ? 'flex' : 'none';
+            this.footerEl.style.display = 'flex';
         }
         if (isUserOwner && typeof Onboarding !== 'undefined' && typeof Onboarding.onThemeMarketOpened === 'function') {
             Onboarding.onThemeMarketOpened();

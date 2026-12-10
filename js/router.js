@@ -180,6 +180,10 @@ const Router = {
             document.addEventListener('touchstart', (e) => {
                 const interactive = e.target.closest('.nook-link-row, .top-item-card, .trophy-card-unit, .flip-trigger-btn, .companion-back-btn, .companion-close-btn, .nook-icon-btn, .companion-row-item');
                 if (interactive) {
+                    const nestedControl = e.target.closest('button, a, input, textarea, select');
+                    if (nestedControl && interactive.contains(nestedControl) && nestedControl !== interactive) {
+                        return;
+                    }
                     touchTarget = interactive;
                     touchStartTime = Date.now();
                     interactive.classList.add('is-touch-pressed');
@@ -489,6 +493,9 @@ const Router = {
         if (typeof Onboarding !== 'undefined' && typeof Onboarding.onCardFlipped === 'function') {
             Onboarding.onCardFlipped(flipped);
         }
+        if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.playFlip === 'function') {
+            AudioEngine.playFlip(flipped);
+        }
 
         const finish = () => {
             this._cancelPending?.();
@@ -720,6 +727,9 @@ const Router = {
             // AÇILIŞ VE KANAT GEÇİŞ SEKANSI
             // ==========================================
             this._companionTransitioning = true;
+            if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.playWing === 'function') {
+                AudioEngine.playWing(true);
+            }
             stage.classList.remove('is-companion-closing');
 
             const wasAnyOpen = stage.classList.contains('has-companion-open');
@@ -811,6 +821,14 @@ const Router = {
                     RenderEngine.companionCiz(kartVerisi.tops);
                 }
             } else {
+                if (isShowcaseOpen) {
+                    if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.stopPreview === 'function') {
+                        AudioEngine.stopPreview({ resumeBgm: true });
+                    }
+                    if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.closeMusicPlatformPopover === 'function') {
+                        RenderEngine.closeMusicPlatformPopover();
+                    }
+                }
                 window._activeLeftWingMode = normalizedType;
                 stage.classList.remove('is-add-card-active', 'is-showcase-active', 'is-gaming-mode', 'is-widgets-mode', 'is-achievements-mode');
                 stage.classList.add('is-trophies-active', `is-${normalizedType}-mode`);
@@ -936,6 +954,17 @@ const Router = {
             // KAPANIŞ SEKANSI
             // ==========================================
             this._companionTransitioning = true;
+            if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.playWing === 'function') {
+                AudioEngine.playWing(false);
+            }
+            if (isShowcaseOpen) {
+                if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.stopPreview === 'function') {
+                    AudioEngine.stopPreview({ resumeBgm: true });
+                }
+                if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.closeMusicPlatformPopover === 'function') {
+                    RenderEngine.closeMusicPlatformPopover();
+                }
+            }
             if (this.isFlipped) {
                 this.setFlipped(false);
             }

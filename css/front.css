@@ -177,7 +177,8 @@
 
 body:not(.is-owner) .card-flag-btn.flag-add,
 body:not(.is-owner) .section-delete-btn,
-body:not(.is-owner) #nav-item-sections {
+body:not(.is-owner) #nav-item-sections,
+body:not(.is-owner) #nav-item-audio {
     display: none !important;
 }
 

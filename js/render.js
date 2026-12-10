@@ -1110,6 +1110,7 @@ const RenderEngine = {
 
     // 1.4: TOPS EŞLİKÇİ KART (SHOWCASE WING) RENDER MOTORU (MASTER & DETAIL)
     companionCiz(topsData) {
+        this.closeMusicPlatformPopover();
         const masterView = document.getElementById('showcaseMasterView');
         const detailView = document.getElementById('showcaseDetailView');
         const masterList = document.getElementById('showcaseMasterList');
@@ -1142,6 +1143,7 @@ const RenderEngine = {
                 case 'anime': return '⛩️';
                 case 'karakter': return '🎭';
                 case 'kitap': return '📚';
+                case 'muzik': return '🎵';
                 default: return '🎬';
             }
         };
@@ -1150,6 +1152,10 @@ const RenderEngine = {
             // ==========================================
             // MASTER GÖRÜNÜMÜ: Kürasyon Listeleri
             // ==========================================
+            if (this._lastActiveShowcaseListId && typeof AudioEngine !== 'undefined' && typeof AudioEngine.stopPreview === 'function') {
+                AudioEngine.stopPreview({ resumeBgm: true });
+            }
+            this._lastActiveShowcaseListId = null;
             masterView.style.display = 'flex';
             detailView.style.display = 'none';
 
@@ -1163,7 +1169,7 @@ const RenderEngine = {
                     masterHtml = `
                         <div class="companion-empty-state">
                             <div class="companion-empty-title">Henüz kürasyon listesi oluşturulmamış</div>
-                            <div class="companion-empty-desc">Favori film, dizi, oyun, anime, karakter veya kitaplarınızı sergilemek için hemen ilk listenizi oluşturun.</div>
+                            <div class="companion-empty-desc">Favori film, dizi, oyun, anime, karakter, kitap veya müziklerinizi sergilemek için hemen ilk listenizi oluşturun.</div>
                             <button type="button" class="companion-add-row-btn" id="showcaseMasterAddFirstBtn">
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                                 <span>İlk Listeyi Oluştur</span>
@@ -1281,6 +1287,10 @@ const RenderEngine = {
             // ==========================================
             // DETAY GÖRÜNÜMÜ: Seçili Liste Vitrini
             // ==========================================
+            if (this._lastActiveShowcaseListId && this._lastActiveShowcaseListId !== aktifListe.id && typeof AudioEngine !== 'undefined' && typeof AudioEngine.stopPreview === 'function') {
+                AudioEngine.stopPreview({ resumeBgm: true });
+            }
+            this._lastActiveShowcaseListId = aktifListe.id;
             masterView.style.display = 'none';
             detailView.style.display = 'flex';
 
@@ -1302,6 +1312,9 @@ const RenderEngine = {
                         topsContainer.querySelectorAll('.top-item-card.is-expanded, .top-item-unit.is-expanded').forEach(c => c.classList.remove('is-expanded'));
                         return;
                     }
+                    if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.stopPreview === 'function') {
+                        AudioEngine.stopPreview({ resumeBgm: true });
+                    }
                     tops.aktifListeId = null;
                     tops._manualMaster = true;
                     const compCard = document.getElementById('topsCompanionCard');
@@ -1311,6 +1324,7 @@ const RenderEngine = {
             }
 
             const ogeler = Array.isArray(aktifListe.ogeler) ? aktifListe.ogeler : [];
+            const isMusicList = (aktifListe.tur || '').toLowerCase() === 'muzik';
 
             // Afiş Kartları (Maksimum 3 adet — Madde 2 ve Madde 6)
             const kartlarHtml = ogeler.slice(0, 3).map((item, idx) => {
@@ -1328,17 +1342,34 @@ const RenderEngine = {
                     </span>
                 ` : '';
 
+                const fallbackThumbIcon = isMusicList
+                    ? `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>`
+                    : `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>`;
+
                 const thumbHtml = (safeAfis && safeAfis !== '#')
                     ? `<div class="top-item-thumb skeleton-shimmer"><img class="lazy-img" src="${safeAfis}" alt="${this.escapeHtml(item.baslik || '')}" loading="lazy" decoding="async" draggable="false" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.remove('skeleton-shimmer');" onerror="this.style.display='none'; if(this.parentElement) this.parentElement.classList.remove('skeleton-shimmer');"></div>`
-                    : `<div class="top-item-thumb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg></div>`;
+                    : `<div class="top-item-thumb">${fallbackThumbIcon}</div>`;
 
                 const scoreBadge = item.skor
                     ? `<span class="top-meta-badge is-score">★ ${this.escapeHtml(item.skor)}</span>`
                     : '';
 
+                const isPreviewActive = !!(item.onizleme_url && typeof AudioEngine !== 'undefined' && typeof AudioEngine.isPreviewPlaying === 'function' && AudioEngine.isPreviewPlaying(item.onizleme_url));
+                const isPreviewLoadingNow = !!(isPreviewActive && typeof AudioEngine !== 'undefined' && AudioEngine._previewLoading);
+                const previewBtnHtml = item.onizleme_url
+                    ? `<button type="button" class="top-music-preview-btn${isPreviewLoadingNow ? ' is-loading' : (isPreviewActive ? ' is-playing' : '')}" data-preview-url="${this.escapeHtml(item.onizleme_url)}" aria-pressed="${isPreviewActive ? 'true' : 'false'}" title="${isPreviewLoadingNow ? 'Yükleniyor...' : (isPreviewActive ? 'Önizlemeyi Durdur' : '30 sn Önizle')}" aria-label="${isPreviewLoadingNow ? 'Yükleniyor...' : (isPreviewActive ? 'Önizlemeyi Durdur' : '30 sn Önizle')}">
+                            <svg class="icon-play" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                            <svg class="icon-pause" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                            <svg class="icon-spinner" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"></circle><path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round"></path></svg>
+                       </button>`
+                    : '';
+
                 const bottomMetaBadges = [];
                 if (item.yil) {
                     bottomMetaBadges.push(`<span class="top-meta-badge is-year">${this.escapeHtml(item.yil)}</span>`);
+                }
+                if (item.sure) {
+                    bottomMetaBadges.push(`<span class="top-meta-badge is-duration" title="Süre">${this.escapeHtml(item.sure)}</span>`);
                 }
                 if (item.yonetmen) {
                     bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="Yönetmen">Yön: ${this.escapeHtml(item.yonetmen)}</span>`);
@@ -1355,6 +1386,15 @@ const RenderEngine = {
                 if (item.seri) {
                     bottomMetaBadges.push(`<span class="top-meta-badge is-series" title="Seri / Evren">${this.escapeHtml(item.seri)}</span>`);
                 }
+                if (isMusicList || item.parca_linki) {
+                    const safeTrackUrl = item.parca_linki ? this.safeUrl(item.parca_linki) : '#';
+                    bottomMetaBadges.push(`
+                        <button type="button" class="top-meta-badge top-item-ext-link" data-track-title="${this.escapeHtml(item.baslik || '')}" data-track-artist="${this.escapeHtml(item.sanatci || '')}" data-track-desc="${this.escapeHtml(item.aciklama || '')}" data-apple-url="${safeTrackUrl !== '#' ? safeTrackUrl : ''}" aria-haspopup="menu" aria-expanded="false" title="Platform seçerek dinle">
+                            <span>Dinle</span>
+                            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                    `);
+                }
 
                 const savedNote = (kartVerisi?.kullanici_notlari && kartVerisi.kullanici_notlari[itemId]) || item.yorum || item.kullanici_notu || item.not || '';
                 const hasNote = Boolean(savedNote.trim());
@@ -1365,7 +1405,7 @@ const RenderEngine = {
                        </span>`
                     : '';
 
-                const headerMetaHtml = scoreBadge ? `<div class="top-item-meta-header">${scoreBadge}</div>` : '';
+                const headerMetaHtml = (scoreBadge || previewBtnHtml) ? `<div class="top-item-meta-header">${previewBtnHtml}${scoreBadge}</div>` : '';
                 const footerMetaHtml = (bottomMetaBadges.length > 0 || hasNote)
                     ? `<div class="top-item-meta-footer">${bottomMetaBadges.join('')}${commentBadgeHtml}</div>`
                     : '';
@@ -1379,7 +1419,7 @@ const RenderEngine = {
                         <p class="user-review-text" id="user-review-text-${this.escapeHtml(itemId)}">${this.escapeHtml(savedNote || 'Bu içerik için henüz bir kullanıcı yorumu girilmedi.')}</p>
                         ${isUserOwner ? `
                             <div class="user-review-edit-wrap">
-                                <textarea class="user-review-textarea" data-item-id="${this.escapeHtml(itemId)}" maxlength="150" placeholder="Bu yapım için kısa bir kullanıcı yorumu ekle (maks. 150 karakter)...">${this.escapeHtml(savedNote)}</textarea>
+                                <textarea class="user-review-textarea" data-item-id="${this.escapeHtml(itemId)}" maxlength="150" placeholder="${isMusicList ? 'Bu parça için kısa bir kullanıcı yorumu ekle (maks. 150 karakter)...' : 'Bu yapım için kısa bir kullanıcı yorumu ekle (maks. 150 karakter)...'}">${this.escapeHtml(savedNote)}</textarea>
                                 <div class="user-review-char-count">${savedNote.length} / 150</div>
                             </div>
                         ` : ''}
@@ -1414,6 +1454,8 @@ const RenderEngine = {
             let addPosterSlotHtml = '';
             if (isUserOwner && ogeler.length < 3) {
                 const kalan = 3 - ogeler.length;
+                const slotBadgeText = isMusicList ? '1:1 Kapak' : '2:3 Afiş';
+                const slotSubText = isMusicList ? 'Şarkı aramak için tıkla' : 'Afiş aramak için tıkla';
                 addPosterSlotHtml = `
                     <div class="top-poster-add-card" id="top-add-poster-btn" role="button" tabindex="0" title="İçerik Ara ve Ekle">
                         <div class="top-poster-add-thumb">
@@ -1423,18 +1465,18 @@ const RenderEngine = {
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                 </svg>
                             </div>
-                            <span class="top-poster-badge">2:3 Afiş</span>
+                            <span class="top-poster-badge">${slotBadgeText}</span>
                         </div>
                         <div class="top-poster-add-info">
                             <div class="top-poster-add-title">İçerik Ekle (${ogeler.length}/3)</div>
-                            <div class="top-poster-add-sub">Afiş aramak için tıkla &bull; ${kalan} slot kaldı</div>
+                            <div class="top-poster-add-sub">${slotSubText} &bull; ${kalan} slot kaldı</div>
                         </div>
                     </div>
                 `;
             }
 
             companionBody.innerHTML = `
-                <div class="tops-container-wrap" id="tops-container-wrap">
+                <div class="tops-container-wrap${isMusicList ? ' is-music-list' : ''}" id="tops-container-wrap">
                     ${kartlarHtml}
                     ${addPosterSlotHtml}
                 </div>
@@ -1443,6 +1485,26 @@ const RenderEngine = {
             // Afiş Genişleme (Expand & Focus) — Sadece düzenleme modu KAPALIYKEN çalışır!
             const topsContainer = companionBody.querySelector('#tops-container-wrap');
             if (topsContainer) {
+                topsContainer.querySelectorAll('.top-music-preview-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const url = btn.dataset.previewUrl;
+                        if (!url || typeof AudioEngine === 'undefined' || typeof AudioEngine.togglePreview !== 'function') return;
+                        AudioEngine.togglePreview(url);
+                    });
+                });
+
+                topsContainer.querySelectorAll('.top-item-ext-link').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.toggleMusicPlatformPopover(btn);
+                    });
+                });
+
+                if (typeof AudioEngine !== 'undefined' && typeof AudioEngine._syncPreviewButtons === 'function') {
+                    AudioEngine._syncPreviewButtons();
+                }
+
                 topsContainer.querySelectorAll('.top-item-unit').forEach(unit => {
                     const card = unit.querySelector('.top-item-card');
                     if (!card) return;
@@ -1455,7 +1517,7 @@ const RenderEngine = {
                         if (window._suruklemeBitti && Date.now() - window._suruklemeBitti < 250) {
                             return;
                         }
-                        if (e.target.closest('.item-delete-btn')) {
+                        if (e.target.closest('.item-delete-btn, .top-music-preview-btn, .top-item-ext-link')) {
                             return;
                         }
 
@@ -1577,6 +1639,141 @@ const RenderEngine = {
         } catch (e) {
             return fallbackSvg;
         }
+    },
+
+    _musicPlatformTrigger: null,
+    _musicPlatformGlobalBound: false,
+
+    closeMusicPlatformPopover() {
+        const popover = document.getElementById('music-platform-popover');
+        if (popover) {
+            popover.classList.remove('is-open');
+        }
+        if (this._musicPlatformTrigger) {
+            this._musicPlatformTrigger.setAttribute('aria-expanded', 'false');
+            this._musicPlatformTrigger.classList.remove('is-open');
+            this._musicPlatformTrigger = null;
+        }
+    },
+
+    toggleMusicPlatformPopover(triggerBtn) {
+        if (!triggerBtn) return;
+        if (this._musicPlatformTrigger === triggerBtn) {
+            this.closeMusicPlatformPopover();
+            return;
+        }
+
+        this.closeMusicPlatformPopover();
+
+        let popover = document.getElementById('music-platform-popover');
+        if (!popover) {
+            popover = document.createElement('div');
+            popover.id = 'music-platform-popover';
+            popover.className = 'music-platform-popover';
+            popover.setAttribute('role', 'menu');
+            document.body.appendChild(popover);
+        }
+
+        if (!this._musicPlatformGlobalBound) {
+            this._musicPlatformGlobalBound = true;
+            document.addEventListener('pointerdown', (e) => {
+                const pop = document.getElementById('music-platform-popover');
+                if (!pop || !pop.classList.contains('is-open')) return;
+                if (pop.contains(e.target) || (this._musicPlatformTrigger && this._musicPlatformTrigger.contains(e.target))) {
+                    return;
+                }
+                this.closeMusicPlatformPopover();
+            }, true);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && this._musicPlatformTrigger) {
+                    this.closeMusicPlatformPopover();
+                }
+            });
+            window.addEventListener('resize', () => {
+                if (this._musicPlatformTrigger) this.closeMusicPlatformPopover();
+            });
+            document.addEventListener('scroll', (e) => {
+                const pop = document.getElementById('music-platform-popover');
+                if (!pop || !pop.classList.contains('is-open')) return;
+                if (pop.contains(e.target)) return;
+                this.closeMusicPlatformPopover();
+            }, true);
+        }
+
+        const title = (triggerBtn.dataset.trackTitle || '').trim();
+        let artist = (triggerBtn.dataset.trackArtist || '').trim();
+        const desc = (triggerBtn.dataset.trackDesc || '').trim();
+        if (!artist && desc) {
+            artist = desc.split('—')[0].trim();
+        }
+        const searchQuery = [artist, title].filter(Boolean).join(' ').trim();
+        const encodedQuery = encodeURIComponent(searchQuery);
+
+        const spotifyUrl = searchQuery
+            ? `https://open.spotify.com/search/${encodedQuery}`
+            : 'https://open.spotify.com/';
+        const youtubeUrl = searchQuery
+            ? `https://www.youtube.com/results?search_query=${encodedQuery}`
+            : 'https://www.youtube.com/';
+        const rawApple = (triggerBtn.dataset.appleUrl || '').trim();
+        const appleUrl = rawApple
+            ? this.safeUrl(rawApple)
+            : `https://music.apple.com/tr/search?term=${encodedQuery}`;
+
+        popover.innerHTML = `
+            <div class="music-platform-header">Platform Seç</div>
+            <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-platform-option is-spotify" role="menuitem">
+                <span class="music-platform-icon">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                </span>
+                <span class="music-platform-name">Spotify</span>
+                <svg class="music-platform-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+            <a href="${youtubeUrl}" target="_blank" rel="noopener noreferrer" class="music-platform-option is-youtube" role="menuitem">
+                <span class="music-platform-icon">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </span>
+                <span class="music-platform-name">YouTube</span>
+                <svg class="music-platform-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+            <a href="${appleUrl}" target="_blank" rel="noopener noreferrer" class="music-platform-option is-apple" role="menuitem">
+                <span class="music-platform-icon">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                </span>
+                <span class="music-platform-name">Apple Music</span>
+                <svg class="music-platform-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+        `;
+
+        popover.querySelectorAll('.music-platform-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                setTimeout(() => this.closeMusicPlatformPopover(), 60);
+            });
+        });
+
+        popover.classList.add('is-open');
+        const rect = triggerBtn.getBoundingClientRect();
+        const popWidth = popover.offsetWidth || 168;
+        const popHeight = popover.offsetHeight || 136;
+
+        let left = rect.right - popWidth;
+        if (left < 8) left = 8;
+        if (left + popWidth > window.innerWidth - 8) {
+            left = window.innerWidth - popWidth - 8;
+        }
+
+        const spaceBelow = window.innerHeight - rect.bottom;
+        let top = (spaceBelow >= popHeight + 10)
+            ? rect.bottom + 6
+            : rect.top - popHeight - 6;
+        if (top < 8) top = 8;
+
+        popover.style.left = `${Math.round(left)}px`;
+        popover.style.top = `${Math.round(top)}px`;
+
+        this._musicPlatformTrigger = triggerBtn;
+        triggerBtn.setAttribute('aria-expanded', 'true');
+        triggerBtn.classList.add('is-open');
     },
 
     escapeHtml(str) {

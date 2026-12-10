@@ -158,6 +158,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 Onboarding.startSessionUX();
             }, 500);
         }
+
+        if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.initProfile === 'function') {
+            AudioEngine.initProfile(typeof kartVerisi !== 'undefined' ? kartVerisi : null, {
+                isOwner: (typeof isOwner !== 'undefined' && !!isOwner)
+            });
+        }
     } else {
         document.documentElement.classList.remove('is-profile-loading');
     }

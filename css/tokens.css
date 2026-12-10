@@ -361,6 +361,12 @@
     inherits: false;
 }
 
+@property --preview-progress {
+    syntax: '<percentage>';
+    initial-value: 0%;
+    inherits: true;
+}
+
 @keyframes beamRotate {
     0% {
         --beam-angle: 0deg;

@@ -90,7 +90,12 @@ async function tumVerileriCek() {
                     yayinci: item.yayinci || null,
                     studyo: item.studyo || null,
                     seri: item.seri || null,
-                    yazar: item.yazar || null
+                    yazar: item.yazar || null,
+                    sanatci: item.sanatci || null,
+                    album: item.album || null,
+                    sure: item.sure || null,
+                    onizleme_url: item.onizleme_url || null,
+                    parca_linki: item.parca_linki || null
                 })) : []
             }));
             normalizeTops.aktifListeId = null;
@@ -318,7 +323,12 @@ async function icerikAra(aramaMetni, aramaTuru) {
                 yayinci: item.yayinci || null,
                 studyo: item.studyo || null,
                 seri: item.seri || null,
-                yazar: item.yazar || null
+                yazar: item.yazar || null,
+                sanatci: item.sanatci || null,
+                album: item.album || null,
+                sure: item.sure || null,
+                onizleme_url: item.onizleme_url || null,
+                parca_linki: item.parca_linki || null
             }));
         }
     } catch (err) {
