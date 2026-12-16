@@ -658,6 +658,24 @@ const TrophiesManager = {
         return '#b0c3d9';
     },
 
+    sanitizeHexColor(val) {
+        if (typeof val !== 'string') return '';
+        const clean = val.trim();
+        return /^#[0-9a-fA-F]{6}$/.test(clean) ? clean : '';
+    },
+
+    sanitizeHttpsUrl(url) {
+        if (typeof url !== 'string') return '';
+        const clean = url.trim();
+        if (!clean || /[\u0000-\u001F\u007F\s]/.test(clean)) return '';
+        try {
+            const parsed = new URL(clean);
+            return parsed.protocol === 'https:' && parsed.hostname ? parsed.href : '';
+        } catch {
+            return '';
+        }
+    },
+
     // #region 2: GAMING (REKABETÇİ OYUNLAR) & WIDGET KATALOĞU
     catalog: [
         {
@@ -1347,8 +1365,17 @@ const TrophiesManager = {
             map(d, kullanici) {
                 const secilenMod = d?.secilenKuyruk || d?.kuyruk || 'faceit';
                 const cs2 = d?.games?.cs2 || d?.games?.csgo || null;
-                const elo = d?.elo ?? cs2?.faceit_elo ?? null;
-                const lvl = d?.level ?? cs2?.skill_level ?? null;
+                const parseBoundedInt = (val, min, max) => {
+                    if (val === null || val === undefined || val === '') return null;
+                    const parsed = typeof val === 'number' ? val : parseInt(String(val).trim(), 10);
+                    if (!Number.isFinite(parsed)) return null;
+                    const intVal = Math.trunc(parsed);
+                    if (min !== null && intVal < min) return null;
+                    if (max !== null && intVal > max) return null;
+                    return intVal;
+                };
+                const elo = parseBoundedInt(d?.elo ?? cs2?.faceit_elo, 1, null);
+                const lvl = parseBoundedInt(d?.level ?? cs2?.skill_level, 1, 10);
                 const region = (d?.country || d?.region || cs2?.region || 'EU').toUpperCase();
                 const nick = d?.nickname || d?.name || kullanici;
 
@@ -1357,7 +1384,7 @@ const TrophiesManager = {
                 const premierFormatted = premierNum ? premierNum.toLocaleString('en-US') : premierRaw;
 
                 const faceitPeakRaw = d?.faceitPeak ? parseInt(String(d.faceitPeak).replace(/[^\d]/g, ''), 10) : null;
-                const faceitPeak = faceitPeakRaw || elo || null;
+                const faceitPeak = (Number.isFinite(faceitPeakRaw) && faceitPeakRaw > 0) ? faceitPeakRaw : (elo || null);
                 const faceitPeakLevel = faceitPeak ? (TrophiesManager.getFaceitLevelFromElo(faceitPeak) || lvl) : lvl;
 
                 const kd = d?.kd ? String(d.kd).trim() : null;
@@ -1368,8 +1395,8 @@ const TrophiesManager = {
                 const playstyle = d?.playstyle || d?.rol || 'Agresif';
                 const silah = d?.silah || 'AK-47';
                 const skin = d?.skin || '';
-                const skinRarityColor = d?.skinRarityColor || '';
-                const silahGorsel = d?.silahGorsel || TrophiesManager.getCS2WeaponImage(silah);
+                const skinRarityColor = TrophiesManager.sanitizeHexColor(d?.skinRarityColor);
+                const silahGorsel = TrophiesManager.sanitizeHttpsUrl(d?.silahGorsel) || TrophiesManager.getCS2WeaponImage(silah);
 
                 const isPremier = secilenMod === 'premier' && Boolean(premierFormatted);
                 const heroLabel = isPremier ? 'PREMIER CS RATING' : 'FACEIT ELO';
@@ -1772,8 +1799,8 @@ const TrophiesManager = {
                 ...(snap.playstyle ? { playstyle: snap.playstyle } : {}),
                 ...(snap.silah ? { silah: snap.silah } : {}),
                 ...(snap.skin ? { skin: snap.skin } : {}),
-                ...(snap.skinRarityColor ? { skinRarityColor: snap.skinRarityColor } : {}),
-                ...(snap.silahGorsel ? { silahGorsel: snap.silahGorsel } : {}),
+                ...(this.sanitizeHexColor(snap.skinRarityColor) ? { skinRarityColor: this.sanitizeHexColor(snap.skinRarityColor) } : {}),
+                ...(this.sanitizeHttpsUrl(snap.silahGorsel) ? { silahGorsel: this.sanitizeHttpsUrl(snap.silahGorsel) } : {}),
                 ...(snap.faceitPeak ? { faceitPeak: snap.faceitPeak } : {}),
                 ...(snap.premierPeak ? { premierPeak: snap.premierPeak } : {}),
                 ...(snap.premierRating ? { premierRating: snap.premierRating } : {}),

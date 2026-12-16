@@ -2037,9 +2037,9 @@ EditManager.Media = {
                         });
                     }
 
-                    // En uç senaryoda optimize görsel hala 2 MB üzerindeyse yüklemeyi durdur ve şık hata göster
-                    if (!sonBlob || sonBlob.size > 2 * 1024 * 1024) {
-                        EditManager.Global.toastGoster("Görsel boyutu optimize edilemedi, lütfen farklı bir görsel seçin.", "error");
+                    // En uç senaryoda optimize görsel hala 2 MB üzerindeyse veya WebP değilse yüklemeyi durdur
+                    if (!sonBlob || sonBlob.type !== 'image/webp' || sonBlob.size > 2 * 1024 * 1024) {
+                        EditManager.Global.toastGoster("Görsel WebP formatında optimize edilemedi, lütfen farklı bir görsel seçin.", "error");
                         modalSaveBtn.disabled = false;
                         modalSaveBtn.textContent = 'Yükle';
                         return;
@@ -2108,9 +2108,16 @@ EditManager.Media = {
     },
 
     cropModaliniAc(file, tur) {
+        const inputEl = document.getElementById(tur === 'pfp' ? 'pfp-file-input' : 'banner-file-input');
+        if (!file || typeof file.type !== 'string' || !file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+            EditManager.Global.toastGoster("Lütfen yalnızca geçerli bir görsel dosyası seçin.", "error");
+            if (inputEl) inputEl.value = '';
+            return;
+        }
         // Tarayıcı çökmesini önlemek için yalnızca aşırı büyük (25 MB+) dosyalar için üst sınır
         if (file.size > 25 * 1024 * 1024) {
             EditManager.Global.toastGoster("Görsel çok büyük! Lütfen 25 MB'tan küçük bir dosya seçin.", "error");
+            if (inputEl) inputEl.value = '';
             return;
         }
 
@@ -2156,6 +2163,10 @@ EditManager.Media = {
 
     async yukleVeGuncelle(blob, tur) {
         if (!supabaseClient || !kartVerisi.auth_id) return;
+        if (!blob || blob.type !== 'image/webp' || blob.size > 2 * 1024 * 1024) {
+            EditManager.Global.toastGoster("Geçersiz görsel formatı veya boyutu (yalnızca 2 MB altı WebP desteklenir).", "error");
+            return;
+        }
 
         const dosyaYolu = `${kartVerisi.auth_id}/${tur}.webp`;
 
@@ -2744,7 +2755,7 @@ EditManager.BackViews = {
                         </button>
                     </div>
                     <div class="nook-link-main">
-                        <a href="${RenderEngine.safeUrl(link.url)}" target="_blank" rel="noopener noreferrer" class="nook-link-anchor" draggable="false">
+                        <a href="${RenderEngine.escapeHtml(RenderEngine.safeUrl(link.url))}" target="_blank" rel="noopener noreferrer" class="nook-link-anchor" draggable="false">
                             <div class="nook-link-icon">${RenderEngine.getLinkIcon(link.url)}</div>
                             <div class="nook-link-texts">
                                 <span class="nook-link-name">${RenderEngine.escapeHtml(baslik) || 'Yeni bağlantı'}</span>
@@ -2760,7 +2771,7 @@ EditManager.BackViews = {
                         <div class="nook-link-form">
                             <div class="nook-url-input-wrap">
                                 <input type="text" class="nook-link-input edit-isim-input" placeholder="Görünen İsim (Otomatik doldurulur)" value="${RenderEngine.escapeHtml(baslik)}" maxlength="15" autocomplete="off" spellcheck="false" draggable="false">
-                                <a href="${RenderEngine.safeUrl(link.url)}" target="_blank" rel="noopener noreferrer" class="nook-action-btn nook-link-test-btn" title="Bağlantıyı Aç" draggable="false">
+                                <a href="${RenderEngine.escapeHtml(RenderEngine.safeUrl(link.url))}" target="_blank" rel="noopener noreferrer" class="nook-action-btn nook-link-test-btn" title="Bağlantıyı Aç" draggable="false">
                                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
                                         <polyline points="15 3 21 3 21 9"></polyline>
@@ -3455,10 +3466,10 @@ EditManager.TrophiesView = {
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <select class="mt-form-input is-select mt-cs2-skin-select" style="flex: 1; min-width: 0;">
                             <option value="" ${!mevcutSnap.skin ? 'selected' : ''}>Varsayılan (Base)</option>
-                            ${mevcutSnap.skin ? `<option value="${RenderEngine.escapeHtml(mevcutSnap.skin)}" data-image="${RenderEngine.escapeHtml(mevcutSnap.silahGorsel || '')}" data-color="${RenderEngine.escapeHtml(mevcutSnap.skinRarityColor || '')}" selected>${RenderEngine.escapeHtml(mevcutSnap.skin)}</option>` : ''}
+                            ${mevcutSnap.skin ? `<option value="${RenderEngine.escapeHtml(mevcutSnap.skin)}" data-image="${RenderEngine.escapeHtml(TrophiesManager.sanitizeHttpsUrl(mevcutSnap.silahGorsel || ''))}" data-color="${RenderEngine.escapeHtml(TrophiesManager.sanitizeHexColor(mevcutSnap.skinRarityColor || ''))}" selected>${RenderEngine.escapeHtml(mevcutSnap.skin)}</option>` : ''}
                         </select>
                         <div style="width: 48px; height: 34px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(222, 155, 53, 0.4); flex-shrink: 0; background: #0a0d14; display: flex; align-items: center; justify-content: center; padding: 2px;" title="Silah / Skin Önizleme">
-                            <img class="mt-cs2-weapon-preview-img" src="${RenderEngine.escapeHtml(mevcutSnap.silahGorsel || TrophiesManager.getCS2WeaponImage(mevcutSnap.silah || 'AK-47'))}" alt="Silah" style="width: 100%; height: 100%; object-fit: contain;">
+                            <img class="mt-cs2-weapon-preview-img" src="${RenderEngine.escapeHtml(TrophiesManager.sanitizeHttpsUrl(mevcutSnap.silahGorsel) || TrophiesManager.getCS2WeaponImage(mevcutSnap.silah || 'AK-47'))}" alt="Silah" style="width: 100%; height: 100%; object-fit: contain;">
                         </div>
                     </div>
                 </div>
@@ -3776,15 +3787,17 @@ EditManager.TrophiesView = {
 
             const loadSkinsForChampion = async (champId, targetNum = 0) => {
                 if (!skinSelect) return;
+                const safeTargetNum = Number.isFinite(Number(targetNum)) ? Math.trunc(Number(targetNum)) : 0;
                 skinSelect.disabled = true;
-                skinSelect.innerHTML = `<option value="${targetNum}">Kostümler yükleniyor...</option>`;
+                skinSelect.innerHTML = `<option value="${safeTargetNum}">Kostümler yükleniyor...</option>`;
                 try {
                     const skins = await TrophiesManager.getLoLSkins(champId);
                     if (!skinSelect.isConnected) return;
                     skinSelect.innerHTML = skins.map(s => {
-                        const isSel = Number(s.num) === Number(targetNum);
-                        const safeName = typeof RenderEngine !== 'undefined' ? RenderEngine.escapeHtml(s.name) : s.name;
-                        return `<option value="${s.num}" ${isSel ? 'selected' : ''}>${safeName}</option>`;
+                        const safeNum = Number.isFinite(Number(s.num)) ? Math.trunc(Number(s.num)) : 0;
+                        const isSel = safeNum === safeTargetNum;
+                        const safeName = EditManager.escapeHtml(s.name);
+                        return `<option value="${safeNum}" ${isSel ? 'selected' : ''}>${safeName}</option>`;
                     }).join('');
                     skinSelect.disabled = false;
                     updatePreview(champId, skinSelect.value);
@@ -3804,7 +3817,7 @@ EditManager.TrophiesView = {
             TrophiesManager.getLoLChampions().then(allChamps => {
                 if (!champSelect || !formWrap.isConnected) return;
                 champSelect.innerHTML = allChamps.map(c => `
-                    <option value="${c.id}" ${c.id === initialChamp ? 'selected' : ''}>${c.name}</option>
+                    <option value="${EditManager.escapeHtml(c.id)}" ${c.id === initialChamp ? 'selected' : ''}>${EditManager.escapeHtml(c.name)}</option>
                 `).join('');
             }).catch(() => {});
 
@@ -3900,8 +3913,9 @@ EditManager.TrophiesView = {
                 skinSel.addEventListener('change', () => {
                     if (!previewImg) return;
                     const opt = skinSel.selectedOptions?.[0];
-                    if (skinSel.value && opt?.dataset?.image) {
-                        previewImg.src = opt.dataset.image;
+                    const safeSkinImg = opt?.dataset?.image ? TrophiesManager.sanitizeHttpsUrl(opt.dataset.image) : '';
+                    if (skinSel.value && safeSkinImg) {
+                        previewImg.src = safeSkinImg;
                     } else if (weaponSel) {
                         previewImg.src = TrophiesManager.getCS2WeaponImage(weaponSel.value);
                     }
@@ -4080,18 +4094,18 @@ EditManager.TrophyPicker = {
             const fallbackHarfler = (item.baslik || 'NK').substring(0, 2).toUpperCase();
 
             return `
-                <div class="${itemClasses.join(' ')}" data-trophy-type="${item.id}" ${item.comingSoon ? 'data-coming-soon="true"' : ''}>
+                <div class="${itemClasses.join(' ')}" data-trophy-type="${EditManager.escapeHtml(item.id)}" ${item.comingSoon ? 'data-coming-soon="true"' : ''}>
                     <div class="picker-item-icon" style="background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center;">
-                        <img src="${faviconUrl}" class="picker-item-favicon" loading="lazy" alt="${item.baslik}"
+                        <img src="${EditManager.escapeHtml(faviconUrl)}" class="picker-item-favicon" loading="lazy" alt="${EditManager.escapeHtml(item.baslik)}"
                              onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                        <span class="picker-item-fallback-icon" style="display:none;">${fallbackHarfler}</span>
+                        <span class="picker-item-fallback-icon" style="display:none;">${EditManager.escapeHtml(fallbackHarfler)}</span>
                     </div>
                     <div class="picker-item-info">
                         <div class="picker-item-title-row">
-                            <span class="picker-item-title">${item.baslik}</span>
+                            <span class="picker-item-title">${EditManager.escapeHtml(item.baslik)}</span>
                             ${badgeHtml}
                         </div>
-                        <span class="picker-item-desc">${item.alt}</span>
+                        <span class="picker-item-desc">${EditManager.escapeHtml(item.alt)}</span>
                     </div>
                     <div class="picker-item-action">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -4376,13 +4390,35 @@ EditManager.TagPicker = {
 };
 
 EditManager.escapeHtml = function(str) {
-    if (!str) return '';
+    if (str === null || str === undefined) return '';
     return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+};
+
+EditManager.validateExternalUrl = function(rawUrl) {
+    if (typeof rawUrl !== 'string') return null;
+    let temiz = rawUrl.trim();
+    if (!temiz || /[\u0000-\u001F\u007F\s]/.test(temiz) || temiz.length > 500) return null;
+    if (!/^https:\/\//i.test(temiz)) {
+        if (temiz.startsWith('//') || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(temiz)) {
+            return null;
+        }
+        temiz = 'https://' + temiz;
+    }
+    try {
+        const parsed = new URL(temiz);
+        if (parsed.protocol !== 'https:' || !parsed.hostname || !parsed.hostname.includes('.')) return null;
+        return {
+            url: parsed.href,
+            domain: parsed.hostname.replace(/^www\./i, '')
+        };
+    } catch {
+        return null;
+    }
 };
 // #endregion
 
@@ -4547,16 +4583,14 @@ EditManager.TopsModal = {
         const linkUrl = linkUrlInput ? linkUrlInput.value.trim() : '';
         let harici_link = null;
         if (linkUrl) {
-            let domain = '';
-            try {
-                const u = new URL(linkUrl.startsWith('http') ? linkUrl : 'https://' + linkUrl);
-                domain = u.hostname.replace(/^www\./i, '');
-            } catch {
-                domain = 'Bağlantı';
+            const validated = EditManager.validateExternalUrl(linkUrl);
+            if (!validated) {
+                EditManager.Global.toastGoster("Lütfen geçerli bir https:// bağlantısı girin.", 'warning');
+                return;
             }
             harici_link = {
-                baslik: domain || 'Harici Profil',
-                url: linkUrl
+                baslik: (validated.domain || 'Harici Profil').slice(0, 50),
+                url: validated.url
             };
         }
 
@@ -4734,13 +4768,16 @@ EditManager.MediaSearchModal = {
             kitap: 'KİTAP',
             muzik: 'MÜZİK'
         };
-        const turEtiketi = turEtiketleri[this.aramaTuru] || this.aramaTuru.toUpperCase();
+        const turEtiketi = turEtiketleri[this.aramaTuru] || String(this.aramaTuru || '').toUpperCase();
 
         resultsWrap.innerHTML = sonuclar.map((item, idx) => {
             const rawAfis = item.afis_url || item.gorsel_url;
+            const safeAfis = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.getGorselUrl === 'function')
+                ? RenderEngine.getGorselUrl(rawAfis)
+                : null;
             const posterClass = isMusic ? 'tops-search-poster is-square' : 'tops-search-poster';
-            const posterHtml = rawAfis
-                ? `<img class="${posterClass}" src="${EditManager.escapeHtml(rawAfis)}" alt="${EditManager.escapeHtml(item.baslik)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+            const posterHtml = (safeAfis && safeAfis !== '#')
+                ? `<img class="${posterClass}" src="${EditManager.escapeHtml(safeAfis)}" alt="${EditManager.escapeHtml(item.baslik)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
                 : `<div class="${posterClass}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"></rect></svg></div>`;
 
             const skorHtml = item.skor ? `<span class="tops-search-score">★ ${EditManager.escapeHtml(item.skor)}</span>` : '';
@@ -4770,7 +4807,7 @@ EditManager.MediaSearchModal = {
                         <div class="tops-search-meta">
                             ${skorHtml}
                             ${sureHtml}
-                            <span class="tops-search-type">${turEtiketi}</span>
+                            <span class="tops-search-type">${EditManager.escapeHtml(turEtiketi)}</span>
                         </div>
                     </div>
                     ${previewBtnHtml}
@@ -5285,16 +5322,16 @@ EditManager.CompanionViews = {
                 const linkVal = linkInput.value.trim();
                 let harici_link = null;
                 if (linkVal) {
-                    let domain = '';
-                    try {
-                        const u = new URL(linkVal.startsWith('http') ? linkVal : 'https://' + linkVal);
-                        domain = u.hostname.replace(/^www\./i, '');
-                    } catch {
-                        domain = 'Bağlantı';
+                    const validated = EditManager.validateExternalUrl(linkVal);
+                    if (!validated) {
+                        EditManager.Global.toastGoster("Lütfen geçerli bir https:// bağlantısı girin.", 'warning');
+                        linkInput.value = aktifListe.harici_link?.url || '';
+                        return;
                     }
+                    linkInput.value = validated.url;
                     harici_link = {
-                        baslik: domain || 'Harici Profil',
-                        url: linkVal
+                        baslik: (validated.domain || 'Harici Profil').slice(0, 50),
+                        url: validated.url
                     };
                 }
 

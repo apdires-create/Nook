@@ -224,7 +224,7 @@ const ThemeMarket = {
         if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.escapeHtml === 'function') {
             return RenderEngine.escapeHtml(str);
         }
-        if (!str) return '';
+        if (str === null || str === undefined) return '';
         return String(str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
@@ -722,7 +722,7 @@ const ThemeMarket = {
             return;
         }
         const checkoutUrl = this.satinAlmaLinkiniUret(theme.checkout_url, theme.id);
-        if (checkoutUrl) {
+        if (checkoutUrl && checkoutUrl.startsWith('https://')) {
             window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
             this._bekleyenOdemeTakibiBaslat(theme);
         }
@@ -800,11 +800,44 @@ const ThemeMarket = {
             return null;
         }
 
+        if (typeof checkoutBaseUrl !== 'string') {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster("Geçersiz ödeme bağlantısı.", 3500, 'error');
+            }
+            return null;
+        }
+
+        const cleanBase = checkoutBaseUrl.trim();
+        if (!cleanBase || /[\u0000-\u001F\u007F\s]/.test(cleanBase)) {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster("Geçersiz ödeme bağlantısı.", 3500, 'error');
+            }
+            return null;
+        }
+
+        let url;
+        try {
+            url = new URL(cleanBase);
+        } catch {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster("Ödeme bağlantısı ayrıştırılamadı.", 3500, 'error');
+            }
+            return null;
+        }
+
+        const host = url.hostname.toLowerCase();
+        const isGumroad = host === 'gumroad.com' || host.endsWith('.gumroad.com');
+        if (url.protocol !== 'https:' || url.username || url.password || !isGumroad) {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster("Ödeme bağlantısı doğrulanamadı (yalnızca https://*.gumroad.com desteklenir).", 3500, 'error');
+            }
+            return null;
+        }
+
         const userId = aktifKullaniciOturumu.user.id;
-        const url = new URL(checkoutBaseUrl);
         url.searchParams.set('user_id', userId);
         url.searchParams.set('theme_id', themeId);
-        
+
         return url.toString();
     },
 

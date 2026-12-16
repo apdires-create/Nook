@@ -266,7 +266,7 @@ const RenderEngine = {
                 const domain = this.formatLinkDisplayUrl(link.url);
 
                 return `
-                    <a href="${this.safeUrl(link.url)}" target="_blank" rel="noopener noreferrer" class="nook-link-row">
+                    <a href="${this.escapeHtml(this.safeUrl(link.url))}" target="_blank" rel="noopener noreferrer" class="nook-link-row">
                         <div class="nook-link-main">
                             <div class="nook-link-icon">${this.getLinkIcon(link.url)}</div>
                             <div class="nook-link-info">
@@ -630,7 +630,7 @@ const RenderEngine = {
                     const isVal = activeTur === 'valorant';
                     const footerLabel = isLol ? 'OP.GG' : (isVal ? 'TRACKER.GG' : norm.handle);
                     detailFooter.innerHTML = `
-                        <a href="${this.safeUrl(norm.profileUrl)}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(norm.baslik)} Profilini Gör">
+                        <a href="${this.escapeHtml(this.safeUrl(norm.profileUrl))}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(norm.baslik)} Profilini Gör">
                             <span class="companion-link-favicon-wrap">
                                 <img src="${this.escapeHtml(norm.faviconUrl)}" class="companion-row-favicon" loading="lazy" alt="${this.escapeHtml(norm.baslik)}"
                                      onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
@@ -961,12 +961,22 @@ const RenderEngine = {
         const nick = norm.handle || norm.kullanici || 'Oyuncu';
         const region = (norm.region || 'EU').toUpperCase();
 
-        const lvl = norm.level ? Number(norm.level) : null;
-        const elo = norm.elo ? Number(norm.elo) : null;
+        const parseBoundedInt = (val, min, max) => {
+            if (val === null || val === undefined || val === '') return null;
+            const parsed = typeof val === 'number' ? val : parseInt(String(val).trim(), 10);
+            if (!Number.isFinite(parsed)) return null;
+            const intVal = Math.trunc(parsed);
+            if (min !== null && intVal < min) return null;
+            if (max !== null && intVal > max) return null;
+            return intVal;
+        };
+
+        const lvl = parseBoundedInt(norm.level, 1, 10);
+        const elo = parseBoundedInt(norm.elo, 1, null);
         const lvlColor = TrophiesManager.getFaceitLevelColor(lvl || 1);
 
-        const faceitPeak = norm.faceitPeak ? Number(norm.faceitPeak) : elo;
-        const faceitPeakLvl = norm.faceitPeakLevel || lvl;
+        const faceitPeak = parseBoundedInt(norm.faceitPeak, 1, null) || elo;
+        const faceitPeakLvl = parseBoundedInt(norm.faceitPeakLevel, 1, 10) || lvl;
         const faceitPeakColor = TrophiesManager.getFaceitLevelColor(faceitPeakLvl || 1);
 
         const premierPeak = norm.premierPeak || norm.premierRating || null;
@@ -979,8 +989,21 @@ const RenderEngine = {
         const playstyle = norm.playstyle || norm.rol || 'Agresif';
         const silah = norm.silah || 'AK-47';
         const skin = norm.skin || '';
-        const skinColor = norm.skinRarityColor || '';
-        const silahGorsel = norm.silahGorsel || TrophiesManager.getCS2WeaponImage(silah);
+        const rawSkinColor = typeof norm.skinRarityColor === 'string' ? norm.skinRarityColor.trim() : '';
+        const skinColor = /^#[0-9a-fA-F]{6}$/.test(rawSkinColor) ? rawSkinColor : '';
+
+        const validateHttpsUrl = (url) => {
+            if (typeof url !== 'string') return '';
+            const clean = url.trim();
+            if (!clean || /[\u0000-\u001F\u007F\s]/.test(clean)) return '';
+            try {
+                const parsed = new URL(clean);
+                return parsed.protocol === 'https:' && parsed.hostname ? parsed.href : '';
+            } catch {
+                return '';
+            }
+        };
+        const silahGorsel = validateHttpsUrl(norm.silahGorsel) || validateHttpsUrl(TrophiesManager.getCS2WeaponImage(silah));
 
         if (!TrophiesManager._cs2WeaponsCache && !window._fetchingCs2Weapons) {
             window._fetchingCs2Weapons = true;
@@ -1002,7 +1025,7 @@ const RenderEngine = {
                         <circle cx="18" cy="18" r="15" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.12)" stroke-width="3"></circle>
                         ${levelNum ? `<circle cx="18" cy="18" r="15" fill="none" stroke="${this.escapeHtml(color)}" stroke-width="3" stroke-dasharray="${(pct * 0.942).toFixed(1)} 100" stroke-linecap="round" transform="rotate(-90 18 18)"></circle>` : ''}
                     </svg>
-                    <span class="trophy-cs2-lvl-num">${levelNum ?? '—'}</span>
+                    <span class="trophy-cs2-lvl-num">${levelNum !== null && levelNum !== undefined ? this.escapeHtml(levelNum) : '—'}</span>
                 </div>
             `;
         };
@@ -1031,7 +1054,7 @@ const RenderEngine = {
                                     <div class="trophy-cs2-elo-center">
                                         ${makeLevelRing(faceitPeakLvl, faceitPeakColor)}
                                     </div>
-                                    <span class="trophy-cs2-elo-tier-text">${faceitPeak ? `${faceitPeak.toLocaleString('en-US')} ELO` : (faceitPeakLvl ? `Level ${faceitPeakLvl}` : '—')}</span>
+                                    <span class="trophy-cs2-elo-tier-text">${faceitPeak ? `${this.escapeHtml(faceitPeak.toLocaleString('en-US'))} ELO` : (faceitPeakLvl ? `Level ${this.escapeHtml(faceitPeakLvl)}` : '—')}</span>
                                 </div>
 
                                 ${premierPeak ? `
@@ -1063,7 +1086,7 @@ const RenderEngine = {
                             <!-- 3. AKTİF FACEIT KAPSÜLÜ -->
                             <div class="trophy-cs2-active-faceit-card">
                                 <span class="trophy-cs2-active-faceit-label">FACEIT</span>
-                                <span class="trophy-cs2-active-faceit-val">${elo ? `${elo.toLocaleString('en-US')} ELO` : (lvl ? `Level ${lvl}` : 'Bağlı')}</span>
+                                <span class="trophy-cs2-active-faceit-val">${elo ? `${this.escapeHtml(elo.toLocaleString('en-US'))} ELO` : (lvl ? `Level ${this.escapeHtml(lvl)}` : 'Bağlı')}</span>
                             </div>
 
                             <!-- 4. KOMPAKT PERFORMANS KAPSÜLLERİ (K/D & HS%) -->
@@ -1347,7 +1370,7 @@ const RenderEngine = {
                     : `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>`;
 
                 const thumbHtml = (safeAfis && safeAfis !== '#')
-                    ? `<div class="top-item-thumb skeleton-shimmer"><img class="lazy-img" src="${safeAfis}" alt="${this.escapeHtml(item.baslik || '')}" loading="lazy" decoding="async" draggable="false" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.remove('skeleton-shimmer');" onerror="this.style.display='none'; if(this.parentElement) this.parentElement.classList.remove('skeleton-shimmer');"></div>`
+                    ? `<div class="top-item-thumb skeleton-shimmer"><img class="lazy-img" src="${this.escapeHtml(safeAfis)}" alt="${this.escapeHtml(item.baslik || '')}" loading="lazy" decoding="async" draggable="false" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.remove('skeleton-shimmer');" onerror="this.style.display='none'; if(this.parentElement) this.parentElement.classList.remove('skeleton-shimmer');"></div>`
                     : `<div class="top-item-thumb">${fallbackThumbIcon}</div>`;
 
                 const scoreBadge = item.skor
@@ -1389,7 +1412,7 @@ const RenderEngine = {
                 if (isMusicList || item.parca_linki) {
                     const safeTrackUrl = item.parca_linki ? this.safeUrl(item.parca_linki) : '#';
                     bottomMetaBadges.push(`
-                        <button type="button" class="top-meta-badge top-item-ext-link" data-track-title="${this.escapeHtml(item.baslik || '')}" data-track-artist="${this.escapeHtml(item.sanatci || '')}" data-track-desc="${this.escapeHtml(item.aciklama || '')}" data-apple-url="${safeTrackUrl !== '#' ? safeTrackUrl : ''}" aria-haspopup="menu" aria-expanded="false" title="Platform seçerek dinle">
+                        <button type="button" class="top-meta-badge top-item-ext-link" data-track-title="${this.escapeHtml(item.baslik || '')}" data-track-artist="${this.escapeHtml(item.sanatci || '')}" data-track-desc="${this.escapeHtml(item.aciklama || '')}" data-apple-url="${safeTrackUrl !== '#' ? this.escapeHtml(safeTrackUrl) : ''}" aria-haspopup="menu" aria-expanded="false" title="Platform seçerek dinle">
                             <span>Dinle</span>
                             <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </button>
@@ -1562,7 +1585,7 @@ const RenderEngine = {
                     const linkDomain = this.getCleanDomain(linkUrl);
                     const faviconHtml = this.getLinkIcon(linkUrl);
                     footerEl.innerHTML = `
-                        <a href="${this.safeUrl(linkUrl)}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(linkDomain)}">
+                        <a href="${this.escapeHtml(this.safeUrl(linkUrl))}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(linkDomain)}">
                             <span class="companion-link-favicon-wrap">${faviconHtml}</span>
                             <span class="companion-link-domain">${this.escapeHtml(linkDomain)}</span>
                         </a>
@@ -1591,12 +1614,26 @@ const RenderEngine = {
     },
 
     safeUrl(url) {
-        if (!url) return '#';
+        if (url === null || url === undefined) return '#';
         let temiz = String(url).trim();
-        if (!temiz.startsWith('http://') && !temiz.startsWith('https://')) {
+        if (!temiz || /[\u0000-\u001F\u007F]/.test(temiz)) return '#';
+
+        if (!/^https?:\/\//i.test(temiz)) {
+            if (temiz.startsWith('//')) return '#';
+            if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(temiz) && !/^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+:\d+(?:[/?#]|$)/.test(temiz)) {
+                return '#';
+            }
             temiz = 'https://' + temiz;
         }
-        return /^https?:\/\/[^"'\s<>]+$/i.test(temiz) ? this.escapeHtml(temiz) : '#';
+
+        try {
+            const parsed = new URL(temiz);
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '#';
+            if (!parsed.hostname || /\s/.test(parsed.href)) return '#';
+            return parsed.href;
+        } catch {
+            return '#';
+        }
     },
 
     getCleanDomain(url) {
@@ -1615,11 +1652,10 @@ const RenderEngine = {
     getGorselUrl(url) {
         if (!url || typeof url !== 'string') return null;
         const temiz = url.trim();
-        if (temiz.startsWith('data:image/') || temiz.startsWith('blob:')) {
-            return temiz;
-        }
+        if (!temiz) return null;
         const safe = this.safeUrl(temiz);
-        if (safe && safe.includes('image.tmdb.org/t/p/')) {
+        if (!safe || safe === '#') return null;
+        if (safe.includes('image.tmdb.org/t/p/')) {
             return safe.replace(/\/t\/p\/w(?:92|154|185|342)\//, '/t/p/w500/');
         }
         return safe;
@@ -1716,8 +1752,9 @@ const RenderEngine = {
             ? `https://www.youtube.com/results?search_query=${encodedQuery}`
             : 'https://www.youtube.com/';
         const rawApple = (triggerBtn.dataset.appleUrl || '').trim();
-        const appleUrl = rawApple
-            ? this.safeUrl(rawApple)
+        const safeRawApple = rawApple ? this.safeUrl(rawApple) : '#';
+        const appleUrl = safeRawApple !== '#'
+            ? safeRawApple
             : `https://music.apple.com/tr/search?term=${encodedQuery}`;
 
         popover.innerHTML = `
@@ -1736,7 +1773,7 @@ const RenderEngine = {
                 <span class="music-platform-name">YouTube</span>
                 <svg class="music-platform-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
             </a>
-            <a href="${appleUrl}" target="_blank" rel="noopener noreferrer" class="music-platform-option is-apple" role="menuitem">
+            <a href="${this.escapeHtml(appleUrl)}" target="_blank" rel="noopener noreferrer" class="music-platform-option is-apple" role="menuitem">
                 <span class="music-platform-icon">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
                 </span>
@@ -1777,7 +1814,7 @@ const RenderEngine = {
     },
 
     escapeHtml(str) {
-        if (!str) return '';
+        if (str === null || str === undefined) return '';
         return String(str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
