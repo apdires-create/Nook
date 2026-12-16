@@ -5,70 +5,136 @@ on:
     - cron: '0 3 * * 0'   # her Pazar 03:00 UTC
   workflow_dispatch: {}     # manuel tetikleme için
 
+permissions: {}
+
 jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
       - name: Tarih değişkeni oluştur
         id: tarih
-        run: echo "gun=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "gun=$(date -u +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
 
       - name: Veritabanı dökümü al
-        run: |
-          mkdir -p backup/db
-          docker run --rm -e PGPASSWORD_UNUSED=1 \
-            postgres:17-bookworm \
-            pg_dump "${{ secrets.SUPABASE_DB_URL }}" \
-            --schema=public --no-owner --no-privileges --format=plain \
-            > backup/db/dump.sql
         shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p backup/db
+          docker run --rm -e DATABASE_URL \
+            postgres:17-bookworm \
+            sh -c 'pg_dump "$DATABASE_URL" --schema=public --schema=auth --no-owner --no-privileges --format=plain' \
+            > backup/db/dump.sql
+          test -s backup/db/dump.sql || { echo "HATA: Veritabanı dökümü boş!" >&2; exit 1; }
 
       - name: Storage dosyalarını indir
+        shell: bash
         env:
           SB_URL: ${{ secrets.SUPABASE_URL }}
           SB_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           BUCKET: avatars-and-banners
         run: |
+          set -euo pipefail
           mkdir -p backup/storage
-          curl -s -X POST "$SB_URL/storage/v1/object/list/$BUCKET" \
-            -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{"prefix":"","limit":1000}' | jq -r '.[].name // empty' | while IFS= read -r klasor; do
+          limit=1000
+          root_offset=0
+
+          while true; do
+            root_payload=$(jq -n --argjson limit "$limit" --argjson offset "$root_offset" '{prefix: "", limit: $limit, offset: $offset}')
+            root_json=$(curl -fsSL -X POST "$SB_URL/storage/v1/object/list/$BUCKET" \
+              -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" \
+              -H "Content-Type: application/json" \
+              -d "$root_payload")
+
+            root_count=$(printf '%s' "$root_json" | jq 'length')
+            if [[ "$root_count" -eq 0 ]]; then
+              break
+            fi
+
+            mapfile -t klasorler < <(printf '%s' "$root_json" | jq -r '.[].name // empty')
+            for klasor in "${klasorler[@]}"; do
               if [[ -z "$klasor" || "$klasor" == *".."* || "$klasor" == *"/"* ]]; then
                 continue
               fi
-              payload=$(jq -n --arg prefix "${klasor}/" '{prefix: $prefix, limit: 1000}')
               mkdir -p "backup/storage/$klasor"
-              curl -s -X POST "$SB_URL/storage/v1/object/list/$BUCKET" \
-                -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" \
-                -H "Content-Type: application/json" \
-                -d "$payload" | jq -r '.[].name // empty' | while IFS= read -r dosya; do
+
+              file_offset=0
+              while true; do
+                file_payload=$(jq -n --arg prefix "${klasor}/" --argjson limit "$limit" --argjson offset "$file_offset" '{prefix: $prefix, limit: $limit, offset: $offset}')
+                file_json=$(curl -fsSL -X POST "$SB_URL/storage/v1/object/list/$BUCKET" \
+                  -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" \
+                  -H "Content-Type: application/json" \
+                  -d "$file_payload")
+
+                file_count=$(printf '%s' "$file_json" | jq 'length')
+                if [[ "$file_count" -eq 0 ]]; then
+                  break
+                fi
+
+                mapfile -t dosyalar < <(printf '%s' "$file_json" | jq -r '.[].name // empty')
+                for dosya in "${dosyalar[@]}"; do
                   if [[ -z "$dosya" || "$dosya" == *".."* || "$dosya" == *"/"* ]]; then
                     continue
                   fi
-                  curl -s -o "backup/storage/$klasor/$dosya" \
+                  curl -fsSL -o "backup/storage/$klasor/$dosya" \
                     -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" \
                     "$SB_URL/storage/v1/object/$BUCKET/$klasor/$dosya"
                 done
+
+                if [[ "$file_count" -lt "$limit" ]]; then
+                  break
+                fi
+                file_offset=$((file_offset + limit))
+              done
             done
-        shell: bash
+
+            if [[ "$root_count" -lt "$limit" ]]; then
+              break
+            fi
+            root_offset=$((root_offset + limit))
+          done
+
+      - name: Yedekleme reposunu indir
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.BACKUP_REPO }}
+          token: ${{ secrets.BACKUP_REPO_PAT }}
+          path: yedek-repo
+          fetch-depth: 1
+          persist-credentials: true
 
       - name: Private repoya gönder
+        shell: bash
         env:
           GUN: ${{ steps.tarih.outputs.gun }}
         run: |
-          git clone "https://x-access-token:${{ secrets.BACKUP_REPO_PAT }}@github.com/${{ secrets.BACKUP_REPO }}.git" yedek-repo
+          set -euo pipefail
+          shopt -s nullglob
+
           mkdir -p "yedek-repo/$GUN"
           cp -r backup/db "yedek-repo/$GUN/"
           cp -r backup/storage "yedek-repo/$GUN/"
 
-          # 8 haftadan eski yedekleri sil
+          # 8 haftadan (56 günden) eski yedekleri klasör adındaki YYYY-MM-DD tarihine göre sil
           cd yedek-repo
-          find . -maxdepth 1 -type d -name "20*" -mtime +56 -exec rm -rf {} \;
+          cutoff=$(date -u -d '56 days ago' +'%Y-%m-%d')
+          for d in */; do
+            dir_name="${d%/}"
+            if [[ "$dir_name" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ "$dir_name" < "$cutoff" ]]; then
+              rm -rf -- "$dir_name"
+            fi
+          done
 
           git config user.name "yedekleme-bot"
           git config user.email "yedekleme-bot@users.noreply.github.com"
           git add -A
-          git commit -m "Yedek: $GUN" || echo "Değişiklik yok, commit atlanıyor"
-          git push
-        shell: bash
+          if ! git diff --cached --quiet; then
+            git commit -m "Yedek: $GUN"
+            git push
+          else
+            echo "Değişiklik yok, commit atlanıyor"
+          fi
