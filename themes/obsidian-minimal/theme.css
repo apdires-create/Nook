@@ -1,3 +1,4 @@
+@layer themes {
 /* ==========================================================================
    NOOK — OBSIDIAN MINIMAL TEMA PAKETİ
    Referans: THEME_SPEC.md 6. Adım MVP Tema
@@ -322,21 +323,13 @@
     }
 }
 
-/* İsim, unvan ve içeriğin daima ışık gradyanının üzerinde kalmasını garanti et */
-[data-theme="obsidian-minimal"] .identity-zone,
-[data-theme="obsidian-minimal"] .profile-name,
-[data-theme="obsidian-minimal"] .profile-title,
-[data-theme="obsidian-minimal"] .bio-zone,
-[data-theme="obsidian-minimal"] .tags-zone,
-[data-theme="obsidian-minimal"] .avatar-box,
-[data-theme="obsidian-minimal"] .back-links-container,
-[data-theme="obsidian-minimal"] .companion-header,
-[data-theme="obsidian-minimal"] .companion-body,
-[data-theme="obsidian-minimal"] .companion-footer,
-[data-theme="obsidian-minimal"] .add-section-card-inner {
-    position: relative;
-    z-index: 5;
+[data-theme="obsidian-minimal"] .card-3d.is-flipped .card-front::before,
+[data-theme="obsidian-minimal"] .card-3d:not(.is-flipped) .card-back::before,
+[data-theme="obsidian-minimal"] #profileStage:not(.has-companion-open) .companion-card::before {
+    animation-play-state: paused;
 }
+
+/* İçerik katmanlama (position: relative; z-index: 5) çekirdek css/base.css içinde tanımlanır */
 
 /* ----------------------------------------------------
    4. TİPOGRAFİ VE EDİTORYAL KART BAŞLIKLARI
@@ -642,11 +635,6 @@
     box-shadow: var(--shadow-row),
                 0 0 16px var(--color-tier-gold-glow);
 }
-[data-theme="obsidian-minimal"] .top-item-rank.tier-gold {
-    color: var(--color-tier-gold);
-    background: var(--color-tier-gold-bg);
-    border: 1px solid var(--color-tier-gold-border);
-}
 
 /* 🥈 Gümüş (Silver / Platin): Buzul platin parlaklığı, soğuk titanyum aurası */
 [data-theme="obsidian-minimal"] .top-item-card.tier-silver {
@@ -655,11 +643,6 @@
     box-shadow: var(--shadow-row),
                 0 0 14px var(--color-tier-silver-glow);
 }
-[data-theme="obsidian-minimal"] .top-item-rank.tier-silver {
-    color: var(--color-tier-silver);
-    background: var(--color-tier-silver-bg);
-    border: 1px solid var(--color-tier-silver-border);
-}
 
 /* 🥉 Bronz (Deep Copper / Amber): Derin kehribar bakır ışıltısı */
 [data-theme="obsidian-minimal"] .top-item-card.tier-bronze {
@@ -667,11 +650,6 @@
     background-image: linear-gradient(135deg, var(--color-tier-bronze-bg) 0%, transparent 58%);
     box-shadow: var(--shadow-row),
                 0 0 14px var(--color-tier-bronze-glow);
-}
-[data-theme="obsidian-minimal"] .top-item-rank.tier-bronze {
-    color: var(--color-tier-bronze);
-    background: var(--color-tier-bronze-bg);
-    border: 1px solid var(--color-tier-bronze-border);
 }
 
 [data-theme="obsidian-minimal"] .top-item-thumb {
@@ -785,8 +763,8 @@
 [data-theme="obsidian-minimal"] body.is-pointer-dragging .nook-link-row:hover,
 [data-theme="obsidian-minimal"] body.is-pointer-dragging .link-item,
 [data-theme="obsidian-minimal"] body.is-pointer-dragging .link-item:hover {
-    transition: none !important;
-    transform: none !important;
+    transition: none;
+    transform: none;
 }
 
 /* Mobil GPU Optimizasyonu: SVG feTurbulence, blend-mode, sonsuz nefes animasyonu ve spotlight maskesini kapat; masaüstü elmas desenini 150vmax ile doğrudan kullan */
@@ -835,3 +813,12 @@
         opacity: 0.85;
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-theme="obsidian-minimal"] .card-front::before,
+    [data-theme="obsidian-minimal"] .card-back::before,
+    [data-theme="obsidian-minimal"] .companion-card::before {
+        animation: none;
+    }
+}
+} /* end @layer themes */

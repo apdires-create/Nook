@@ -15,7 +15,8 @@ function getKullaniciAdiFromUrl() {
             return match[1];
         }
     } catch (e) {}
-    return urlParams.get('user')?.trim() || null;
+    const rawUser = urlParams.get('user')?.trim();
+    return (rawUser && /^[a-zA-Z0-9_]{3,20}$/.test(rawUser)) ? rawUser : null;
 }
 
 const KULLANICI_ADI = getKullaniciAdiFromUrl();

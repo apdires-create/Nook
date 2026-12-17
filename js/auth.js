@@ -230,7 +230,12 @@ async function oturumuKontrolEt() {
         if (window.location.hash && window.location.hash.includes('error=')) {
             const hashParams = new URLSearchParams(window.location.hash.substring(1));
             const errorDesc = hashParams.get('error_description') || "Doğrulama bağlantısı geçersiz veya süresi dolmuş.";
-            const temizMesaj = decodeURIComponent(errorDesc.replace(/\+/g, ' '));
+            let temizMesaj = "Doğrulama bağlantısı geçersiz veya süresi dolmuş.";
+            try {
+                temizMesaj = decodeURIComponent(errorDesc.replace(/\+/g, ' '));
+            } catch {
+                temizMesaj = errorDesc.replace(/\+/g, ' ');
+            }
             console.warn("Auth URL hatası:", temizMesaj);
             authHataGoster(temizMesaj);
             window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -370,8 +375,8 @@ async function oturumuKontrolEt() {
             window.history.replaceState(null, '', window.location.pathname + newSearch + window.location.hash);
         }
 
-        if (!window._authStateListenerRegistered) {
-            window._authStateListenerRegistered = true;
+        if (!AppState.authStateListenerRegistered) {
+            AppState.authStateListenerRegistered = true;
             supabaseClient.auth.onAuthStateChange((event, newSession) => {
                 aktifKullaniciOturumu = newSession;
                 if (event === 'SIGNED_OUT') {
@@ -399,7 +404,7 @@ async function oturumuKontrolEt() {
                         window.authModaliniAc('recovery');
                     }
                 } else if (event === 'TOKEN_REFRESHED') {
-                    console.log("Supabase oturum token'ı başarıyla yenilendi.");
+                    // Token sessizce yenilendi
                 }
             });
 
@@ -609,7 +614,7 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
     }
 
     const { data: existingUser } = await supabaseClient
-        .from('profiles')
+        .from('public_profiles')
         .select('kullanici_adi')
         .ilike('kullanici_adi', (temizKullaniciAdi || '').replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_'))
         .maybeSingle();
@@ -779,17 +784,17 @@ async function sistemeYeniSifreKaydet(yeniSifre, tekrarSifre, hedefBox = '#auth-
 }
 window.sistemeYeniSifreKaydet = sistemeYeniSifreKaydet;
 
-async function sistemdenCikisYap() {
+async function sistemdenCikisYap(redirectUrl = null) {
     if (!supabaseClient) return;
     await supabaseClient.auth.signOut();
-    window.location.href = window.location.pathname;
+    window.location.href = redirectUrl || window.location.pathname;
 }
 // #endregion
 
 // #region 4: AUTH MODALI BAŞLATMA VE ETKİLEŞİMLER
 function authModaliniBaslat() {
-    if (window._authModalInitialized) return;
-    window._authModalInitialized = true;
+    if (AppState.authModalInitialized) return;
+    AppState.authModalInitialized = true;
 
     const loginTriggerBtn = document.getElementById('auth-login-trigger');
     const userTriggerBtn = document.getElementById('profile-user-trigger');
@@ -847,6 +852,10 @@ function authModaliniBaslat() {
     const deleteCancelBtn = document.getElementById('account-delete-cancel-btn');
 
     if (!modal) return;
+
+    modal.querySelectorAll('form').forEach((formEl) => {
+        formEl.addEventListener('submit', (e) => e.preventDefault());
+    });
 
     const modaliAc = (mode = 'login') => {
         authHataTemizle();
@@ -1006,21 +1015,21 @@ function authModaliniBaslat() {
             submitBtn.disabled = true;
             submitBtn.textContent = 'İşleniyor...';
 
-            if (isLoginMode) {
-                await sistemeGirisYap(email, password);
-            } else {
-                const username = usernameInput?.value.trim();
-                if (!username || username.length < 3) {
-                    authHataGoster("Kayıt olmak için en az 3 karakterli bir kullanıcı adı gereklidir!");
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Kayıt Ol';
-                    return;
+            try {
+                if (isLoginMode) {
+                    await sistemeGirisYap(email, password);
+                } else {
+                    const username = usernameInput?.value.trim();
+                    if (!username || username.length < 3) {
+                        authHataGoster("Kayıt olmak için en az 3 karakterli bir kullanıcı adı gereklidir!");
+                        return;
+                    }
+                    await sistemeKayitOl(email, password, username);
                 }
-                await sistemeKayitOl(email, password, username);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = isLoginMode ? 'Giriş Yap' : 'Kayıt Ol';
             }
-
-            submitBtn.disabled = false;
-            submitBtn.textContent = isLoginMode ? 'Giriş Yap' : 'Kayıt Ol';
         });
     }
 
@@ -1036,9 +1045,12 @@ function authModaliniBaslat() {
             const email = forgotEmail?.value.trim();
             forgotSubmitBtn.disabled = true;
             forgotSubmitBtn.textContent = 'Gönderiliyor...';
-            await sistemeSifreSifirlamaGonder(email, '#auth-forgot-error-box');
-            forgotSubmitBtn.disabled = false;
-            forgotSubmitBtn.textContent = 'Sıfırlama Bağlantısı Gönder';
+            try {
+                await sistemeSifreSifirlamaGonder(email, '#auth-forgot-error-box');
+            } finally {
+                forgotSubmitBtn.disabled = false;
+                forgotSubmitBtn.textContent = 'Sıfırlama Bağlantısı Gönder';
+            }
         });
     }
 
@@ -1049,9 +1061,12 @@ function authModaliniBaslat() {
             const confirm = recoveryPasswordConfirm?.value;
             recoverySubmitBtn.disabled = true;
             recoverySubmitBtn.textContent = 'Kaydediliyor...';
-            await sistemeYeniSifreKaydet(pass, confirm, '#auth-recovery-error-box');
-            recoverySubmitBtn.disabled = false;
-            recoverySubmitBtn.textContent = 'Şifreyi Güncelle ve Giriş Yap';
+            try {
+                await sistemeYeniSifreKaydet(pass, confirm, '#auth-recovery-error-box');
+            } finally {
+                recoverySubmitBtn.disabled = false;
+                recoverySubmitBtn.textContent = 'Şifreyi Güncelle ve Giriş Yap';
+            }
         });
     }
 
@@ -1119,14 +1134,12 @@ function authModaliniBaslat() {
             accountChangePassBtn.textContent = 'Doğrulanıyor...';
 
             try {
-                console.log("[Şifre Güncelleme] Doğrulama başlatılıyor...", { email: currentUserEmail, hasToken: !!token });
                 // 1. Mevcut şifreyi signInWithPassword ve Turnstile token ile doğrula
                 const { error: verifyErr } = await supabaseClient.auth.signInWithPassword({
                     email: currentUserEmail,
                     password: currentPass,
                     options: { captchaToken: token }
                 });
-                console.log("[Şifre Güncelleme] signInWithPassword sonucu:", verifyErr ? verifyErr.message : "Başarılı");
                 turnstileSifirla('account-pass-turnstile');
 
                 if (verifyErr) {
@@ -1145,12 +1158,10 @@ function authModaliniBaslat() {
 
                 // 2. Doğrulama başarılı -> Yeni şifreyi kaydet (Supabase "Require current password" politikası için current_password gönderilir)
                 accountChangePassBtn.textContent = 'Güncelleniyor...';
-                console.log("[Şifre Güncelleme] updateUser çağrılıyor...");
                 const { error: updateErr } = await supabaseClient.auth.updateUser({
                     password: newPass,
                     current_password: currentPass
                 });
-                console.log("[Şifre Güncelleme] updateUser sonucu:", updateErr ? updateErr.message : "Başarılı");
 
                 accountChangePassBtn.disabled = false;
                 accountChangePassBtn.textContent = 'Şifreyi Güncelle';
@@ -1306,7 +1317,7 @@ function authModaliniBaslat() {
                     toastBildirimiGoster("Hesabınız kalıcı olarak silindi. Hoşça kalın.", 4000, 'success');
                     modaliKapat();
                     setTimeout(async () => {
-                        await sistemdenCikisYap();
+                        await sistemdenCikisYap('/');
                     }, 1200);
                 }
             } catch (genelErr) {

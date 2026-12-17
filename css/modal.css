@@ -1,3 +1,4 @@
+@layer components {
 /* #region 1: ORTAK MODAL KABUĞU */
 .auth-modal,
 .image-cropper-modal,
@@ -624,8 +625,11 @@
     border: 2px solid transparent;
     cursor: pointer;
     transition: transform 0.16s ease, border-color 0.16s ease;
-    outline: none;
     flex-shrink: 0;
+}
+
+.preview-popover-swatches .color-swatch-btn:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .preview-popover-swatches .color-swatch-btn:hover {
@@ -925,12 +929,15 @@
     min-width: 0;
     background: transparent;
     border: none;
-    outline: none;
     color: var(--text-primary);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.82rem;
     font-weight: 600;
     text-transform: uppercase;
+}
+
+.nook-color-hex-input:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .theme-preview-bar-hint {
@@ -1045,7 +1052,7 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
 .nook-confirm-modal {
     position: fixed;
     inset: 0;
-    z-index: var(--z-confirm, 10020);
+    z-index: var(--z-confirm);
     display: none;
     align-items: center;
     justify-content: center;
@@ -1279,7 +1286,7 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
         opacity: 0;
         transform: translate3d(0, 4px, 0);
         transition: opacity 0.14s ease, transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
-        z-index: calc(var(--z-modal, 10000) + 20);
+        z-index: var(--z-cursor-tip);
     }
 
     .share-qr-cursor-tip.is-visible {
@@ -1321,11 +1328,14 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
     min-width: 0;
     background: transparent;
     border: none;
-    outline: none;
     color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: 0.8rem;
     user-select: all;
+}
+
+.share-url-input:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .share-copy-btn {
@@ -1394,3 +1404,4 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
 }
 /* #endregion */
 /* #endregion */
+} /* end @layer components */

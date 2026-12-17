@@ -18,3 +18,7 @@ trophies_plan.md
 instructions.md
 denetim_gorevleri.md
 
+# Build ve paket bağımlılıkları
+node_modules/
+dist/
+

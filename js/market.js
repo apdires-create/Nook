@@ -43,7 +43,10 @@ const ThemeMarket = {
     originalThemeId: null,
     ownActiveThemeId: 'default',
 
+    _initialized: false,
+
     init() {
+        if (this._initialized) return;
         this.modalEl = document.getElementById('theme-market-modal');
         this.gridEl = document.getElementById('theme-market-grid');
         this.catalogViewEl = document.getElementById('theme-market-catalog-view');
@@ -52,6 +55,7 @@ const ThemeMarket = {
         this.previewBarEl = document.getElementById('theme-preview-bar');
 
         if (!this.modalEl || !this.gridEl) return;
+        this._initialized = true;
 
         // Top Nav Market & Tema Butonları (Hem Profil hem Landing)
         document.querySelectorAll('.nav-market-trigger-btn, #nav-market-trigger, #landing-market-btn, #nav-item-appearance').forEach(btn => {
@@ -163,17 +167,30 @@ const ThemeMarket = {
         const params = new URLSearchParams(window.location.search);
         if (params.get('payment') === 'success') {
             const themeId = params.get('theme');
-            
+
             // URL'deki parametreleri temizle (tarayıcı geçmişini kirletmesin)
-            const cleanUrl = window.location.origin + window.location.pathname + (params.get('user') ? `?user=${params.get('user')}` : '');
+            const userParam = params.get('user');
+            const cleanUrl = window.location.origin + window.location.pathname + (userParam ? `?user=${encodeURIComponent(userParam)}` : '');
             window.history.replaceState({}, document.title, cleanUrl);
 
-            // Kısa bir bekleme (Webhook'un veritabanına yazması için ~1.5 sn)
+            // Kısa bir bekleme (Webhook'un veritabanına yazması için ~1.5 sn + doğrulama tekrarı)
             setTimeout(async () => {
                 await this.kullaniciEnvanteriniYukle();
+                if (themeId && !this.userInventory.has(themeId)) {
+                    await new Promise(res => setTimeout(res, 2500));
+                    await this.kullaniciEnvanteriniYukle();
+                }
+
                 const theme = this.themesCatalog.find(t => t.id === themeId);
                 const themeName = theme ? theme.name : 'Yeni';
-                
+
+                if (!themeId || !this.userInventory.has(themeId)) {
+                    if (typeof window.toastBildirimiGoster === 'function') {
+                        window.toastBildirimiGoster(`Ödeme onayı henüz envantere yansımadı. Birkaç saniye sonra Tema Market'i tekrar kontrol edin.`, 5000, 'warning');
+                    }
+                    return;
+                }
+
                 if (typeof window.toastBildirimiGoster === 'function') {
                     window.toastBildirimiGoster(`Tebrikler! "${themeName}" teması envanterinize eklendi.`, 5000, 'success');
                 }
@@ -221,6 +238,9 @@ const ThemeMarket = {
     },
 
     escapeHtml(str) {
+        if (typeof NookShared !== 'undefined' && typeof NookShared.escapeHtml === 'function') {
+            return NookShared.escapeHtml(str);
+        }
         if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.escapeHtml === 'function') {
             return RenderEngine.escapeHtml(str);
         }
@@ -319,9 +339,9 @@ const ThemeMarket = {
 
             if (!(typeof isOwner !== 'undefined' && isOwner)) {
                 const { data: ownCard } = await client
-                    .from('kullanici_kartlari')
+                    .from('profiles')
                     .select('theme_config')
-                    .eq('user_id', userId)
+                    .eq('auth_id', userId)
                     .maybeSingle();
                 if (ownCard?.theme_config?.theme_id) {
                     this.ownActiveThemeId = ownCard.theme_config.theme_id;
@@ -416,62 +436,21 @@ const ThemeMarket = {
 
                 this.onizlemeBaslat(theme);
             };
+            card.onkeydown = (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    if (e.target.closest('button, a')) return;
+                    e.preventDefault();
+                    card.click();
+                }
+            };
         });
     },
 
     onayKutusuGoster(baslik, aciklama, onayMetni = 'Onayla') {
-        return new Promise((resolve) => {
-            let modal = document.getElementById('nook-market-confirm-modal');
-            if (!modal) {
-                modal = document.createElement('div');
-                modal.id = 'nook-market-confirm-modal';
-                modal.className = 'nook-confirm-modal';
-                modal.innerHTML = `
-                    <div class="nook-confirm-backdrop"></div>
-                    <div class="nook-confirm-panel" role="dialog" aria-modal="true">
-                        <div class="nook-confirm-icon">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3 class="nook-confirm-title"></h3>
-                            <p class="nook-confirm-desc"></p>
-                        </div>
-                        <div class="nook-confirm-actions">
-                            <button type="button" class="nook-confirm-btn is-cancel">İptal</button>
-                            <button type="button" class="nook-confirm-btn is-confirm"></button>
-                        </div>
-                    </div>
-                `;
-                document.body.appendChild(modal);
-            }
-
-            const titleEl = modal.querySelector('.nook-confirm-title');
-            const descEl = modal.querySelector('.nook-confirm-desc');
-            const confirmBtn = modal.querySelector('.nook-confirm-btn.is-confirm');
-            const cancelBtn = modal.querySelector('.nook-confirm-btn.is-cancel');
-            const backdrop = modal.querySelector('.nook-confirm-backdrop');
-
-            if (titleEl) titleEl.textContent = baslik;
-            if (descEl) descEl.textContent = aciklama;
-            if (confirmBtn) confirmBtn.textContent = onayMetni;
-
-            const closeWith = (result) => {
-                modal.classList.remove('is-open');
-                if (confirmBtn) confirmBtn.onclick = null;
-                if (cancelBtn) cancelBtn.onclick = null;
-                if (backdrop) backdrop.onclick = null;
-                resolve(result);
-            };
-
-            if (confirmBtn) confirmBtn.onclick = () => closeWith(true);
-            if (cancelBtn) cancelBtn.onclick = () => closeWith(false);
-            if (backdrop) backdrop.onclick = () => closeWith(false);
-
-            modal.classList.add('is-open');
-        });
+        if (typeof NookShared !== 'undefined' && typeof NookShared.confirmDialog === 'function') {
+            return NookShared.confirmDialog({ baslik, aciklama, onayMetni, tehlikeliMi: false, variant: 'market' });
+        }
+        return Promise.resolve(window.confirm(aciklama));
     },
 
     _configurePreviewActionBtn(theme, isOwned) {
@@ -589,6 +568,19 @@ const ThemeMarket = {
             color: kartVerisi?.theme_config?.primary_color || '#3b5bdb'
         };
 
+        const resolvedTheme = theme || this.themesCatalog.find(t => t.id === chosen.themeId);
+        if (chosen.themeId !== 'default' && (resolvedTheme?.price_cents || 0) > 0 && !this.userInventory.has(chosen.themeId)) {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster('Bu ücretli temayı kaydetmek için önce satın almalısınız.', 3500, 'warning');
+            }
+            return;
+        }
+
+        const prevThemeConfig = (typeof kartVerisi !== 'undefined' && kartVerisi?.theme_config)
+            ? JSON.parse(JSON.stringify(kartVerisi.theme_config))
+            : {};
+        const prevSnapshot = this._originalSnapshot ? { ...this._originalSnapshot } : null;
+
         document.body.classList.remove('is-theme-previewing');
         this._previewState = null;
         this._originalSnapshot = null;
@@ -602,42 +594,45 @@ const ThemeMarket = {
         }
 
         const savedMode = chosen.mode === 'light' ? 'light' : 'dark';
-        if (typeof kartVerisi !== 'undefined' && kartVerisi) {
-            if (!kartVerisi.theme_config) kartVerisi.theme_config = {};
-            kartVerisi.theme_config.theme_id = chosen.themeId;
-            kartVerisi.theme_config.primary_color = chosen.color;
-            kartVerisi.theme_config.preset = savedMode;
-            if ('palette_id' in kartVerisi.theme_config) delete kartVerisi.theme_config.palette_id;
-            if ('color_mode' in kartVerisi.theme_config) delete kartVerisi.theme_config.color_mode;
-        }
+        const baseConfig = { ...prevThemeConfig };
+        baseConfig.theme_id = chosen.themeId;
+        baseConfig.primary_color = chosen.color;
+        baseConfig.preset = savedMode;
+        if ('palette_id' in baseConfig) delete baseConfig.palette_id;
+        if ('color_mode' in baseConfig) delete baseConfig.color_mode;
 
         const client = (typeof supabaseClient !== 'undefined' && supabaseClient) || null;
         if (client && typeof aktifKullaniciOturumu !== 'undefined' && aktifKullaniciOturumu?.user?.id) {
             try {
-                const { error } = await client
-                    .from('profiles')
-                    .update({ theme_config: kartVerisi.theme_config })
-                    .eq('auth_id', aktifKullaniciOturumu.user.id);
-                if (error) throw error;
-
-                if (typeof EditManager !== 'undefined' && EditManager.state?.orijinalVeri) {
-                    if (!EditManager.state.orijinalVeri.theme_config) EditManager.state.orijinalVeri.theme_config = {};
-                    EditManager.state.orijinalVeri.theme_config.theme_id = chosen.themeId;
-                    EditManager.state.orijinalVeri.theme_config.primary_color = chosen.color;
-                    EditManager.state.orijinalVeri.theme_config.preset = savedMode;
-                    if ('palette_id' in EditManager.state.orijinalVeri.theme_config) {
-                        delete EditManager.state.orijinalVeri.theme_config.palette_id;
-                    }
-                    if ('color_mode' in EditManager.state.orijinalVeri.theme_config) {
-                        delete EditManager.state.orijinalVeri.theme_config.color_mode;
-                    }
+                if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function') {
+                    await ProfileStore.save({ theme_config: baseConfig }, {
+                        client,
+                        authId: aktifKullaniciOturumu.user.id,
+                        requireRow: false,
+                        syncCache: false,
+                        syncOriginal: false
+                    });
+                } else {
+                    const { error } = await client
+                        .from('profiles')
+                        .update({ theme_config: baseConfig })
+                        .eq('auth_id', aktifKullaniciOturumu.user.id);
+                    if (error) throw error;
                 }
 
-                if (typeof ThemeManager !== 'undefined' && typeof ThemeManager.clearVisitorModeOverride === 'function') {
+                if (typeof kartVerisi !== 'undefined' && kartVerisi) {
+                    kartVerisi.theme_config = baseConfig;
+                }
+
+                if (typeof EditManager !== 'undefined' && EditManager.state?.orijinalVeri) {
+                    EditManager.state.orijinalVeri.theme_config = JSON.parse(JSON.stringify(baseConfig));
+                }
+
+                if (typeof ThemeManager !== 'undefined' && typeof ThemeManager.clearVisitorModeOverride === 'function' && typeof kartVerisi !== 'undefined') {
                     ThemeManager.clearVisitorModeOverride(kartVerisi.kullanici_adi);
                 }
 
-                if (typeof yerelOnbellekKaydet === 'function') {
+                if (typeof yerelOnbellekKaydet === 'function' && typeof kartVerisi !== 'undefined') {
                     yerelOnbellekKaydet(kartVerisi);
                 }
 
@@ -649,10 +644,31 @@ const ThemeMarket = {
                 }
             } catch (err) {
                 console.error('[ThemeMarket] Görünüm kaydedilemedi:', err);
+                if (typeof kartVerisi !== 'undefined' && kartVerisi) {
+                    kartVerisi.theme_config = prevThemeConfig;
+                }
                 if (typeof window.toastBildirimiGoster === 'function') {
                     window.toastBildirimiGoster('Görünüm kaydedilemedi: ' + (err.message || 'Hata'), 4000, 'error');
                 }
+                if (typeof EditManager !== 'undefined' && EditManager.Appearance) {
+                    EditManager.Appearance.unfreezeEditMode();
+                }
+                if (typeof ThemeManager !== 'undefined') {
+                    const revertId = prevSnapshot?.themeId || prevThemeConfig.theme_id || 'default';
+                    const revertThemeObj = this.themesCatalog.find(t => t.id === revertId);
+                    const revertColor = prevSnapshot?.primaryColor || prevThemeConfig.primary_color;
+                    const revertMode = prevSnapshot?.mode || ((prevThemeConfig.preset === 'light' || prevThemeConfig.color_mode === 'light') ? 'light' : 'dark');
+                    await ThemeManager.applyTheme(revertId, {
+                        fontUrl: revertThemeObj?.font_url,
+                        primaryColor: revertColor,
+                        colorMode: revertMode,
+                        ignoreVisitorOverride: true
+                    });
+                }
+                return;
             }
+        } else if (typeof kartVerisi !== 'undefined' && kartVerisi) {
+            kartVerisi.theme_config = baseConfig;
         }
 
         // Sayfa sahibi modunu eksiksiz geri aç (modalı açmadan doğrudan sayfada kal)
@@ -662,7 +678,7 @@ const ThemeMarket = {
 
         if (typeof ThemeManager !== 'undefined') {
             await ThemeManager.applyTheme(chosen.themeId, {
-                fontUrl: theme?.font_url || theme?.fontUrl,
+                fontUrl: resolvedTheme?.font_url || resolvedTheme?.fontUrl,
                 primaryColor: chosen.color,
                 colorMode: savedMode,
                 ignoreVisitorOverride: true
@@ -734,6 +750,7 @@ const ThemeMarket = {
         this._pendingCheckoutTheme = theme;
 
         let retryTimer = null;
+        let expiryTimer = null;
         let checking = false;
 
         const kontrolEt = async (allowRetry = true) => {
@@ -771,6 +788,9 @@ const ThemeMarket = {
 
         window.addEventListener('focus', onReturn);
         document.addEventListener('visibilitychange', onVisibility);
+        expiryTimer = setTimeout(() => {
+            this._bekleyenOdemeTakibiTemizle();
+        }, 15 * 60 * 1000);
 
         this._cleanupCheckoutListeners = () => {
             window.removeEventListener('focus', onReturn);
@@ -778,6 +798,10 @@ const ThemeMarket = {
             if (retryTimer) {
                 clearTimeout(retryTimer);
                 retryTimer = null;
+            }
+            if (expiryTimer) {
+                clearTimeout(expiryTimer);
+                expiryTimer = null;
             }
         };
     },
@@ -842,7 +866,7 @@ const ThemeMarket = {
     },
 
     async temayiUygula(theme) {
-        // Güvenlik: Sadece sayfa sahibi kendi profilindeyken tema uygulayabilir!
+        // Güvenlik: Sadece sayfa sahibi kendi profilindeyken ve sahip olduğu temayı uygulayabilir!
         if (typeof isOwner === 'undefined' || !isOwner || !aktifKullaniciOturumu?.user?.id) {
             if (typeof window.toastBildirimiGoster === 'function') {
                 window.toastBildirimiGoster("Tema sadece profil sahibi tarafından uygulanabilir.", 3500, 'warning');
@@ -850,20 +874,41 @@ const ThemeMarket = {
             return;
         }
 
+        if (!theme || !theme.id) return;
+        if (theme.id !== 'default' && (theme.price_cents || 0) > 0 && !this.userInventory.has(theme.id)) {
+            if (typeof window.toastBildirimiGoster === 'function') {
+                window.toastBildirimiGoster("Bu ücretli temayı uygulamak için önce satın almalısınız.", 3500, 'warning');
+            }
+            return;
+        }
+
+        const prevConfig = (typeof kartVerisi !== 'undefined' && kartVerisi?.theme_config)
+            ? JSON.parse(JSON.stringify(kartVerisi.theme_config))
+            : {};
+
         try {
             const client = (typeof supabaseClient !== 'undefined' && supabaseClient) || null;
 
             if (client) {
-                const currentConfig = kartVerisi.theme_config || {};
-                const newConfig = { ...currentConfig, theme_id: theme.id };
+                const newConfig = { ...prevConfig, theme_id: theme.id };
 
-                const { error } = await client
-                    .from('profiles')
-                    .update({ theme_config: newConfig })
-                    .eq('auth_id', aktifKullaniciOturumu.user.id);
+                if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function') {
+                    await ProfileStore.save({ theme_config: newConfig }, {
+                        client,
+                        authId: aktifKullaniciOturumu.user.id,
+                        requireRow: false,
+                        syncCache: false,
+                        syncOriginal: false
+                    });
+                } else {
+                    const { error } = await client
+                        .from('profiles')
+                        .update({ theme_config: newConfig })
+                        .eq('auth_id', aktifKullaniciOturumu.user.id);
 
-                if (error) {
-                    throw error;
+                    if (error) {
+                        throw error;
+                    }
                 }
 
                 kartVerisi.theme_config = newConfig;
@@ -872,11 +917,15 @@ const ThemeMarket = {
                 if (typeof EditManager !== 'undefined' && EditManager.state && EditManager.state.orijinalVeri) {
                     EditManager.state.orijinalVeri.theme_config = JSON.parse(JSON.stringify(newConfig));
                 }
+
+                if (typeof yerelOnbellekKaydet === 'function') {
+                    yerelOnbellekKaydet(kartVerisi);
+                }
             }
 
             // Temayı uygula
             if (typeof ThemeManager !== 'undefined') {
-                await ThemeManager.applyTheme(theme.id, { 
+                await ThemeManager.applyTheme(theme.id, {
                     fontUrl: theme.font_url || theme.fontUrl,
                     primaryColor: kartVerisi?.theme_config?.primary_color,
                     colorMode: (kartVerisi?.theme_config?.preset === 'light' || kartVerisi?.theme_config?.color_mode === 'light') ? 'light' : 'dark'
@@ -889,6 +938,9 @@ const ThemeMarket = {
 
             this.kapat();
         } catch (err) {
+            if (typeof kartVerisi !== 'undefined' && kartVerisi) {
+                kartVerisi.theme_config = prevConfig;
+            }
             console.error('[ThemeMarket] Tema kaydedilemedi:', err);
             if (typeof window.toastBildirimiGoster === 'function') {
                 window.toastBildirimiGoster("Tema uygulanamadı: " + (err.message || "Hata"), 4000, 'error');

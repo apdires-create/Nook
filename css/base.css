@@ -1,3 +1,4 @@
+@layer base {
 /* #region 1: RESET VE GLOBAL SAYFA */
 *, *::before, *::after {
     box-sizing: border-box;
@@ -161,19 +162,11 @@ html, body {
 }
 
 .card-container.is-flip-peeking .nook-card {
-    transition: none !important;
+    transition: none;
 }
 
 .card-container.is-flipped .nook-card {
     transform: rotateY(180deg);
-}
-
-/* Evrensel Sıralanabilir Öğeler & Pointer Sürükleme İmleç Kuralı */
-body.is-pointer-dragging,
-body.is-pointer-dragging * {
-    cursor: grabbing !important;
-    user-select: none !important;
-    -webkit-user-select: none !important;
 }
 
 .card-face {
@@ -292,9 +285,9 @@ body.is-pointer-dragging * {
 .nook-icon-btn:active,
 .companion-back-btn:active,
 .companion-close-btn:active {
-    transform: scale(0.97) !important;
-    box-shadow: 0 0 14px var(--accent-glow, rgba(99, 102, 241, 0.45)) !important;
-    transition: transform 0.08s ease, box-shadow 0.08s ease !important;
+    transform: scale(0.97);
+    box-shadow: 0 0 14px var(--accent-glow, rgba(99, 102, 241, 0.45));
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 /* #endregion */
 
@@ -357,7 +350,7 @@ body.is-pointer-dragging * {
     height: 100vh;
     height: 100dvh;
     background-color: var(--loading-bg, #000000);
-    z-index: 9999;
+    z-index: var(--z-loading);
     display: none;
     align-items: center;
     justify-content: center;
@@ -403,7 +396,7 @@ html.is-profile-loading #landing-screen {
 
 .app-loading-brand {
     width: clamp(48px, 5.9vh, 60px);
-height: clamp(48px, 5.9vh, 60px);
+    height: clamp(48px, 5.9vh, 60px);
     background: transparent;
     border: none;
     display: flex;
@@ -411,6 +404,7 @@ height: clamp(48px, 5.9vh, 60px);
     justify-content: center;
     filter: drop-shadow(0 6px 18px color-mix(in oklab, var(--accent-color, #2ee5c5) 42%, transparent));
     animation: appLoadingBrandPulse 2.2s ease-in-out infinite;
+    will-change: transform, opacity;
     transition: transform 0.2s ease, filter 0.35s ease;
     pointer-events: none;
     cursor: default;
@@ -426,12 +420,17 @@ height: clamp(48px, 5.9vh, 60px);
 @keyframes appLoadingBrandPulse {
     0%, 100% {
         transform: scale(1);
-        filter: drop-shadow(0 6px 16px color-mix(in oklab, var(--accent-color, #2ee5c5) 36%, transparent));
+        opacity: 0.88;
     }
     50% {
         transform: scale(1.05);
-        filter: drop-shadow(0 8px 26px color-mix(in oklab, var(--accent-color, #2ee5c5) 62%, transparent));
+        opacity: 1;
     }
+}
+
+.app-loading-screen.is-hidden .app-loading-brand,
+.app-loading-screen.is-hidden .app-loading-bar-inner {
+    animation: none;
 }
 
 .app-loading-user-wrap {
@@ -497,7 +496,7 @@ height: clamp(48px, 5.9vh, 60px);
 }
 
 .app-loading-screen.is-error .app-loading-bar {
-    display: none !important;
+    display: none;
 }
 
 .app-loading-screen.is-error .app-loading-brand {
@@ -519,11 +518,11 @@ height: clamp(48px, 5.9vh, 60px);
 @keyframes appLoadingErrorPulse {
     0%, 100% {
         transform: scale(1);
-        filter: drop-shadow(0 6px 18px rgba(46, 229, 197, 0.32));
+        opacity: 0.85;
     }
     50% {
         transform: scale(1.05);
-        filter: drop-shadow(0 10px 28px rgba(46, 229, 197, 0.58));
+        opacity: 1;
     }
 }
 
@@ -623,11 +622,11 @@ height: clamp(48px, 5.9vh, 60px);
     html, body {
         width: 100%;
         height: 100%;
-        overflow: hidden !important;
+        overflow: hidden;
         position: fixed;
-        overscroll-behavior-x: none !important;
-        overscroll-behavior-y: none !important;
-        overscroll-behavior: none !important;
+        overscroll-behavior-x: none;
+        overscroll-behavior-y: none;
+        overscroll-behavior: none;
         touch-action: pan-y pinch-zoom;
     }
 
@@ -657,7 +656,7 @@ height: clamp(48px, 5.9vh, 60px);
         align-items: center;
         justify-content: center;
         perspective: 1200px;
-        overflow: hidden !important;
+        overflow: hidden;
         padding-top: var(--mobile-stage-pt);
         padding-bottom: var(--mobile-stage-pb);
         padding-left: 0;
@@ -722,7 +721,7 @@ height: clamp(48px, 5.9vh, 60px);
         visibility: hidden;
         pointer-events: none;
         display: flex !important;
-        animation: none !important;
+        animation: none;
     }
 
     .stage.has-companion-open.is-showcase-active #topsCompanionCard {
@@ -741,7 +740,7 @@ height: clamp(48px, 5.9vh, 60px);
         visibility: hidden;
         pointer-events: none;
         display: flex !important;
-        animation: none !important;
+        animation: none;
     }
 
     .stage.has-companion-open.is-trophies-active #trophiesCompanionCard {
@@ -760,7 +759,7 @@ height: clamp(48px, 5.9vh, 60px);
         visibility: hidden;
         pointer-events: none;
         display: flex !important;
-        animation: none !important;
+        animation: none;
     }
 
     body:not(.is-owner) .stage #addSectionCompanionCard {
@@ -776,28 +775,28 @@ height: clamp(48px, 5.9vh, 60px);
 
     /* Sürükleme veya geçiş animasyonu sırasında yalnızca aktif/komşu kartları GPU katmanında tut */
     .stage .is-deck-visible {
-        visibility: visible !important;
+        visibility: visible;
     }
 
     /* Mobil Deste (Deck) İçi Kaydırma Hayalet Kart Katmanı */
     .stage .deck-swipe-ghost-card {
-        position: absolute !important;
-        z-index: 5 !important;
+        position: absolute;
+        z-index: 5;
         opacity: 1;
-        visibility: visible !important;
-        pointer-events: none !important;
-        margin: 0 auto !important;
-        animation: none !important;
+        visibility: visible;
+        pointer-events: none;
+        margin: 0 auto;
+        animation: none;
         display: flex !important;
     }
 
     .stage.is-companion-closing .companion-card {
-        pointer-events: none !important;
+        pointer-events: none;
     }
 
     .stage.is-companion-closing .card-container {
-        visibility: visible !important;
-        pointer-events: auto !important;
+        visibility: visible;
+        pointer-events: auto;
     }
 
     /* Mobilde kart içi ağır backdrop-filter ve mask compositing maliyetini kaldır */
@@ -815,12 +814,12 @@ height: clamp(48px, 5.9vh, 60px);
     .companion-close-btn,
     .companion-back-btn,
     #flipToFrontBtn {
-        display: none !important;
+        display: none;
     }
 
     .back-links-header {
-        justify-content: center !important;
-        text-align: center !important;
+        justify-content: center;
+        text-align: center;
     }
 }
 
@@ -883,21 +882,14 @@ height: clamp(48px, 5.9vh, 60px);
 /* 4. KART İÇİ AKICI KADEMELİ GİRİŞ (Yalnızca ilk kanat açılışında) */
 .stage:not(.has-companion-open) .top-item-card,
 .stage:not(.has-companion-open) .top-add-poster-card {
-    animation: none !important;
+    animation: none;
 }
 
 .companion-card.is-detail-editing .top-item-card,
 .companion-card.is-detail-editing .top-add-poster-card,
 .tops-companion-card.is-reordered .top-item-card,
 .tops-companion-card.is-reordered .top-add-poster-card {
-    animation: none !important;
-}
-
-.tops-companion-card.is-reordered .top-item-card,
-.tops-companion-card.is-reordered .top-add-poster-card,
-.companion-card.is-detail-editing .top-item-card,
-.companion-card.is-detail-editing .top-add-poster-card {
-    animation: none !important;
+    animation: none;
 }
 
 @keyframes companionSubFadeIn {
@@ -1313,20 +1305,20 @@ body.is-owner .companion-row-del-btn {
 
 /* Detay Düzenleme Durumunda (.is-detail-editing) Afiş & Link Kuralları */
 .companion-card.is-detail-editing .top-item-card {
-    cursor: grab !important;
+    cursor: grab;
 }
 
 .companion-card.is-detail-editing .top-item-card:active {
-    cursor: grabbing !important;
+    cursor: grabbing;
 }
 
 /* Normal durumda tekil afiş silme butonları GİZLİ, sadece is-detail-editing açıkken GÖRÜNÜR */
 .top-item-card .item-delete-btn {
-    display: none !important;
+    display: none;
 }
 
 .companion-card.is-detail-editing .top-item-card .item-delete-btn {
-    display: flex !important;
+    display: flex;
 }
 
 .companion-card.is-detail-editing #showcaseDeleteListBtn,
@@ -1353,9 +1345,12 @@ body.is-owner .companion-row-del-btn {
     color: var(--text-primary);
     font-size: var(--cq-fs-desc);
     font-family: inherit;
-    outline: none;
     box-sizing: border-box;
     text-align: center;
+}
+
+.companion-footer-link-input:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .companion-tab-btn:hover {
@@ -1695,18 +1690,18 @@ body.is-owner .companion-tab-btn:hover .companion-tab-edit-btn {
 
 .nook-toast.nook-toast-error,
 .nook-toast.is-error {
-    background: var(--toast-error-bg, #ef4444) !important;
-    box-shadow: var(--toast-error-shadow) !important;
+    background: var(--toast-error-bg, #ef4444);
+    box-shadow: var(--toast-error-shadow);
 }
 
 .nook-toast.nook-toast-warning {
-    background: var(--toast-warning-bg, #f59e0b) !important;
-    box-shadow: var(--toast-warning-shadow) !important;
+    background: var(--toast-warning-bg, #f59e0b);
+    box-shadow: var(--toast-warning-shadow);
 }
 
 .nook-toast.nook-toast-success {
-    background: var(--toast-success-bg, #10b981) !important;
-    box-shadow: var(--toast-success-shadow) !important;
+    background: var(--toast-success-bg, #10b981);
+    box-shadow: var(--toast-success-shadow);
 }
 
 /* #region 12: NON-BLOCKING FAST-OPEN SKELETON & LAZY IMAGE (PLAN.md Madde 2) */
@@ -2457,8 +2452,8 @@ body.is-owner .companion-tab-btn:hover .companion-tab-edit-btn {
 
 /* Tema Canlı Önizleme Çubuğu Açıkken Alt Çakışmayı Önle */
 body.is-theme-previewing .audio-invite-bar {
-    opacity: 0 !important;
-    pointer-events: none !important;
+    opacity: 0;
+    pointer-events: none;
 }
 
 @media (max-width: 899px) {
@@ -2484,7 +2479,7 @@ body.is-theme-previewing .audio-invite-bar {
     }
 
     body.is-theme-previewing .nook-audio-dock {
-        display: none !important;
+        display: none;
     }
 }
 
@@ -2498,11 +2493,87 @@ body.is-theme-previewing .audio-invite-bar {
     to { transform: rotate(360deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .nook-audio-dock.is-playing .audio-invite-cover,
-    .nook-audio-dock.is-playing .audio-invite-eq i,
-    .nook-audio-dock.is-playing .audio-corner-eq i {
-        animation: none !important;
-    }
+/* Özel Tema Ortak Yapısal Çekirdek Kuralları (Tüm Temalardan Taşınan Paylaşılan Katmanlar) */
+[data-theme]:not([data-theme="default"]) :is(
+    .identity-zone,
+    .profile-name,
+    .profile-title,
+    .bio-zone,
+    .tags-zone,
+    .avatar-box,
+    .back-links-container,
+    .companion-header,
+    .companion-body,
+    .companion-footer,
+    .add-section-card-inner
+) {
+    position: relative;
+    z-index: 5;
+}
+
+[data-theme]:not([data-theme="default"]) .banner-box {
+    border-bottom: 1px solid var(--border-soft);
+}
+
+[data-theme]:not([data-theme="default"]) .companion-brand :is(.icon-trophies, .icon-showcase) {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    color: var(--accent-ink);
 }
 /* #endregion */
+} /* end @layer base */
+
+@layer utilities {
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+        outline: 2px solid var(--accent-color, var(--landing-teal, #2ee5c5));
+        outline-offset: 2px;
+    }
+
+    body.is-pointer-dragging,
+    body.is-pointer-dragging * {
+        cursor: grabbing !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+    }
+
+    html.is-page-hidden *,
+    html.is-page-hidden *::before,
+    html.is-page-hidden *::after {
+        animation-play-state: paused !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+
+        .nook-audio-dock.is-playing .audio-invite-cover,
+        .nook-audio-dock.is-playing .audio-invite-eq i,
+        .nook-audio-dock.is-playing .audio-corner-eq i {
+            animation: none !important;
+        }
+    }
+} /* end @layer utilities */

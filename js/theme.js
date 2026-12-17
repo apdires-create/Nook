@@ -11,58 +11,14 @@ const ThemeManager = {
     linkElementId: 'nook-theme-stylesheet',
     fontLinkElementId: 'nook-theme-fonts',
 
-    // index.html <head> kayıt nesnesi yoksa kullanılacak yedek tema haritası
-    _fallbackRegistry: {
-        'default': {
-            id: 'default',
-            name: 'Nook Orijinal',
-            description: 'Klasik, dengeli ve zarif varsayılan Nook kart deneyimi.',
-            banner_icon: '✨',
-            font: 'Montserrat & Roboto Mono',
-            font_url: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap',
-            price_cents: 0,
-            is_active: true
-        },
-        'obsidian-minimal': {
-            id: 'obsidian-minimal',
-            name: 'Obsidian Minimal',
-            description: 'Mat siyah zemin, monokrom tipografi, keskin hatlar ve lüks editoryal kart estetiği.',
-            banner_icon: '🖤',
-            font: 'Cormorant Garamond & Plus Jakarta Sans',
-            font_url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
-            price_cents: 0,
-            is_active: true,
-            checkout_url: 'https://nooknotify.gumroad.com/l/rqteqh'
-        },
-        'paper-minimal': {
-            id: 'paper-minimal',
-            name: 'Paper Minimal',
-            description: 'Sıcak kâğıt lifi dokusu, mürekkep tonları ve mat karton gölgeleriyle sakin editoryal estetik.',
-            banner_icon: '📜',
-            font: 'Lora & DM Sans',
-            font_url: 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap',
-            price_cents: 0,
-            is_active: true,
-            checkout_url: 'https://nooknotify.gumroad.com/l/jacovu'
-        },
-        'grid-minimal': {
-            id: 'grid-minimal',
-            name: 'Grid Minimal',
-            description: 'İki kademeli mimari blueprint ızgarası, keskin çerçeveler ve teknik monospaced tipografi.',
-            banner_icon: '📐',
-            font: 'Space Grotesk & JetBrains Mono',
-            font_url: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap',
-            price_cents: 0,
-            is_active: true,
-            checkout_url: 'https://nooknotify.gumroad.com/l/vewkar'
-        }
-    },
-
     getRegistry() {
         if (typeof window !== 'undefined' && window.NOOK_THEME_REGISTRY && typeof window.NOOK_THEME_REGISTRY === 'object') {
             return window.NOOK_THEME_REGISTRY;
         }
-        return this._fallbackRegistry;
+        if (typeof NookShared !== 'undefined' && NookShared.THEME_REGISTRY) {
+            return NookShared.THEME_REGISTRY;
+        }
+        return {};
     },
 
     getThemeMeta(themeId) {
@@ -167,20 +123,10 @@ const ThemeManager = {
 
     _syncAccentContrast(hexColor) {
         if (!this.isValidHexColor(hexColor)) return;
-        let clean = hexColor.trim().slice(1);
-        if (clean.length === 3 || clean.length === 4) {
-            clean = clean.slice(0, 3).split('').map(c => c + c).join('');
-        } else if (clean.length >= 6) {
-            clean = clean.slice(0, 6);
-        } else {
-            return;
-        }
-        const r = parseInt(clean.slice(0, 2), 16) / 255;
-        const g = parseInt(clean.slice(2, 4), 16) / 255;
-        const b = parseInt(clean.slice(4, 6), 16) / 255;
-        const lin = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-        const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-        document.documentElement.style.setProperty('--accent-contrast', luminance > 0.36 ? '#0b0d12' : '#ffffff');
+        const contrast = (typeof NookShared !== 'undefined' && typeof NookShared.getContrastColor === 'function')
+            ? NookShared.getContrastColor(hexColor)
+            : '#ffffff';
+        document.documentElement.style.setProperty('--accent-contrast', contrast);
     },
 
     setMode(mode, options = {}) {
@@ -237,6 +183,8 @@ const ThemeManager = {
         this._updateModeToggleBtn();
     },
 
+    _applyGeneration: 0,
+
     /**
      * Tema stil ve fontlarını dinamik olarak sayfaya enjekte eder
      * @param {string} themeId - Tema kimliği (örn: 'obsidian-minimal', '_template', 'default')
@@ -244,6 +192,8 @@ const ThemeManager = {
      * @returns {Promise<boolean>} Yükleme durumu
      */
     async applyTheme(themeId, options = {}) {
+        const gen = ++this._applyGeneration;
+
         // Eğer tema belirtilmemişse, 'default' ise veya güvenli formatta değilse temizle ve varsayılana dön
         if (!themeId || themeId === 'default' || !this.isValidThemeId(themeId)) {
             this.clearTheme(options);
@@ -258,6 +208,7 @@ const ThemeManager = {
             const fontUrl = this.getFontUrl(safeThemeId, candidateFontUrl);
             if (fontUrl) {
                 await this._injectFont(fontUrl);
+                if (this._applyGeneration !== gen) return false;
             }
 
             // 2. Tema CSS URL'ini her zaman yerel güvenli dizinden oluştur (Harici cssUrl enjeksiyonuna kapalı)
@@ -265,6 +216,7 @@ const ThemeManager = {
 
             // 3. CSS dosyasını yükle ve bekle
             await this._injectStylesheet(cssUrl, safeThemeId);
+            if (this._applyGeneration !== gen) return false;
 
             // 4. HTML üzerine data-theme ve aydınlık/karanlık mod ataması yap
             document.documentElement.setAttribute('data-theme', safeThemeId);
@@ -296,6 +248,7 @@ const ThemeManager = {
             this._scheduleTagReflowAfterFonts();
             return true;
         } catch (error) {
+            if (this._applyGeneration !== gen) return false;
             console.warn(`[ThemeManager] "${safeThemeId}" teması yüklenemedi, varsayılan stile dönülüyor:`, error);
             this.clearTheme(options);
             return false;
@@ -306,6 +259,7 @@ const ThemeManager = {
      * Özel temayı kaldırır, varsayılan Nook görünümüne döner
      */
     clearTheme(options = {}) {
+        ++this._applyGeneration;
         const existingLink = document.getElementById(this.linkElementId);
         if (existingLink) {
             existingLink.remove();

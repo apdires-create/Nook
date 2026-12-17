@@ -1,3 +1,4 @@
+@layer components {
 /* #region 1: ÖN YÜZ VİTRİN KAPSAYICISI */
 .card-front {
     background: var(--bg-card);
@@ -52,6 +53,9 @@
                 box-shadow 0.22s ease,
                 filter 0.22s ease;
     user-select: none;
+}
+
+.card-flag-btn:focus:not(:focus-visible) {
     outline: none;
 }
 
@@ -172,14 +176,14 @@
 
 /* Pasif alan flag'leri ve sahibe özel kontroller */
 .card-flag-btn[hidden] {
-    display: none !important;
+    display: none;
 }
 
 body:not(.is-owner) .card-flag-btn.flag-add,
 body:not(.is-owner) .section-delete-btn,
 body:not(.is-owner) #nav-item-sections,
 body:not(.is-owner) #nav-item-audio {
-    display: none !important;
+    display: none;
 }
 
 /* 🔄 FLIP DURUMU: Masaüstü -> Havada Asılı Dairesel Forma Dönüşüm (Kartlar kapalıyken) */
@@ -211,7 +215,7 @@ body:not(.is-owner) #nav-item-audio {
 /* 📱 MOBİL (<= 899px): Ribbon butonlar tamamen gizlenir, yerini kaydırma sistemine bırakır */
 @media (max-width: 899px) {
     .card-flags-wrapper {
-        display: none !important;
+        display: none;
     }
 }
 /* #endregion */
@@ -371,10 +375,10 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
 
 @media (max-width: 899px) {
     body.is-owner .tag-add-pill {
-        display: none !important;
+        display: none;
     }
     body.is-owner .tag-remove-btn {
-        display: none !important;
+        display: none;
     }
     body.is-owner .tags-zone {
         cursor: pointer;
@@ -430,7 +434,7 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
     position: fixed;
     left: 0;
     top: 0;
-    z-index: 9500;
+    z-index: var(--z-tooltip);
     max-width: min(280px, calc(100vw - 24px));
     padding: 6px 11px;
     background: var(--modal-bg);
@@ -453,3 +457,4 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
     transform: translateY(0) scale(1);
 }
 /* #endregion */
+} /* end @layer components */

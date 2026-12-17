@@ -1,0 +1,843 @@
+import { AppState } from '../state.js';
+
+export const trophiesAdaptersPart = {
+ADAPTERS: {
+        // 1. MONKEYTYPE (Doğrudan Açık API)
+        monkeytype: {
+            async fetch(kullanici) {
+                const res = await fetch(`https://api.monkeytype.com/users/${encodeURIComponent(kullanici)}/profile`, {
+                    signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+                });
+                if (!res.ok) return null;
+                const json = await res.json();
+                if (!json?.data) return null;
+                const pb = json.data.personalBests || {};
+                const pickBest = (mode, amount) => {
+                    const item = Array.isArray(pb?.[mode]?.[amount]) ? pb[mode][amount][0] : null;
+                    if (!item || !item.wpm) return undefined;
+                    return [{ wpm: Math.round(item.wpm), acc: Math.round(item.acc || 0) }];
+                };
+                const time = {};
+                for (const k of ['15', '30', '60']) {
+                    const v = pickBest('time', k);
+                    if (v) time[k] = v;
+                }
+                const words = {};
+                for (const k of ['10', '25', '50']) {
+                    const v = pickBest('words', k);
+                    if (v) words[k] = v;
+                }
+                return {
+                    personalBests: {
+                        ...(Object.keys(time).length ? { time } : {}),
+                        ...(Object.keys(words).length ? { words } : {})
+                    },
+                    typingStats: json.data.typingStats?.completedTests !== undefined
+                        ? { completedTests: json.data.typingStats.completedTests }
+                        : null,
+                    streak: json.data.streak || 0,
+                    maxStreak: json.data.maxStreak || 0
+                };
+            },
+            map(d, kullanici) {
+                // Mod: 'time' (Saniye) veya 'words' (Kelime)
+                const secilenMod = d?.secilenKuyruk || d?.kuyruk || 'time';
+                const isWords = secilenMod === 'words';
+
+                const getBest = (mode, amount) => {
+                    const pBests = d?.personalBests || d || {};
+                    const arr = pBests?.[mode]?.[amount];
+                    const item = Array.isArray(arr) ? arr[0] : null;
+                    if (!item || !item.wpm) return { wpm: null, acc: null, raw: null };
+                    return { wpm: Math.round(item.wpm), acc: Math.round(item.acc || 0), raw: Math.round(item.raw || item.wpm) };
+                };
+
+                // Süre Modları (15s & 30s)
+                const t15 = getBest('time', '15');
+                const t30 = getBest('time', '30');
+                const t60 = getBest('time', '60');
+
+                // Kelime Modları (10w & 25w)
+                const w10 = getBest('words', '10');
+                const w25 = getBest('words', '25');
+                const w50 = getBest('words', '50');
+
+                // Tüm rekorlar içindeki zirve (Peak)
+                const allWpms = [t15.wpm, t30.wpm, t60.wpm, w10.wpm, w25.wpm, w50.wpm].filter(Boolean);
+                const peakWpm = allWpms.length > 0 ? Math.max(...allWpms) : null;
+
+                // Hero alanı: Saniye modundaysa 15s öncelikli (yoksa 30s), Kelime modundaysa 10w öncelikli (yoksa 25w)
+                const heroScore = isWords ? (w10.wpm ? w10 : w25) : (t15.wpm ? t15 : t30);
+                const heroLabel = isWords ? '10 KELİME HIZI' : '15 SANİYE HIZI';
+                const heroVal = heroScore.wpm ? `${heroScore.wpm} WPM` : '—';
+                const heroSub = heroScore.acc ? `%${heroScore.acc} doğruluk • ${isWords ? 'Kelime Modu' : 'Süre Modu'}` : (isWords ? 'Kelime Testi' : 'Süre Testi');
+
+                const tests = d?.typingStats?.completedTests;
+                const streak = d?.streak || 0;
+                const maxStreak = d?.maxStreak || streak;
+
+                // Alt stat kutuları: Mod'a göre değişen 1. ve 2. kutu
+                const stat1 = isWords
+                    ? { label: '10 KELİME', value: w10.wpm ? `${w10.wpm} WPM` : '—', sub: w10.acc ? `%${w10.acc} doğruluk` : 'Hızlı kelime' }
+                    : { label: '15 SANİYE', value: t15.wpm ? `${t15.wpm} WPM` : '—', sub: t15.acc ? `%${t15.acc} doğruluk` : 'Kısa sprint' };
+
+                const stat2 = isWords
+                    ? { label: '25 KELİME', value: w25.wpm ? `${w25.wpm} WPM` : '—', sub: w25.acc ? `%${w25.acc} doğruluk` : 'Standart kelime' }
+                    : { label: '30 SANİYE', value: t30.wpm ? `${t30.wpm} WPM` : '—', sub: t30.acc ? `%${t30.acc} doğruluk` : 'Orta tempo' };
+
+                return {
+                    handle: `@${kullanici}`,
+                    badge: streak ? `🔥 ${streak} GÜN` : 'KLAVYE',
+                    heroLabel,
+                    heroValue: heroVal,
+                    heroSub,
+                    peakLabel: 'EN YÜKSEK (PEAK)',
+                    peakValue: peakWpm ? `${peakWpm} WPM` : '—',
+                    summaryText: heroVal !== '—' ? heroVal : `@${kullanici}`,
+                    activeMode: isWords ? 'words' : 'time',
+                    modes: [
+                        { id: 'time', label: 'Saniye' },
+                        { id: 'words', label: 'Kelime' }
+                    ],
+                    stats: [
+                        stat1,
+                        stat2,
+                        { label: 'BİTEN TEST', value: tests !== undefined ? Number(tests).toLocaleString('tr-TR') : '—', sub: maxStreak ? `Rekor seri: ${maxStreak} gün` : 'Toplam test' },
+                        { label: 'AKTİF SERİ', value: streak ? `${streak} Gün` : '—', sub: 'Günlük Alışkanlık' }
+                    ],
+                    profileUrl: `https://monkeytype.com/profile/${encodeURIComponent(kullanici)}`
+                };
+            }
+        },
+
+        // 2. CHESS.COM (Doğrudan Açık Pub API)
+        chess: {
+            async fetch(kullanici) {
+                const clean = String(kullanici).trim().toLowerCase();
+                const res = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(clean)}/stats`, {
+                    signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+                });
+                if (!res.ok) return null;
+                return await res.json();
+            },
+            map(d, kullanici) {
+                const secilenMod = d?.secilenKuyruk || d?.kuyruk || 'rapid';
+
+                const rapid = d?.chess_rapid?.last?.rating || null;
+                const rapidPeak = d?.chess_rapid?.best?.rating || rapid || null;
+                const blitz = d?.chess_blitz?.last?.rating || null;
+                const blitzPeak = d?.chess_blitz?.best?.rating || blitz || null;
+                const bullet = d?.chess_bullet?.last?.rating || null;
+                const bulletPeak = d?.chess_bullet?.best?.rating || bullet || null;
+                const puzzlePeak = d?.tactics?.highest?.rating || null;
+
+                // Mod Seçimine göre Hero belirleme
+                let heroMode = 'RAPID ELO';
+                let heroRating = rapid;
+                let activePeak = rapidPeak;
+                let modeSub = '10+ dakikalık standart tempo';
+
+                if (secilenMod === 'blitz') {
+                    heroMode = 'BLITZ ELO';
+                    heroRating = blitz;
+                    activePeak = blitzPeak;
+                    modeSub = '3-5 dakikalık hızlı tempo';
+                } else if (secilenMod === 'bullet') {
+                    heroMode = 'BULLET ELO';
+                    heroRating = bullet;
+                    activePeak = bulletPeak;
+                    modeSub = '1-2 dakikalık hiper tempo';
+                }
+
+                // Kariyer zirvesi: Tüm modlar içindeki en yüksek best rating
+                const peaks = [rapidPeak, blitzPeak, bulletPeak].filter(Boolean);
+                const maxPeak = peaks.length > 0 ? Math.max(...peaks) : null;
+
+                // Toplam galibiyet ve kazanma oranı
+                const w = (d?.chess_rapid?.record?.win || 0) + (d?.chess_blitz?.record?.win || 0) + (d?.chess_bullet?.record?.win || 0);
+                const l = (d?.chess_rapid?.record?.loss || 0) + (d?.chess_blitz?.record?.loss || 0) + (d?.chess_bullet?.record?.loss || 0);
+                const dr = (d?.chess_rapid?.record?.draw || 0) + (d?.chess_blitz?.record?.draw || 0) + (d?.chess_bullet?.record?.draw || 0);
+                const totalGames = w + l + dr;
+                const winRate = totalGames > 0 ? Math.round((w / totalGames) * 100) : null;
+
+                return {
+                    handle: `@${kullanici}`,
+                    badge: d?.fide ? `FIDE ${d.fide}` : 'CHESS.COM',
+                    heroLabel: heroMode,
+                    heroValue: heroRating ? `${heroRating} ELO` : '—',
+                    heroSub: activePeak ? `Zirve: ${activePeak} • ${modeSub}` : modeSub,
+                    peakLabel: 'KARİYER ZİRVESİ',
+                    peakValue: maxPeak ? `${maxPeak} ELO` : '—',
+                    summaryText: heroRating ? `${heroRating} ELO` : `@${kullanici}`,
+                    activeMode: secilenMod,
+                    modes: [
+                        { id: 'rapid', label: 'Rapid' },
+                        { id: 'blitz', label: 'Blitz' },
+                        { id: 'bullet', label: 'Bullet' }
+                    ],
+                    stats: [
+                        { label: 'RAPID ELO', value: rapid ? `${rapid} ELO` : '—', sub: rapidPeak ? `Peak: ${rapidPeak}` : '10m+ Tempo' },
+                        { label: 'BLITZ ELO', value: blitz ? `${blitz} ELO` : '—', sub: blitzPeak ? `Peak: ${blitzPeak}` : '3m-5m Tempo' },
+                        { label: 'BULLET ELO', value: bullet ? `${bullet} ELO` : '—', sub: bulletPeak ? `Peak: ${bulletPeak}` : '1m-2m Tempo' },
+                        { label: 'GALİBİYET', value: totalGames > 0 ? `${w.toLocaleString('tr-TR')}` : (puzzlePeak ? `${puzzlePeak}` : '—'), sub: winRate !== null ? `%${winRate} kazanma (${totalGames} maç)` : 'Taktik Zirvesi' }
+                    ],
+                    profileUrl: `https://www.chess.com/member/${encodeURIComponent(kullanici)}`
+                };
+            }
+        },
+
+        // 2.1 LICHESS (Doğrudan Açık REST API - Sıfır Auth)
+        lichess: {
+            async fetch(kullanici) {
+                const clean = String(kullanici).trim().toLowerCase().replace(/^@/, '');
+                try {
+                    const res = await fetch(`https://lichess.org/api/user/${encodeURIComponent(clean)}`, {
+                        signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+                    });
+                    if (!res.ok) return null;
+                    return await res.json();
+                } catch {
+                    return null;
+                }
+            },
+            map(d, kullanici) {
+                const secilenMod = d?.secilenKuyruk || d?.kuyruk || 'rapid';
+                const clean = String(kullanici).trim().replace(/^@/, '');
+                const perfs = d?.perfs || {};
+                const rapid = perfs.rapid?.rating || null;
+                const blitz = perfs.blitz?.rating || null;
+                const bullet = perfs.bullet?.rating || null;
+                const puzzle = perfs.puzzle?.rating || null;
+
+                let heroMode = 'RAPID ELO';
+                let heroRating = rapid;
+                let modeSub = 'Standart Lichess Modu';
+
+                if (secilenMod === 'blitz') {
+                    heroMode = 'BLITZ ELO';
+                    heroRating = blitz;
+                    modeSub = 'Hızlı Blitz Modu';
+                } else if (secilenMod === 'bullet') {
+                    heroMode = 'BULLET ELO';
+                    heroRating = bullet;
+                    modeSub = 'Yıldırım Bullet Modu';
+                }
+
+                const ratings = [rapid, blitz, bullet].filter(Boolean);
+                const maxRating = ratings.length > 0 ? Math.max(...ratings) : null;
+                const totalGames = d?.count?.all || 0;
+
+                return {
+                    handle: `@${d?.username || clean}`,
+                    badge: d?.title ? `${d.title} • LICHESS` : 'LICHESS',
+                    heroLabel: heroMode,
+                    heroValue: heroRating ? `${heroRating} ELO` : '—',
+                    heroSub: modeSub,
+                    peakLabel: 'EN YÜKSEK',
+                    peakValue: maxRating ? `${maxRating} ELO` : '—',
+                    summaryText: heroRating ? `${heroRating} ELO` : `@${clean}`,
+                    activeMode: secilenMod,
+                    modes: [
+                        { id: 'rapid', label: 'Rapid' },
+                        { id: 'blitz', label: 'Blitz' },
+                        { id: 'bullet', label: 'Bullet' }
+                    ],
+                    stats: [
+                        { label: 'RAPID ELO', value: rapid ? `${rapid} ELO` : '—', sub: perfs.rapid?.games ? `${perfs.rapid.games} maç` : 'Dereceli' },
+                        { label: 'BLITZ ELO', value: blitz ? `${blitz} ELO` : '—', sub: perfs.blitz?.games ? `${perfs.blitz.games} maç` : 'Dereceli' },
+                        { label: 'BULLET ELO', value: bullet ? `${bullet} ELO` : '—', sub: perfs.bullet?.games ? `${perfs.bullet.games} maç` : 'Dereceli' },
+                        { label: 'BULMACA (PUZZLE)', value: puzzle ? `${puzzle}` : '—', sub: totalGames > 0 ? `${totalGames} maç oynandı` : 'Taktik' }
+                    ],
+                    profileUrl: `https://lichess.org/@/${encodeURIComponent(d?.username || clean)}`
+                };
+            }
+        },
+
+        // 3. CS2 & FACEIT (Evrensel Counter-Strike Motoru)
+        cs2: {
+            async fetch(kullanici) {
+                const nick = String(kullanici).trim();
+                const url = `https://www.faceit.com/api/users/v1/nicknames/${encodeURIComponent(nick)}`;
+                const json = await TrophiesManager.fetchJsonWithCorsFallback(url);
+                const payload = json?.payload || null;
+                if (payload?.id) {
+                    try {
+                        const sUrl = `https://www.faceit.com/api/stats/v1/stats/users/${encodeURIComponent(payload.id)}/games/cs2`;
+                        const sJson = await TrophiesManager.fetchJsonWithCorsFallback(sUrl);
+                        const lt = sJson?.lifetime || {};
+                        payload.kd = lt.k5 || lt['Average K/D Ratio'] || null;
+                        payload.hs = lt.k8 || lt['Average Headshots %'] || null;
+                        payload.winrate = lt.k6 || lt['Win Rate %'] || null;
+                        payload.matches = lt.m1 || lt['Matches'] || null;
+                    } catch {}
+                }
+                return payload;
+            },
+            map(d, kullanici) {
+                const secilenMod = d?.secilenKuyruk || d?.kuyruk || 'faceit';
+                const cs2 = d?.games?.cs2 || d?.games?.csgo || null;
+                const parseBoundedInt = (val, min, max) => {
+                    if (val === null || val === undefined || val === '') return null;
+                    const parsed = typeof val === 'number' ? val : parseInt(String(val).trim(), 10);
+                    if (!Number.isFinite(parsed)) return null;
+                    const intVal = Math.trunc(parsed);
+                    if (min !== null && intVal < min) return null;
+                    if (max !== null && intVal > max) return null;
+                    return intVal;
+                };
+                const elo = parseBoundedInt(d?.elo ?? cs2?.faceit_elo, 1, null);
+                const lvl = parseBoundedInt(d?.level ?? cs2?.skill_level, 1, 10);
+                const region = (d?.country || d?.region || cs2?.region || 'EU').toUpperCase();
+                const nick = d?.nickname || d?.name || kullanici;
+
+                const premierRaw = (d?.premierPeak || d?.premierRating) ? String(d.premierPeak || d.premierRating).trim() : '';
+                const premierNum = premierRaw ? parseInt(premierRaw.replace(/[^\d]/g, ''), 10) : 0;
+                const premierFormatted = premierNum ? premierNum.toLocaleString('en-US') : premierRaw;
+
+                const faceitPeakRaw = d?.faceitPeak ? parseInt(String(d.faceitPeak).replace(/[^\d]/g, ''), 10) : null;
+                const faceitPeak = (Number.isFinite(faceitPeakRaw) && faceitPeakRaw > 0) ? faceitPeakRaw : (elo || null);
+                const faceitPeakLevel = faceitPeak ? (TrophiesManager.getFaceitLevelFromElo(faceitPeak) || lvl) : lvl;
+
+                const kd = d?.kd ? String(d.kd).trim() : null;
+                const hsRaw = d?.hs ? String(d.hs).replace(/%/g, '').trim() : null;
+                const wrRaw = d?.winrate ? String(d.winrate).replace(/%/g, '').trim() : null;
+                const matches = d?.matches ? String(d.matches).trim() : null;
+
+                const playstyle = d?.playstyle || d?.rol || 'Agresif';
+                const silah = d?.silah || 'AK-47';
+                const skin = d?.skin || '';
+                const skinRarityColor = TrophiesManager.sanitizeHexColor(d?.skinRarityColor);
+                const silahGorsel = TrophiesManager.sanitizeHttpsUrl(d?.silahGorsel) || TrophiesManager.getCS2WeaponImage(silah);
+
+                const isPremier = secilenMod === 'premier' && Boolean(premierFormatted);
+                const heroLabel = isPremier ? 'PREMIER CS RATING' : 'FACEIT ELO';
+                const heroValue = isPremier ? premierFormatted : (elo ? `${elo} ELO` : (lvl ? `Level ${lvl}` : 'FACEIT Aktif'));
+                const heroSub = isPremier ? 'Valve Premier' : (lvl ? `Level ${lvl} • FACEIT` : 'FACEIT Matchmaking');
+                const peakLabel = isPremier ? 'PREMIER PEAK' : 'FACEIT PEAK';
+                const peakValue = isPremier ? premierFormatted : (faceitPeak ? `${faceitPeak} ELO` : (lvl ? `Level ${lvl}` : '—'));
+
+                return {
+                    handle: nick,
+                    badge: `FACEIT • ${region}`,
+                    region,
+                    level: lvl,
+                    elo,
+                    faceitPeak,
+                    faceitPeakLevel,
+                    premierPeak: premierFormatted || null,
+                    premierRating: premierFormatted || null,
+                    kd,
+                    hs: hsRaw,
+                    winrate: wrRaw,
+                    matches,
+                    playstyle,
+                    silah,
+                    skin,
+                    skinRarityColor,
+                    silahGorsel,
+                    heroLabel,
+                    heroValue,
+                    heroSub,
+                    peakLabel,
+                    peakValue,
+                    summaryText: elo ? `Lvl ${lvl || '?'} • ${elo} ELO` : (premierFormatted ? `${premierFormatted} CS Rating` : nick),
+                    activeMode: secilenMod,
+                    stats: [
+                        { label: 'FACEIT', value: elo ? `${elo} ELO` : '—', sub: lvl ? `Level ${lvl} / 10` : 'Rekabetçi' },
+                        { label: 'K/D ORANI', value: kd || '—', sub: matches ? `${matches} Maç` : 'Ortalama' },
+                        { label: 'HEADSHOT', value: hsRaw ? `%${hsRaw}` : '—', sub: 'İsabet Oranı' }
+                    ],
+                    profileUrl: `https://www.faceit.com/en/players/${encodeURIComponent(nick)}`
+                };
+            }
+        },
+
+        // Geriye dönük uyumluluk için faceit adaptörü cs2 motoruna yönlendirir
+        faceit: {
+            async fetch(kullanici) {
+                return await TrophiesManager.ADAPTERS.cs2.fetch(kullanici);
+            },
+            map(d, kullanici) {
+                return TrophiesManager.ADAPTERS.cs2.map(d, kullanici);
+            }
+        },
+
+        // 5. VALORANT (Edge Function veya HenrikDev v2 API)
+        valorant: {
+            async fetch(kullanici) {
+                const parsed = TrophiesManager.parseRiotId(kullanici);
+                if (!parsed.name || !parsed.tag) return null;
+                const url = `https://api.henrikdev.xyz/valorant/v2/mmr/${parsed.valRegion}/${encodeURIComponent(parsed.name)}/${encodeURIComponent(parsed.tag)}`;
+                const json = await TrophiesManager.fetchJsonWithCorsFallback(url);
+                return json?.data || null;
+            },
+            map(d, kullanici) {
+                const parsed = TrophiesManager.parseRiotId(kullanici);
+                // Hem Edge Function formatı ({ currentRank, currentRR, peakRank, elo })
+                // hem de doğrudan HenrikDev API formatı ({ current_data, highest_rank })
+                const curTier = d?.currentRank || d?.current_data?.currenttierpatched || null;
+                const rr = d?.currentRR !== undefined ? d.currentRR : d?.current_data?.ranking_in_tier;
+                const mmr = d?.elo !== undefined ? d.elo : (d?.current_data?.elo || null);
+                const lastChange = d?.current_data?.mmr_change_to_last_game;
+                const peakTier = d?.peakRank || d?.highest_rank?.patched_tier || curTier || null;
+                const peakSeason = d?.peakSeason || (d?.highest_rank?.season ? d.highest_rank.season.toUpperCase() : null);
+
+                const tierWithRr = curTier ? (rr !== undefined && rr !== null ? `${curTier} (${rr} RR)` : curTier) : 'Riot ID Bağlı';
+
+                return {
+                    handle: parsed.full,
+                    badge: `${(d?.region || parsed.valRegion).toUpperCase()} • RIOT`,
+                    region: (d?.region || parsed.displayRegion || parsed.valRegion || 'EU').toUpperCase(),
+                    rr: (rr !== undefined && rr !== null) ? rr : null,
+                    winrate: d?.winrate || null,
+                    agents: [
+                        d?.ajan1 || '',
+                        d?.ajan2 || '',
+                        d?.ajan3 || ''
+                    ],
+                    heroLabel: 'GÜNCEL KADEME (RANK)',
+                    heroValue: curTier || 'Riot ID Bağlı',
+                    heroSub: rr !== undefined && rr !== null ? `${rr} RR` : 'Valorant Rekabetçi',
+                    peakLabel: 'KARİYER ZİRVESİ',
+                    peakValue: peakTier || `#${parsed.tag}`,
+                    summaryText: curTier ? `${curTier}${rr !== undefined ? ` (${rr} RR)` : ''}` : parsed.full,
+                    stats: [
+                        { label: 'KADEME PUANI', value: rr !== undefined && rr !== null ? `${rr} RR` : '—', sub: curTier || 'Rekabetçi Mod' },
+                        { label: 'KARİYER ZİRVESİ', value: peakTier || '—', sub: peakSeason ? `Sezon: ${peakSeason}` : 'Tüm Zamanlar' },
+                        { label: 'TOPLAM MMR / ELO', value: mmr ? `${mmr}` : '—', sub: 'Eşleştirme Puanı' },
+                        { label: 'SON MAÇ DEĞİŞİMİ', value: lastChange !== undefined && lastChange !== null ? `${lastChange > 0 ? '+' : ''}${lastChange} RR` : (d?.region || parsed.displayRegion), sub: 'Rekabetçi Güncelleme' }
+                    ],
+                    profileUrl: `https://tracker.gg/valorant/profile/riot/${encodeURIComponent(parsed.full)}/overview`
+                };
+            }
+        },
+
+        // 6. LEAGUE OF LEGENDS (Riot ID -> Tek/Çift & Esnek Ayrımı)
+        lol: {
+            async fetch(kullanici) {
+                const parsed = TrophiesManager.parseRiotId(kullanici);
+                return { parsed };
+            },
+            map(d, kullanici) {
+                const parsed = d?.parsed || TrophiesManager.parseRiotId(kullanici);
+                const region = d?.region || parsed.displayRegion || 'TR';
+
+                // Solo ve Flex verileri
+                const solo = d?.solo || (d?.activeQueue === 'solo' ? d : null);
+                const flex = d?.flex || (d?.activeQueue === 'flex' ? d : null);
+
+                // Kullanıcının tercihi (snap.secilenKuyruk) veya otomatik öncelik
+                const secilen = d?.secilenKuyruk || d?.kuyruk || (solo?.tier ? 'solo' : (flex?.tier ? 'flex' : 'solo'));
+                const activeQueue = (secilen === 'flex' && flex) ? flex : (solo || flex || d);
+                const isFlex = secilen === 'flex' && Boolean(flex);
+
+                const displayRank = activeQueue?.tier || d?.tier || 'Derecesiz (Unranked)';
+                const lp = activeQueue?.lp || d?.lp || null;
+                const wr = activeQueue?.winrate || d?.winrate || null;
+                const peak = d?.peak || (displayRank !== 'Derecesiz (Unranked)' ? displayRank : `#${parsed.tag}`);
+
+                // Stat kutucuklarında hem Solo hem Flex aynı anda sergilenir!
+                const soloText = solo?.tier ? `${solo.tier}${solo.lp ? ` (${solo.lp})` : ''}` : 'Derecesiz';
+                const flexText = flex?.tier ? `${flex.tier}${flex.lp ? ` (${flex.lp})` : ''}` : 'Derecesiz';
+
+                // Şampiyon, kostüm ve rol bilgisi (varsayılan Morgana - Destek)
+                const sampiyonId = d?.sampiyon || 'Morgana';
+                const sampiyonGosterim = TrophiesManager.formatChampionName(sampiyonId);
+                const kostumNo = Number(d?.kostumNo || 0);
+                const rol = d?.rol || 'support';
+                const rolEtiketMap = {
+                    top: 'Top',
+                    jungle: 'Jungle',
+                    mid: 'Mid',
+                    adc: 'ADC',
+                    support: 'Support'
+                };
+                const rolEtiket = rolEtiketMap[rol.toLowerCase()] || 'Support';
+
+                // DDragon dikey kart görseli (Loading Screen Art)
+                const champLoadingUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(sampiyonId)}_${kostumNo}.jpg`;
+                const champSplashUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(sampiyonId)}_${kostumNo}.jpg`;
+
+                // Rank amblemi
+                const rankEmblemUrl = TrophiesManager.getRankEmblemUrl('lol', displayRank);
+
+                // Win rate temizleme (çift yüzdeyi önlemek için)
+                let cleanWr = '56';
+                if (wr && wr !== '—') {
+                    cleanWr = String(wr).replace(/%/g, '').trim();
+                } else if (activeQueue?.winrate && activeQueue.winrate !== '—') {
+                    cleanWr = String(activeQueue.winrate).replace(/%/g, '').trim();
+                }
+
+                return {
+                    handle: parsed.full,
+                    badge: `${region} • RIOT`,
+                    heroLabel: isFlex ? 'ESNEK (FLEX) DERECELİ' : 'TEK / ÇİFT DERECELİ',
+                    heroValue: displayRank,
+                    heroSub: lp ? `${lp}${cleanWr && cleanWr !== '—' ? ` • %${cleanWr} WR` : ''}` : 'League of Legends',
+                    peakLabel: 'ZİRVE (PEAK)',
+                    peakValue: peak,
+                    summaryText: displayRank !== 'Derecesiz (Unranked)' ? `${displayRank}${lp ? ` (${lp})` : ''}` : parsed.full,
+                    activeMode: secilen,
+                    region,
+                    winrate: cleanWr,
+                    sampiyon: sampiyonGosterim,
+                    sampiyonId,
+                    kostumNo,
+                    champLoadingUrl,
+                    champSplashUrl,
+                    rankEmblemUrl,
+                    rol,
+                    rolEtiket,
+                    rolIconSvg: TrophiesManager.getRoleIconSvg(rol),
+                    soloTier: solo?.tier || (secilen === 'solo' ? displayRank : 'Silver I'),
+                    flexTier: flex?.tier || (secilen === 'flex' ? displayRank : 'Silver II'),
+                    modes: [
+                        { id: 'solo', label: 'Solo/Duo' },
+                        { id: 'flex', label: 'Flex' }
+                    ],
+                    stats: [
+                        { label: 'TEK / ÇİFT (SOLO)', value: soloText, sub: solo?.winrate && solo.winrate !== '—' ? `%${solo.winrate} galibiyet` : 'Solo/Duo Kuyruğu' },
+                        { label: 'ESNEK (FLEX)', value: flexText, sub: flex?.winrate && flex.winrate !== '—' ? `%${flex.winrate} galibiyet` : 'Flex 5v5 Kuyruğu' },
+                        { label: 'SUNUCU BÖLGESİ', value: region, sub: 'Resmi Riot Sunucusu' },
+                        { label: 'SİHİRDAR KİMLİĞİ', value: parsed.name, sub: `Etiket: #${parsed.tag}` }
+                    ],
+                    profileUrl: `https://www.op.gg/summoners/${region.toLowerCase().replace(/[0-9]/g, '') || 'tr'}/${encodeURIComponent(parsed.name)}-${encodeURIComponent(parsed.tag)}`
+                };
+            }
+        },
+
+        // 7. TEAMFIGHT TACTICS (TFT - Standart & Muhteşem İkili)
+        tft: {
+            async fetch(kullanici) {
+                const parsed = TrophiesManager.parseRiotId(kullanici);
+                return { parsed };
+            },
+            map(d, kullanici) {
+                const parsed = d?.parsed || TrophiesManager.parseRiotId(kullanici);
+                const region = d?.region || parsed.displayRegion || 'TR';
+
+                const standard = d?.standard || (d?.activeQueue === 'standard' ? d : null);
+                const doubleUp = d?.doubleUp || (d?.activeQueue === 'double' ? d : null);
+
+                const secilen = d?.secilenKuyruk || d?.kuyruk || (standard?.tier ? 'standard' : (doubleUp?.tier ? 'double' : 'standard'));
+                const activeQueue = (secilen === 'double' && doubleUp) ? doubleUp : (standard || doubleUp || d);
+                const isDouble = secilen === 'double' && Boolean(doubleUp);
+
+                const displayRank = activeQueue?.tier || d?.tier || 'Derecesiz (Unranked)';
+                const lp = activeQueue?.lp || d?.lp || null;
+                const wr = activeQueue?.winrate || d?.winrate || null;
+                const peak = d?.peak || (displayRank !== 'Derecesiz (Unranked)' ? displayRank : `#${parsed.tag}`);
+
+                const standardText = standard?.tier ? `${standard.tier}${standard.lp ? ` (${standard.lp})` : ''}` : 'Derecesiz';
+                const doubleText = doubleUp?.tier ? `${doubleUp.tier}${doubleUp.lp ? ` (${doubleUp.lp})` : ''}` : 'Derecesiz';
+
+                return {
+                    handle: parsed.full,
+                    badge: `TFT • ${region}`,
+                    heroLabel: isDouble ? 'MUHTEŞEM İKİLİ (DOUBLE UP)' : 'TFT DERECELİ KADEME',
+                    heroValue: displayRank,
+                    heroSub: lp ? `${lp}${wr && wr !== '—' ? ` • %${wr} WR` : ''}` : 'Strateji Modu',
+                    peakLabel: 'ZİRVE (PEAK)',
+                    peakValue: peak,
+                    summaryText: displayRank !== 'Derecesiz (Unranked)' ? `${displayRank}${lp ? ` (${lp})` : ''}` : parsed.full,
+                    activeMode: secilen,
+                    modes: [
+                        { id: 'standard', label: 'Standart' },
+                        { id: 'double', label: 'Double Up' }
+                    ],
+                    stats: [
+                        { label: 'STANDART DERECELİ', value: standardText, sub: standard?.winrate && standard.winrate !== '—' ? `%${standard.winrate} galibiyet` : 'TFT Ranked Solo' },
+                        { label: 'İKİLİ (DOUBLE UP)', value: doubleText, sub: doubleUp?.winrate && doubleUp.winrate !== '—' ? `%${doubleUp.winrate} galibiyet` : 'TFT 2v2 Modu' },
+                        { label: 'SUNUCU BÖLGESİ', value: region, sub: 'Riot Resmi' },
+                        { label: 'STRATEJİST', value: parsed.name, sub: `Etiket: #${parsed.tag}` }
+                    ],
+                    profileUrl: `https://lolchess.gg/profile/${region.toLowerCase().replace(/[0-9]/g, '') || 'tr'}/${encodeURIComponent(parsed.name)}-${encodeURIComponent(parsed.tag)}`
+                };
+            }
+        },
+
+        // 8. BRAWLHALLA
+        brawlhalla: {
+            async fetch(kullanici) {
+                // İstemci tarafında doğrudan çekim yapılmaz; bright-task üzerinden döner.
+                // Ulaşılamazsa null döner, böylece snapshot / snap.raw kullanılır.
+                return null;
+            },
+            map(d, kullanici) {
+                const clean = String(kullanici).trim();
+                const isNumericId = /^\d+$/.test(clean);
+
+                // Gelen ham canlı verideki alanları normalize et (API veya Corehalla formatı)
+                const rawRating = d?.rating ?? d?.ratingValue ?? null;
+                const rawPeak = d?.peakRating ?? d?.peak_rating ?? d?.peak ?? null;
+                const rawTier = d?.tier ?? d?.tierName ?? null;
+                const rawName = d?.name ?? d?.username ?? null;
+                const rawLevel = d?.level ?? null;
+                const rawWins = d?.wins ?? null;
+                const rawGames = d?.games ?? null;
+                const bhId = d?.brawlhalla_id ?? (isNumericId && !/^7656119\d{10}$/.test(clean) ? clean : null);
+
+                const ratingVal = rawRating
+                    ? `${rawRating} ELO`
+                    : (rawTier || (rawWins != null ? `${rawWins} Galibiyet` : (rawLevel ? `Seviye ${rawLevel}` : clean)));
+                const peakVal = rawPeak ? `${rawPeak} ELO` : 'Belirtilmedi';
+
+                const stats = [
+                    { label: 'AKTİF KADEME', value: rawTier || ratingVal, sub: rawRating ? '1v1 Solo Dereceli' : 'Genel İstatistik' },
+                    { label: 'ZİRVE (PEAK)', value: peakVal, sub: 'Kariyer Rekoru' },
+                    { label: 'OYUNCU KİMLİĞİ', value: rawName || clean, sub: bhId ? `ID #${bhId}` : 'Oyuncu Adı' },
+                    { label: 'SIRALAMA', value: d?.globalRank ? `#${d.globalRank}` : (d?.region ? `${d.region}` : (rawWins != null && rawGames ? `%${Math.round((rawWins / rawGames) * 100)} WR` : 'Corehalla')), sub: rawWins != null && rawGames ? 'Kazanma Oranı' : 'Bölge / Küresel Sıralama' }
+                ];
+
+                return {
+                    handle: rawName ? `${rawName}${bhId ? ` (#${bhId})` : ''}` : (isNumericId ? `ID #${clean}` : clean),
+                    badge: rawTier ? String(rawTier).toUpperCase() : '1v1 RANKED',
+                    heroLabel: 'BRAWLHALLA 1V1',
+                    heroValue: ratingVal,
+                    peakLabel: 'ZİRVE (PEAK)',
+                    peakValue: peakVal,
+                    summaryText: ratingVal,
+                    stats: stats,
+                    profileUrl: bhId
+                        ? `https://corehalla.com/stats/player/${encodeURIComponent(bhId)}`
+                        : `https://corehalla.com/`
+                };
+            }
+        },
+
+        // 9. DUOLINGO
+        duolingo: {
+            async fetch(kullanici) {
+                const clean = String(kullanici || '').trim().replace(/^@/, '');
+                try {
+                    const url = `https://www.duolingo.com/2017-06-30/users?username=${encodeURIComponent(clean)}`;
+                    const json = await TrophiesManager.fetchJsonWithCorsFallback(url);
+                    const u = Array.isArray(json?.users) ? json.users[0] : null;
+                    if (u) {
+                        const courses = Array.isArray(u.courses) ? u.courses : [];
+                        const topCourse = courses.sort((a, b) => (b.xp || 0) - (a.xp || 0))[0];
+                        return {
+                            username: u.username || clean,
+                            streak: u.streak ?? 0,
+                            totalXp: u.totalXp ?? 0,
+                            topLang: topCourse?.title || u.learningLanguage || 'Dil',
+                            topLangXp: topCourse?.xp ?? 0,
+                            coursesCount: courses.length
+                        };
+                    }
+                } catch {}
+                return null;
+            },
+            map(d, kullanici) {
+                const clean = String(kullanici || '').trim().replace(/^@/, '');
+                const streakStr = (d && d.streak != null) ? `${d.streak} Gün 🔥` : '—';
+                const xpStr = (d && d.totalXp != null) ? `${Number(d.totalXp).toLocaleString('tr-TR')} XP` : '—';
+                return {
+                    handle: `@${clean}`,
+                    badge: 'STREAK',
+                    heroLabel: 'GÜNLÜK SERİ',
+                    heroValue: streakStr,
+                    heroSub: d?.topLang ? `Aktif: ${d.topLang}` : 'Dil Pratiği',
+                    peakLabel: 'TOPLAM XP',
+                    peakValue: xpStr,
+                    peakSub: d?.coursesCount ? `${d.coursesCount} Dil Kursu` : 'Kariyer XP',
+                    summaryText: streakStr !== '—' ? streakStr : `@${clean}`,
+                    stats: [
+                        { label: 'AKTİF SERİ', value: streakStr, sub: 'Kesintisiz Gün' },
+                        { label: 'TOPLAM XP', value: xpStr, sub: 'Tüm Zamanlar' },
+                        { label: 'ANA DİL KURSU', value: d?.topLang || '—', sub: d?.topLangXp ? `${Number(d.topLangXp).toLocaleString('tr-TR')} XP` : 'Öğreniliyor' },
+                        { label: 'KURS SAYISI', value: d?.coursesCount ? `${d.coursesCount} Dil` : '—', sub: 'Duolingo Profili' }
+                    ],
+                    profileUrl: `https://www.duolingo.com/profile/${encodeURIComponent(clean)}`
+                };
+            }
+        },
+
+        // 10. OSU!
+        osu: {
+            async fetch(kullanici) {
+                return null;
+            },
+            map(d, kullanici) {
+                const clean = String(kullanici || '').trim().replace(/^@/, '');
+                const ppStr = d?.pp ? `${Number(d.pp).toLocaleString('tr-TR')} PP` : '—';
+                const rankStr = d?.globalRank ? `#${Number(d.globalRank).toLocaleString('tr-TR')}` : ppStr;
+                const peakStr = d?.peakRank ? `#${Number(d.peakRank).toLocaleString('tr-TR')}` : rankStr;
+                return {
+                    handle: `@${d?.username || clean}`,
+                    badge: 'OSU! STD',
+                    heroLabel: 'PERFORMANS / RANK',
+                    heroValue: ppStr !== '—' ? ppStr : rankStr,
+                    heroSub: d?.globalRank ? `Global ${rankStr}` : 'Ritim & Aim',
+                    peakLabel: 'ZİRVE SIRALAMA',
+                    peakValue: peakStr,
+                    peakSub: d?.countryRank ? `${d.country || 'Ülke'} #${Number(d.countryRank).toLocaleString('tr-TR')}` : 'Kariyer Zirvesi',
+                    summaryText: ppStr !== '—' ? ppStr : `@${clean}`,
+                    stats: [
+                        { label: 'PERFORMANS (PP)', value: ppStr, sub: 'Toplam PP' },
+                        { label: 'GLOBAL RANK', value: rankStr, sub: peakStr !== '—' ? `Peak: ${peakStr}` : 'Dünya Sıralaması' },
+                        { label: 'DOĞRULUK (ACC)', value: d?.accuracy || '—', sub: 'Hit Accuracy' },
+                        { label: 'OYUN SAYISI', value: d?.playCount ? Number(d.playCount).toLocaleString('tr-TR') : '—', sub: 'Play Count' }
+                    ],
+                    profileUrl: `https://osu.ppy.sh/users/${encodeURIComponent(clean)}`
+                };
+            }
+        }
+    },
+
+    /**
+     * Herhangi bir oyun için ham veriyi ve kaydedilmiş mikro-snapshot'ı (snap)
+     * Evrensel Root Layout şemasına dönüştürür.
+     */
+    getNormalizedTrophyData(tur, kullanici, rawData = null, snap = null) {
+        const meta = this.katalogOgesiBul(tur) || {
+            id: tur,
+            tur: tur,
+            baslik: tur.toUpperCase(),
+            domain: `${tur}.com`,
+            accent: '#3b5bdb'
+        };
+        const adapter = this.ADAPTERS[tur];
+        let mergedRaw = rawData || snap?.raw || null;
+        if (snap && typeof snap === 'object') {
+            mergedRaw = {
+                ...(mergedRaw || {}),
+                ...(snap.kuyruk ? { secilenKuyruk: snap.kuyruk } : {}),
+                ...(snap.sampiyon ? { sampiyon: snap.sampiyon } : {}),
+                ...(snap.kostumNo !== undefined ? { kostumNo: snap.kostumNo } : {}),
+                ...(snap.rol ? { rol: snap.rol } : {}),
+                ...(snap.playstyle ? { playstyle: snap.playstyle } : {}),
+                ...(snap.silah ? { silah: snap.silah } : {}),
+                ...(snap.skin ? { skin: snap.skin } : {}),
+                ...(this.sanitizeHexColor(snap.skinRarityColor) ? { skinRarityColor: this.sanitizeHexColor(snap.skinRarityColor) } : {}),
+                ...(this.sanitizeHttpsUrl(snap.silahGorsel) ? { silahGorsel: this.sanitizeHttpsUrl(snap.silahGorsel) } : {}),
+                ...(snap.faceitPeak ? { faceitPeak: snap.faceitPeak } : {}),
+                ...(snap.premierPeak ? { premierPeak: snap.premierPeak } : {}),
+                ...(snap.premierRating ? { premierRating: snap.premierRating } : {}),
+                ...(snap.ajan1 ? { ajan1: snap.ajan1 } : {}),
+                ...(snap.ajan2 ? { ajan2: snap.ajan2 } : {}),
+                ...(snap.ajan3 ? { ajan3: snap.ajan3 } : {}),
+                ...(snap.winrate ? { winrate: snap.winrate } : {})
+            };
+        }
+        const mapped = adapter && typeof adapter.map === 'function'
+            ? adapter.map(mergedRaw, kullanici)
+            : {
+                handle: `@${kullanici}`,
+                badge: 'AKTİF',
+                heroLabel: 'DERECE',
+                heroValue: '—',
+                peakLabel: 'ZİRVE',
+                peakValue: '—',
+                summaryText: `@${kullanici}`,
+                stats: [],
+                profileUrl: `https://${meta.domain}`
+            };
+
+        const isPlaceholderVal = (v) => !v || v === '—' || v === 'Profil Bağlı' || v === 'FACEIT' || v === 'CS2' || v === 'Ranked 1v1' || v === 'Belirtilmedi' || String(v).includes('Derecesiz') || String(v).startsWith('#');
+
+        // Snapshot (veya kullanıcı tarafından onaylanmış Aktif/Peak kademesi) birleştirmesi
+        const hasMultipleModes = Array.isArray(mapped.modes) && mapped.modes.length > 1;
+        if (snap && typeof snap === 'object') {
+            const shouldApplySnapAktif = snap.aktif && (
+                snap.manualAktif ||
+                isPlaceholderVal(mapped.heroValue) ||
+                (!hasMultipleModes && !snap.raw)
+            );
+            if (shouldApplySnapAktif) {
+                mapped.heroValue = snap.aktif;
+            }
+            if (snap.aktifAlt && isPlaceholderVal(mapped.heroSub)) {
+                mapped.heroSub = snap.aktifAlt;
+            }
+            if (snap.peak && (snap.manualPeak || isPlaceholderVal(mapped.peakValue) || mapped.peakValue === mapped.heroValue)) {
+                mapped.peakValue = snap.peak;
+            }
+            // Stat grid içindeki eksik ilk kademe ve zirve kutularını da doldur
+            if (Array.isArray(mapped.stats)) {
+                if (mapped.stats[0] && isPlaceholderVal(mapped.stats[0].value) && mapped.heroValue && !isPlaceholderVal(mapped.heroValue)) {
+                    mapped.stats[0] = { ...mapped.stats[0], value: mapped.heroValue };
+                }
+                if (mapped.stats[1] && isPlaceholderVal(mapped.stats[1].value) && mapped.peakValue && !isPlaceholderVal(mapped.peakValue)) {
+                    mapped.stats[1] = { ...mapped.stats[1], value: mapped.peakValue };
+                }
+            }
+        }
+
+        // Eğer Peak hâlâ boşsa ama Aktif derece biliniyorsa Peak olarak en azından Aktif dereceyi göster
+        if (isPlaceholderVal(mapped.peakValue) && !isPlaceholderVal(mapped.heroValue)) {
+            mapped.peakValue = mapped.heroValue;
+        }
+
+        return {
+            tur: meta.tur,
+            baslik: meta.baslik,
+            alt: meta.alt,
+            domain: meta.domain,
+            accent: meta.accent || '#3b5bdb',
+            faviconUrl: this.getFaviconUrl(meta.domain, 128),
+            kullanici,
+            ...mapped
+        };
+    },
+
+    _compactRawSnapshot(rawData) {
+        if (!rawData || typeof rawData !== 'object') return null;
+        const KEEP_KEYS = [
+            'tier', 'lp', 'rr', 'winrate', 'activeQueue', 'region', 'peak', 'peakTier',
+            'rating', 'peakRating', 'elo', 'level', 'kd', 'hs', 'matches', 'nickname', 'country',
+            'pp', 'globalRank', 'countryRank', 'peakRank', 'accuracy', 'playCount',
+            'streak', 'maxStreak', 'xp', 'wpm', 'name', 'username', 'tag',
+            'brawlhalla_id', 'wins', 'games', 'followers', 'public_repos', 'stars',
+            'solo', 'flex', 'standard', 'doubleUp', 'turbo',
+            'rapid', 'blitz', 'bullet', 'chess_rapid', 'chess_blitz', 'chess_bullet',
+            'perfs', 'personalBests'
+        ];
+        const compact = {};
+        for (const k of KEEP_KEYS) {
+            const v = rawData[k];
+            if (v === undefined || v === null) continue;
+            if (typeof v !== 'object') {
+                compact[k] = typeof v === 'string' ? v.slice(0, 120) : v;
+            } else if (!Array.isArray(v)) {
+                try {
+                    const serialized = JSON.stringify(v);
+                    if (serialized && serialized.length <= 1200) {
+                        compact[k] = JSON.parse(serialized);
+                    }
+                } catch {}
+            }
+        }
+        return Object.keys(compact).length > 0 ? compact : null;
+    },
+
+    /**
+     * Canlı veriden ve opsiyonel manuel kademe seçimlerinden hafif bir snapshot üretir.
+     */
+    buildSnapshot(tur, kullanici, rawData = null, manualAktif = '', manualPeak = '', kuyruk = '') {
+        const norm = this.getNormalizedTrophyData(tur, kullanici, rawData, null);
+        const isPlaceholderVal = (v) => !v || v === '—' || v === 'Profil Bağlı' || v === 'FACEIT' || v === 'CS2' || v === 'Ranked 1v1' || v === 'Belirtilmedi' || String(v).includes('Derecesiz') || String(v).startsWith('#');
+
+        const isManualAllowed = (tur === 'brawlhalla');
+        const cleanManualAktif = isManualAllowed ? String(manualAktif || '').trim() : '';
+        const cleanManualPeak = isManualAllowed ? String(manualPeak || '').trim() : '';
+
+        const aktif = cleanManualAktif || (!isPlaceholderVal(norm.heroValue) ? norm.heroValue : '');
+        const peak = isManualAllowed
+            ? cleanManualPeak
+            : (!isPlaceholderVal(norm.peakValue) ? norm.peakValue : aktif);
+
+        const snap = { ts: Date.now() };
+        if (aktif) snap.aktif = aktif;
+        if (norm.heroSub) snap.aktifAlt = norm.heroSub;
+        if (peak) snap.peak = peak;
+        if (cleanManualAktif) snap.manualAktif = true;
+        if (cleanManualPeak) snap.manualPeak = true;
+        if (kuyruk) snap.kuyruk = kuyruk;
+        if (rawData?.region) snap.region = String(rawData.region).toUpperCase();
+        const compacted = this._compactRawSnapshot(rawData);
+        if (compacted) snap.raw = compacted;
+        return snap;
+    }
+};

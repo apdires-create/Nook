@@ -1,0 +1,13 @@
+{
+  "name": "nook-web",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify:dist": "node scripts/verify-dist.mjs",
+    "check": "node scripts/build.mjs && node scripts/verify-dist.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

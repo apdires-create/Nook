@@ -96,7 +96,7 @@ const SectionManager = {
             } else {
                 const acikAlan = stage.classList.contains('is-showcase-active')
                     ? 'showcase'
-                    : (window._activeLeftWingMode || 'gaming');
+                    : (AppState.activeLeftWingMode || 'gaming');
                 if (!aktif.includes(acikAlan)) {
                     Router.toggleCompanion(false);
                 }

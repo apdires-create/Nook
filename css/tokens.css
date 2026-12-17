@@ -1,3 +1,6 @@
+@layer tokens, base, components, themes, owner, utilities;
+
+@layer tokens {
 /* #region 1: TEMA VE RENK PALETİ (OKLCH DİNAMİK RENK & POLARİTE MOTORU) */
 :root {
     color-scheme: dark;
@@ -202,6 +205,9 @@
     
     --radius-input: 12px;
     --z-nav: 1000;
+    --z-edit-bar: 1050;
+    --z-tooltip: 9500;
+    --z-loading: 9990;
 }
 /* #endregion */
 
@@ -261,9 +267,13 @@
     /* Katman skalası: z-index sadece buradan verilir */
     --z-modal: 10000;           /* Temel modallar */
     --z-modal-stacked: 10010;   /* Başka modalın üstünden açılanlar */
+    --z-popover: 10015;         /* Küçük açılır menüler (platform popover) */
     --z-confirm: 10020;         /* Onay / silme penceresi */
+    --z-onboarding: 10030;      /* İlk kurulum spotlight katmanı */
+    --z-onboarding-pill: 10040; /* Flip kilit uyarı hapı */
+    --z-cursor-tip: 10050;      /* QR / imleç ipucu balonu */
     --z-toast: 10100;           /* Bildirim tostu */
-    --z-drag: 10200;           /* Sürükleme klon portalı */
+    --z-drag: 10200;            /* Sürükleme klon portalı */
 
     /* Ortak görünüm */
     --radius-modal: 20px;
@@ -353,6 +363,7 @@
     /* Vitrin Kartları Arası Dikey Gap Tokenı */
     --tops-gap: clamp(8px, 1.8cqh, 20px);
 }
+} /* end @layer tokens */
 
 /* 🌟 Dönen Işıltılı Kenarlık (Border Beam) İçin Açı Değişkeni */
 @property --beam-angle {

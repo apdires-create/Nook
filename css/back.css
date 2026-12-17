@@ -1,3 +1,4 @@
+@layer components {
 /* #region 1: ARKA YÜZ GÖVDESİ VE SAF LİNKLER LİSTESİ */
 .card-back {
     background: var(--bg-card);
@@ -188,7 +189,7 @@ body.is-owner .nook-link-main {
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer !important;
+    cursor: pointer;
     transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
     padding: 0;
     -webkit-user-drag: none;
@@ -200,8 +201,8 @@ body.is-owner .nook-link-main {
     height: 3.5cqw;
     min-width: 12px;
     min-height: 12px;
-    pointer-events: none !important;
-    user-select: none !important;
+    pointer-events: none;
+    user-select: none;
 }
 
 .nook-action-btn:hover {
@@ -232,7 +233,7 @@ body.is-owner .nook-link-main {
     max-width: 100%;
     text-decoration: none;
     color: inherit;
-    cursor: pointer !important;
+    cursor: pointer;
     padding: 0.6cqw 1cqw;
     margin: -0.6cqw -1cqw;
     border-radius: 2.2cqw;
@@ -265,7 +266,7 @@ body.is-owner .nook-link-main {
 }
 
 .nook-link-row.is-expanded .nook-link-anchor {
-    display: none !important;
+    display: none;
 }
 
 .nook-link-row.is-expanded .nook-link-edit-fields {
@@ -274,7 +275,7 @@ body.is-owner .nook-link-main {
 
 .nook-link-edit-fields .edit-isim-input,
 .nook-link-edit-fields .edit-url-input {
-    display: block !important;
+    display: block;
     flex: 1;
     min-width: 0;
 }
@@ -365,20 +366,20 @@ body.is-owner .nook-link-row:not(.is-expanded) {
 }
 
 body.is-owner .nook-link-row:not(.is-expanded):active {
-    cursor: grabbing !important;
+    cursor: grabbing;
 }
 
 /* Link alanı: Tıklanabilir ve kararlı pointer */
 body.is-owner .nook-link-anchor,
 body.is-owner .nook-link-anchor * {
-    cursor: pointer !important;
+    cursor: pointer;
 }
 
 /* Aksiyon butonları: Tıklanabilir ve kararlı pointer */
 body.is-owner .nook-link-actions,
 body.is-owner .nook-action-btn,
 body.is-owner .nook-action-btn * {
-    cursor: pointer !important;
+    cursor: pointer;
 }
 
 /* Düzenleme modu (Akordeon açık) */
@@ -400,11 +401,11 @@ body.is-owner .nook-link-row.is-expanded input {
     background: var(--surface-1);
     border-color: var(--accent-color);
     transform: scale(0.98);
-    transition: none !important;
+    transition: none;
 }
 
 #links-wrapper:has(.is-dragging) .nook-link-row {
-    transition: none !important;
+    transition: none;
 }
 
 .nook-link-row.is-dragging * {
@@ -494,16 +495,16 @@ body.is-owner .top-item-unit:active {
 /* Bir kart genişletildiğinde diğer birimlerin ve ekleme butonunun yok olması */
 .tops-container-wrap.has-expanded-item .top-item-unit:not(.is-expanded),
 .tops-container-wrap.has-expanded-item .top-poster-add-card {
-    opacity: 0 !important;
-    max-height: 0 !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    margin-top: -0.8cqh !important;
-    margin-bottom: -0.8cqh !important;
-    border-color: transparent !important;
-    pointer-events: none !important;
-    overflow: hidden !important;
-    transform: scale(0.96) !important;
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: -0.8cqh;
+    margin-bottom: -0.8cqh;
+    border-color: transparent;
+    pointer-events: none;
+    overflow: hidden;
+    transform: scale(0.96);
 }
 
 .top-item-unit.is-expanded {
@@ -755,7 +756,7 @@ body.is-owner .top-item-unit:active {
 
 .music-platform-popover {
     position: fixed;
-    z-index: calc(var(--z-modal, 1000) + 15);
+    z-index: var(--z-popover);
     min-width: 164px;
     padding: 6px;
     border-radius: 12px;
@@ -913,8 +914,16 @@ body.is-owner .top-item-unit:active {
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     animation: beamRotate 4.2s linear infinite;
+    animation-play-state: paused;
     pointer-events: none;
     z-index: 2;
+}
+
+#profileStage.is-showcase-active .top-item-card.is-hero::before,
+.top-item-card.is-hero:hover::before,
+.top-item-card.is-hero:focus-visible::before,
+.top-item-card.is-hero.is-expanded::before {
+    animation-play-state: running;
 }
 
 .top-item-card.is-hero .top-item-thumb {
@@ -1550,7 +1559,7 @@ body.is-owner .top-item-unit:active {
     /* Dar ekranda her satırın 3. kutusu (60s ve 50w) gizlenir, ilk 2 kutu kalır */
     .mt-row-grid .mt-score-box:nth-child(n+3),
     .mt-row-grid .mt-score-box.is-tertiary-mode {
-        display: none !important;
+        display: none;
     }
 }
 
@@ -1740,7 +1749,6 @@ body.is-owner .top-item-unit:active {
 .trophy-mode-pill {
     background: transparent;
     border: none;
-    outline: none;
     color: var(--text-tertiary);
     font-family: var(--font-mono);
     font-size: clamp(9px, 2.2cqw, 13.5px);
@@ -1751,6 +1759,10 @@ body.is-owner .top-item-unit:active {
     transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     white-space: nowrap;
     user-select: none;
+}
+
+.trophy-mode-pill:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .trophy-mode-pill:hover {
@@ -1953,7 +1965,7 @@ body.is-owner .top-item-unit:active {
     background-color: #090c14;
     background-image: 
         linear-gradient(180deg, transparent 0%, transparent 22%, rgba(9, 12, 20, 0.55) 25.5%, #090c14 var(--lol-banner-fade-end), #090c14 100%),
-        url('../assets/images/lol-banner.jpg');
+        url('../assets/images/lol-banner.webp');
     background-position: top center;
     background-size: 100% auto;
     background-repeat: no-repeat;
@@ -1963,41 +1975,40 @@ body.is-owner .top-item-unit:active {
     overflow: hidden;
 }
 
-/* Üst Başlık Barı (Şeffaf & Çizgisiz - Atmosfere Akış) */
-.trophies-companion-card.is-lol-view .companion-view-detail .companion-header {
-    background: transparent !important;
-    border-bottom: none !important;
+/* Ortak Atmosferik Oyun Başlık Barı & Gövdesi (LoL / Valorant / CS2) */
+.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-header {
     min-height: auto;
     padding-top: clamp(14px, 2.5cqh, 20px);
     padding-bottom: clamp(4px, 0.8cqh, 8px);
     flex-shrink: 0;
 }
 
-.trophies-companion-card.is-lol-view .companion-view-detail .companion-header::before {
-    display: none !important;
-}
-
-.trophies-companion-card.is-lol-view .companion-view-detail .companion-title {
+.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-title {
     color: #f1f3f5;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
     font-weight: 800;
 }
 
-.trophies-companion-card.is-lol-view .companion-view-detail .companion-back-btn,
-.trophies-companion-card.is-lol-view .companion-view-detail .companion-action-btn,
-.trophies-companion-card.is-lol-view .companion-view-detail .companion-edit-toggle-btn,
-.trophies-companion-card.is-lol-view .companion-view-detail .companion-close-btn {
+.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail :is(
+    .companion-back-btn,
+    .companion-action-btn,
+    .companion-edit-toggle-btn,
+    .companion-close-btn
+) {
     filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
 }
 
-/* Gövde - Dikey Esneme & Sıfır Boşluk */
-.trophies-companion-card.is-lol-view .companion-view-detail .companion-body {
-    overflow-y: hidden !important;
+.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-body {
+    overflow-y: hidden;
     display: flex;
     flex-direction: column;
+    flex: 1;
+}
+
+/* Gövde - Dikey Esneme & Sıfır Boşluk (LoL) */
+.trophies-companion-card.is-lol-view .companion-view-detail .companion-body {
     justify-content: flex-start;
     padding: clamp(8px, 1.8cqh, 16px) clamp(10px, 2.5cqw, 16px) clamp(4px, 0.8cqh, 8px);
-    flex: 1;
 }
 
 /* Kart Kökü */
@@ -2357,7 +2368,7 @@ body.is-owner .top-item-unit:active {
     background-color: #090c14;
     background-image:
         linear-gradient(180deg, transparent 0%, transparent 22%, rgba(9, 12, 20, 0.55) 25.5%, #090c14 var(--val-banner-fade-end), #090c14 100%),
-        url('../assets/images/valo-banner.jpg');
+        url('../assets/images/valo-banner.webp');
     background-position: top center;
     background-size: 100% auto;
     background-repeat: no-repeat;
@@ -2367,39 +2378,9 @@ body.is-owner .top-item-unit:active {
     overflow: hidden;
 }
 
-.trophies-companion-card.is-valorant-view .companion-view-detail .companion-header {
-    background: transparent !important;
-    border-bottom: none !important;
-    min-height: auto;
-    padding-top: clamp(14px, 2.5cqh, 20px);
-    padding-bottom: clamp(4px, 0.8cqh, 8px);
-    flex-shrink: 0;
-}
-
-.trophies-companion-card.is-valorant-view .companion-view-detail .companion-header::before {
-    display: none !important;
-}
-
-.trophies-companion-card.is-valorant-view .companion-view-detail .companion-title {
-    color: #f1f3f5;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-    font-weight: 800;
-}
-
-.trophies-companion-card.is-valorant-view .companion-view-detail .companion-back-btn,
-.trophies-companion-card.is-valorant-view .companion-view-detail .companion-action-btn,
-.trophies-companion-card.is-valorant-view .companion-view-detail .companion-edit-toggle-btn,
-.trophies-companion-card.is-valorant-view .companion-view-detail .companion-close-btn {
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
-}
-
 .trophies-companion-card.is-valorant-view .companion-view-detail .companion-body {
-    overflow-y: hidden !important;
-    display: flex;
-    flex-direction: column;
     justify-content: flex-start;
     padding: clamp(6px, 1.4cqh, 12px) clamp(10px, 2.4cqw, 16px) clamp(4px, 0.8cqh, 8px);
-    flex: 1;
     min-height: 0;
 }
 
@@ -2662,7 +2643,7 @@ body.is-owner .top-item-unit:active {
     background-color: #090c14;
     background-image:
         linear-gradient(180deg, transparent 0%, transparent 22%, rgba(9, 12, 20, 0.55) 25.5%, #090c14 var(--cs2-banner-fade-end), #090c14 100%),
-        url('../assets/images/cs-banner.jpg');
+        url('../assets/images/cs-banner.webp');
     background-position: top center;
     background-size: 100% auto;
     background-repeat: no-repeat;
@@ -2672,39 +2653,9 @@ body.is-owner .top-item-unit:active {
     overflow: hidden;
 }
 
-.trophies-companion-card.is-cs2-view .companion-view-detail .companion-header {
-    background: transparent !important;
-    border-bottom: none !important;
-    min-height: auto;
-    padding-top: clamp(14px, 2.5cqh, 20px);
-    padding-bottom: clamp(4px, 0.8cqh, 8px);
-    flex-shrink: 0;
-}
-
-.trophies-companion-card.is-cs2-view .companion-view-detail .companion-header::before {
-    display: none !important;
-}
-
-.trophies-companion-card.is-cs2-view .companion-view-detail .companion-title {
-    color: #f1f3f5;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-    font-weight: 800;
-}
-
-.trophies-companion-card.is-cs2-view .companion-view-detail .companion-back-btn,
-.trophies-companion-card.is-cs2-view .companion-view-detail .companion-action-btn,
-.trophies-companion-card.is-cs2-view .companion-view-detail .companion-edit-toggle-btn,
-.trophies-companion-card.is-cs2-view .companion-view-detail .companion-close-btn {
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
-}
-
 .trophies-companion-card.is-cs2-view .companion-view-detail .companion-body {
-    overflow-y: hidden !important;
-    display: flex;
-    flex-direction: column;
     justify-content: center;
     padding: clamp(6px, 1.4cqh, 12px) clamp(10px, 2.4cqw, 16px) clamp(4px, 0.8cqh, 8px);
-    flex: 1;
     min-height: 0;
 }
 
@@ -3220,19 +3171,19 @@ body.is-owner .top-item-unit:active {
 :root[data-mode="light"] .trophies-companion-card.is-lol-view .companion-view-detail {
     background-image:
         linear-gradient(180deg, transparent 0%, transparent 22%, color-mix(in oklch, var(--bg-card) 55%, transparent) 25.5%, var(--bg-card) var(--lol-banner-fade-end), var(--bg-card) 100%),
-        url('../assets/images/lol-banner.jpg');
+        url('../assets/images/lol-banner.webp');
 }
 
 :root[data-mode="light"] .trophies-companion-card.is-valorant-view .companion-view-detail {
     background-image:
         linear-gradient(180deg, transparent 0%, transparent 22%, color-mix(in oklch, var(--bg-card) 55%, transparent) 25.5%, var(--bg-card) var(--val-banner-fade-end), var(--bg-card) 100%),
-        url('../assets/images/valo-banner.jpg');
+        url('../assets/images/valo-banner.webp');
 }
 
 :root[data-mode="light"] .trophies-companion-card.is-cs2-view .companion-view-detail {
     background-image:
         linear-gradient(180deg, transparent 0%, transparent 22%, color-mix(in oklch, var(--bg-card) 55%, transparent) 25.5%, var(--bg-card) var(--cs2-banner-fade-end), var(--bg-card) 100%),
-        url('../assets/images/cs-banner.jpg');
+        url('../assets/images/cs-banner.webp');
 }
 
 :root[data-mode="light"] .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-title {
@@ -3548,3 +3499,41 @@ body.is-owner .top-item-unit:active {
         -webkit-backdrop-filter: none;
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .top-item-card.is-hero::before {
+        animation: none;
+    }
+}
+
+/* Özel Tema Ortak Madalya Rank Rozetleri */
+[data-theme]:not([data-theme="default"]) .top-item-rank.tier-gold {
+    color: var(--color-tier-gold);
+    background: var(--color-tier-gold-bg);
+    border: 1px solid var(--color-tier-gold-border);
+}
+
+[data-theme]:not([data-theme="default"]) .top-item-rank.tier-silver {
+    color: var(--color-tier-silver);
+    background: var(--color-tier-silver-bg);
+    border: 1px solid var(--color-tier-silver-border);
+}
+
+[data-theme]:not([data-theme="default"]) .top-item-rank.tier-bronze {
+    color: var(--color-tier-bronze);
+    background: var(--color-tier-bronze-bg);
+    border: 1px solid var(--color-tier-bronze-border);
+}
+} /* end @layer components */
+
+@layer utilities {
+    /* Atmosferik oyun banner'larının (@layer themes içindeki companion-header arka plan ve çizgisini) kesintisiz geçebilmesi için */
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-header {
+        background: transparent;
+        border-bottom: none;
+    }
+
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-header::before {
+        display: none;
+    }
+} /* end @layer utilities */

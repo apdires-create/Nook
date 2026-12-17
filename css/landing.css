@@ -1,3 +1,4 @@
+@layer components {
 /* ==========================================================================
    NOOK LANDING PAGE (ALFA SÜRÜMÜ)
    Mor Gün Batımı, Bulutlar & Akışkan Turkuaz Deniz Teması
@@ -94,7 +95,12 @@
     inset: 0;
     pointer-events: none;
     overflow: hidden;
+    contain: strict;
     z-index: 1;
+}
+
+#landing-screen[style*="display: none"] .landing-ocean-scene * {
+    animation-play-state: paused !important;
 }
 
 .landing-ocean-scene::after {
@@ -288,9 +294,9 @@
     align-items: center;
     z-index: 100;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
-    background: rgba(16, 8, 32, 0.62); 
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(16, 8, 32, 0.78); 
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     box-sizing: border-box;
 }
 
@@ -954,7 +960,7 @@
 }
 
 .nook-profile-card[data-card-mode="light"] .user-card-preview-role {
-    color: color-mix(in oklab, var(--card-accent) 72%, #0f172a) !important;
+    color: color-mix(in oklab, var(--card-accent) 72%, #0f172a);
 }
 
 .nook-profile-card[data-card-mode="light"] .user-card-preview-bio {
@@ -2464,19 +2470,19 @@
     background: rgba(10, 5, 22, 0.45);
 }
 
-.alfa-footer-note {
-    font-size: 0.74rem !important;
-    line-height: 1.45 !important;
+.alfa-footer-col p.alfa-footer-note {
+    font-size: 0.74rem;
+    line-height: 1.45;
     opacity: 0.85;
-    margin-bottom: 6px !important;
+    margin-bottom: 6px;
 }
 
-.alfa-footer-copy {
-    font-size: 0.74rem !important;
+.alfa-footer-col p.alfa-footer-copy {
+    font-size: 0.74rem;
     opacity: 0.6;
 }
 
-.alfa-footer-col h4 {
+.alfa-footer-col h3 {
     font-size: 0.88rem;
     font-weight: 700;
     margin: 0 0 8px 0;
@@ -2803,7 +2809,7 @@
         scroll-snap-align: center;
         transform: none;
         opacity: 1;
-        z-index: auto !important;
+        z-index: auto;
     }
 
     /* Temalar Mobil: Büyük Önizleme + Kaydırmaya Bağlı Dönüşüm + Yatay Snap-Slider */
@@ -2983,3 +2989,4 @@
     }
 }
 /* #endregion */
+} /* end @layer components */

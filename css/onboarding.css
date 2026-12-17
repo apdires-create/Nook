@@ -1,3 +1,4 @@
+@layer components {
 /* ==========================================================================
    Nook Kendi Kendini Anlatan UX, 3D Flip-Peek & Sıralı Buton İpuçları
    ========================================================================== */
@@ -153,7 +154,7 @@
 
     position: fixed;
     inset: 0;
-    z-index: calc(var(--z-modal, 10000) + 20);
+    z-index: var(--z-onboarding);
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
@@ -181,24 +182,33 @@
                 height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.nook-onboarding-spotlight::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid rgba(46, 229, 197, 0.82);
+    box-shadow: 0 0 26px rgba(46, 229, 197, 0.34),
+                0 0 44px rgba(201, 75, 140, 0.24);
+    pointer-events: none;
+    opacity: 0.45;
+    will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    .nook-onboarding-overlay.is-active .nook-onboarding-spotlight {
+    .nook-onboarding-overlay.is-active .nook-onboarding-spotlight::after {
         animation: nookSpotlightPulse 2.8s ease-in-out infinite;
     }
 }
 
 @keyframes nookSpotlightPulse {
     0%, 100% {
-        box-shadow: 0 0 0 9999px var(--ob-backdrop),
-                    0 0 0 1.5px rgba(46, 229, 197, 0.56),
-                    0 0 24px rgba(46, 229, 197, 0.22),
-                    0 0 42px rgba(201, 75, 140, 0.18);
+        opacity: 0.45;
+        transform: scale(1);
     }
     50% {
-        box-shadow: 0 0 0 9999px var(--ob-backdrop),
-                    0 0 0 2px rgba(46, 229, 197, 0.85),
-                    0 0 34px rgba(46, 229, 197, 0.36),
-                    0 0 54px rgba(201, 75, 140, 0.28);
+        opacity: 0.95;
+        transform: scale(1.008);
     }
 }
 
@@ -220,7 +230,7 @@
     line-height: 1.35;
     text-align: center;
     pointer-events: none;
-    z-index: calc(var(--z-modal, 10000) + 30);
+    z-index: var(--z-onboarding-pill);
     transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                 top 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.2s ease;
@@ -419,3 +429,4 @@ body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[dat
         transform: scale(1.03);
     }
 }
+} /* end @layer components */

@@ -1,3 +1,4 @@
+@layer themes {
 /* ==========================================================================
    NOOK — GRID MINIMAL TEMA PAKETİ
    Karakter: Teknik & mimari estetik, iki kademeli blueprint/koordinat ızgarası,
@@ -333,21 +334,7 @@
     z-index: 4;
 }
 
-/* İçerik katmanları daima teknik overlay üzerinde kalır */
-[data-theme="grid-minimal"] .identity-zone,
-[data-theme="grid-minimal"] .profile-name,
-[data-theme="grid-minimal"] .profile-title,
-[data-theme="grid-minimal"] .bio-zone,
-[data-theme="grid-minimal"] .tags-zone,
-[data-theme="grid-minimal"] .avatar-box,
-[data-theme="grid-minimal"] .back-links-container,
-[data-theme="grid-minimal"] .companion-header,
-[data-theme="grid-minimal"] .companion-body,
-[data-theme="grid-minimal"] .companion-footer,
-[data-theme="grid-minimal"] .add-section-card-inner {
-    position: relative;
-    z-index: 5;
-}
+/* İçerik katmanlama (position: relative; z-index: 5) çekirdek css/base.css içinde tanımlanır */
 
 /* ----------------------------------------------------
    3. TİPOGRAFİ VE TEKNİK HİYERARŞİ
@@ -580,9 +567,6 @@
 [data-theme="grid-minimal"] .companion-brand .icon-trophies,
 [data-theme="grid-minimal"] .companion-brand .icon-showcase {
     border-radius: var(--radius-btn);
-    background: var(--surface-2);
-    border: 1px solid var(--border-soft);
-    color: var(--accent-ink);
 }
 
 [data-theme="grid-minimal"] .top-item-card {
@@ -601,11 +585,6 @@
     background-image: linear-gradient(135deg, var(--color-tier-gold-bg) 0%, transparent 58%), var(--grid-plate-pattern);
     box-shadow: var(--shadow-row), 0 0 14px var(--color-tier-gold-glow);
 }
-[data-theme="grid-minimal"] .top-item-rank.tier-gold {
-    color: var(--color-tier-gold);
-    background: var(--color-tier-gold-bg);
-    border: 1px solid var(--color-tier-gold-border);
-}
 
 [data-theme="grid-minimal"] .top-item-card.tier-silver {
     border-color: var(--color-tier-silver-border);
@@ -613,22 +592,12 @@
     background-image: linear-gradient(135deg, var(--color-tier-silver-bg) 0%, transparent 58%), var(--grid-plate-pattern);
     box-shadow: var(--shadow-row), 0 0 12px var(--color-tier-silver-glow);
 }
-[data-theme="grid-minimal"] .top-item-rank.tier-silver {
-    color: var(--color-tier-silver);
-    background: var(--color-tier-silver-bg);
-    border: 1px solid var(--color-tier-silver-border);
-}
 
 [data-theme="grid-minimal"] .top-item-card.tier-bronze {
     border-color: var(--color-tier-bronze-border);
     border-left: 3px solid var(--color-tier-bronze);
     background-image: linear-gradient(135deg, var(--color-tier-bronze-bg) 0%, transparent 58%), var(--grid-plate-pattern);
     box-shadow: var(--shadow-row), 0 0 12px var(--color-tier-bronze-glow);
-}
-[data-theme="grid-minimal"] .top-item-rank.tier-bronze {
-    color: var(--color-tier-bronze);
-    background: var(--color-tier-bronze-bg);
-    border: 1px solid var(--color-tier-bronze-border);
 }
 
 [data-theme="grid-minimal"] .top-item-card.is-expanded {
@@ -659,10 +628,6 @@
     box-shadow: var(--shadow-avatar);
 }
 
-[data-theme="grid-minimal"] .banner-box {
-    border-bottom: 1px solid var(--border-soft);
-}
-
 /* Mobil GPU Optimizasyonu: Desen proxy'si olmadan sadece blend-mode ve gölgeyi hafiflet */
 @media (max-width: 899px), (hover: none) and (pointer: coarse) {
     [data-theme="grid-minimal"],
@@ -678,3 +643,4 @@
         --card-shadow: var(--shadow-card);
     }
 }
+} /* end @layer themes */

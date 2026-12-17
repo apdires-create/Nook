@@ -145,19 +145,46 @@ const Onboarding = {
     },
 
     _bindMobileIdlePeekListeners() {
-        if (this._mobileIdleBound) return;
+        if (this._mobileIdleBound || this._seenTokens[this.TOKENS.MOBILE_SWIPE_PEEK_SEEN]) return;
         this._mobileIdleBound = true;
 
         const resetIdleTimer = () => {
+            if (this._seenTokens[this.TOKENS.MOBILE_SWIPE_PEEK_SEEN]) {
+                this._unbindMobileIdlePeekListeners();
+                return;
+            }
             if (window.innerWidth >= 900) return;
-            if (this._seenTokens[this.TOKENS.MOBILE_SWIPE_PEEK_SEEN]) return;
-            // Modal kapanması veya focus kaybı sonrası DOM sınıfının güncellenmesi için microtask/frame bekle
-            setTimeout(() => this._scheduleMobileSwipePeek(), 60);
+            if (this._mobileIdleDebounceTimer) {
+                clearTimeout(this._mobileIdleDebounceTimer);
+            }
+            // Modal kapanması veya focus kaybı sonrası DOM sınıfının güncellenmesi için kısa bekle
+            this._mobileIdleDebounceTimer = setTimeout(() => {
+                this._mobileIdleDebounceTimer = null;
+                this._scheduleMobileSwipePeek();
+            }, 60);
         };
 
         window.addEventListener('pointerdown', resetIdleTimer, { passive: true, capture: true });
         window.addEventListener('keydown', resetIdleTimer, { passive: true, capture: true });
         document.addEventListener('focusout', resetIdleTimer, { passive: true });
+
+        this._mobileIdleCleanup = () => {
+            window.removeEventListener('pointerdown', resetIdleTimer, { capture: true });
+            window.removeEventListener('keydown', resetIdleTimer, { capture: true });
+            document.removeEventListener('focusout', resetIdleTimer);
+        };
+    },
+
+    _unbindMobileIdlePeekListeners() {
+        if (this._mobileIdleDebounceTimer) {
+            clearTimeout(this._mobileIdleDebounceTimer);
+            this._mobileIdleDebounceTimer = null;
+        }
+        if (typeof this._mobileIdleCleanup === 'function') {
+            this._mobileIdleCleanup();
+            this._mobileIdleCleanup = null;
+        }
+        this._mobileIdleBound = false;
     },
 
     hasToken(key) {
@@ -172,6 +199,9 @@ const Onboarding = {
         if (this._seenTokens[key]) return;
 
         this._seenTokens[key] = true;
+        if (key === this.TOKENS.MOBILE_SWIPE_PEEK_SEEN) {
+            this._unbindMobileIdlePeekListeners();
+        }
         if (typeof kartVerisi !== 'undefined' && kartVerisi && this._isEffectiveOwner()) {
             kartVerisi.onboarding = { ...(kartVerisi.onboarding || {}), [key]: true };
             if (typeof yerelOnbellekKaydet === 'function') {
@@ -191,12 +221,21 @@ const Onboarding = {
         if (!client || !userId) return;
 
         try {
-            const { error } = await client
-                .from('profiles')
-                .update({ onboarding: { ...this._seenTokens } })
-                .eq('auth_id', userId);
-            if (error) {
-                console.warn('Onboarding durumu kaydedilemedi:', error.message);
+            if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function') {
+                await ProfileStore.save({ onboarding: { ...this._seenTokens } }, {
+                    client,
+                    authId: userId,
+                    requireRow: false,
+                    syncCache: false
+                });
+            } else {
+                const { error } = await client
+                    .from('profiles')
+                    .update({ onboarding: { ...this._seenTokens } })
+                    .eq('auth_id', userId);
+                if (error) {
+                    console.warn('Onboarding durumu kaydedilemedi:', error.message);
+                }
             }
         } catch (err) {
             console.warn('Onboarding kayıt hatası:', err);
@@ -256,6 +295,15 @@ const Onboarding = {
         if (reducedMotion) {
             if (typeof onComplete === 'function') onComplete();
             return;
+        }
+
+        if (typeof this._peekCancelCleanup === 'function') {
+            this._peekCancelCleanup();
+            this._peekCancelCleanup = null;
+        }
+        if (this._activePeekAnim) {
+            try { this._activePeekAnim.cancel(); } catch (_) {}
+            this._activePeekAnim = null;
         }
 
         let startTimer = null;
@@ -588,7 +636,7 @@ const Onboarding = {
             '.trophy-picker-modal.is-open, .share-profile-modal.is-open, .theme-market-modal.is-open, ' +
             '.nook-confirm-modal.is-open, .nook-onboarding-overlay.is-active'
         );
-        const isEditingText = Boolean(window._frontEditingActive) || Boolean(document.querySelector('.editable-hover.is-input-active'));
+        const isEditingText = Boolean(AppState.frontEditingActive) || Boolean(document.querySelector('.editable-hover.is-input-active'));
 
         return Boolean(
             stage &&
@@ -723,7 +771,7 @@ const Onboarding = {
 
         // Eğer komşu sol kanat kartıysa (gaming/widgets/achievements), peek anında boş görünmemesi için içeriğini hazırla
         if (['gaming', 'widgets', 'achievements'].includes(neighborPos)) {
-            window._activeLeftWingMode = neighborPos;
+            AppState.activeLeftWingMode = neighborPos;
             if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.trophiesCiz === 'function' && typeof kartVerisi !== 'undefined') {
                 RenderEngine.trophiesCiz(kartVerisi);
             }

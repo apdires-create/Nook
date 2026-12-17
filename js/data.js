@@ -19,13 +19,46 @@ async function tumVerileriCek() {
     const onbellektenGeldi = yerelOnbellekYukle();
 
     try {
-        const { data: profil, error } = await supabaseClient
-            .from('profiles')
-            .select('*')
-            .ilike('kullanici_adi', escapeIlike(KULLANICI_ADI))
-            .single();
+        const isOwnTarget = Boolean(
+            typeof aktifKullaniciOturumu !== 'undefined'
+            && aktifKullaniciOturumu?.user?.id
+            && typeof aktifKullaniciAdi !== 'undefined'
+            && aktifKullaniciAdi
+            && aktifKullaniciAdi.toLowerCase() === KULLANICI_ADI.toLowerCase()
+        );
+
+        let profil = null;
+        let error = null;
+
+        if (isOwnTarget) {
+            const ownRes = await supabaseClient
+                .from('profiles')
+                .select('*')
+                .eq('auth_id', aktifKullaniciOturumu.user.id)
+                .single();
+            profil = ownRes.data;
+            error = ownRes.error;
+        }
+
+        if (!isOwnTarget || (!profil && error?.code !== 'PGRST116')) {
+            const publicRes = await supabaseClient
+                .from('public_profiles')
+                .select('*')
+                .ilike('kullanici_adi', escapeIlike(KULLANICI_ADI))
+                .single();
+            profil = publicRes.data;
+            error = publicRes.error;
+        }
 
         if (error || !profil) {
+            if (error?.code === 'PGRST116') {
+                try {
+                    localStorage.removeItem('nook_profile_' + KULLANICI_ADI.toLowerCase());
+                    localStorage.removeItem('nook_profile_' + KULLANICI_ADI);
+                } catch {}
+                yuklemeHataDurumunuGoster("Aradığınız kullanıcı bulunamadı veya profil silinmiş.");
+                return false;
+            }
             if (!onbellektenGeldi) {
                 console.warn("Profil bulunamadı:", error?.message);
                 yuklemeHataDurumunuGoster("Aradığınız kullanıcı bulunamadı veya profil henüz oluşturulmamış.");
@@ -61,8 +94,18 @@ async function tumVerileriCek() {
             return Array.isArray(v) ? v : [];
         };
 
-        // Yeni veritabanı şemasına göre kartVerisi'ni doldur
-        kartVerisi.auth_id = profil.auth_id;
+        // Yeni veritabanı şemasına göre kartVerisi'ni doldur (harici ziyaretlerde auth_id null kalır)
+        const ownAuthId = (typeof aktifKullaniciOturumu !== 'undefined' && aktifKullaniciOturumu?.user?.id)
+            ? aktifKullaniciOturumu.user.id
+            : null;
+        const resolvedUsername = profil.kullanici_adi || KULLANICI_ADI;
+        const isOwnResolved = Boolean(
+            ownAuthId && (
+                profil.auth_id === ownAuthId ||
+                (typeof aktifKullaniciAdi !== 'undefined' && aktifKullaniciAdi && aktifKullaniciAdi.toLowerCase() === resolvedUsername.toLowerCase())
+            )
+        );
+        kartVerisi.auth_id = isOwnResolved ? ownAuthId : null;
         kartVerisi.kullanici_adi = profil.kullanici_adi;
         kartVerisi.front_data = guvenliObje(profil.front_data);
         if (typeof kartVerisi.front_data.unvan === 'string' && kartVerisi.front_data.unvan.trim() === 'Nook Üyesi') {
@@ -148,7 +191,7 @@ async function tumVerileriCek() {
         kartVerisi.onboarding = guvenliObje(profil.onboarding);
 
         // Sahip kontrolü
-        if (aktifKullaniciOturumu && profil.auth_id === aktifKullaniciOturumu.user.id) {
+        if (isOwnResolved && ownAuthId) {
             isOwner = true;
             document.body.classList.add('is-owner');
         } else {
@@ -215,33 +258,6 @@ async function tumVerileriCek() {
 }
 // #endregion
 
-// #region 2: CANLI WIDGET VERİLERİ (MONKEYTYPE API)
-async function canliMonkeytypeVerisiCek(kullanici) {
-    if (!kullanici) return null;
-    try {
-        const res = await fetch(`https://api.monkeytype.com/users/${encodeURIComponent(kullanici)}/profile`);
-        if (res.ok) {
-            const json = await res.json();
-            if (json.data) {
-                return {
-                    personalBests: json.data.personalBests || {},
-                    typingStats: json.data.typingStats || null,
-                    streak: json.data.streak || 0,
-                    maxStreak: json.data.maxStreak || 0,
-                    xp: json.data.xp || 0,
-                    name: json.data.name || kullanici,
-                    addedAt: json.data.addedAt || null,
-                    ...(json.data.personalBests || {})
-                };
-            }
-        }
-    } catch (err) {
-        console.warn("Monkeytype profili API'den doğrudan çekilemedi:", err);
-    }
-    return null;
-}
-// #endregion
-
 // #region 3: HATA VE BULUNAMADI DURUMU
 function yuklemeHataDurumunuGoster(mesaj) {
     document.documentElement.classList.remove('is-profile-loading');
@@ -273,7 +289,7 @@ function yuklemeHataDurumunuGoster(mesaj) {
         loadingBrandEl.title = "Ana Sayfaya Dön";
         loadingBrandEl.style.cursor = "pointer";
         loadingBrandEl.onclick = () => {
-            window.location.href = window.location.pathname;
+            window.location.href = '/';
         };
     }
 }
@@ -332,6 +348,7 @@ async function icerikAra(aramaMetni, aramaTuru) {
             }));
         }
     } catch (err) {
+        if (err?.code === 'RATE_LIMIT') throw err;
         console.error("Supabase Functions arama çağrısı sırasında hata oluştu:", err);
     }
 
@@ -340,7 +357,6 @@ async function icerikAra(aramaMetni, aramaTuru) {
 // #endregion
 
 // #region 5: YEREL ÖNBELLEK VE GÖRSEL PRELOAD MOTORU (LOCALSTORAGE & PRELOAD ENGINE)
-window._nookImagePreloadCache = window._nookImagePreloadCache || new Map();
 
 // Eski Base64 görsel önbellek kayıtlarını (nook_img_*) tek seferlik temizle
 (function temizleEskiGorselOnbellek() {
@@ -374,11 +390,22 @@ function yerelOnbellekYukle() {
         const profil = JSON.parse(raw);
         if (!profil || typeof profil !== 'object') return false;
 
-        // kartVerisi nesnesini yerel verilerle doldur
-        Object.assign(kartVerisi, profil);
+        // kartVerisi nesnesini yerel verilerle doldur (auth_id önbellekten asla okunmaz)
+        const { auth_id: _ignoredCachedAuthId, ...safeCachedProfil } = profil;
+        Object.assign(kartVerisi, safeCachedProfil);
+
+        const cachedUsername = (kartVerisi.kullanici_adi || KULLANICI_ADI || '').toLowerCase();
+        const isOwnCached = Boolean(
+            typeof aktifKullaniciOturumu !== 'undefined'
+            && aktifKullaniciOturumu?.user?.id
+            && typeof aktifKullaniciAdi !== 'undefined'
+            && aktifKullaniciAdi
+            && aktifKullaniciAdi.toLowerCase() === cachedUsername
+        );
+        kartVerisi.auth_id = isOwnCached ? aktifKullaniciOturumu.user.id : null;
 
         // Sahip kontrolü
-        if (typeof aktifKullaniciOturumu !== 'undefined' && aktifKullaniciOturumu && profil.auth_id === aktifKullaniciOturumu.user.id) {
+        if (isOwnCached) {
             isOwner = true;
             document.body.classList.add('is-owner');
         } else {
@@ -432,8 +459,9 @@ function yerelOnbellekYukle() {
 function yerelOnbellekKaydet(veri) {
     if (!KULLANICI_ADI || !veri) return;
     try {
+        const { auth_id: _omitAuthId, ...cachePayload } = veri;
         const lowerKey = 'nook_profile_' + KULLANICI_ADI.toLowerCase();
-        localStorage.setItem(lowerKey, JSON.stringify(veri));
+        localStorage.setItem(lowerKey, JSON.stringify(cachePayload));
         if (KULLANICI_ADI !== KULLANICI_ADI.toLowerCase()) {
             localStorage.removeItem('nook_profile_' + KULLANICI_ADI);
         }
@@ -448,12 +476,15 @@ function gorseliOnbellegeAl(url) {
     if (!temizUrl.startsWith('http://') && !temizUrl.startsWith('https://')) return;
 
     // Tarayıcı Bellek ve HTTP Ön Yüklemesi (RAM Texture Cache)
-    if (!window._nookImagePreloadCache.has(temizUrl)) {
+    const preloadCache = (typeof AppState !== 'undefined' && AppState.imagePreloadCache)
+        ? AppState.imagePreloadCache
+        : null;
+    if (preloadCache && !preloadCache.has(temizUrl)) {
         const img = new Image();
         img.referrerPolicy = 'no-referrer';
         img.decoding = 'async';
         img.src = temizUrl;
-        window._nookImagePreloadCache.set(temizUrl, img);
+        preloadCache.set(temizUrl, img);
     }
 }
 
@@ -480,5 +511,19 @@ function tumGorselleriPreloadEt(veri) {
 
     // Asenkron ve paralel olarak tüm görselleri önceden yükle
     urls.forEach(url => gorseliOnbellegeAl(url));
+}
+
+if (typeof window !== 'undefined') {
+    Object.assign(window, {
+        escapeIlike,
+        tumVerileriCek,
+        yuklemeHataDurumunuGoster,
+        icerikAra,
+        yerelOnbellekVarMi,
+        yerelOnbellekYukle,
+        yerelOnbellekKaydet,
+        gorseliOnbellegeAl,
+        tumGorselleriPreloadEt
+    });
 }
 // #endregion

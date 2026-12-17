@@ -1,5 +1,20 @@
 // #region 1: UYGULAMA YÖNLENDİRME VE BAŞLATICI (BOOTSTRAP & ROUTER)
-document.addEventListener('DOMContentLoaded', async () => {
+import './state.js';
+
+const BUNDLE_PATHS = {
+    landingJs: typeof __NOOK_LANDING_JS__ !== 'undefined' ? __NOOK_LANDING_JS__ : './landing.js',
+    profileJs: typeof __NOOK_PROFILE_JS__ !== 'undefined' ? __NOOK_PROFILE_JS__ : './entries/profile.js',
+    ownerJs: typeof __NOOK_OWNER_JS__ !== 'undefined' ? __NOOK_OWNER_JS__ : './edit.js',
+    ownerCss: typeof __NOOK_OWNER_CSS__ !== 'undefined' ? __NOOK_OWNER_CSS__ : 'css/owner.css'
+};
+
+const initApp = async () => {
+    const syncPageHiddenState = () => {
+        document.documentElement.classList.toggle('is-page-hidden', document.hidden);
+    };
+    syncPageHiddenState();
+    document.addEventListener('visibilitychange', syncPageHiddenState);
+
     // 1. Auth modalını tüm sayfalarda ve kurtarma akışlarında global olarak hazırla
     if (typeof authModaliniBaslat === 'function') {
         authModaliniBaslat();
@@ -32,6 +47,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (appLoadingEl) appLoadingEl.style.display = 'none';
         if (landingScreen) landingScreen.style.display = 'block';
 
+        try {
+            await import(BUNDLE_PATHS.landingJs);
+        } catch (err) {
+            console.warn('[Main] Landing modülü yüklenemedi:', err);
+        }
+
         if (typeof landingEkraniniBaslat === 'function') {
             landingEkraniniBaslat();
         }
@@ -49,8 +70,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
-    await authPromise;
-
     // ========================================================
     // SENARYO B: URL PARAMETRESİ VARSA -> 5:7 PROFİL KARTI
     // ========================================================
@@ -64,6 +83,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         appLoadingEl.style.display = 'flex';
         appLoadingEl.classList.remove('is-hidden');
     }
+
+    await Promise.all([
+        authPromise,
+        import(BUNDLE_PATHS.profileJs).catch((err) => {
+            console.warn('[Main] Profil modülü yüklenemedi:', err);
+        })
+    ]);
 
     // 2. İnteraktif Motorları Başlat
     if (typeof ThemeManager !== 'undefined' && typeof ThemeManager.initModeToggle === 'function') {
@@ -167,7 +193,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
         document.documentElement.classList.remove('is-profile-loading');
     }
-});
+};
+
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+        initApp();
+    }
+}
 // #endregion
 
 // #region 2: DÜZENLEME MODU LAZY-LOAD YÖNETİCİSİ (OWNER LAZY LOADER)
@@ -177,14 +211,17 @@ async function editModunuYukle() {
         const linkCropper = document.createElement('link');
         linkCropper.rel = 'stylesheet';
         linkCropper.href = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css';
+        linkCropper.integrity = 'sha384-AMJcAgMUmNt1Zo4ranquGLeT5m7yOrVbtNsNk0oZohvxqKk6RRzXHqlEaS9gFXR7';
+        linkCropper.crossOrigin = 'anonymous';
         document.head.appendChild(linkCropper);
     }
 
     // 2. Owner CSS (Tema cascade'ini bozmamak için theme.css varsa öncesine eklenir)
-    if (!document.querySelector('link[href*="owner.css"]')) {
+    if (!document.querySelector('link[data-nook-owner-css="1"], link[href*="owner.css"]')) {
         const linkOwner = document.createElement('link');
         linkOwner.rel = 'stylesheet';
-        linkOwner.href = 'css/owner.css';
+        linkOwner.setAttribute('data-nook-owner-css', '1');
+        linkOwner.href = BUNDLE_PATHS.ownerCss;
         const themeLink = document.getElementById('nook-theme-stylesheet');
         if (themeLink && themeLink.parentNode === document.head) {
             document.head.insertBefore(linkOwner, themeLink);
@@ -198,22 +235,26 @@ async function editModunuYukle() {
         await new Promise((resolve) => {
             const scriptCropper = document.createElement('script');
             scriptCropper.src = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js';
+            scriptCropper.integrity = 'sha384-jzwsV9ieM/KUDMeo+d8dc+jm0GEl7ywPNwg10alB5BodVuC/Kx9RpEnyrl2Om9zH';
+            scriptCropper.crossOrigin = 'anonymous';
             scriptCropper.onload = resolve;
             scriptCropper.onerror = resolve; // Hata olsa da akış kilitlenmesin
             document.body.appendChild(scriptCropper);
         });
     }
 
-    // 4. EditManager Script
+    // 4. EditManager ES Modülü (Dinamik import)
     if (typeof EditManager === 'undefined') {
-        await new Promise((resolve) => {
-            const scriptEdit = document.createElement('script');
-            scriptEdit.src = 'js/edit.js';
-            scriptEdit.onload = resolve;
-            scriptEdit.onerror = resolve;
-            document.body.appendChild(scriptEdit);
-        });
+        try {
+            await import(BUNDLE_PATHS.ownerJs);
+        } catch (err) {
+            console.warn('[Main] EditManager modülü yüklenemedi:', err);
+        }
     }
+}
+
+if (typeof window !== 'undefined') {
+    window.editModunuYukle = editModunuYukle;
 }
 // #endregion
 

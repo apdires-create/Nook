@@ -5,6 +5,7 @@
 
 const ShareManager = {
     QR_LIB_URL: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
+    QR_LIB_SRI: 'sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz',
     modalEl: null,
     urlInputEl: null,
     handleEl: null,
@@ -172,6 +173,8 @@ const ShareManager = {
         this._qrLibPromise = new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = this.QR_LIB_URL;
+            script.integrity = this.QR_LIB_SRI;
+            script.crossOrigin = 'anonymous';
             script.async = true;
             script.onload = () => {
                 if (typeof window.qrcode === 'function') {

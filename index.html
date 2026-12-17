@@ -4,149 +4,34 @@
     <meta charset="UTF-8">
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https://audio-ssl.itunes.apple.com https://nookhub.space; connect-src 'self' https://acvpjytvkfxbsuiivqir.supabase.co wss://acvpjytvkfxbsuiivqir.supabase.co https://challenges.cloudflare.com https://api.monkeytype.com https://api.chess.com https://lichess.org https://www.faceit.com https://api.henrikdev.xyz https://www.duolingo.com https://ddragon.leagueoflegends.com https://valorant-api.com https://raw.githubusercontent.com https://nookhub.space; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <title>Nook</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="assets/images/nook.png">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@600;700&family=Nunito:wght@600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://acvpjytvkfxbsuiivqir.supabase.co" crossorigin>
     <meta name="theme-color" content="#0b0e14">
-    <!-- Merkezi Tema Kaydı & Erken Bootstrap (Zero Waste Critical Asset Loading) -->
-    <script>
-        window.NOOK_THEME_REGISTRY = {
-            'default': {
-                id: 'default',
-                name: 'Nook Orijinal',
-                description: 'Klasik, dengeli ve zarif varsayılan Nook kart deneyimi.',
-                banner_icon: '✨',
-                font: 'Montserrat & Roboto Mono',
-                font_url: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap',
-                price_cents: 0,
-                is_active: true
-            },
-            'obsidian-minimal': {
-                id: 'obsidian-minimal',
-                name: 'Obsidian Minimal',
-                description: 'Mat siyah zemin, monokrom tipografi, keskin hatlar ve lüks editoryal kart estetiği.',
-                banner_icon: '🖤',
-                font: 'Cormorant Garamond & Plus Jakarta Sans',
-                font_url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
-                price_cents: 0,
-                is_active: true,
-                checkout_url: 'https://nooknotify.gumroad.com/l/rqteqh'
-            },
-            'paper-minimal': {
-                id: 'paper-minimal',
-                name: 'Paper Minimal',
-                description: 'Sıcak kâğıt lifi dokusu, mürekkep tonları ve mat karton gölgeleriyle sakin editoryal estetik.',
-                banner_icon: '📜',
-                font: 'Lora & DM Sans',
-                font_url: 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap',
-                price_cents: 0,
-                is_active: true,
-                checkout_url: 'https://nooknotify.gumroad.com/l/jacovu'
-            },
-            'grid-minimal': {
-                id: 'grid-minimal',
-                name: 'Grid Minimal',
-                description: 'İki kademeli mimari blueprint ızgarası, keskin çerçeveler ve teknik monospaced tipografi.',
-                banner_icon: '📐',
-                font: 'Space Grotesk & JetBrains Mono',
-                font_url: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap',
-                price_cents: 0,
-                is_active: true,
-                checkout_url: 'https://nooknotify.gumroad.com/l/vewkar'
-            }
-        };
-
-        (function() {
-            try {
-                var path = window.location.pathname;
-                var cleanPath = path.replace(/^\/Nook\/?/i, '/');
-                var match = cleanPath.match(/^\/@([a-zA-Z0-9_]{3,20})(?:\/.*)?$/);
-                var user = match ? match[1] : new URLSearchParams(window.location.search).get('user');
-                var registry = window.NOOK_THEME_REGISTRY || {};
-                var themeId = 'default';
-                var primaryColor = null;
-                var ownerMode = 'dark';
-
-                if (user) {
-                    var cached = localStorage.getItem('nook_profile_' + user) || localStorage.getItem('nook_profile_' + user.toLowerCase());
-                    if (cached) {
-                        var parsed = JSON.parse(cached);
-                        if (parsed && parsed.theme_config) {
-                            var rawThemeId = parsed.theme_config.theme_id;
-                            if (rawThemeId && rawThemeId !== 'default' && /^[a-z0-9_-]{1,50}$/i.test(rawThemeId)) {
-                                themeId = rawThemeId;
-                            }
-                            var rawColor = parsed.theme_config.primary_color;
-                            if (typeof rawColor === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(rawColor.trim())) {
-                                primaryColor = rawColor.trim();
-                            }
-                            if (parsed.theme_config.preset === 'light' || parsed.theme_config.preset === 'dark') {
-                                ownerMode = parsed.theme_config.preset;
-                            } else if (parsed.theme_config.color_mode === 'light' || parsed.theme_config.color_mode === 'dark') {
-                                ownerMode = parsed.theme_config.color_mode;
-                            }
-                        }
-                    }
-                }
-
-                var visitorOverride = null;
-                try {
-                    var vKey = 'nook_visitor_mode_' + (user ? user.trim().toLowerCase() : 'default');
-                    var vVal = sessionStorage.getItem(vKey);
-                    if (vVal === 'light' || vVal === 'dark') visitorOverride = vVal;
-                } catch(e) {}
-                var effectiveMode = visitorOverride || ownerMode;
-                document.documentElement.setAttribute('data-mode', effectiveMode);
-
-                var themeMeta = document.querySelector('meta[name="theme-color"]');
-                if (themeMeta) {
-                    themeMeta.setAttribute('content', effectiveMode === 'light' ? '#f3f5fa' : '#0b0e14');
-                }
-
-                var themeEntry = registry[themeId] || registry['default'];
-                var fontUrl = (themeEntry && themeEntry.font_url) || 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap';
-
-                if (themeId !== 'default') {
-                    document.documentElement.setAttribute('data-theme', themeId);
-                    window.__nookBootThemeId = themeId;
-                }
-
-                if (primaryColor) {
-                    document.documentElement.style.setProperty('--accent-color', primaryColor);
-                    var hex = primaryColor.slice(1);
-                    if (hex.length === 3 || hex.length === 4) {
-                        hex = hex.slice(0, 3).split('').map(function(c) { return c + c; }).join('');
-                    }
-                    if (hex.length >= 6) {
-                        var r = parseInt(hex.slice(0, 2), 16) / 255;
-                        var g = parseInt(hex.slice(2, 4), 16) / 255;
-                        var b = parseInt(hex.slice(4, 6), 16) / 255;
-                        var lin = function(c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-                        var lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-                        document.documentElement.style.setProperty('--accent-contrast', lum > 0.36 ? '#0b0d12' : '#ffffff');
-                    }
-                }
-
-                var fontLink = document.createElement('link');
-                fontLink.id = 'nook-theme-fonts';
-                fontLink.rel = 'stylesheet';
-                fontLink.href = fontUrl;
-                document.head.appendChild(fontLink);
-            } catch(e) {}
-        })();
-    </script>
+    <!-- Merkezi Tema Kaydı, Erken Bootstrap & Rota Bazlı CSS (Zero Waste Critical Asset Loading) -->
+    <!-- BUILD:BOOT -->
+    <script src="js/boot.js"></script>
+    <noscript>
+        <link rel="stylesheet" href="css/tokens.css">
+        <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/landing.css">
+    </noscript>
+    <!-- /BUILD:BOOT -->
     <meta name="description" content="Sana ait kişisel bir köşe: sevdiğin yapımları sırala, rekorlarını sergile ve kimliğini tek bir kartta paylaş.">
     <meta name="referrer" content="no-referrer-when-downgrade">
 
     <!-- Favicon & PWA İkonları -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" href="assets/images/ikon.png">
     <link rel="apple-touch-icon" href="assets/images/ikon.png">
     <link rel="canonical" href="https://nookhub.space/">
 
     <!-- Open Graph (Sosyal Medya & Discord Paylaşım Önizlemesi) -->
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="tr_TR">
     <meta property="og:site_name" content="Nook">
     <meta property="og:title" content="Nook — Kişisel Dijital Köşen">
     <meta property="og:description" content="Sana ait kişisel bir köşe: sevdiğin yapımları sırala, rekorlarını sergile ve kimliğini tek bir kartta paylaş.">
@@ -156,47 +41,27 @@
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Nook">
+    <meta property="og:image:alt" content="Nook — Kişisel Dijital Köşen">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Nook — Kişisel Dijital Köşen">
     <meta name="twitter:description" content="Sana ait kişisel bir köşe: sevdiğin yapımları sırala, rekorlarını sergile ve kimliğini tek bir kartta paylaş.">
     <meta name="twitter:image" content="https://nookhub.space/og-image.png">
-    
-    <!-- Modüler CSS Katmanları (Cascade Sırası) -->
-    <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/landing.css">
-    <link rel="stylesheet" href="css/front.css">
-    <link rel="stylesheet" href="css/back.css">
-    <link rel="stylesheet" href="css/modal.css">
-    <link rel="stylesheet" href="css/auth.css">
-    <link rel="stylesheet" href="css/onboarding.css">
-    <script>
-        if (window.__nookBootThemeId) {
-            var themeLink = document.createElement('link');
-            themeLink.id = 'nook-theme-stylesheet';
-            themeLink.rel = 'stylesheet';
-            themeLink.setAttribute('data-loaded-theme', window.__nookBootThemeId);
-            themeLink.href = 'themes/' + window.__nookBootThemeId + '/theme.css';
-            document.head.appendChild(themeLink);
-        }
-    </script>
+    <meta name="twitter:image:alt" content="Nook — Kişisel Dijital Köşen">
 
-    <script>
-        // Profil açılıyorsa ilk frame'den itibaren siyah yükleme ekranını hazırla
-        (function() {
-            var path = window.location.pathname;
-            var cleanPath = path.replace(/^\/Nook\/?/i, '/');
-            var match = cleanPath.match(/^\/@([a-zA-Z0-9_]{3,20})(?:\/.*)?$/);
-            var initialUser = match ? match[1] : new URLSearchParams(window.location.search).get('user')?.trim();
-            window.initialUserParam = initialUser;
-            if (initialUser) {
-                document.documentElement.classList.add('is-profile-loading');
-            }
-        })();
+    <!-- Yapısal Veri (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Nook",
+        "url": "https://nookhub.space/",
+        "description": "Sana ait kişisel bir köşe: sevdiğin yapımları sırala, rekorlarını sergile ve kimliğini tek bir kartta paylaş.",
+        "inLanguage": "tr-TR"
+    }
     </script>
+    
 </head>
 <body>
 
@@ -204,7 +69,7 @@
     <div id="app-loading-screen" class="app-loading-screen">
         <div class="app-loading-content">
             <div class="app-loading-brand" id="app-loading-brand">
-                <img src="assets/images/ikon.png" alt="Nook" class="app-loading-brand-img">
+                <img src="assets/images/ikon.png" alt="Nook" class="app-loading-brand-img" width="258" height="283">
             </div>
             <div class="app-loading-user-wrap">
                 <span id="app-loading-user" class="app-loading-user"></span>
@@ -215,12 +80,6 @@
             <div class="app-loading-error-hint" id="app-loading-error-hint"></div>
         </div>
     </div>
-    <script>
-        if (initialUserParam) {
-            const initialUserEl = document.getElementById('app-loading-user');
-            if (initialUserEl) initialUserEl.textContent = initialUserParam;
-        }
-    </script>
 
     <!-- 2. İZOLE LANDING PAGE (Karşılama Ekranı) -->
     <div id="landing-screen" class="landing-screen" style="display: none;">
@@ -257,7 +116,7 @@
         <!-- 2.1: Sade Üst Menü -->
         <nav class="landing-navbar">
             <a href="./" class="landing-nav-brand" aria-label="Nook Ana Sayfa">
-                <img src="assets/images/ikon.png" alt="Nook" class="landing-nav-logo-img">
+                <img src="assets/images/ikon.png" alt="Nook" class="landing-nav-logo-img" width="258" height="283">
                 <span class="landing-nav-badge">ALFA</span>
             </a>
 
@@ -271,16 +130,16 @@
             </div>
             
             <div class="landing-nav-actions">
-                <button id="hero-login-btn" class="landing-nav-login-btn">Giriş Yap</button>
+                <button type="button" id="hero-login-btn" class="landing-nav-login-btn">Giriş Yap</button>
                 
                 <div id="landing-user-menu" class="landing-nav-user-menu" style="display: none;">
-                    <button class="landing-nav-user-trigger" id="landing-user-trigger">
+                    <button type="button" class="landing-nav-user-trigger" id="landing-user-trigger">
                         <span id="landing-user-name" class="landing-nav-user-name">Kullanıcı</span>
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
                     <div class="landing-nav-dropdown" id="landing-nav-dropdown">
                         <a href="#" id="landing-go-profile" class="landing-nav-dropdown-item">Sayfam</a>
-                        <button id="landing-logout-btn" class="landing-nav-dropdown-item text-danger">Çıkış Yap</button>
+                        <button type="button" id="landing-logout-btn" class="landing-nav-dropdown-item text-danger">Çıkış Yap</button>
                     </div>
                 </div>
             </div>
@@ -293,13 +152,13 @@
             <section class="landing-hero" id="hero">
                 <div class="landing-hero-left">
                     <h1 class="landing-hero-title">
-                        <img src="assets/images/nook.png" alt="Nook" class="landing-hero-logo-img" fetchpriority="high" decoding="sync">
+                        <img src="assets/images/nook.png" alt="Nook" class="landing-hero-logo-img" width="1699" height="642" fetchpriority="high" decoding="sync">
                     </h1>
                     <p class="landing-hero-subtitle">
                         Nook; tüm bağlantılarını tek adreste toplarken oyun derecelerini, kültür vitrinini ve canlı widget'larını 5:7 boyutunda kişisel bir profil kartında sergilemeni sağlar.
                     </p>
                     <div class="landing-hero-cta-group">
-                        <button class="landing-hero-cta-btn" id="hero-start-btn">
+                        <button type="button" class="landing-hero-cta-btn" id="hero-start-btn">
                             Köşeni Oluştur
                             <svg class="hero-cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -328,7 +187,7 @@
 
                 <div class="discover-grid">
                     <div class="discover-tabs" id="discover-tabs" role="tablist" aria-label="Nook Özellikleri">
-                        <button type="button" class="discover-tab-card is-active" data-discover-tab="card" role="tab" aria-selected="true">
+                        <button type="button" class="discover-tab-card is-active" id="discover-tab-card" data-discover-tab="card" role="tab" aria-selected="true" aria-controls="discover-stage-card">
                             <span class="discover-tab-icon" aria-hidden="true">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="4" y="2" width="16" height="20" rx="3"></rect>
@@ -342,7 +201,7 @@
                             </div>
                         </button>
 
-                        <button type="button" class="discover-tab-card" data-discover-tab="showcase" role="tab" aria-selected="false">
+                        <button type="button" class="discover-tab-card" id="discover-tab-showcase" data-discover-tab="showcase" role="tab" aria-selected="false" aria-controls="discover-stage-card">
                             <span class="discover-tab-icon" aria-hidden="true">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
@@ -354,7 +213,7 @@
                             </div>
                         </button>
 
-                        <button type="button" class="discover-tab-card" data-discover-tab="gaming" role="tab" aria-selected="false">
+                        <button type="button" class="discover-tab-card" id="discover-tab-gaming" data-discover-tab="gaming" role="tab" aria-selected="false" aria-controls="discover-stage-card">
                             <span class="discover-tab-icon" aria-hidden="true">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="2" y="6" width="20" height="12" rx="4"></rect>
@@ -370,7 +229,7 @@
                             </div>
                         </button>
 
-                        <button type="button" class="discover-tab-card" data-discover-tab="widgets" role="tab" aria-selected="false">
+                        <button type="button" class="discover-tab-card" id="discover-tab-widgets" data-discover-tab="widgets" role="tab" aria-selected="false" aria-controls="discover-stage-card">
                             <span class="discover-tab-icon" aria-hidden="true">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -387,7 +246,7 @@
                     </div>
 
                     <div class="discover-stage landing-reveal">
-                        <div class="discover-stage-card" id="discover-stage-card" aria-live="polite"></div>
+                        <div class="discover-stage-card" id="discover-stage-card" role="tabpanel" aria-labelledby="discover-tab-card" aria-live="polite"></div>
                     </div>
                 </div>
             </section>
@@ -492,15 +351,15 @@
             <!-- Sade Alfa Footer (Aksiyon Çağrısından Sonra, Sayfanın En Altında) -->
             <footer class="landing-alfa-footer" id="landing-footer">
                 <div class="alfa-footer-col">
-                    <h4>Gizlilik &amp; Veri Güvenliği</h4>
+                    <h3>Gizlilik &amp; Veri Güvenliği</h3>
                     <p>Kullanıcı verileri ve oturumlar Supabase altyapısında saklanır. Üçüncü taraf reklam izleyicisi, çerez profillemesi veya veri satışı barındırmaz. Altyapı: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> · Koruma: <a href="https://www.cloudflare.com/products/turnstile/" target="_blank" rel="noopener">Cloudflare Turnstile</a>.</p>
                 </div>
                 <div class="alfa-footer-col">
-                    <h4>Açık API'lar &amp; Veri Kullanımı</h4>
+                    <h3>Açık API'lar &amp; Veri Kullanımı</h3>
                     <p>Nook; Riot Games, Monkeytype, Chess.com, Lichess ve FACEIT açık geliştirici araçlarını yalnızca oyuncuların kendi profil kartlarında başarımlarını ve derecelerini sergilemeleri için salt-okunur (read-only) sorgular. Harici şifre veya hesap yetkisi talep edilmez. Canlı entegrasyon vitrinini <a href="/@apdi">@apdi örnek profilinde</a> inceleyebilirsiniz.</p>
                 </div>
                 <div class="alfa-footer-col">
-                    <h4>Yasal Uyarı &amp; Telif</h4>
+                    <h3>Yasal Uyarı &amp; Telif</h3>
                     <p class="alfa-footer-note">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
                     <p class="alfa-footer-copy">&copy; 2026 Nook. Tüm hakları saklıdır. Alfa sürümüdür.</p>
                 </div>
@@ -512,7 +371,7 @@
     <header class="top-nav" id="profileTopNav" style="display: none;">
         <a href="./" class="top-nav-brand" id="topNavHome" title="Landing Page">
             <span class="nav-logo">
-                <img src="assets/images/ikon.png" alt="Nook" class="nav-logo-img">
+                <img src="assets/images/ikon.png" alt="Nook" class="nav-logo-img" width="258" height="283">
             </span>
         </a>
         <div class="top-nav-actions">
@@ -558,8 +417,8 @@
             </button>
 
             <!-- Giriş yapılmadığında görünen buton -->
-            <button class="top-nav-btn" id="auth-login-trigger" title="Giriş Yap">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="top-nav-btn" id="auth-login-trigger" title="Giriş Yap">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                     <circle cx="12" cy="7" r="4"></circle>
                 </svg>
@@ -568,7 +427,7 @@
 
             <!-- Giriş yapıldığında görünen profil dropdown menüsü -->
             <div class="user-dropdown-wrapper" id="profile-user-menu" style="display: none;">
-                <button class="top-nav-btn" id="profile-user-trigger" title="Kullanıcı Menüsü">
+                <button type="button" class="top-nav-btn" id="profile-user-trigger" title="Kullanıcı Menüsü">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
@@ -693,10 +552,10 @@
                                 </svg>
                                 <span class="mobile-flip-hint-label">Çevir</span>
                             </button>
-                            <img src="" alt="Banner" class="banner-img" id="bannerImg">
+                            <img alt="Banner" class="banner-img" id="bannerImg" width="1200" height="480">
                         </div>
                         <div class="avatar-box">
-                            <img src="" alt="Avatar" class="avatar-img" id="avatarImg">
+                            <img alt="Avatar" class="avatar-img" id="avatarImg" width="400" height="400">
                         </div>
                         <h1 class="profile-name" id="profileName">-</h1>
                         <p class="profile-title" id="profileTitle">-</p>
@@ -718,8 +577,8 @@
                     <div class="theme-overlay" aria-hidden="true"></div>
                     <div class="back-links-container" id="backLinksContainer">
                         <header class="back-links-header">
-                            <button class="nook-icon-btn back-btn" id="flipToFrontBtn" data-action="flip-to-front" title="Ön Yüze Dön">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <button type="button" class="nook-icon-btn back-btn" id="flipToFrontBtn" data-action="flip-to-front" title="Ön Yüze Dön" aria-label="Ön Yüze Dön">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                                     <polyline points="15 18 9 12 15 6"></polyline>
                                 </svg>
                             </button>
@@ -764,8 +623,8 @@
                 <div class="companion-header">
                     <div class="companion-title-row">
                         <div class="companion-nav-left">
-                            <button type="button" class="companion-back-btn" id="trophiesBackBtn" title="Geri">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <button type="button" class="companion-back-btn" id="trophiesBackBtn" title="Geri" aria-label="Geri">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <line x1="19" y1="12" x2="5" y2="12"></line>
                                     <polyline points="12 19 5 12 12 5"></polyline>
                                 </svg>
@@ -773,14 +632,14 @@
                             <h3 class="companion-title" id="trophiesDetailTitle">Oyun</h3>
                         </div>
                         <div class="companion-nav-right">
-                            <button type="button" class="nook-icon-btn companion-action-btn item-del-trigger-btn" id="trophiesDeleteActiveBtn" title="Oyunu Sil" style="display: none;">
-                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                            <button type="button" class="nook-icon-btn companion-action-btn item-del-trigger-btn" id="trophiesDeleteActiveBtn" title="Oyunu Sil" aria-label="Oyunu Sil" style="display: none;">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <polyline points="3 6 5 6 21 6"></polyline>
                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                 </svg>
                             </button>
-                            <button type="button" class="nook-icon-btn companion-edit-toggle-btn" id="trophiesEditToggleBtn" title="Oyunu Düzenle" style="display: none;">
-                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                            <button type="button" class="nook-icon-btn companion-edit-toggle-btn" id="trophiesEditToggleBtn" title="Oyunu Düzenle" aria-label="Oyunu Düzenle" style="display: none;">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                 </svg>
@@ -821,8 +680,8 @@
                 <div class="companion-header">
                     <div class="companion-title-row">
                         <div class="companion-nav-left">
-                            <button type="button" class="companion-back-btn" id="showcaseBackBtn" title="Listelere Geri Dön">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <button type="button" class="companion-back-btn" id="showcaseBackBtn" title="Listelere Geri Dön" aria-label="Listelere Geri Dön">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <line x1="19" y1="12" x2="5" y2="12"></line>
                                     <polyline points="12 19 5 12 12 5"></polyline>
                                 </svg>
@@ -831,15 +690,15 @@
                         </div>
                         <div class="companion-nav-right">
                             <!-- Tüm Listeyi Sil Butonu (Yalnızca Düzenle açıkken görünür) -->
-                            <button type="button" class="nook-icon-btn companion-action-btn delete-all-list-btn" id="showcaseDeleteListBtn" title="Tüm Listeyi Sil" style="display: none;">
-                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                            <button type="button" class="nook-icon-btn companion-action-btn delete-all-list-btn" id="showcaseDeleteListBtn" title="Tüm Listeyi Sil" aria-label="Tüm Listeyi Sil" style="display: none;">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <polyline points="3 6 5 6 21 6"></polyline>
                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                 </svg>
                             </button>
                             <!-- Kompakt Düzenleme Modu Toggle Butonu (Sahip için) -->
-                            <button type="button" class="nook-icon-btn companion-edit-toggle-btn" id="showcaseEditToggleBtn" title="Listeyi Düzenle" style="display: none;">
-                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                            <button type="button" class="nook-icon-btn companion-edit-toggle-btn" id="showcaseEditToggleBtn" title="Listeyi Düzenle" aria-label="Listeyi Düzenle" style="display: none;">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                 </svg>
@@ -892,7 +751,7 @@
         <!-- 1. İlk Açılış: Geniş Yatay Davetiye Barı (Tıklanınca hemen, aksi halde 5 sn sonra ortada küçülüp sağ alta kayar) -->
         <div class="audio-invite-bar" id="audioInviteBar">
             <button type="button" class="audio-invite-main" id="audioInviteMainBtn" aria-pressed="false">
-                <img src="" alt="" class="audio-invite-cover" id="audioInviteCover">
+                <img alt="" class="audio-invite-cover" id="audioInviteCover" width="40" height="40">
                 <span class="audio-invite-meta">
                     <span class="audio-invite-title" id="audioInviteTitle">Nook Drift</span>
                     <span class="audio-invite-sub">Profil Fon Müziği</span>
@@ -917,7 +776,7 @@
         </div>
 
         <!-- 2. Küçülmüş Durum: Sağ Alt Köşe Mini Buton -->
-        <button type="button" class="audio-corner-btn" id="audioCornerBtn" aria-expanded="false" aria-controls="audioDockPopover" title="Ses & Müzik">
+        <button type="button" class="audio-corner-btn" id="audioCornerBtn" aria-expanded="false" aria-controls="audioDockPopover" title="Ses & Müzik" aria-label="Ses & Müzik">
             <svg class="audio-corner-note-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 18V5l12-2v13"></path>
                 <circle cx="6" cy="18" r="3"></circle>
@@ -929,12 +788,12 @@
         <!-- 3. Açılır Kontrol & Sahip Müzik Ayarları Paneli -->
         <div class="audio-dock-popover" id="audioDockPopover" role="dialog" aria-label="Ses Kontrolleri">
             <div class="audio-popover-header">
-                <img src="" alt="" class="audio-popover-cover" id="audioPopoverCover">
+                <img alt="" class="audio-popover-cover" id="audioPopoverCover" width="48" height="48">
                 <div class="audio-popover-meta">
                     <div class="audio-popover-title" id="audioPopoverTitle">Nook Drift</div>
                     <div class="audio-popover-sub" id="audioPopoverSubtitle">Sıcak Ambient</div>
                 </div>
-                <button type="button" class="audio-popover-play-btn" id="audioPopoverPlayBtn" aria-pressed="false" title="Oynat">
+                <button type="button" class="audio-popover-play-btn" id="audioPopoverPlayBtn" aria-pressed="false" title="Oynat" aria-label="Oynat">
                     <svg class="audio-icon-play" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
                         <polygon points="6 4 20 12 6 20 6 4"></polygon>
                     </svg>
@@ -1012,22 +871,25 @@
     </aside>
 
     <!-- AUTH MODAL (GİRİŞ & KAYIT) -->
-    <div id="auth-modal" class="auth-modal">
+    <div id="auth-modal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <div class="auth-modal-backdrop" id="auth-modal-backdrop"></div>
         <div class="auth-modal-box">
             <div class="auth-modal-header">
                 <h3 class="auth-modal-title" id="auth-title">Giriş Yap</h3>
-                <button class="auth-modal-close" id="auth-modal-close" aria-label="Kapat">&times;</button>
+                <button type="button" class="auth-modal-close" id="auth-modal-close" aria-label="Kapat">&times;</button>
             </div>
 
-            <div id="auth-form-container" class="auth-form-container">
+            <form id="auth-form-container" class="auth-form-container" novalidate>
                 <div class="auth-input-group" id="auth-username-group" style="display: none;">
+                    <label for="auth-username" class="sr-only">Kullanıcı Adı</label>
                     <input type="text" id="auth-username" class="auth-input" placeholder="Kullanıcı Adı (Örn: apdi)">
                 </div>
                 <div class="auth-input-group">
+                    <label for="auth-email" class="sr-only">E-posta</label>
                     <input type="email" id="auth-email" class="auth-input" placeholder="E-posta">
                 </div>
                 <div class="auth-input-group">
+                    <label for="auth-password" class="sr-only">Şifre</label>
                     <input type="password" id="auth-password" class="auth-input" placeholder="Şifre">
                 </div>
                 
@@ -1045,12 +907,13 @@
                     <span id="auth-switch-text">Hesabın yok mu?</span>
                     <button type="button" id="auth-switch-action" class="auth-switch-btn">Kayıt Ol</button>
                 </div>
-            </div>
+            </form>
 
             <!-- ŞİFREMİ UNUTTUM GÖRÜNÜMÜ -->
-            <div id="auth-forgot-container" class="auth-form-container" style="display: none;">
+            <form id="auth-forgot-container" class="auth-form-container" style="display: none;" novalidate>
                 <p class="auth-info-desc">Hesabına kayıtlı e-posta adresini gir, sana şifre sıfırlama bağlantısı gönderelim.</p>
                 <div class="auth-input-group">
+                    <label for="auth-forgot-email" class="sr-only">E-posta Adresi</label>
                     <input type="email" id="auth-forgot-email" class="auth-input" placeholder="E-posta Adresi">
                 </div>
                 
@@ -1062,22 +925,24 @@
                 <div class="auth-switch">
                     <button type="button" id="auth-forgot-back-btn" class="auth-switch-btn">← Giriş Yap'a Dön</button>
                 </div>
-            </div>
+            </form>
 
             <!-- ŞİFRE KURTARMA (RECOVERY / YENİ ŞİFRE) GÖRÜNÜMÜ -->
-            <div id="auth-recovery-container" class="auth-form-container" style="display: none;">
+            <form id="auth-recovery-container" class="auth-form-container" style="display: none;" novalidate>
                 <p class="auth-info-desc">Lütfen hesabın için yeni ve güçlü bir şifre belirle.</p>
                 <div class="auth-input-group">
+                    <label for="auth-recovery-password" class="sr-only">Yeni Şifre</label>
                     <input type="password" id="auth-recovery-password" class="auth-input" placeholder="Yeni Şifre (En az 8 karakter)">
                 </div>
                 <div class="auth-input-group">
+                    <label for="auth-recovery-password-confirm" class="sr-only">Yeni Şifre (Tekrar)</label>
                     <input type="password" id="auth-recovery-password-confirm" class="auth-input" placeholder="Yeni Şifre (Tekrar)">
                 </div>
 
                 <div id="auth-recovery-error-box" class="auth-error-box" style="display: none;"></div>
 
                 <button type="button" id="auth-recovery-submit-btn" class="auth-submit-btn">Şifreyi Güncelle ve Giriş Yap</button>
-            </div>
+            </form>
 
             <!-- HESABIM GÖRÜNÜMÜ -->
             <div id="auth-logged-in-view" class="auth-logged-in-view" style="display: none;">
@@ -1096,39 +961,43 @@
                 <div class="account-actions-group">
                     <button type="button" id="account-toggle-pass-btn" class="account-toggle-btn">
                         <span class="account-toggle-label">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                             </svg>
                             Şifre Değiştir
                         </span>
-                        <svg class="account-toggle-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="account-toggle-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
                     </button>
-                    <div id="account-password-section" class="account-password-section" style="display: none;">
+                    <form id="account-password-section" class="account-password-section" style="display: none;" novalidate>
                         <div class="auth-input-group">
+                            <label for="account-current-password" class="sr-only">Mevcut Şifre</label>
                             <input type="password" id="account-current-password" class="auth-input" placeholder="Mevcut Şifre" autocomplete="current-password">
                         </div>
                         <div class="auth-input-group">
+                            <label for="account-new-password" class="sr-only">Yeni Şifre</label>
                             <input type="password" id="account-new-password" class="auth-input" placeholder="Yeni Şifre (En az 8 karakter)" autocomplete="new-password">
                         </div>
                         <div class="auth-input-group">
+                            <label for="account-confirm-password" class="sr-only">Yeni Şifre (Tekrar)</label>
                             <input type="password" id="account-confirm-password" class="auth-input" placeholder="Yeni Şifre (Tekrar)" autocomplete="new-password">
                         </div>
                         <div id="account-pass-turnstile" class="cf-turnstile"></div>
                         <div id="account-password-msg" class="auth-error-box" style="display: none;"></div>
                         <button type="button" id="account-change-password-btn" class="auth-submit-btn secondary-submit">Şifreyi Güncelle</button>
-                    </div>
+                    </form>
                 </div>
 
                 <!-- DİP ALAN: GÖZE BATMAYAN HESAP SİLME BAĞLANTISI VE ONAY FORMU -->
                 <div class="account-footer-danger">
                     <button type="button" id="auth-delete-account-btn" class="account-delete-link">Hesabımı kalıcı olarak sil</button>
                     
-                    <div id="account-delete-confirm-box" class="account-delete-confirm-box" style="display: none;">
+                    <form id="account-delete-confirm-box" class="account-delete-confirm-box" style="display: none;" novalidate>
                         <p class="account-delete-warning-text">Bu işlem geri alınamaz. Hesabını ve tüm içeriklerini silmek için şifreni gir:</p>
                         <div class="auth-input-group">
+                            <label for="account-delete-password" class="sr-only">Mevcut Hesap Şifresi</label>
                             <input type="password" id="account-delete-password" class="auth-input" placeholder="Mevcut Hesap Şifresi" autocomplete="current-password">
                         </div>
                         <div id="account-delete-turnstile" class="cf-turnstile"></div>
@@ -1137,7 +1006,7 @@
                             <button type="button" id="account-delete-cancel-btn" class="account-delete-cancel-btn">Vazgeç</button>
                             <button type="button" id="account-delete-confirm-btn" class="account-delete-confirm-btn">Evet, Hesabımı Sil</button>
                         </div>
-                    </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -1189,20 +1058,20 @@
     <aside class="theme-preview-bar" id="theme-preview-bar" style="display: none;" aria-label="Tema Önizleme Modu">
         <div class="preview-color-popover" id="preview-color-popover" aria-hidden="true">
             <div class="preview-popover-swatches" id="preview-popover-swatches">
-                <button type="button" class="color-swatch-btn" data-name="Void Violet" data-color="#a855f7" style="background: #a855f7;" title="Void Violet"></button>
-                <button type="button" class="color-swatch-btn" data-name="Blood Obsidian" data-color="#e03131" style="background: #e03131;" title="Blood Obsidian"></button>
-                <button type="button" class="color-swatch-btn" data-name="Cyber Emerald" data-color="#2f9e44" style="background: #2f9e44;" title="Cyber Emerald"></button>
-                <button type="button" class="color-swatch-btn" data-name="Amber Gold" data-color="#f59f00" style="background: #f59f00;" title="Amber Gold"></button>
-                <button type="button" class="color-swatch-btn" data-name="Sapphire Abyss" data-color="#3b5bdb" style="background: #3b5bdb;" title="Sapphire Abyss"></button>
-                <button type="button" class="color-swatch-btn" data-name="Electric Cyan" data-color="#1098ad" style="background: #1098ad;" title="Electric Cyan"></button>
-                <button type="button" class="color-swatch-btn" data-name="Titanium Monocle" data-color="#f4f4f5" style="background: #f4f4f5;" title="Titanium Monocle"></button>
+                <button type="button" class="color-swatch-btn" data-name="Void Violet" data-color="#a855f7" style="background: #a855f7;" title="Void Violet" aria-label="Void Violet"></button>
+                <button type="button" class="color-swatch-btn" data-name="Blood Obsidian" data-color="#e03131" style="background: #e03131;" title="Blood Obsidian" aria-label="Blood Obsidian"></button>
+                <button type="button" class="color-swatch-btn" data-name="Cyber Emerald" data-color="#2f9e44" style="background: #2f9e44;" title="Cyber Emerald" aria-label="Cyber Emerald"></button>
+                <button type="button" class="color-swatch-btn" data-name="Amber Gold" data-color="#f59f00" style="background: #f59f00;" title="Amber Gold" aria-label="Amber Gold"></button>
+                <button type="button" class="color-swatch-btn" data-name="Sapphire Abyss" data-color="#3b5bdb" style="background: #3b5bdb;" title="Sapphire Abyss" aria-label="Sapphire Abyss"></button>
+                <button type="button" class="color-swatch-btn" data-name="Electric Cyan" data-color="#1098ad" style="background: #1098ad;" title="Electric Cyan" aria-label="Electric Cyan"></button>
+                <button type="button" class="color-swatch-btn" data-name="Titanium Monocle" data-color="#f4f4f5" style="background: #f4f4f5;" title="Titanium Monocle" aria-label="Titanium Monocle"></button>
             </div>
-            <div class="nook-color-sv is-compact" id="preview-sv-pad" role="slider" aria-label="Renk doygunluğu ve parlaklığı">
+            <div class="nook-color-sv is-compact" id="preview-sv-pad" role="slider" tabindex="0" aria-label="Renk doygunluğu ve parlaklığı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
                 <div class="nook-color-sv-white"></div>
                 <div class="nook-color-sv-black"></div>
                 <div class="nook-color-sv-thumb" id="preview-sv-thumb"></div>
             </div>
-            <div class="nook-color-hue" id="preview-hue-bar" role="slider" aria-label="Renk tonu">
+            <div class="nook-color-hue" id="preview-hue-bar" role="slider" tabindex="0" aria-label="Renk tonu" aria-valuemin="0" aria-valuemax="360" aria-valuenow="270">
                 <div class="nook-color-hue-thumb" id="preview-hue-thumb"></div>
             </div>
             <div class="nook-color-hex-row">
@@ -1299,25 +1168,19 @@
         <span class="share-qr-cursor-tip" id="share-qr-cursor-tip" aria-hidden="true">Kopyalamak için tıkla</span>
     </div>
 
-    <!-- Supabase JS Client -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.48.1/dist/umd/supabase.js" integrity="sha384-Tgoms7a53eyQOCcKXlBrA1X967mm3BHK43f3979dACl74tZlLW+O85pmfCuhfUtx" crossorigin="anonymous"></script>
+    <!-- Supabase JS Client & Turnstile -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.48.1/dist/umd/supabase.js" integrity="sha384-Tgoms7a53eyQOCcKXlBrA1X967mm3BHK43f3979dACl74tZlLW+O85pmfCuhfUtx" crossorigin="anonymous" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
-    <!-- Modüler JS Katmanları -->
-    <script src="js/config.js"></script>
-    <script src="js/theme.js"></script>
-    <script src="js/audio.js"></script>
-    <script src="js/trophies.js"></script>
-    <script src="js/data.js"></script>
-    <script src="js/render.js"></script>
-    <script src="js/sections.js"></script>
-    <script src="js/router.js"></script>
-    <script src="js/spotlight.js"></script>
-    <script src="js/onboarding.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/landing.js"></script>
-    <script src="js/market.js"></script>
-    <script src="js/share.js"></script>
-    <script src="js/main.js"></script>
+    <!-- Modüler JS Katmanları (Landing / Profil / Owner rota bazlı lazy bundle) -->
+    <!-- BUILD:SCRIPTS -->
+    <script src="js/config.js" defer></script>
+    <script src="js/shared.js" defer></script>
+    <script type="module" src="js/state.js"></script>
+    <script src="js/theme.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/market.js" defer></script>
+    <script type="module" src="js/main.js"></script>
+    <!-- /BUILD:SCRIPTS -->
 </body>
 </html>
