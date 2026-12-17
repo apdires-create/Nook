@@ -21,8 +21,7 @@
             font: 'Cormorant Garamond & Plus Jakarta Sans',
             font_url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
             price_cents: 0,
-            is_active: true,
-            checkout_url: 'https://nooknotify.gumroad.com/l/rqteqh'
+            is_active: true
         },
         'paper-minimal': {
             id: 'paper-minimal',
@@ -32,8 +31,7 @@
             font: 'Lora & DM Sans',
             font_url: 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap',
             price_cents: 0,
-            is_active: true,
-            checkout_url: 'https://nooknotify.gumroad.com/l/jacovu'
+            is_active: true
         },
         'grid-minimal': {
             id: 'grid-minimal',
@@ -43,8 +41,7 @@
             font: 'Space Grotesk & JetBrains Mono',
             font_url: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap',
             price_cents: 0,
-            is_active: true,
-            checkout_url: 'https://nooknotify.gumroad.com/l/vewkar'
+            is_active: true
         }
     };
 
@@ -131,6 +128,7 @@
         }
 
         // Rota bazlı CSS enjeksiyonu (Landing yalnızca kendi CSS'ini, Profil kendi CSS'ini alır)
+        // document.write ile senkron render-blocking enjeksiyon F5 yenilemede FOUC/flicker'ı önler
         var landingCssList = typeof __NOOK_LANDING_CSS__ !== 'undefined'
             ? __NOOK_LANDING_CSS__
             : ['css/tokens.css', 'css/base.css', 'css/landing.css', 'css/modal.css', 'css/auth.css'];
@@ -138,21 +136,45 @@
             ? __NOOK_PROFILE_CSS__
             : ['css/tokens.css', 'css/base.css', 'css/front.css', 'css/back.css', 'css/modal.css', 'css/auth.css', 'css/onboarding.css'];
 
+        var escapeAttr = function (val) {
+            return String(val).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        };
+        var appendStylesheetSync = function (href, attrs) {
+            if (document.readyState === 'loading') {
+                var attrStr = '';
+                if (attrs) {
+                    for (var k in attrs) {
+                        if (Object.prototype.hasOwnProperty.call(attrs, k) && attrs[k] != null) {
+                            attrStr += ' ' + k + '="' + escapeAttr(attrs[k]) + '"';
+                        }
+                    }
+                }
+                document.write('<link rel="stylesheet" href="' + escapeAttr(href) + '"' + attrStr + '>');
+                return;
+            }
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = href;
+            if (attrs) {
+                for (var key in attrs) {
+                    if (Object.prototype.hasOwnProperty.call(attrs, key) && attrs[key] != null) {
+                        link.setAttribute(key, attrs[key]);
+                    }
+                }
+            }
+            document.head.appendChild(link);
+        };
+
         var routeCssList = user ? profileCssList : landingCssList;
         for (var i = 0; i < routeCssList.length; i++) {
-            var cssLink = document.createElement('link');
-            cssLink.rel = 'stylesheet';
-            cssLink.href = routeCssList[i];
-            document.head.appendChild(cssLink);
+            appendStylesheetSync(routeCssList[i]);
         }
 
         if (window.__nookBootThemeId) {
-            var themeLink = document.createElement('link');
-            themeLink.id = 'nook-theme-stylesheet';
-            themeLink.rel = 'stylesheet';
-            themeLink.setAttribute('data-loaded-theme', window.__nookBootThemeId);
-            themeLink.href = 'themes/' + window.__nookBootThemeId + '/theme.css';
-            document.head.appendChild(themeLink);
+            appendStylesheetSync('themes/' + window.__nookBootThemeId + '/theme.css', {
+                id: 'nook-theme-stylesheet',
+                'data-loaded-theme': window.__nookBootThemeId
+            });
         }
 
         var fontLink = document.createElement('link');

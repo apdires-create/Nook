@@ -154,11 +154,8 @@ html, body {
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
+    transform: rotateY(0deg);
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-}
-
-.card-container:not(.is-flipping):not(.is-flip-peeking):not(.is-flipped) .nook-card {
-    transform-style: flat;
 }
 
 .card-container.is-flip-peeking .nook-card {
@@ -187,33 +184,14 @@ html, body {
     z-index: 2;
 }
 
-.card-container:not(.is-flipping):not(.is-flip-peeking):not(.is-flipped) .card-front {
-    transform: none;
-}
-
 .card-back {
     transform: rotateY(180deg);
     z-index: 1;
 }
 
-.card-container.is-flipping .card-front {
-    transform: rotateY(0deg) translateZ(1px);
-}
-
-.card-container.is-flip-peeking .card-front {
-    transform: rotateY(0deg);
-}
-
-.card-container.is-flipping .card-back {
-    transform: rotateY(180deg) translateZ(1px);
-}
-
-.card-container:not(.is-flipping):not(.is-flipped) .card-back {
-    visibility: hidden;
-}
-
+.card-container:not(.is-flipping):not(.is-flipped) .card-back,
 .card-container.is-flipped:not(.is-flipping) .card-front {
-    visibility: hidden;
+    pointer-events: none;
 }
 
 .card-container.is-flipped .card-front {
@@ -234,8 +212,6 @@ html, body {
     height: var(--btn-icon-size);
     border-radius: var(--radius-circle);
     background: var(--surface-overlay-btn);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--border-highlight);
     color: var(--text-primary);
     display: flex;
@@ -2568,6 +2544,10 @@ body.is-theme-previewing .audio-invite-bar {
             animation-duration: 0.01ms !important;
             animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
+        }
+
+        .nook-card {
+            transition-duration: 0.22s !important;
         }
 
         .nook-audio-dock.is-playing .audio-invite-cover,

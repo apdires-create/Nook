@@ -384,7 +384,7 @@ export const audioDockUiPart = {
             if (this._isEditingTarget(target)) return;
 
             const dock = document.getElementById('nookAudioDock');
-            if (this._isPopoverOpen && dock && !dock.contains(target) && !target.closest('#nav-item-audio')) {
+            if (this._isPopoverOpen && dock && !dock.contains(target)) {
                 this.setPopoverOpen(false);
             }
 
@@ -489,7 +489,6 @@ export const audioDockUiPart = {
         const ownerAutoBtn = document.getElementById('audioOwnerAutoToggle');
         const customUploadBtn = document.getElementById('audioOwnerCustomUploadBtn');
         const ownerSaveBtn = document.getElementById('audioOwnerSaveBtn');
-        const navAudioBtn = document.getElementById('nav-item-audio');
 
         if (inviteMainBtn && !inviteMainBtn.dataset.bound) {
             inviteMainBtn.dataset.bound = '1';
@@ -603,20 +602,6 @@ export const audioDockUiPart = {
                 }
             });
         }
-
-        if (navAudioBtn && !navAudioBtn.dataset.bound) {
-            navAudioBtn.dataset.bound = '1';
-            navAudioBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const userDropdown = document.getElementById('profile-user-dropdown');
-                if (userDropdown) {
-                    userDropdown.classList.remove('is-open');
-                    userDropdown.style.display = '';
-                }
-                this.openOwnerSettings();
-            });
-        }
     },
 
     initProfile(profilVerisi, options = {}) {
@@ -656,16 +641,44 @@ export const audioDockUiPart = {
         }
 
         this._profileInited = true;
+        this._deferredInvite = false;
+
+        const isFlipLockActive = document.body.classList.contains('is-flip-lock-active')
+            || (typeof Onboarding !== 'undefined' && Onboarding._isFlipLockActive);
 
         if (this._audioConfig.enabled) {
-            this._dockState = 'expanded';
-            this._scheduleInitialTimers();
+            if (isFlipLockActive) {
+                this._deferredInvite = true;
+                this._dockState = 'hidden';
+            } else {
+                this._dockState = 'expanded';
+                this._scheduleInitialTimers();
+            }
         } else if (this._isOwner) {
             this._dockState = 'corner';
         } else {
             this._dockState = 'hidden';
         }
 
+        this._syncDockUI();
+    },
+
+    deferInviteForOnboarding() {
+        if (!this._profileInited || !this._audioConfig?.enabled || this._isPlaying) return;
+        if (this._dockState === 'expanded' || this._dockState === 'morphing') {
+            this._clearDockTimers();
+            this._deferredInvite = true;
+            this._dockState = 'hidden';
+            this._syncDockUI();
+        }
+    },
+
+    resumeDeferredInvite() {
+        if (!this._deferredInvite) return;
+        this._deferredInvite = false;
+        if (!this._audioConfig?.enabled || this._isPlaying) return;
+        this._dockState = 'expanded';
+        this._scheduleInitialTimers();
         this._syncDockUI();
     },
 

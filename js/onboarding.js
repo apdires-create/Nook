@@ -462,6 +462,9 @@ const Onboarding = {
         this._ensureDom();
         this._isFlipLockActive = true;
         document.body.classList.add('is-flip-lock-active');
+        if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.deferInviteForOnboarding === 'function') {
+            AudioEngine.deferInviteForOnboarding();
+        }
 
         const overlay = document.getElementById('nookOnboardingOverlay');
         if (overlay) {
@@ -545,6 +548,9 @@ const Onboarding = {
         if (this._keyHandler) {
             window.removeEventListener('keydown', this._keyHandler);
             this._keyHandler = null;
+        }
+        if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.resumeDeferredInvite === 'function') {
+            AudioEngine.resumeDeferredInvite();
         }
     },
     // #endregion

@@ -2,8 +2,8 @@
 // Ziyaretçi ve sahip için ortak, salt-okunur alan durumu motoru.
 // Sahibe özel ekleme / kaldırma / kaydetme mantığı edit.js içindeki EditManager.Sections modülündedir.
 const SectionManager = {
-    // Flag'lerin sabit görsel sırası
-    TUM_ALANLAR: ['gaming', 'widgets', 'achievements', 'showcase'],
+    // Flag'lerin sabit görsel sırası (achievements boş beta kanadı olduğu için geçici olarak gizli)
+    TUM_ALANLAR: ['gaming', 'widgets', 'showcase'],
 
     // Alan ID'si -> flag buton ID'si
     FLAG_IDLERI: {
@@ -60,7 +60,7 @@ const SectionManager = {
     // Sahibin hiç ek kartı yoksa mobilde geçici 'add-card' kartı eklenir.
     desteSirasi(kart) {
         const aktif = new Set(this.aktifAlanlariAl(kart));
-        const sira = ['achievements', 'widgets', 'gaming', 'main', 'showcase'].filter(p => p === 'main' || aktif.has(p));
+        const sira = ['widgets', 'gaming', 'main', 'showcase'].filter(p => p === 'main' || aktif.has(p));
         const isUserOwner = (typeof isOwner !== 'undefined' && isOwner);
         if (isUserOwner && aktif.size === 0 && window.innerWidth < 900) {
             sira.push('add-card');
@@ -71,8 +71,8 @@ const SectionManager = {
     // 4 flag'in görünürlüğünü ve sahip için "+" flag'ini günceller
     flaglariGuncelle(kart) {
         const aktif = this.aktifAlanlariAl(kart);
-        this.TUM_ALANLAR.forEach(id => {
-            const btn = document.getElementById(this.FLAG_IDLERI[id]);
+        Object.entries(this.FLAG_IDLERI).forEach(([id, btnId]) => {
+            const btn = document.getElementById(btnId);
             if (btn) btn.hidden = !aktif.includes(id);
         });
 

@@ -357,8 +357,8 @@ export const TopsModal = {
             }
         } else {
             // YENİ LİSTE OLUŞTURMA MODU: Kategori türü seçilebilir
-            if (kartVerisi.tops.listeler.length >= 6) {
-                EditManager.Global.toastGoster("En fazla 6 adet kürasyon listesi oluşturabilirsiniz!", 'warning');
+            if (kartVerisi.tops.listeler.length >= 7) {
+                EditManager.Global.toastGoster("En fazla 7 adet kürasyon listesi oluşturabilirsiniz!", 'warning');
                 return;
             }
 
@@ -427,8 +427,8 @@ export const TopsModal = {
                 targetList.harici_link = harici_link;
             }
         } else {
-            if (kartVerisi.tops.listeler.length >= 6) {
-                EditManager.Global.toastGoster("En fazla 6 adet kürasyon listesi oluşturabilirsiniz!", 'warning');
+            if (kartVerisi.tops.listeler.length >= 7) {
+                EditManager.Global.toastGoster("En fazla 7 adet kürasyon listesi oluşturabilirsiniz!", 'warning');
                 return;
             }
             const yeniId = 'list_' + Date.now();
@@ -783,6 +783,23 @@ export const Sections = {
                     userDropdown.style.display = '';
                 }
                 this.ac();
+            };
+        }
+
+        const trophiesDelBtn = document.getElementById('trophiesSectionDeleteBtn');
+        if (trophiesDelBtn) {
+            trophiesDelBtn.onclick = (e) => {
+                e.stopPropagation();
+                const mod = (AppState.activeLeftWingMode === 'widgets') ? 'widgets' : 'gaming';
+                this.kaldir(mod);
+            };
+        }
+
+        const showcaseDelBtn = document.getElementById('showcaseSectionDeleteBtn');
+        if (showcaseDelBtn) {
+            showcaseDelBtn.onclick = (e) => {
+                e.stopPropagation();
+                this.kaldir('showcase');
             };
         }
 

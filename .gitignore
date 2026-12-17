@@ -21,4 +21,5 @@ denetim_gorevleri.md
 # Build ve paket bağımlılıkları
 node_modules/
 dist/
+server.vbs
 

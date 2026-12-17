@@ -244,10 +244,6 @@ body.is-owner .nook-link-main {
     z-index: 5;
 }
 
-.nook-link-anchor:hover {
-    background: var(--surface-2);
-}
-
 .nook-link-anchor:hover .nook-link-name {
     color: var(--accent-ink, var(--accent-color));
 }

@@ -1,6 +1,6 @@
 @layer components {
 /* ==========================================================================
-   NOOK LANDING PAGE (ALFA SÜRÜMÜ)
+   NOOK LANDING PAGE (BETA SÜRÜMÜ)
    Mor Gün Batımı, Bulutlar & Akışkan Turkuaz Deniz Teması
    ========================================================================== */
 
@@ -633,6 +633,7 @@
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
+    transform: rotateY(0deg);
     transition: transform var(--landing-transition-flip); 
 }
 
@@ -653,7 +654,7 @@
 }
 
 .flip-card-front {
-    transform: none; 
+    transform: rotateY(0deg); 
 }
 
 .flip-card-back {
@@ -2459,7 +2460,7 @@
 
 /* #endregion */
 
-/* #region 8: SADE ALFA FOOTER (VERİ POLİTİKASI & SHOUTOUT) */
+/* #region 8: SADE BETA FOOTER (VERİ POLİTİKASI & SHOUTOUT) */
 .landing-alfa-footer {
     border-top: 1px solid var(--landing-border-soft);
     padding: 36px 4% 36px;

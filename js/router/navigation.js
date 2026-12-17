@@ -554,8 +554,9 @@ export const Router = {
             if (e.target === card && e.propertyName === 'transform') finish();
         };
 
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         card.addEventListener('transitionend', onEnd);
-        const timeoutId = setTimeout(finish, 1000); // Güvenlik ağı fallback
+        const timeoutId = setTimeout(finish, reducedMotion ? 320 : 1000); // Güvenlik ağı fallback
 
         this._cancelPending = () => {
             card.removeEventListener('transitionend', onEnd);

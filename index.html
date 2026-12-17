@@ -24,7 +24,6 @@
     <meta name="referrer" content="no-referrer-when-downgrade">
 
     <!-- Favicon & PWA İkonları -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" href="assets/images/ikon.png">
     <link rel="apple-touch-icon" href="assets/images/ikon.png">
     <link rel="canonical" href="https://nookhub.space/">
@@ -117,7 +116,7 @@
         <nav class="landing-navbar">
             <a href="./" class="landing-nav-brand" aria-label="Nook Ana Sayfa">
                 <img src="assets/images/ikon.png" alt="Nook" class="landing-nav-logo-img" width="258" height="283">
-                <span class="landing-nav-badge">ALFA</span>
+                <span class="landing-nav-badge">BETA</span>
             </a>
 
             <span id="landing-mobile-section-label" class="landing-mobile-section-label" aria-live="polite"></span>
@@ -455,14 +454,6 @@
                         </svg>
                         Alanları Yönet
                     </button>
-                    <button type="button" class="user-dropdown-item" id="nav-item-audio">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
-                            <path d="M9 18V5l12-2v13"></path>
-                            <circle cx="6" cy="18" r="3"></circle>
-                            <circle cx="18" cy="16" r="3"></circle>
-                        </svg>
-                        Müzik Ayarları
-                    </button>
                     <button type="button" class="user-dropdown-item text-danger" id="nav-item-logout">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -613,6 +604,12 @@
                             </div>
                             <h3 class="companion-title" id="trophiesMasterTitle">Gaming</h3>
                         </div>
+                        <button type="button" class="nook-icon-btn companion-action-btn section-delete-btn" id="trophiesSectionDeleteBtn" title="Alanı Kaldır" aria-label="Alanı Kaldır">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
                     </div>
                 </div>
                 <div class="companion-body scrollable-fade" id="trophiesMasterList"></div>
@@ -670,6 +667,12 @@
                             </div>
                             <h3 class="companion-title">Showcase</h3>
                         </div>
+                        <button type="button" class="nook-icon-btn companion-action-btn section-delete-btn" id="showcaseSectionDeleteBtn" title="Showcase Alanını Kaldır" aria-label="Showcase Alanını Kaldır">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
                     </div>
                 </div>
                 <div class="companion-body scrollable-fade" id="showcaseMasterList"></div>

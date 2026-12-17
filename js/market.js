@@ -32,7 +32,6 @@ const ThemeMarket = {
                 description: 'Mat siyah zemin, monokrom tipografi, keskin hatlar ve lüks editoryal kart estetiği.',
                 price_cents: 0,
                 is_active: true,
-                checkout_url: 'https://nooknotify.gumroad.com/l/rqteqh',
                 banner_icon: '🖤',
                 font: 'Cormorant Garamond & Plus Jakarta Sans',
                 font_url: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap'
@@ -462,16 +461,12 @@ const ThemeMarket = {
         const isFree = Number(theme?.price_cents || 0) === 0;
         actionBtn.className = 'theme-preview-btn is-action';
 
-        if (isOwned) {
-            if (actionTextEl) actionTextEl.textContent = 'Kaydet';
-            else actionBtn.textContent = 'Kaydet';
+        if (isOwned || isFree) {
+            const label = isOwned ? 'Kaydet' : 'Ücretsiz Uygula';
+            if (actionTextEl) actionTextEl.textContent = label;
+            else actionBtn.textContent = label;
             if (actionIconEl) actionIconEl.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
             actionBtn.onclick = () => this.onizlemeyiKaydet(theme);
-        } else if (isFree) {
-            if (actionTextEl) actionTextEl.textContent = 'Ücretsiz Edin';
-            else actionBtn.textContent = 'Ücretsiz Edin';
-            if (actionIconEl) actionIconEl.innerHTML = '<path d="M7 17L17 7"></path><polyline points="7 7 17 7 17 17"></polyline>';
-            actionBtn.onclick = () => this.satinAl(theme);
         } else {
             const label = `$${(Number(theme.price_cents || 0) / 100).toFixed(2)} Edin`;
             if (actionTextEl) actionTextEl.textContent = label;
@@ -731,6 +726,9 @@ const ThemeMarket = {
      * Gumroad Satın Alma / $0 Sipariş Yönlendirmesi
      */
     satinAl(theme) {
+        if (Number(theme?.price_cents || 0) === 0) {
+            return this.onizlemeyiKaydet(theme);
+        }
         if (!theme?.checkout_url) {
             if (typeof window.toastBildirimiGoster === 'function') {
                 window.toastBildirimiGoster('Bu tema için ödeme bağlantısı henüz tanımlanmamış.', 3500, 'warning');
