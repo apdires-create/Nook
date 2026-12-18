@@ -414,17 +414,22 @@ export const Appearance = {
         this.isPreviewActive = true;
         this._actualOwner = (typeof isOwner !== 'undefined' && isOwner);
 
+        // Açık satır içi düzenleme ve geri al bildirimini temizle
+        const activeInlineEdit = document.querySelector('.editable-hover.is-input-active');
+        if (activeInlineEdit && typeof activeInlineEdit.blur === 'function') {
+            activeInlineEdit.blur();
+        }
+        if (typeof EditManager !== 'undefined' && EditManager.Global?.dismissUndoToast) {
+            EditManager.Global.dismissUndoToast();
+        }
+
         // Global isOwner'ı false yap (ziyaretçi moduna geç)
         if (typeof isOwner !== 'undefined') {
             isOwner = false;
         }
 
         // Body'den owner ve düzenleme sınıflarını temizle
-        document.body.classList.remove('is-owner', 'global-edit-mode', 'has-unsaved-changes');
-
-        // Küresel işlem çubuğunu (Kaydet / Sıfırla) gizle
-        const actionBar = document.getElementById('edit-action-bar');
-        if (actionBar) actionBar.style.display = 'none';
+        document.body.classList.remove('is-owner', 'global-edit-mode');
 
         // Vitrindeki hover sınıflarını ve başlıkları temizle
         const nameEl = document.getElementById('profileName');
@@ -455,6 +460,9 @@ export const Appearance = {
                 RenderEngine.trophiesCiz(kartVerisi);
             }
         }
+        if (typeof Onboarding !== 'undefined' && typeof Onboarding.refreshChecklist === 'function') {
+            Onboarding.refreshChecklist();
+        }
     },
 
     unfreezeEditMode() {
@@ -471,21 +479,9 @@ export const Appearance = {
         if (typeof isOwner !== 'undefined' && isOwner) {
             document.body.classList.add('is-owner', 'global-edit-mode');
 
-            // #edit-action-bar inline display'ini kesinlikle temizle (CSS akışına döndür)
-            const actionBar = document.getElementById('edit-action-bar');
-            if (actionBar) {
-                actionBar.style.display = '';
-            }
-
             const userDropdown = document.getElementById('profile-user-dropdown');
             if (userDropdown) {
                 userDropdown.style.display = '';
-            }
-
-            if (EditManager.state && EditManager.state.hasUnsavedChanges) {
-                document.body.classList.add('has-unsaved-changes');
-            } else {
-                document.body.classList.remove('has-unsaved-changes');
             }
 
             // Sahip modunda RenderEngine ve EditManager'ı yeniden bağla
@@ -502,6 +498,9 @@ export const Appearance = {
                 EditManager.Vitrin?.init();
                 EditManager.Media?.overlayleriYerlestir();
             }
+        }
+        if (typeof Onboarding !== 'undefined' && typeof Onboarding.refreshChecklist === 'function') {
+            Onboarding.refreshChecklist();
         }
     }
 };

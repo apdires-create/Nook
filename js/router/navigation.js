@@ -300,7 +300,9 @@ export const Router = {
                     '.tag-remove-btn',
                     '.editable-hover',
                     '.image-edit-overlay',
-                    '.edit-action-bar',
+                    '.nook-autosave-indicator',
+                    '.nook-undo-toast',
+                    '.nook-checklist',
                     '.image-cropper-modal',
                     '.tag-picker-modal',
                     '.nook-toast',
@@ -327,8 +329,11 @@ export const Router = {
                 if (AppState.frontEditingActive || (AppState.frontEditJustClosed && Date.now() - AppState.frontEditJustClosed < 450)) {
                     AppState.frontEditingActive = false;
                     AppState.frontEditJustClosed = 0;
-                    const activeInput = document.querySelector('.editable-hover.is-input-active input, .editable-hover.is-input-active textarea');
-                    if (activeInput) activeInput.blur();
+                    const activeEditEl = document.querySelector('.editable-hover.is-input-active');
+                    if (activeEditEl) {
+                        const innerField = activeEditEl.querySelector('input, textarea');
+                        (innerField || activeEditEl).blur();
+                    }
                     return;
                 }
 
@@ -789,6 +794,9 @@ export const Router = {
             if (!isDesktop && typeof Onboarding !== 'undefined' && typeof Onboarding.onMobileDeckNavigated === 'function') {
                 Onboarding.onMobileDeckNavigated();
             }
+            if (typeof Onboarding !== 'undefined' && typeof Onboarding.onCompanionToggled === 'function') {
+                Onboarding.onCompanionToggled(true);
+            }
             const isLeftModeSwitch = wasAnyOpen && isTrophiesOpen && ['gaming', 'widgets', 'achievements'].includes(normalizedType) && currentLeftMode !== normalizedType;
             const deckOrder = this.getDeckOrder();
             const fullDeckOrder = ['achievements', 'widgets', 'gaming', 'main', 'showcase', 'add-card'];
@@ -1005,6 +1013,9 @@ export const Router = {
             // ==========================================
             this._companionTransitioning = true;
             this.popNavState('wing');
+            if (typeof Onboarding !== 'undefined' && typeof Onboarding.onCompanionToggled === 'function') {
+                Onboarding.onCompanionToggled(false);
+            }
             if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.playWing === 'function') {
                 AudioEngine.playWing(false);
             }

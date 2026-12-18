@@ -272,7 +272,11 @@ body:not(.is-owner) #nav-item-audio {
     font-size: var(--cq-fs-name);
     font-weight: 750;
     color: var(--text-primary);
-    white-space: nowrap;
+    white-space: pre-line;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
     text-overflow: ellipsis;
     letter-spacing: -0.02em;
@@ -285,7 +289,11 @@ body:not(.is-owner) #nav-item-audio {
     font-weight: 500;
     color: var(--text-tertiary);
     font-style: italic;
-    white-space: nowrap;
+    white-space: pre-line;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
     text-overflow: ellipsis;
 }

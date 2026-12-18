@@ -269,8 +269,6 @@
     --z-modal-stacked: 10010;   /* Başka modalın üstünden açılanlar */
     --z-popover: 10015;         /* Küçük açılır menüler (platform popover) */
     --z-confirm: 10020;         /* Onay / silme penceresi */
-    --z-onboarding: 10030;      /* İlk kurulum spotlight katmanı */
-    --z-onboarding-pill: 10040; /* Flip kilit uyarı hapı */
     --z-cursor-tip: 10050;      /* QR / imleç ipucu balonu */
     --z-toast: 10100;           /* Bildirim tostu */
     --z-drag: 10200;            /* Sürükleme klon portalı */

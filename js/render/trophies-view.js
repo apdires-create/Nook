@@ -306,7 +306,6 @@ export const renderTrophiesViewPart = {
                                         EditManager.state.orijinalVeri.gaming = JSON.parse(JSON.stringify(kart.gaming || []));
                                     }
                                 }
-                                EditManager.Global.degisiklikYapildi();
                                 if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function' && kart?.auth_id) {
                                     const updatePayload = isWidget ? { widgets: kart.widgets } : { gaming: kart.gaming };
                                     ProfileStore.save(updatePayload, { authId: kart.auth_id, requireRow: false, syncCache: false }).catch(() => {});

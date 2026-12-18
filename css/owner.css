@@ -195,7 +195,10 @@ body.is-owner .editable-hover.is-input-active {
 
 .profile-name.is-input-active,
 .profile-title.is-input-active {
-    white-space: normal;
+    white-space: pre-wrap;
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
     overflow: visible;
     text-overflow: clip;
 }
@@ -1005,47 +1008,189 @@ textarea.inline-form-input {
 }
 /* #endregion */
 
-/* #region 5: KÜRESEL İŞLEM ÇUBUĞU (#edit-action-bar) */
-.edit-action-bar {
+/* #region 5: OTOMATİK KAYIT GÖSTERGESİ & GERİ AL TOAST'I */
+@keyframes nookAutoSaveSpin {
+    to { transform: rotate(360deg); }
+}
+
+.nook-autosave-indicator {
     position: fixed;
-    bottom: -90px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: color-mix(in oklch, var(--bg-card) 94%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border-highlight);
-    border-radius: var(--radius-pill);
-    padding: 6px 10px;
-    display: flex;
+    left: max(18px, env(safe-area-inset-left, 18px));
+    bottom: max(18px, env(safe-area-inset-bottom, 18px));
+    z-index: var(--z-edit-bar, 1050);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    z-index: var(--z-edit-bar);
-    box-shadow: var(--modal-shadow), 0 0 20px var(--accent-glow);
-    transition: bottom 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.3s ease, opacity 0.25s ease;
-    width: auto;
-    max-width: 90vw;
+    pointer-events: none;
     user-select: none;
-}
-
-body.is-owner.has-unsaved-changes .edit-action-bar {
-    bottom: max(20px, env(safe-area-inset-bottom, 20px));
-}
-
-body.is-owner:not(.has-unsaved-changes) .edit-action-bar {
-    bottom: -90px;
-    pointer-events: none;
-}
-
-/* Tema Canlı Önizlemesi Açıkken Edit Action Bar'ı Gizle */
-body.is-theme-previewing .edit-action-bar {
-    transform: translateX(-50%) translateY(120px);
     opacity: 0;
+    transform: scale(0.86);
+    transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nook-autosave-indicator .autosave-spinner-wrap {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in oklch, var(--bg-card) 82%, transparent);
+    border: 1px solid var(--border-soft);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text-tertiary);
+    box-shadow: var(--shadow-row);
+}
+
+.nook-autosave-indicator .autosave-spinner-svg {
+    display: block;
+    animation: nookAutoSaveSpin 0.9s linear infinite;
+    animation-play-state: paused;
+}
+
+.nook-autosave-indicator.is-saving {
+    opacity: 0.78;
+    transform: scale(1);
+}
+
+.nook-autosave-indicator.is-saving .autosave-spinner-svg {
+    animation-play-state: running;
+}
+
+.nook-autosave-indicator .autosave-error-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklch, var(--bg-card) 92%, #ef4444 8%);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: var(--shadow-elevated);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.nook-autosave-indicator .autosave-error-btn:hover {
+    border-color: rgba(239, 68, 68, 0.8);
+    color: #ffffff;
+}
+
+.nook-autosave-indicator.is-error {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+}
+
+.nook-autosave-indicator.is-error .autosave-spinner-wrap {
+    display: none;
+}
+
+.nook-autosave-indicator.is-error .autosave-error-btn {
+    display: inline-flex;
+}
+
+html.is-page-hidden .nook-autosave-indicator .autosave-spinner-svg {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nook-autosave-indicator .autosave-spinner-svg {
+        animation: none;
+    }
+}
+
+.nook-undo-toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(22px, env(safe-area-inset-bottom, 22px));
+    transform: translateX(-50%) translateY(14px);
+    z-index: var(--z-toast, 10100);
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 10px 16px;
+    max-width: min(380px, calc(100vw - 32px));
+    border-radius: 14px;
+    background: color-mix(in oklch, var(--bg-card) 94%, transparent);
+    border: 1px solid var(--border-highlight);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--modal-shadow);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 500;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+    user-select: none;
+    transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+}
+
+.nook-undo-toast.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+
+.nook-undo-msg {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+}
+
+.nook-undo-btn {
+    flex-shrink: 0;
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-highlight);
+    background: var(--accent-surface);
+    color: var(--accent-light, var(--text-primary));
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.nook-undo-btn:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--accent-contrast, #ffffff);
+}
+
+.nook-undo-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent-color);
+    opacity: 0.72;
+    transform-origin: left center;
+    transform: scaleX(0);
     pointer-events: none;
 }
 
-body:not(.is-owner) .edit-action-bar,
+body.is-theme-previewing .nook-autosave-indicator,
+body.is-theme-previewing .nook-undo-toast,
+body:not(.is-owner) .nook-autosave-indicator,
+body:not(.is-owner) .nook-undo-toast {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden;
+}
+
 body:not(.is-owner) .view-add-btn,
 body:not(.is-owner) .image-edit-overlay,
 body:not(.is-owner) .tag-add-pill,
@@ -1054,16 +1199,6 @@ body:not(.is-owner) .companion-row-del-btn,
 body:not(.is-owner) .companion-add-row-btn,
 body:not(.is-owner) .top-add-form {
     display: none;
-}
-
-.edit-action-status {
-    display: none;
-}
-
-.edit-action-btns {
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
 /* Profil Menüsü İçi Vurgu Rengi Seçici */
@@ -1120,53 +1255,6 @@ body:not(.is-owner) .top-add-form {
 .color-swatch-btn:hover {
     transform: scale(1.2);
     border-color: #ffffff;
-}
-
-.edit-bar-btn {
-    padding: 7px 16px;
-    border-radius: var(--radius-pill);
-    font-size: 0.85rem;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-}
-
-.edit-bar-btn.cancel-btn {
-    background: rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.edit-bar-btn.cancel-btn:hover {
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-}
-
-.edit-bar-btn.save-btn {
-    background: var(--accent-color);
-    color: #ffffff;
-    box-shadow: 0 2px 10px var(--accent-glow);
-}
-
-.edit-bar-btn.save-btn:hover {
-    filter: brightness(1.15);
-    transform: translateY(-1px);
-}
-
-.edit-bar-btn.save-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.edit-bar-btn.save-btn.is-locked {
-    opacity: 0.5;
-    pointer-events: none;
-    background: #ef4444;
-    box-shadow: none;
 }
 /* #endregion */
 

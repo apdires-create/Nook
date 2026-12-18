@@ -631,10 +631,14 @@ const ThemeMarket = {
                     yerelOnbellekKaydet(kartVerisi);
                 }
 
+                await this._claimFreeThemeIfNeeded(client, resolvedTheme || { id: chosen.themeId, price_cents: 0 });
+
                 if (typeof window.toastBildirimiGoster === 'function') {
                     window.toastBildirimiGoster('Görünüm ayarları kaydedildi!', 3000, 'success');
                 }
-                if (typeof Onboarding !== 'undefined' && typeof Onboarding.onFirstProfileSaved === 'function') {
+                if (typeof Onboarding !== 'undefined' && typeof Onboarding.onThemeCustomized === 'function') {
+                    Onboarding.onThemeCustomized();
+                } else if (typeof Onboarding !== 'undefined' && typeof Onboarding.onFirstProfileSaved === 'function') {
                     Onboarding.onFirstProfileSaved();
                 }
             } catch (err) {
@@ -863,6 +867,18 @@ const ThemeMarket = {
         return url.toString();
     },
 
+    async _claimFreeThemeIfNeeded(client, theme) {
+        if (!client || !theme?.id || theme.id === 'default') return;
+        if (Number(theme.price_cents || 0) !== 0 || this.userInventory.has(theme.id)) return;
+        this.userInventory.add(theme.id);
+        try {
+            const { error } = await client.rpc('claim_free_theme', { p_theme_id: theme.id });
+            if (error) console.warn('[ThemeMarket] claim_free_theme:', error);
+        } catch (err) {
+            console.warn('[ThemeMarket] claim_free_theme:', err);
+        }
+    },
+
     async temayiUygula(theme) {
         // Güvenlik: Sadece sayfa sahibi kendi profilindeyken ve sahip olduğu temayı uygulayabilir!
         if (typeof isOwner === 'undefined' || !isOwner || !aktifKullaniciOturumu?.user?.id) {
@@ -919,6 +935,8 @@ const ThemeMarket = {
                 if (typeof yerelOnbellekKaydet === 'function') {
                     yerelOnbellekKaydet(kartVerisi);
                 }
+
+                await this._claimFreeThemeIfNeeded(client, theme);
             }
 
             // Temayı uygula
@@ -928,6 +946,10 @@ const ThemeMarket = {
                     primaryColor: kartVerisi?.theme_config?.primary_color,
                     colorMode: (kartVerisi?.theme_config?.preset === 'light' || kartVerisi?.theme_config?.color_mode === 'light') ? 'light' : 'dark'
                 });
+            }
+
+            if (typeof Onboarding !== 'undefined' && typeof Onboarding.onThemeCustomized === 'function') {
+                Onboarding.onThemeCustomized();
             }
 
             if (typeof window.toastBildirimiGoster === 'function') {

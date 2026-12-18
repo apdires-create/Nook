@@ -145,121 +145,7 @@
 }
 
 /* ==========================================================================
-   1. Tek Eylemli Kart Çevirme Kilidi (Hesap Sahibi İlk Giriş)
-   ========================================================================== */
-.nook-onboarding-overlay {
-    --ob-teal: #2ee5c5;
-    --ob-sunset: #c94b8c;
-    --ob-backdrop: rgba(8, 5, 18, 0.68);
-
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-onboarding);
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.26s ease, visibility 0.26s ease;
-}
-
-.nook-onboarding-overlay.is-active {
-    pointer-events: auto;
-    opacity: 1;
-    visibility: visible;
-    cursor: pointer;
-}
-
-.nook-onboarding-spotlight {
-    position: fixed;
-    border-radius: var(--card-radius, 24px);
-    box-shadow: 0 0 0 9999px var(--ob-backdrop),
-                0 0 0 1.5px rgba(46, 229, 197, 0.65),
-                0 0 28px rgba(46, 229, 197, 0.26),
-                0 0 46px rgba(201, 75, 140, 0.2);
-    pointer-events: none;
-    transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nook-onboarding-spotlight::after {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: inherit;
-    border: 2px solid rgba(46, 229, 197, 0.82);
-    box-shadow: 0 0 26px rgba(46, 229, 197, 0.34),
-                0 0 44px rgba(201, 75, 140, 0.24);
-    pointer-events: none;
-    opacity: 0.45;
-    will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .nook-onboarding-overlay.is-active .nook-onboarding-spotlight::after {
-        animation: nookSpotlightPulse 2.8s ease-in-out infinite;
-    }
-}
-
-@keyframes nookSpotlightPulse {
-    0%, 100% {
-        opacity: 0.45;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 0.95;
-        transform: scale(1.008);
-    }
-}
-
-.nook-flip-lock-pill {
-    position: fixed;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    max-width: min(340px, calc(100vw - 24px));
-    padding: 10px 16px;
-    border-radius: 999px;
-    background: linear-gradient(155deg, rgba(30, 16, 54, 0.96) 0%, rgba(13, 8, 26, 0.97) 100%);
-    border: 1px solid rgba(46, 229, 197, 0.42);
-    box-shadow: 0 16px 36px rgba(4, 2, 10, 0.65), 0 0 22px rgba(46, 229, 197, 0.18);
-    color: #f8f6fc;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.35;
-    text-align: center;
-    pointer-events: none;
-    z-index: var(--z-onboarding-pill);
-    transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                top 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.2s ease;
-}
-
-.nook-flip-lock-pill-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    background: rgba(46, 229, 197, 0.16);
-    color: var(--ob-teal);
-}
-
-.nook-flip-lock-pill.is-nudged {
-    animation: nookFlipPillNudge 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-
-@keyframes nookFlipPillNudge {
-    0%, 100% { transform: scale(1); }
-    35% { transform: scale(1.06); }
-    70% { transform: scale(0.98); }
-}
-
-/* ==========================================================================
-   2. Sıralı Mikro-Hareketler (Affordances: Kart Ekle, Tema Morph & Paylaş)
+   1. Sıralı Mikro-Hareketler (Affordances: Kart Ekle, Tema Morph & Paylaş)
    ========================================================================== */
 
 /* Önizleme modundayken tüm buton uyaranlarını dondur */
@@ -427,6 +313,268 @@ body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[dat
     }
     88% {
         transform: scale(1.03);
+    }
+}
+
+/* ==========================================================================
+   2. Hafif "Profilini Tamamla" Başlangıç Listesi (#nookOnboardingChecklist)
+   ========================================================================== */
+.nook-checklist {
+    position: fixed;
+    top: 68px;
+    left: max(18px, env(safe-area-inset-left, 18px));
+    z-index: calc(var(--z-nav, 1000) - 20);
+    font-family: var(--font-sans, inherit);
+    user-select: none;
+}
+
+.nook-checklist[hidden],
+body:not(.is-owner) .nook-checklist,
+body.is-theme-previewing .nook-checklist {
+    display: none !important;
+}
+
+.nook-checklist-pill {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: var(--radius-pill, 999px);
+    background: color-mix(in oklch, var(--bg-card) 88%, transparent);
+    border: 1px solid var(--border-highlight);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-elevated);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.nook-checklist-pill:hover {
+    border-color: var(--accent-color);
+    transform: translateY(-1px);
+}
+
+.nook-checklist-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    box-shadow: 0 0 8px var(--accent-glow);
+    flex-shrink: 0;
+}
+
+.nook-checklist.is-collapsed .nook-checklist-pill {
+    display: inline-flex;
+}
+
+.nook-checklist.is-collapsed .nook-checklist-card {
+    display: none;
+}
+
+.nook-checklist-card {
+    width: 248px;
+    max-width: calc(100vw - 24px);
+    padding: 11px 12px 10px;
+    border-radius: 16px;
+    background: color-mix(in oklch, var(--bg-card) 92%, transparent);
+    border: 1px solid var(--border-highlight);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-elevated);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nook-checklist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.nook-checklist-head-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.nook-checklist-title {
+    font-size: 0.81rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.nook-checklist-count {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent-ink, var(--text-secondary));
+    background: var(--accent-surface);
+    padding: 2px 6px;
+    border-radius: 999px;
+    line-height: 1.2;
+}
+
+.nook-checklist-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.nook-checklist-icon-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.nook-checklist-icon-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+}
+
+.nook-checklist-bar {
+    width: 100%;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+}
+
+.nook-checklist-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: var(--accent-color);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nook-checklist-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nook-checklist-step {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.nook-checklist-step:not(.is-done):hover {
+    background: var(--surface-1);
+    border-color: var(--border-soft);
+    color: var(--text-primary);
+}
+
+.nook-checklist-step.is-done {
+    cursor: default;
+    color: var(--text-tertiary);
+}
+
+.nook-checklist-step.is-done .nook-checklist-step-label {
+    text-decoration: line-through;
+    opacity: 0.72;
+}
+
+.nook-checklist-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-highlight);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent-contrast, #ffffff);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.nook-checklist-step.is-done .nook-checklist-check {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.nook-checklist-step-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nook-checklist-arrow {
+    flex-shrink: 0;
+    opacity: 0.45;
+    transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.nook-checklist-step:not(.is-done):hover .nook-checklist-arrow {
+    opacity: 0.9;
+    transform: translateX(2px);
+}
+
+.nook-checklist-done-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: var(--accent-surface);
+    color: var(--accent-ink, var(--text-primary));
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.nook-checklist-done-banner[hidden] {
+    display: none;
+}
+
+@media (max-width: 899px) {
+    .nook-checklist {
+        top: 62px;
+        left: max(12px, env(safe-area-inset-left, 12px));
+    }
+
+    .nook-checklist-pill,
+    .nook-checklist-card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: color-mix(in oklch, var(--bg-card) 96%, transparent);
     }
 }
 } /* end @layer components */

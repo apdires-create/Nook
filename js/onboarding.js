@@ -3,15 +3,17 @@ const Onboarding = {
     isMobile: false,
     _initialized: false,
     _seenTokens: {},
-    _isFlipLockActive: false,
-    _resizeHandler: null,
-    _keyHandler: null,
     _activePeekAnim: null,
     _activeDeckPeekAnims: [],
     _peekCancelCleanup: null,
     _mobilePeekScheduleTimer: null,
     _themeMorphTimer: null,
     _themeMorphIndex: 0,
+    _checklistCollapsed: null,
+    _checklistWasVisible: false,
+    _checklistCompleteTimer: null,
+    _checklistResizeBound: false,
+    _checklistOutsideBound: false,
 
     TOKENS: {
         FLIP_DISCOVERED: 'flip_discovered',
@@ -20,7 +22,9 @@ const Onboarding = {
         MOBILE_SWIPE_PEEK_COUNT: 'mobile_swipe_peek_count',
         THEME_BTN_SEEN: 'theme_btn_seen',
         FIRST_PROFILE_SAVED: 'first_profile_saved',
-        SHARE_BTN_SEEN: 'share_btn_seen'
+        SHARE_BTN_SEEN: 'share_btn_seen',
+        CHECKLIST_DISMISSED: 'checklist_dismissed',
+        THEME_CUSTOMIZED: 'theme_customized'
     },
 
     _isAuthenticated() {
@@ -124,7 +128,6 @@ const Onboarding = {
         this._initialized = true;
 
         this.isMobile = window.innerWidth < 900;
-        this._ensureDom();
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
@@ -226,7 +229,8 @@ const Onboarding = {
                     client,
                     authId: userId,
                     requireRow: false,
-                    syncCache: false
+                    syncCache: false,
+                    silent: true
                 });
             } else {
                 const { error } = await client
@@ -250,18 +254,12 @@ const Onboarding = {
 
         // 1. HESAP SAHİBİ AKIŞI
         if (this._isEffectiveOwner()) {
-            if (this.hasToken(this.TOKENS.FLIP_DISCOVERED)) {
-                if (hintBtn && !isFlipped) {
-                    hintBtn.classList.add('is-expanded');
-                }
-                this._openOwnerFlipLock();
-            } else {
-                if (hintBtn) {
-                    hintBtn.classList.remove('is-expanded');
-                }
-                this.evaluateAffordances();
-                this._scheduleMobileSwipePeek();
+            if (hintBtn) {
+                hintBtn.classList.toggle('is-expanded', !isFlipped && this.hasToken(this.TOKENS.FLIP_DISCOVERED));
             }
+            this.evaluateAffordances();
+            this.refreshChecklist();
+            this._scheduleMobileSwipePeek();
             return;
         }
 
@@ -390,172 +388,7 @@ const Onboarding = {
     },
     // #endregion
 
-    // #region 4: TEK EYLEMLİ KART ÇEVİRME KİLİDİ (YALNIZCA SAHİP İLK SEFER)
-    _ensureDom() {
-        if (document.getElementById('nookOnboardingOverlay')) return;
-
-        const overlay = document.createElement('div');
-        overlay.id = 'nookOnboardingOverlay';
-        overlay.className = 'nook-onboarding-overlay';
-        overlay.setAttribute('aria-hidden', 'true');
-        overlay.innerHTML = `
-            <div class="nook-onboarding-spotlight" id="nookOnboardingSpotlight"></div>
-            <div class="nook-flip-lock-pill" id="nookFlipLockPill" role="status" aria-live="polite">
-                <span class="nook-flip-lock-pill-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m2 9 3-3 3 3"></path>
-                        <path d="M13 18H7a2 2 0 0 1-2-2V6"></path>
-                        <path d="m22 15-3 3-3-3"></path>
-                        <path d="M11 6h6a2 2 0 0 1 2 2v10"></path>
-                    </svg>
-                </span>
-                <span>Kartın bir de arka yüzü var — görmek için karta dokun</span>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-
-        overlay.addEventListener('click', (e) => {
-            if (!this._isFlipLockActive) return;
-            e.preventDefault();
-            e.stopPropagation();
-
-            const card = document.getElementById('cardContainer');
-            if (!card) {
-                this._closeOwnerFlipLock(true);
-                return;
-            }
-
-            const rect = card.getBoundingClientRect();
-            const pad = 12;
-            const insideCard = (
-                e.clientX >= rect.left - pad &&
-                e.clientX <= rect.right + pad &&
-                e.clientY >= rect.top - pad &&
-                e.clientY <= rect.bottom + pad
-            );
-
-            if (insideCard) {
-                this._closeOwnerFlipLock(true);
-                if (typeof Router !== 'undefined' && typeof Router.setFlipped === 'function') {
-                    Router.setFlipped(true);
-                }
-            } else {
-                const pill = document.getElementById('nookFlipLockPill');
-                if (pill) {
-                    pill.classList.remove('is-nudged');
-                    void pill.offsetWidth;
-                    pill.classList.add('is-nudged');
-                }
-                this.playCardFlipPeek({ delayMs: 0 });
-            }
-        });
-    },
-
-    _openOwnerFlipLock() {
-        if (this._isFlipLockActive) return;
-        const card = document.getElementById('cardContainer');
-        if (!card || card.classList.contains('is-flipped')) {
-            this.consumeToken(this.TOKENS.FLIP_DISCOVERED);
-            return;
-        }
-
-        this._ensureDom();
-        this._isFlipLockActive = true;
-        document.body.classList.add('is-flip-lock-active');
-        if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.deferInviteForOnboarding === 'function') {
-            AudioEngine.deferInviteForOnboarding();
-        }
-
-        const overlay = document.getElementById('nookOnboardingOverlay');
-        if (overlay) {
-            overlay.classList.add('is-active');
-            overlay.setAttribute('aria-hidden', 'false');
-        }
-
-        this._positionFlipLock();
-
-        if (!this._resizeHandler) {
-            this._resizeHandler = () => this._positionFlipLock();
-            window.addEventListener('resize', this._resizeHandler);
-        }
-
-        if (!this._keyHandler) {
-            this._keyHandler = (e) => {
-                if (e.key === 'Escape' && this._isFlipLockActive) {
-                    this._closeOwnerFlipLock(true);
-                }
-            };
-            window.addEventListener('keydown', this._keyHandler);
-        }
-
-        this.playCardFlipPeek({ delayMs: 220 });
-    },
-
-    _positionFlipLock() {
-        if (!this._isFlipLockActive) return;
-        const card = document.getElementById('cardContainer');
-        const spotlight = document.getElementById('nookOnboardingSpotlight');
-        const pill = document.getElementById('nookFlipLockPill');
-        if (!card || !spotlight || !pill) return;
-
-        const rect = card.getBoundingClientRect();
-        const pad = 6;
-        const sLeft = Math.max(4, rect.left - pad);
-        const sTop = Math.max(4, rect.top - pad);
-        const sWidth = Math.max(0, Math.min(window.innerWidth - sLeft - 4, rect.width + pad * 2));
-        const sHeight = Math.max(0, Math.min(window.innerHeight - sTop - 4, rect.height + pad * 2));
-
-        spotlight.style.left = `${sLeft}px`;
-        spotlight.style.top = `${sTop}px`;
-        spotlight.style.width = `${sWidth}px`;
-        spotlight.style.height = `${sHeight}px`;
-
-        pill.style.left = '0px';
-        pill.style.top = '0px';
-        const pRect = pill.getBoundingClientRect();
-        const margin = 12;
-
-        let pTop = sTop + sHeight + 14;
-        if (pTop + pRect.height > window.innerHeight - margin) {
-            const above = sTop - pRect.height - 14;
-            pTop = above >= margin ? above : Math.max(margin, window.innerHeight - pRect.height - margin);
-        }
-        const pLeft = Math.max(margin, Math.min(window.innerWidth - pRect.width - margin, sLeft + (sWidth - pRect.width) / 2));
-
-        pill.style.left = `${Math.round(pLeft)}px`;
-        pill.style.top = `${Math.round(pTop)}px`;
-    },
-
-    _closeOwnerFlipLock(consume = true) {
-        if (!this._isFlipLockActive) return;
-        this._isFlipLockActive = false;
-        document.body.classList.remove('is-flip-lock-active');
-
-        if (consume) {
-            this.consumeToken(this.TOKENS.FLIP_DISCOVERED);
-        }
-
-        const overlay = document.getElementById('nookOnboardingOverlay');
-        if (overlay) {
-            overlay.classList.remove('is-active');
-            overlay.setAttribute('aria-hidden', 'true');
-        }
-
-        if (this._resizeHandler) {
-            window.removeEventListener('resize', this._resizeHandler);
-            this._resizeHandler = null;
-        }
-        if (this._keyHandler) {
-            window.removeEventListener('keydown', this._keyHandler);
-            this._keyHandler = null;
-        }
-        if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.resumeDeferredInvite === 'function') {
-            AudioEngine.resumeDeferredInvite();
-        }
-    },
-    // #endregion
-
-    // #region 5: KART ÇEVİRME SONRASI MOBİL PEEK & SIRALI MİKRO-HAREKETLER
+    // #region 4: KART ÇEVİRME SONRASI MOBİL PEEK & SIRALI MİKRO-HAREKETLER
     onCardFlipped(isFlipped) {
         if (this._mobilePeekScheduleTimer) {
             clearTimeout(this._mobilePeekScheduleTimer);
@@ -563,9 +396,7 @@ const Onboarding = {
         }
 
         if (isFlipped) {
-            if (this._isFlipLockActive) {
-                this._closeOwnerFlipLock(true);
-            } else if (!this._isAuthenticated() || this._isEffectiveOwner()) {
+            if (!this._isAuthenticated() || this._isEffectiveOwner()) {
                 this.consumeToken(this.TOKENS.FLIP_DISCOVERED);
             }
             return;
@@ -608,7 +439,7 @@ const Onboarding = {
         if (window.innerWidth >= 900) return;
         if (document.hidden) return;
         if (this._isAuthenticated() && !this._isEffectiveOwner()) return;
-        if (!this._seenTokens[this.TOKENS.FLIP_DISCOVERED]) return;
+        if (!this._isEffectiveOwner() && !this._seenTokens[this.TOKENS.FLIP_DISCOVERED]) return;
         if (this._seenTokens[this.TOKENS.MOBILE_SWIPE_PEEK_SEEN]) return;
         if ((Number(this._seenTokens[this.TOKENS.MOBILE_SWIPE_PEEK_COUNT]) || 0) >= 3) {
             this.consumeToken(this.TOKENS.MOBILE_SWIPE_PEEK_SEEN);
@@ -640,7 +471,7 @@ const Onboarding = {
             '.auth-modal.is-open, .image-cropper-modal.is-open, .tag-picker-modal.is-open, ' +
             '.block-delete-modal.is-open, .tops-setup-modal.is-open, .tops-search-modal.is-open, ' +
             '.trophy-picker-modal.is-open, .share-profile-modal.is-open, .theme-market-modal.is-open, ' +
-            '.nook-confirm-modal.is-open, .nook-onboarding-overlay.is-active'
+            '.nook-confirm-modal.is-open'
         );
         const isEditingText = Boolean(AppState.frontEditingActive) || Boolean(document.querySelector('.editable-hover.is-input-active'));
 
@@ -649,7 +480,6 @@ const Onboarding = {
             mainCard &&
             !hasOpenModal &&
             !isEditingText &&
-            !this._isFlipLockActive &&
             !stage.classList.contains('has-companion-open') &&
             !mainCard.classList.contains('is-flipped') &&
             !mainCard.classList.contains('is-flipping') &&
@@ -680,10 +510,26 @@ const Onboarding = {
         this.evaluateAffordances();
     },
 
+    onThemeCustomized() {
+        if (!this._isEffectiveOwner()) return;
+        this.consumeToken(this.TOKENS.THEME_CUSTOMIZED);
+        this.refreshChecklist();
+    },
+
+    onCompanionToggled(isOpen) {
+        if (!this._isEffectiveOwner()) return;
+        if (isOpen && window.innerWidth < 1380) {
+            this._checklistCollapsed = true;
+            this._syncChecklistCollapsedState();
+        }
+        this.refreshChecklist();
+    },
+
     onFirstProfileSaved() {
         if (!this._isEffectiveOwner()) return;
         this.consumeToken(this.TOKENS.FIRST_PROFILE_SAVED);
         this.evaluateAffordances();
+        this.refreshChecklist();
     },
 
     onShareOpened() {
@@ -707,9 +553,8 @@ const Onboarding = {
     evaluateAffordances() {
         this._clearAllAffordanceVisuals();
 
-        if (!this._isEffectiveOwner() || this._isFlipLockActive) return;
+        if (!this._isEffectiveOwner()) return;
         if (document.body.classList.contains('is-theme-previewing')) return;
-        if (this.hasToken(this.TOKENS.FLIP_DISCOVERED)) return;
 
         const aktifAlanSayisi = (typeof SectionManager !== 'undefined' && typeof SectionManager.aktifAlanlariAl === 'function')
             ? SectionManager.aktifAlanlariAl().length
@@ -740,8 +585,318 @@ const Onboarding = {
             }
         }
 
+        this.refreshChecklist();
         this._scheduleMobileSwipePeek();
     },
+
+    // #region 6: HAFİF "PROFİLİNİ TAMAMLA" BAŞLANGIÇ LİSTESİ
+    _getChecklistItems() {
+        const kart = (typeof kartVerisi !== 'undefined' && kartVerisi) ? kartVerisi : {};
+        const front = (kart.front_data && typeof kart.front_data === 'object') ? kart.front_data : {};
+        const pfp = String(front.pfp_url || front.avatar_url || '').trim();
+        const banner = String(front.banner_url || '').trim();
+        const hasAvatar = Boolean(pfp && !pfp.includes('pfp-placeholder.png'));
+        const hasBanner = Boolean(banner && !banner.includes('banner-placeholder.png'));
+
+        const hasLink = Array.isArray(kart.links)
+            && kart.links.some(l => l && typeof l.url === 'string' && l.url.trim() !== '');
+
+        const tc = (kart.theme_config && typeof kart.theme_config === 'object') ? kart.theme_config : {};
+        const primary = String(tc.primary_color || '').trim().toLowerCase();
+        const hasTheme = Boolean(this._seenTokens[this.TOKENS.THEME_CUSTOMIZED])
+            || Boolean(tc.theme_id && tc.theme_id !== 'default')
+            || Boolean(primary && primary !== '#3b5bdb' && primary !== '#3b82f6')
+            || tc.preset === 'light'
+            || tc.color_mode === 'light';
+
+        const hasWing = (typeof SectionManager !== 'undefined' && typeof SectionManager.aktifAlanlariAl === 'function')
+            ? SectionManager.aktifAlanlariAl(kart).length > 0
+            : false;
+
+        return [
+            { id: 'avatar', label: 'Profil fotoğrafı ekle', done: hasAvatar },
+            { id: 'banner', label: 'Kapak görseli ekle', done: hasBanner },
+            { id: 'link', label: 'İlk bağlantını ekle', done: hasLink },
+            { id: 'theme', label: 'Bir tema veya renk seç', done: hasTheme },
+            { id: 'wing', label: 'İlk kanadını ekle', done: hasWing }
+        ];
+    },
+
+    _runChecklistAction(actionId) {
+        const collapseIfNarrow = () => {
+            if (window.innerWidth < 1180) {
+                this._checklistCollapsed = true;
+                this._syncChecklistCollapsedState();
+            }
+        };
+
+        if (actionId === 'avatar' || actionId === 'banner') {
+            collapseIfNarrow();
+            const stage = document.getElementById('profileStage');
+            if (stage?.classList.contains('has-companion-open') && typeof Router !== 'undefined') {
+                Router.toggleCompanion(false);
+            }
+            if (typeof Router !== 'undefined' && Router.isFlipped && typeof Router.setFlipped === 'function') {
+                Router.setFlipped(false);
+            }
+            const inputId = actionId === 'avatar' ? 'pfp-file-input' : 'banner-file-input';
+            const fileInput = document.getElementById(inputId);
+            if (fileInput) {
+                fileInput.click();
+            }
+            return;
+        }
+
+        if (actionId === 'link') {
+            collapseIfNarrow();
+            const stage = document.getElementById('profileStage');
+            if (stage?.classList.contains('has-companion-open') && typeof Router !== 'undefined') {
+                Router.toggleCompanion(false);
+            }
+            const needsFlip = typeof Router !== 'undefined' && !Router.isFlipped && typeof Router.setFlipped === 'function';
+            if (needsFlip) {
+                Router.setFlipped(true);
+            }
+            setTimeout(() => {
+                const openUrlInput = document.querySelector('.nook-link-row.is-expanded .edit-url-input');
+                if (openUrlInput) {
+                    openUrlInput.focus();
+                    return;
+                }
+                const addBtn = document.querySelector('.links-add-btn');
+                if (addBtn) addBtn.click();
+            }, needsFlip ? 380 : 60);
+            return;
+        }
+
+        if (actionId === 'theme') {
+            collapseIfNarrow();
+            if (typeof ThemeMarket !== 'undefined' && typeof ThemeMarket.ac === 'function') {
+                ThemeMarket.ac();
+            }
+            return;
+        }
+
+        if (actionId === 'wing') {
+            collapseIfNarrow();
+            if (window.innerWidth < 900 && typeof Router !== 'undefined' && typeof Router.toggleCompanion === 'function') {
+                Router.toggleCompanion(true, 'add-card');
+                setTimeout(() => {
+                    if (typeof EditManager !== 'undefined' && EditManager.Sections && typeof EditManager.Sections.ac === 'function') {
+                        EditManager.Sections.ac();
+                    }
+                }, 430);
+                return;
+            }
+            if (typeof EditManager !== 'undefined' && EditManager.Sections && typeof EditManager.Sections.ac === 'function') {
+                EditManager.Sections.ac();
+            }
+        }
+    },
+
+    _ensureChecklistDom() {
+        let root = document.getElementById('nookOnboardingChecklist');
+        if (!root) {
+            root = document.createElement('aside');
+            root.id = 'nookOnboardingChecklist';
+            root.className = 'nook-checklist';
+            root.setAttribute('aria-label', 'Profilini Tamamla');
+            root.hidden = true;
+            root.innerHTML = `
+                <button type="button" class="nook-checklist-pill" id="nookChecklistPill" aria-expanded="false">
+                    <span class="nook-checklist-pill-dot" aria-hidden="true"></span>
+                    <span class="nook-checklist-pill-title">Profilini Tamamla</span>
+                    <span class="nook-checklist-count" id="nookChecklistPillCount">0/5</span>
+                </button>
+                <div class="nook-checklist-card" id="nookChecklistCard">
+                    <div class="nook-checklist-head">
+                        <div class="nook-checklist-head-title">
+                            <span class="nook-checklist-title">Profilini Tamamla</span>
+                            <span class="nook-checklist-count" id="nookChecklistCardCount">0/5</span>
+                        </div>
+                        <div class="nook-checklist-head-actions">
+                            <button type="button" class="nook-checklist-icon-btn" id="nookChecklistCollapseBtn" title="Küçült" aria-label="Başlangıç listesini küçült">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </button>
+                            <button type="button" class="nook-checklist-icon-btn" id="nookChecklistCloseBtn" title="Kapat" aria-label="Başlangıç listesini kapat">&times;</button>
+                        </div>
+                    </div>
+                    <div class="nook-checklist-bar" aria-hidden="true">
+                        <div class="nook-checklist-bar-fill" id="nookChecklistBarFill"></div>
+                    </div>
+                    <ul class="nook-checklist-list" id="nookChecklistList"></ul>
+                    <div class="nook-checklist-done-banner" id="nookChecklistDoneBanner" hidden>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span>Profilin hazır!</span>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(root);
+
+            root.addEventListener('click', (e) => e.stopPropagation());
+
+            const pill = root.querySelector('#nookChecklistPill');
+            const collapseBtn = root.querySelector('#nookChecklistCollapseBtn');
+            const closeBtn = root.querySelector('#nookChecklistCloseBtn');
+
+            if (pill) {
+                pill.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this._checklistCollapsed = false;
+                    this._syncChecklistCollapsedState();
+                });
+            }
+            if (collapseBtn) {
+                collapseBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this._checklistCollapsed = true;
+                    this._syncChecklistCollapsedState();
+                });
+            }
+            if (closeBtn) {
+                closeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.dismissChecklist();
+                });
+            }
+        }
+
+        if (!this._checklistOutsideBound) {
+            this._checklistOutsideBound = true;
+            document.addEventListener('pointerdown', (e) => {
+                const el = document.getElementById('nookOnboardingChecklist');
+                if (!el || el.hidden || this._checklistCollapsed !== false) return;
+                if (window.innerWidth >= 1180) return;
+                if (e.target && e.target.closest && e.target.closest('#nookOnboardingChecklist')) return;
+                this._checklistCollapsed = true;
+                this._syncChecklistCollapsedState();
+            }, true);
+        }
+
+        if (!this._checklistResizeBound) {
+            this._checklistResizeBound = true;
+            window.addEventListener('resize', () => {
+                const el = document.getElementById('nookOnboardingChecklist');
+                if (!el || el.hidden) return;
+                if (window.innerWidth < 900 && this._checklistCollapsed === null) {
+                    this._checklistCollapsed = true;
+                    this._syncChecklistCollapsedState();
+                }
+            }, { passive: true });
+        }
+
+        return root;
+    },
+
+    _syncChecklistCollapsedState() {
+        const root = document.getElementById('nookOnboardingChecklist');
+        const pill = document.getElementById('nookChecklistPill');
+        if (!root) return;
+        const collapsed = Boolean(this._checklistCollapsed);
+        root.classList.toggle('is-collapsed', collapsed);
+        if (pill) {
+            pill.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        }
+    },
+
+    refreshChecklist() {
+        const existing = document.getElementById('nookOnboardingChecklist');
+        const canShow = Boolean(
+            this._isEffectiveOwner()
+            && !this._seenTokens[this.TOKENS.CHECKLIST_DISMISSED]
+            && !document.body.classList.contains('is-theme-previewing')
+        );
+
+        if (!canShow) {
+            if (existing) existing.hidden = true;
+            return;
+        }
+
+        const items = this._getChecklistItems();
+        const completedCount = items.filter(it => it.done).length;
+        const total = items.length;
+        const allDone = completedCount === total;
+
+        if (allDone && !this._checklistWasVisible) {
+            if (existing) existing.hidden = true;
+            return;
+        }
+
+        const root = this._ensureChecklistDom();
+        this._checklistWasVisible = true;
+        root.hidden = false;
+
+        if (this._checklistCollapsed === null) {
+            const hasCompanion = document.getElementById('profileStage')?.classList.contains('has-companion-open');
+            this._checklistCollapsed = window.innerWidth < 1180 || (Boolean(hasCompanion) && window.innerWidth < 1380);
+        }
+        this._syncChecklistCollapsedState();
+
+        const pillCount = document.getElementById('nookChecklistPillCount');
+        const cardCount = document.getElementById('nookChecklistCardCount');
+        const barFill = document.getElementById('nookChecklistBarFill');
+        const listEl = document.getElementById('nookChecklistList');
+        const doneBanner = document.getElementById('nookChecklistDoneBanner');
+
+        if (pillCount) pillCount.textContent = `${completedCount}/${total}`;
+        if (cardCount) cardCount.textContent = `${completedCount}/${total}`;
+        if (barFill) barFill.style.width = `${Math.round((completedCount / total) * 100)}%`;
+
+        if (listEl) {
+            listEl.innerHTML = '';
+            items.forEach((item) => {
+                const li = document.createElement('li');
+                li.className = 'nook-checklist-item';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `nook-checklist-step${item.done ? ' is-done' : ''}`;
+                btn.disabled = item.done;
+                btn.innerHTML = `
+                    <span class="nook-checklist-check" aria-hidden="true">
+                        ${item.done ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                    </span>
+                    <span class="nook-checklist-step-label"></span>
+                    ${item.done ? '' : '<svg class="nook-checklist-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>'}
+                `;
+                const labelEl = btn.querySelector('.nook-checklist-step-label');
+                if (labelEl) labelEl.textContent = item.label;
+                if (!item.done) {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this._runChecklistAction(item.id);
+                    });
+                }
+                li.appendChild(btn);
+                listEl.appendChild(li);
+            });
+        }
+
+        root.classList.toggle('is-completed', allDone);
+        if (doneBanner) doneBanner.hidden = !allDone;
+
+        if (allDone) {
+            if (!this._checklistCompleteTimer) {
+                this._checklistCompleteTimer = setTimeout(() => {
+                    this._checklistCompleteTimer = null;
+                    this.dismissChecklist();
+                }, 2600);
+            }
+        } else if (this._checklistCompleteTimer) {
+            clearTimeout(this._checklistCompleteTimer);
+            this._checklistCompleteTimer = null;
+        }
+    },
+
+    dismissChecklist() {
+        if (this._checklistCompleteTimer) {
+            clearTimeout(this._checklistCompleteTimer);
+            this._checklistCompleteTimer = null;
+        }
+        const root = document.getElementById('nookOnboardingChecklist');
+        if (root) root.hidden = true;
+        this.consumeToken(this.TOKENS.CHECKLIST_DISMISSED);
+    },
+    // #endregion
 
     // Mobil Deste Swipe Peek: Kartın arkadan öne dönüşünden sonra gerçek komşu kartı sağdan/soldan gösterir
     playMobileDeckPeek() {

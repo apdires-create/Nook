@@ -183,7 +183,6 @@ export const TrophiesView = {
                         EditManager.state.orijinalVeri.trophies = JSON.parse(JSON.stringify(kartVerisi.trophies || []));
                     }
                 }
-                EditManager.Global.degisiklikYapildi();
                 if (typeof yerelOnbellekKaydet === 'function') {
                     yerelOnbellekKaydet(kartVerisi);
                 }
@@ -194,7 +193,6 @@ export const TrophiesView = {
                 kartVerisi.trophies = prevTrophies;
                 AppState.activeTrophyDetail = prevActiveDetail;
                 RenderEngine.trophiesCiz(kartVerisi);
-                EditManager.Global.degisiklikYapildi();
                 EditManager.Global.toastGoster(meta.baslik + ' profili kaydedilemedi: ' + (err?.message || 'Bağlantı hatası'), 'error');
                 return false;
             }
@@ -209,20 +207,11 @@ export const TrophiesView = {
     async trophySil(tur, baslik = 'Oyun') {
         if (!tur) return;
         const isWidget = this._isWidgetTur(tur);
-        const tekilIsim = isWidget ? 'Widget' : 'Oyun';
-        let onay = false;
-        if (typeof window.onayPopupiGoster === 'function') {
-            onay = await window.onayPopupiGoster({
-                baslik: `${baslik} ${tekilIsim} Kaldır`,
-                aciklama: `${baslik} profilini vitrinden kaldırmak istediğinize emin misiniz?`,
-                onayMetni: `${tekilIsim} Kaldır`,
-                tehlikeliMi: true
-            });
-        } else {
-            onay = confirm(`${baslik} profilini kaldırmak istediğinize emin misiniz?`);
-        }
 
-        if (!onay) return;
+        const prevGaming = JSON.parse(JSON.stringify(kartVerisi.gaming || []));
+        const prevWidgets = JSON.parse(JSON.stringify(kartVerisi.widgets || []));
+        const prevTrophies = Array.isArray(kartVerisi.trophies) ? JSON.parse(JSON.stringify(kartVerisi.trophies)) : kartVerisi.trophies;
+        const prevLive = kartVerisi._canli_trophies?.[tur];
 
         const mevcutListe = this._aktifModListesiniAl(tur);
         if (isWidget) {
@@ -246,9 +235,19 @@ export const TrophiesView = {
         RenderEngine.trophiesCiz(kartVerisi);
         EditManager.Global.degisiklikYapildi();
 
-        if (typeof window.toastBildirimiGoster === 'function') {
-            window.toastBildirimiGoster(`${baslik} vitrinden kaldırıldı.`, 3000, 'success');
-        }
+        EditManager.Global.showUndoToast(`${baslik} vitrinden kaldırıldı`, () => {
+            kartVerisi.gaming = prevGaming;
+            kartVerisi.widgets = prevWidgets;
+            kartVerisi.trophies = prevTrophies;
+            if (prevLive !== undefined) {
+                if (!kartVerisi._canli_trophies) kartVerisi._canli_trophies = {};
+                kartVerisi._canli_trophies[tur] = prevLive;
+            }
+            AppState.activeTrophyDetail = tur;
+            AppState.manualTrophyMaster = false;
+            RenderEngine.trophiesCiz(kartVerisi);
+            EditManager.Global.degisiklikYapildi();
+        });
     },
 
     acTrophyFormu(tur, mevcutKullanici = '') {

@@ -641,44 +641,16 @@ export const audioDockUiPart = {
         }
 
         this._profileInited = true;
-        this._deferredInvite = false;
-
-        const isFlipLockActive = document.body.classList.contains('is-flip-lock-active')
-            || (typeof Onboarding !== 'undefined' && Onboarding._isFlipLockActive);
 
         if (this._audioConfig.enabled) {
-            if (isFlipLockActive) {
-                this._deferredInvite = true;
-                this._dockState = 'hidden';
-            } else {
-                this._dockState = 'expanded';
-                this._scheduleInitialTimers();
-            }
+            this._dockState = 'expanded';
+            this._scheduleInitialTimers();
         } else if (this._isOwner) {
             this._dockState = 'corner';
         } else {
             this._dockState = 'hidden';
         }
 
-        this._syncDockUI();
-    },
-
-    deferInviteForOnboarding() {
-        if (!this._profileInited || !this._audioConfig?.enabled || this._isPlaying) return;
-        if (this._dockState === 'expanded' || this._dockState === 'morphing') {
-            this._clearDockTimers();
-            this._deferredInvite = true;
-            this._dockState = 'hidden';
-            this._syncDockUI();
-        }
-    },
-
-    resumeDeferredInvite() {
-        if (!this._deferredInvite) return;
-        this._deferredInvite = false;
-        if (!this._audioConfig?.enabled || this._isPlaying) return;
-        this._dockState = 'expanded';
-        this._scheduleInitialTimers();
         this._syncDockUI();
     },
 

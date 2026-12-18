@@ -55,6 +55,8 @@ export const Vitrin = {
             } catch (err) {}
 
             let kapandi = false;
+            const maxLines = isTextarea ? 5 : 2;
+            const readPlainText = () => (el.innerText ?? el.textContent ?? '').replace(/\r\n/g, '\n');
 
             const kaydetVeKapat = (kaydet = true) => {
                 if (kapandi) return;
@@ -74,10 +76,14 @@ export const Vitrin = {
 
                 if (!kartVerisi.front_data) kartVerisi.front_data = {};
 
-                let yeniDeger = el.textContent ? el.textContent.trim() : '';
+                let yeniDeger = readPlainText()
+                    .split('\n')
+                    .slice(0, maxLines)
+                    .join('\n')
+                    .trim();
                 // Max length denetimi
                 if (yeniDeger.length > maxLen) {
-                    yeniDeger = yeniDeger.substring(0, maxLen);
+                    yeniDeger = yeniDeger.substring(0, maxLen).trim();
                 }
 
                 const rawEskiDeger = (front[fieldName] || '').trim();
@@ -109,39 +115,63 @@ export const Vitrin = {
             };
 
             const onInput = () => {
-                // Karakter limiti kontrolü
-                if (el.textContent && el.textContent.length > maxLen) {
-                    el.textContent = el.textContent.substring(0, maxLen);
-                    // İmleci sona al
-                    const range = document.createRange();
-                    const sel = window.getSelection();
-                    range.selectNodeContents(el);
-                    range.collapse(false);
-                    sel.removeAllRanges();
-                    sel.addRange(range);
+                const raw = readPlainText();
+                const lines = raw.split('\n');
+                let nextVal = raw;
+                let changed = false;
+
+                if (lines.length > maxLines) {
+                    nextVal = lines.slice(0, maxLines).join('\n');
+                    changed = true;
+                }
+                if (nextVal.length > maxLen) {
+                    nextVal = nextVal.substring(0, maxLen);
+                    changed = true;
                 }
 
-                // Çok satırlı bio için max 5 satır kontrolü
-                if (isTextarea) {
-                    const lines = (el.innerText || el.textContent).split('\n');
-                    if (lines.length > 5) {
-                        el.innerText = lines.slice(0, 5).join('\n');
-                    }
+                if (changed) {
+                    el.textContent = nextVal;
+                    try {
+                        const range = document.createRange();
+                        const sel = window.getSelection();
+                        range.selectNodeContents(el);
+                        range.collapse(false);
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                    } catch (_) {}
                 }
             };
 
             const onKeydown = (evt) => {
                 if (evt.key === 'Enter') {
-                    if (!isTextarea) {
-                        evt.preventDefault();
-                        el.blur(); // blur tetiklenerek kaydeder
-                    } else {
-                        const lines = (el.innerText || el.textContent).split('\n');
-                        if (lines.length >= 5) {
+                    if (evt.shiftKey) {
+                        const lines = readPlainText().split('\n');
+                        if (lines.length >= maxLines) {
                             evt.preventDefault();
                             return;
                         }
                         evt.stopPropagation();
+                        if (el.contentEditable !== 'plaintext-only') {
+                            evt.preventDefault();
+                            try {
+                                document.execCommand('insertText', false, '\n');
+                            } catch (_) {
+                                const sel = window.getSelection();
+                                if (sel && sel.rangeCount > 0) {
+                                    const range = sel.getRangeAt(0);
+                                    range.deleteContents();
+                                    const textNode = document.createTextNode('\n');
+                                    range.insertNode(textNode);
+                                    range.setStartAfter(textNode);
+                                    range.collapse(true);
+                                    sel.removeAllRanges();
+                                    sel.addRange(range);
+                                }
+                            }
+                        }
+                    } else {
+                        evt.preventDefault();
+                        el.blur(); // Enter doğrudan blur ve anlık auto-save tetikler
                     }
                 } else if (evt.key === 'Escape') {
                     evt.preventDefault();
@@ -174,6 +204,9 @@ export const Vitrin = {
                     e.stopPropagation();
                     e.preventDefault();
                     const tags = Array.isArray(kartVerisi.front_data?.tags) ? kartVerisi.front_data.tags : [];
+                    const prevTags = [...tags];
+                    const prevTagRows = Array.isArray(kartVerisi.front_data?.tag_rows) ? [...kartVerisi.front_data.tag_rows] : null;
+                    const removedTag = tags[idx] || '';
                     const [r1, r2] = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.normalizeTagRows === 'function')
                         ? RenderEngine.normalizeTagRows(tags, kartVerisi.front_data?.tag_rows)
                         : [tags.length, 0];
@@ -186,6 +219,17 @@ export const Vitrin = {
                     RenderEngine.vitrinCiz(kartVerisi);
                     EditManager.Vitrin.init();
                     EditManager.Global.degisiklikYapildi();
+                    if (removedTag) {
+                        EditManager.Global.showUndoToast(`"${removedTag}" etiketi silindi`, () => {
+                            if (!kartVerisi.front_data) kartVerisi.front_data = {};
+                            kartVerisi.front_data.tags = prevTags;
+                            if (prevTagRows) kartVerisi.front_data.tag_rows = prevTagRows;
+                            else delete kartVerisi.front_data.tag_rows;
+                            RenderEngine.vitrinCiz(kartVerisi);
+                            EditManager.Vitrin.init();
+                            EditManager.Global.degisiklikYapildi();
+                        });
+                    }
                 });
                 pill.appendChild(removeBtn);
             }
@@ -268,7 +312,7 @@ export const Vitrin = {
             excludedDragSelectors: '.tag-remove-btn, .tag-add-pill, input, button',
             maxPerRow: 4,
             canDrag: () => {
-                if (window.innerWidth < 900 && !document.body.classList.contains('has-unsaved-changes')) {
+                if (window.innerWidth < 900) {
                     return false;
                 }
                 return true;
@@ -295,7 +339,7 @@ export const Vitrin = {
                     if (!kartVerisi.front_data) kartVerisi.front_data = {};
                     kartVerisi.front_data.tags = yeniTagler;
                     kartVerisi.front_data.tag_rows = yeniRows;
-                    EditManager.Global.degisiklikYapildi();
+                    EditManager.Global.scheduleReorderSave(800);
                     RenderEngine.vitrinCiz(kartVerisi);
                     EditManager.Vitrin.init();
                 }
@@ -334,7 +378,6 @@ export const BackViews = {
                 if (!linkData || !linkData.url) {
                     if (Array.isArray(kartVerisi.links)) {
                         kartVerisi.links.splice(idx, 1);
-                        EditManager.Global.degisiklikYapildi();
                         EditManager.BackViews.linksDuzenlemeKur();
                     }
                     return;
@@ -358,7 +401,6 @@ export const BackViews = {
                 setTimeout(() => {
                     if (Array.isArray(kartVerisi.links)) {
                         kartVerisi.links.splice(idx, 1);
-                        EditManager.Global.degisiklikYapildi();
                         EditManager.BackViews.linksDuzenlemeKur();
                     }
                 }, 200);
@@ -396,6 +438,7 @@ export const BackViews = {
                 if (domainDisplay) domainDisplay.textContent = d;
                 if (testBtn && p) testBtn.href = RenderEngine.safeUrl(p);
             }
+            EditManager.Global.degisiklikYapildi();
         });
     },
 
@@ -507,16 +550,27 @@ export const BackViews = {
             const deleteRowWithAnim = (rowEl) => {
                 if (!rowEl || rowEl.classList.contains('is-deleting')) return;
                 rowEl.classList.add('is-deleting');
-                const saveBtn = document.getElementById('edit-save-btn');
-                if (saveBtn) saveBtn.classList.remove('is-locked');
 
                 setTimeout(() => {
                     const currentIdx = Number(rowEl.dataset.index);
-                    if (Number.isInteger(currentIdx) && currentIdx >= 0 && currentIdx < kartVerisi.links.length) {
+                    const prevLinks = JSON.parse(JSON.stringify(kartVerisi.links || []));
+                    const removedLink = (Number.isInteger(currentIdx) && currentIdx >= 0 && currentIdx < kartVerisi.links.length)
+                        ? kartVerisi.links[currentIdx]
+                        : null;
+                    if (removedLink) {
                         kartVerisi.links.splice(currentIdx, 1);
                     }
-                    EditManager.Global.degisiklikYapildi();
                     renderLinks();
+                    if (removedLink && removedLink.url && this.urlGecerliMi(removedLink.url)) {
+                        const label = (removedLink.baslik || removedLink.isim || '').trim()
+                            || (typeof RenderEngine !== 'undefined' && RenderEngine.extractDomainName ? RenderEngine.extractDomainName(removedLink.url) : 'Bağlantı');
+                        EditManager.Global.degisiklikYapildi();
+                        EditManager.Global.showUndoToast(`"${label}" bağlantısı silindi`, () => {
+                            kartVerisi.links = prevLinks;
+                            EditManager.BackViews.linksDuzenlemeKur();
+                            EditManager.Global.degisiklikYapildi();
+                        });
+                    }
                 }, 250);
             };
 
@@ -601,23 +655,17 @@ export const BackViews = {
                     });
                 }
 
-                const autoSave = (immediate = false) => {
+                const syncLocalLink = () => {
                     let val = urlInput.value.trim();
-                    const saveBtn = document.getElementById('edit-save-btn');
 
                     if (val && !this.urlGecerliMi(val)) {
                         urlInput.style.borderColor = "#ef4444";
                         if (errorEl) errorEl.style.display = "block";
-                        if (saveBtn) saveBtn.classList.add('is-locked');
-                        return;
+                        return false;
                     }
 
                     urlInput.style.borderColor = "";
                     if (errorEl) errorEl.style.display = "none";
-                    if (saveBtn) {
-                        const anyError = wrapper.querySelector('.inline-url-error[style*="display: block"]');
-                        if (!anyError) saveBtn.classList.remove('is-locked');
-                    }
 
                     if (val && !val.startsWith('http://') && !val.startsWith('https://')) val = 'https://' + val;
 
@@ -632,7 +680,7 @@ export const BackViews = {
                     }
 
                     const currentIdx = Number(row.dataset.index);
-                    if (!Number.isInteger(currentIdx) || currentIdx < 0 || currentIdx >= kartVerisi.links.length) return;
+                    if (!Number.isInteger(currentIdx) || currentIdx < 0 || currentIdx >= kartVerisi.links.length) return false;
                     kartVerisi.links[currentIdx] = {
                         baslik: nameInput.value.trim(),
                         isim: nameInput.value.trim(),
@@ -642,11 +690,7 @@ export const BackViews = {
                     if (anchorEl && val) anchorEl.href = RenderEngine.safeUrl(val);
                     const nameDisplay = row.querySelector('.nook-link-name');
                     if (nameDisplay) nameDisplay.textContent = nameInput.value.trim() || 'Yeni bağlantı';
-                    if (immediate) {
-                        EditManager.Global.degisiklikYapildi();
-                    } else {
-                        EditManager.Global.degisiklikYapildiDebounced();
-                    }
+                    return Boolean(val && this.urlGecerliMi(val));
                 };
 
                 let iconDebounceTimer = null;
@@ -684,22 +728,34 @@ export const BackViews = {
 
                 nameInput.addEventListener('input', () => {
                     nameInput.dataset.autoFilled = nameInput.value.trim() === '' ? 'true' : 'false';
-                    autoSave(false);
+                    syncLocalLink();
+                });
+                nameInput.addEventListener('blur', (e) => {
+                    if (e.relatedTarget && row.contains(e.relatedTarget)) return;
+                    if (syncLocalLink()) {
+                        EditManager.Global.degisiklikYapildi();
+                    }
                 });
                 urlInput.addEventListener('input', () => {
-                    autoSave(false);
+                    syncLocalLink();
                     updateLinkIconAndDomain(false);
                 });
-                urlInput.addEventListener('blur', () => {
+                urlInput.addEventListener('blur', (e) => {
                     updateLinkIconAndDomain(true);
+                    if (e.relatedTarget && row.contains(e.relatedTarget)) return;
+                    if (syncLocalLink()) {
+                        EditManager.Global.degisiklikYapildi();
+                    }
                 });
 
-                // Enter tuşuna basıldığında akordeonu kapat (küçült)
+                // Enter tuşuna basıldığında akordeonu kapat (küçült) ve kaydet
                 const handleEnter = (e) => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
-                        autoSave(true);
-                        closeAccordion(row, collapseEl, urlInput);
+                        const valid = syncLocalLink();
+                        if (closeAccordion(row, collapseEl, urlInput) && valid) {
+                            EditManager.Global.degisiklikYapildi();
+                        }
                     }
                 };
                 nameInput.addEventListener('keydown', handleEnter);
@@ -761,7 +817,6 @@ export const BackViews = {
             }
 
             kartVerisi.links.push({ baslik: '', isim: '', url: '' });
-            EditManager.Global.degisiklikYapildi();
             renderLinks();
 
             const lastItem = wrapper.lastElementChild;
@@ -775,7 +830,7 @@ export const BackViews = {
         if (!AppState.linksClickOutsideBound) {
             AppState.linksClickOutsideBound = true;
             document.addEventListener('pointerdown', (e) => {
-                if (!e.target.closest('.nook-link-row.is-expanded') && !e.target.closest('.links-add-btn') && !e.target.closest('#edit-action-bar')) {
+                if (!e.target.closest('.nook-link-row.is-expanded') && !e.target.closest('.links-add-btn') && !e.target.closest('#nook-autosave-indicator') && !e.target.closest('#nook-undo-toast')) {
                     const expanded = wrapper.querySelectorAll('.nook-link-row.is-expanded');
                     if (expanded.length > 0) {
                         AppState.linkAccordionJustClosed = Date.now();
@@ -811,7 +866,7 @@ export const BackViews = {
 
                     if (yeniLinks.length === kartVerisi.links.length && JSON.stringify(yeniLinks) !== JSON.stringify(kartVerisi.links)) {
                         kartVerisi.links = yeniLinks;
-                        EditManager.Global.degisiklikYapildi();
+                        EditManager.Global.scheduleReorderSave(800);
                         renderLinks();
                     }
                 }

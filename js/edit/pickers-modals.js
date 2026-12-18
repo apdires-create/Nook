@@ -158,7 +158,7 @@ export const TagPicker = {
                 this.renderStage(kartVerisi.front_data.tags);
                 RenderEngine.vitrinCiz(kartVerisi);
                 EditManager.Vitrin.init();
-                EditManager.Global.degisiklikYapildi();
+                EditManager.Global.scheduleReorderSave(800);
             }
         });
 
@@ -224,6 +224,8 @@ export const TagPicker = {
         if (!tag || !Array.isArray(kartVerisi.front_data?.tags)) return;
         const temizTag = tag.replace(/\s+/g, ' ').trim();
         const tags = kartVerisi.front_data.tags;
+        const prevTags = [...tags];
+        const prevTagRows = Array.isArray(kartVerisi.front_data?.tag_rows) ? [...kartVerisi.front_data.tag_rows] : null;
         const [r1, r2] = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.normalizeTagRows === 'function')
             ? RenderEngine.normalizeTagRows(tags, kartVerisi.front_data.tag_rows)
             : [tags.length, 0];
@@ -231,6 +233,7 @@ export const TagPicker = {
         const mevcutIndex = tags.findIndex(t => t.toLowerCase() === temizTag.toLowerCase());
         if (mevcutIndex === -1) return;
 
+        const removedTag = tags[mevcutIndex];
         const nextR1 = mevcutIndex < r1 ? Math.max(0, r1 - 1) : r1;
         const nextR2 = mevcutIndex >= r1 ? Math.max(0, r2 - 1) : r2;
         tags.splice(mevcutIndex, 1);
@@ -242,6 +245,20 @@ export const TagPicker = {
         RenderEngine.vitrinCiz(kartVerisi);
         EditManager.Vitrin.init();
         EditManager.Global.degisiklikYapildi();
+        EditManager.Global.showUndoToast(`"${removedTag}" etiketi silindi`, () => {
+            if (!kartVerisi.front_data) kartVerisi.front_data = {};
+            kartVerisi.front_data.tags = prevTags;
+            if (prevTagRows) kartVerisi.front_data.tag_rows = prevTagRows;
+            else delete kartVerisi.front_data.tag_rows;
+            const modal = document.getElementById('tag-picker-modal');
+            if (modal && modal.classList.contains('is-open')) {
+                this.renderStage(prevTags);
+                this.updateSearchCount(document.getElementById('tag-search-input')?.value || '');
+            }
+            RenderEngine.vitrinCiz(kartVerisi);
+            EditManager.Vitrin.init();
+            EditManager.Global.degisiklikYapildi();
+        });
     }
 };
 
@@ -288,7 +305,7 @@ export const TopsModal = {
         }
 
         if (deleteBtn) {
-            deleteBtn.onclick = async () => {
+            deleteBtn.onclick = () => {
                 const targetId = this.targetListId;
                 if (!targetId || !kartVerisi.tops?.listeler) return;
                 const targetList = kartVerisi.tops.listeler.find(l => l.id === targetId);
@@ -296,23 +313,20 @@ export const TopsModal = {
 
                 this.kapat();
 
-                const onay = await EditManager.Global.confirmGoster({
-                    baslik: `"${listName}" Listesini Sil`,
-                    aciklama: "Bu kürasyon listesini ve içindeki tüm afişleri kaldırmak istediğinizden emin misiniz?",
-                    onayMetni: "Listeyi Sil",
-                    tehlikeliMi: true
-                });
-
-                if (onay) {
-                    const idx = kartVerisi.tops.listeler.findIndex(l => l.id === targetId);
-                    if (idx > -1) {
-                        kartVerisi.tops.listeler.splice(idx, 1);
-                        kartVerisi.tops.aktifListeId = null;
+                const prevTops = JSON.parse(JSON.stringify(kartVerisi.tops));
+                const idx = kartVerisi.tops.listeler.findIndex(l => l.id === targetId);
+                if (idx > -1) {
+                    kartVerisi.tops.listeler.splice(idx, 1);
+                    kartVerisi.tops.aktifListeId = null;
+                    RenderEngine.companionCiz(kartVerisi.tops);
+                    EditManager.CompanionViews?.init();
+                    EditManager.Global.degisiklikYapildi();
+                    EditManager.Global.showUndoToast(`"${listName}" listesi silindi`, () => {
+                        kartVerisi.tops = prevTops;
                         RenderEngine.companionCiz(kartVerisi.tops);
                         EditManager.CompanionViews?.init();
                         EditManager.Global.degisiklikYapildi();
-                        EditManager.Global.toastGoster(`"${listName}" listesi başarıyla kaldırıldı.`, 'success');
-                    }
+                    });
                 }
             };
         }
@@ -898,6 +912,10 @@ export const Sections = {
         const basarili = await this.alanlariKaydet([...aktifler, id]);
         if (!basarili) return;
 
+        if (typeof Onboarding !== 'undefined' && typeof Onboarding.refreshChecklist === 'function') {
+            Onboarding.refreshChecklist();
+        }
+
         this.kapat();
         const mesaj = aktifler.length === 0
             ? `${this.META[id].baslik} eklendi! Daha sonra Hesabım > Alanları Yönet'ten yeni kartlar ekleyebilirsin.`
@@ -927,10 +945,49 @@ export const Sections = {
         });
         if (!onay) return;
 
+        const dataKeyMap = {
+            gaming: 'gaming',
+            widgets: 'widgets',
+            achievements: 'trophies',
+            showcase: 'tops'
+        };
+        const dataKey = dataKeyMap[id] || null;
+        const prevAlanlar = [...aktifler];
+        const prevData = (dataKey && kartVerisi[dataKey] !== undefined)
+            ? JSON.parse(JSON.stringify(kartVerisi[dataKey]))
+            : undefined;
+        const prevLive = ((id === 'gaming' || id === 'widgets') && kartVerisi._canli_trophies)
+            ? JSON.parse(JSON.stringify(kartVerisi._canli_trophies))
+            : undefined;
+
         const basarili = await this.alanlariKaydet(aktifler.filter(x => x !== id), id);
         if (!basarili) return;
 
-        EditManager.Global.toastGoster(`${meta.baslik} alanı profilinden kaldırıldı.`, 'success');
+        if (typeof Onboarding !== 'undefined' && typeof Onboarding.refreshChecklist === 'function') {
+            Onboarding.refreshChecklist();
+        }
+
+        EditManager.Global.showUndoToast(`${meta.baslik} alanı kaldırıldı`, async () => {
+            const restoreFields = (dataKey && prevData !== undefined) ? { [dataKey]: prevData } : null;
+            const restored = await this.alanlariKaydet(prevAlanlar, null, false, restoreFields);
+            if (!restored) return;
+
+            if (prevLive !== undefined) {
+                kartVerisi._canli_trophies = prevLive;
+            }
+            if (typeof RenderEngine !== 'undefined') {
+                if (id === 'showcase') {
+                    RenderEngine.companionCiz(kartVerisi.tops);
+                    EditManager.CompanionViews?.init();
+                } else if (typeof RenderEngine.trophiesCiz === 'function') {
+                    RenderEngine.trophiesCiz(kartVerisi);
+                    EditManager.TrophiesView?.init();
+                }
+            }
+            if (typeof Router !== 'undefined' && typeof Router.toggleCompanion === 'function') {
+                Router.toggleCompanion(true, id);
+            }
+        });
     },
 
     /**
@@ -939,8 +996,9 @@ export const Sections = {
      * @param {string[]} yeniAlanlar Aktif olacak alan ID'leri
      * @param {string|null} temizlenecekAlan İçeriği kalıcı olarak silinecek alan
      * @param {boolean} sessiz Hata durumunda kullanıcıya toast gösterme (göç için)
+     * @param {Object|null} restoreFields Geri alma sırasında alan verilerini geri yüklemek için sütunlar
      */
-    async alanlariKaydet(yeniAlanlar, temizlenecekAlan = null, sessiz = false) {
+    async alanlariKaydet(yeniAlanlar, temizlenecekAlan = null, sessiz = false, restoreFields = null) {
         if (this._kaydediliyor) return false;
         if (typeof supabaseClient === 'undefined' || !supabaseClient || !kartVerisi?.auth_id) return false;
         this._kaydediliyor = true;
@@ -962,6 +1020,13 @@ export const Sections = {
         if (temizlenecekAlan === 'widgets') temizDegerler.widgets = [];
         if (temizlenecekAlan === 'achievements') temizDegerler.trophies = [];
         if (temizlenecekAlan === 'showcase') temizDegerler.tops = { aktifListeId: null, listeler: [] };
+        if (restoreFields && typeof restoreFields === 'object') {
+            Object.keys(restoreFields).forEach(k => {
+                if (restoreFields[k] !== undefined) {
+                    temizDegerler[k] = kopya(restoreFields[k]);
+                }
+            });
+        }
 
         const tabanFront = (orij?.front_data && typeof orij.front_data === 'object')
             ? orij.front_data
@@ -995,7 +1060,7 @@ export const Sections = {
         let basarili = false;
         try {
             if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function') {
-                await ProfileStore.save(payload, { syncCache: false });
+                await ProfileStore.save(payload, { syncCache: false, silent: sessiz });
             } else {
                 const { data, error } = await supabaseClient
                     .from('profiles')
@@ -1026,7 +1091,6 @@ export const Sections = {
             if (temizlenecekAlan === 'showcase') RenderEngine.companionCiz(kartVerisi.tops);
             else if (typeof RenderEngine.trophiesCiz === 'function') RenderEngine.trophiesCiz(kartVerisi);
         }
-        if (typeof EditManager.Global?.degisiklikYapildi === 'function') EditManager.Global.degisiklikYapildi();
         if (this.acikMi()) this.renderListe();
 
         return basarili;

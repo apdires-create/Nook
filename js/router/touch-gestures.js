@@ -151,7 +151,9 @@ export const TouchGestureManager = {
             '.tag-picker-modal.is-open, .block-delete-modal.is-open, .tops-setup-modal.is-open, ' +
             '.tops-search-modal.is-open, .trophy-picker-modal.is-open, .share-profile-modal.is-open, .modal.is-open'
         );
-        const isEditingActive = document.querySelector('.companion-card.is-detail-editing') || document.body.classList.contains('has-unsaved-changes');
+        const isEditingActive = Boolean(document.querySelector('.companion-card.is-detail-editing'))
+            || Boolean(typeof AppState !== 'undefined' && AppState.frontEditingActive)
+            || Boolean(document.querySelector('.nook-link-row.is-expanded'));
         if (activeModal || isEditingActive) {
             this.isTracking = false;
             return;

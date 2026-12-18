@@ -276,9 +276,66 @@ NookShared.initImageFallbackDelegation();
 // #region 2: MERKEZİ SIRALI PROFİL YAZIM KUYRUĞU (PROFILESTORE)
 const ProfileStore = {
     _queue: Promise.resolve(),
+    _activeCount: 0,
+    _listeners: new Set(),
+
+    isSaving() {
+        return this._activeCount > 0;
+    },
+
+    subscribe(fn) {
+        if (typeof fn !== 'function') return () => {};
+        this._listeners.add(fn);
+        return () => {
+            this._listeners.delete(fn);
+        };
+    },
+
+    _emit(state, detail = null) {
+        this._listeners.forEach((fn) => {
+            try {
+                fn(state, detail);
+            } catch (_) {}
+        });
+    },
+
+    _isAuthError(err) {
+        if (!err) return false;
+        if (err.status === 401 || err.statusCode === 401 || err.code === 'PGRST301') return true;
+        const msg = String(err.message || '');
+        return /jwt|expired|unauthorized|invalid claim/i.test(msg);
+    },
 
     save(patch, options = {}) {
-        const task = this._queue.then(() => this._executeSave(patch, options));
+        const silent = Boolean(options && options.silent);
+        if (!silent) {
+            this._activeCount += 1;
+            if (this._activeCount === 1) {
+                this._emit('saving');
+            }
+        }
+
+        const run = async () => {
+            let failed = false;
+            try {
+                return await this._executeSave(patch, options);
+            } catch (err) {
+                failed = true;
+                if (!silent) {
+                    this._emit('error', err);
+                }
+                throw err;
+            } finally {
+                if (!silent) {
+                    this._activeCount = Math.max(0, this._activeCount - 1);
+                    if (!failed && this._activeCount === 0) {
+                        this._emit('idle');
+                    }
+                }
+            }
+        };
+
+        const task = this._queue.then(run);
         // Bir hata sonraki kayıt işlemlerini kilitlemesin
         this._queue = task.catch(() => {});
         return task;
@@ -310,6 +367,24 @@ const ProfileStore = {
 
         const { data, error } = await query;
         if (error) {
+            if (this._isAuthError(error) && !options._retriedAuth && client.auth && typeof client.auth.refreshSession === 'function') {
+                try {
+                    const { data: refData, error: refErr } = await client.auth.refreshSession();
+                    if (!refErr && refData?.session?.user?.id) {
+                        if (typeof aktifKullaniciOturumu !== 'undefined') {
+                            aktifKullaniciOturumu = refData.session;
+                        }
+                        return this._executeSave(patch, {
+                            ...options,
+                            authId: refData.session.user.id,
+                            _retriedAuth: true
+                        });
+                    }
+                } catch (_) {}
+                error.isAuthError = true;
+            } else if (this._isAuthError(error)) {
+                error.isAuthError = true;
+            }
             throw error;
         }
 

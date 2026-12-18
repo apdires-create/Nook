@@ -45,26 +45,24 @@ export const CompanionViews = {
 
         // 2. TÜM LİSTEYİ SİL BUTONU (Yalnızca düzenleme modu açıkken görünür)
         if (deleteListBtn) {
-            deleteListBtn.onclick = async (e) => {
+            deleteListBtn.onclick = (e) => {
                 e.stopPropagation();
                 const listName = aktifListe.kategori || 'Liste';
-                const onay = await EditManager.Global.confirmGoster({
-                    baslik: `"${listName}" Listesini Sil`,
-                    aciklama: `"${listName}" listesini ve içindeki tüm afişleri silmek istediğinizden emin misiniz?`,
-                    onayMetni: "Listeyi Sil",
-                    tehlikeliMi: true
-                });
-
-                if (onay) {
-                    const idx = tops.listeler.findIndex(l => l.id === aktifListe.id);
-                    if (idx > -1) {
-                        tops.listeler.splice(idx, 1);
-                        tops.aktifListeId = null;
-                        topsCompanion.classList.remove('is-detail-editing');
+                const prevTops = JSON.parse(JSON.stringify(kartVerisi.tops));
+                const idx = tops.listeler.findIndex(l => l.id === aktifListe.id);
+                if (idx > -1) {
+                    tops.listeler.splice(idx, 1);
+                    tops.aktifListeId = null;
+                    topsCompanion.classList.remove('is-detail-editing');
+                    RenderEngine.companionCiz(kartVerisi.tops);
+                    EditManager.CompanionViews.init();
+                    EditManager.Global.degisiklikYapildi();
+                    EditManager.Global.showUndoToast(`"${listName}" listesi silindi`, () => {
+                        kartVerisi.tops = prevTops;
                         RenderEngine.companionCiz(kartVerisi.tops);
+                        EditManager.CompanionViews.init();
                         EditManager.Global.degisiklikYapildi();
-                        EditManager.Global.toastGoster(`"${listName}" listesi başarıyla silindi.`, 'success');
-                    }
+                    });
                 }
             };
         }
@@ -192,6 +190,11 @@ export const CompanionViews = {
                     e.stopPropagation();
                     e.preventDefault();
                     if (aktifListe && Array.isArray(aktifListe.ogeler)) {
+                        const prevTops = JSON.parse(JSON.stringify(kartVerisi.tops));
+                        const targetItem = cardId
+                            ? aktifListe.ogeler.find(x => (x.id || x.kimlik) === cardId)
+                            : aktifListe.ogeler[idx];
+                        const removedTitle = targetItem?.baslik || 'Afiş';
                         if (cardId) {
                             aktifListe.ogeler = aktifListe.ogeler.filter(x => (x.id || x.kimlik) !== cardId);
                         } else {
@@ -200,6 +203,12 @@ export const CompanionViews = {
                         RenderEngine.companionCiz(kartVerisi.tops);
                         EditManager.CompanionViews.init();
                         EditManager.Global.degisiklikYapildi();
+                        EditManager.Global.showUndoToast(`"${removedTitle}" kaldırıldı`, () => {
+                            kartVerisi.tops = prevTops;
+                            RenderEngine.companionCiz(kartVerisi.tops);
+                            EditManager.CompanionViews.init();
+                            EditManager.Global.degisiklikYapildi();
+                        });
                     }
                 });
                 card.appendChild(delBtn);
@@ -241,7 +250,7 @@ export const CompanionViews = {
 
                     if (yeniOgeler.length === aktifListe.ogeler.length && JSON.stringify(yeniOgeler) !== JSON.stringify(aktifListe.ogeler)) {
                         aktifListe.ogeler = yeniOgeler;
-                        EditManager.Global.degisiklikYapildi();
+                        EditManager.Global.scheduleReorderSave(800);
 
                         const wasEditing = topsCompanion.classList.contains('is-detail-editing');
                         topsCompanion.classList.add('is-reordered');
@@ -312,8 +321,17 @@ export const CompanionViews = {
                         footerEl.remove();
                     }
                 }
+            });
 
-                EditManager.Global.degisiklikYapildiDebounced();
+            textarea.addEventListener('blur', () => {
+                EditManager.Global.degisiklikYapildi();
+            });
+
+            textarea.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    textarea.blur();
+                }
             });
 
             textarea.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -382,6 +400,11 @@ export const CompanionViews = {
                     const idx = parseInt(card.dataset.index, 10);
                     setTimeout(() => {
                         if (aktifListe && Array.isArray(aktifListe.ogeler)) {
+                            const prevTops = JSON.parse(JSON.stringify(kartVerisi.tops));
+                            const targetItem = cardId
+                                ? aktifListe.ogeler.find(x => (x.id || x.kimlik) === cardId)
+                                : aktifListe.ogeler[idx];
+                            const removedTitle = targetItem?.baslik || 'Afiş';
                             if (cardId) {
                                 aktifListe.ogeler = aktifListe.ogeler.filter(x => (x.id || x.kimlik) !== cardId);
                             } else {
@@ -390,6 +413,12 @@ export const CompanionViews = {
                             RenderEngine.companionCiz(kartVerisi.tops);
                             EditManager.CompanionViews.init();
                             EditManager.Global.degisiklikYapildi();
+                            EditManager.Global.showUndoToast(`"${removedTitle}" kaldırıldı`, () => {
+                                kartVerisi.tops = prevTops;
+                                RenderEngine.companionCiz(kartVerisi.tops);
+                                EditManager.CompanionViews.init();
+                                EditManager.Global.degisiklikYapildi();
+                            });
                         }
                     }, 240);
                 } else {
@@ -427,7 +456,7 @@ export const CompanionViews = {
                         });
                         if (newOrder.length === kartVerisi.tops.listeler.length && JSON.stringify(newOrder) !== JSON.stringify(kartVerisi.tops.listeler)) {
                             kartVerisi.tops.listeler = newOrder;
-                            EditManager.Global.degisiklikYapildi();
+                            EditManager.Global.scheduleReorderSave(800);
                         }
                     }
                 }
@@ -465,7 +494,7 @@ export const CompanionViews = {
                             } else {
                                 kartVerisi.gaming = newList;
                             }
-                            EditManager.Global.degisiklikYapildi();
+                            EditManager.Global.scheduleReorderSave(800);
                         }
                     }
                 }

@@ -1,40 +1,235 @@
 import { AppState } from '../state.js';
 
+const DRAFT_ALLOWED_KEYS = ['front_data', 'links', 'tops', 'gaming', 'trophies', 'widgets', 'kullanici_notlari'];
+const DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
+
 export const Global = {
+    _isSaving: false,
+    _pendingResave: false,
+    _hasFailedSave: false,
+    _failedPatch: null,
+    _reorderTimer: null,
+    _indicatorDelayTimer: null,
+    _indicatorHideTimer: null,
+    _indicatorShownAt: 0,
+    _indicatorVisible: false,
+    _undoTimer: null,
+    _undoGraceTimer: null,
+    _undoCallback: null,
+    _undoPointerHandler: null,
+    _undoKeyHandler: null,
+    _firstSaveNotified: false,
+    _unsubscribeStore: null,
+
     init() {
-        const cancelBtn = document.getElementById('edit-cancel-btn');
-        const saveBtn = document.getElementById('edit-save-btn');
+        if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.subscribe === 'function' && !this._unsubscribeStore) {
+            this._unsubscribeStore = ProfileStore.subscribe((status) => {
+                if (status === 'saving') {
+                    if (!this._hasFailedSave) {
+                        this._setIndicatorState('saving');
+                    }
+                } else if (status === 'idle') {
+                    if (!this._hasFailedSave && !this._isSaving) {
+                        this._setIndicatorState('idle');
+                    }
+                }
+            });
+        }
 
-        if (cancelBtn) cancelBtn.addEventListener('click', () => this.sifirla());
-        if (saveBtn) saveBtn.addEventListener('click', () => this.kaydet());
+        const retryBtn = document.getElementById('nook-autosave-retry-btn');
+        if (retryBtn && !retryBtn._retryBound) {
+            retryBtn._retryBound = true;
+            retryBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.retryFailedSave();
+            });
+        }
 
-        window.addEventListener('beforeunload', (e) => {
-            if (EditManager.state.hasUnsavedChanges) {
-                e.preventDefault();
-                e.returnValue = '';
+        if (!this._windowEventsBound) {
+            this._windowEventsBound = true;
+            window.addEventListener('online', () => {
+                if (this._hasFailedSave) {
+                    this.retryFailedSave();
+                }
+            });
+
+            window.addEventListener('beforeunload', (e) => {
+                const storeBusy = (typeof ProfileStore !== 'undefined' && typeof ProfileStore.isSaving === 'function')
+                    ? ProfileStore.isSaving()
+                    : false;
+                if (this._isSaving || this._pendingResave || this._hasFailedSave || Boolean(this._reorderTimer) || storeBusy || this._hasActiveDirtyInlineEdit()) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden' && this._reorderTimer) {
+                    this.degisiklikYapildi();
+                }
+            });
+        }
+
+        this._recoverPendingDraft();
+    },
+
+    _hasActiveDirtyInlineEdit() {
+        if (AppState.frontEditingActive) {
+            const activeEl = document.querySelector('.editable-hover.is-input-active');
+            if (activeEl) {
+                const currentText = (activeEl.innerText ?? activeEl.textContent ?? '').trim();
+                const origFront = EditManager.state?.orijinalVeri?.front_data || {};
+                if (activeEl.id === 'profileName') {
+                    const origName = (origFront.gorunen_isim || kartVerisi?.kullanici_adi || '').trim();
+                    if (currentText !== origName) return true;
+                } else if (activeEl.id === 'profileTitle') {
+                    const origTitle = (origFront.unvan || '').trim();
+                    if (currentText !== (origTitle === 'Nook Üyesi' ? '' : origTitle)) return true;
+                } else if (activeEl.id === 'profileBio') {
+                    const origBio = (origFront.aciklama || '').trim();
+                    if (currentText !== origBio) return true;
+                }
+            }
+        }
+        const openLinkRow = document.querySelector('.nook-link-row.is-expanded');
+        if (openLinkRow) {
+            const idx = Number(openLinkRow.dataset.index);
+            const origLink = EditManager.state?.orijinalVeri?.links?.[idx] || null;
+            const urlVal = (openLinkRow.querySelector('.edit-url-input')?.value || '').trim();
+            const nameVal = (openLinkRow.querySelector('.edit-isim-input')?.value || '').trim();
+            if (urlVal && (!origLink || urlVal !== (origLink.url || '').trim() || nameVal !== (origLink.baslik || origLink.isim || '').trim())) {
+                return true;
+            }
+        }
+        return false;
+    },
+
+    _getDraftKey() {
+        const username = (typeof kartVerisi !== 'undefined' && kartVerisi?.kullanici_adi)
+            || (typeof KULLANICI_ADI !== 'undefined' && KULLANICI_ADI)
+            || '';
+        const clean = String(username).trim().toLowerCase();
+        return clean ? `nook_pending_draft_${clean}` : '';
+    },
+
+    _savePendingDraft(patch) {
+        const key = this._getDraftKey();
+        if (!key || !patch || typeof patch !== 'object') return;
+        const safePatch = {};
+        DRAFT_ALLOWED_KEYS.forEach((col) => {
+            if (col in patch) {
+                safePatch[col] = JSON.parse(JSON.stringify(patch[col]));
             }
         });
+        if (Object.keys(safePatch).length === 0) return;
+        try {
+            localStorage.setItem(key, JSON.stringify({
+                ts: Date.now(),
+                patch: safePatch
+            }));
+        } catch (_) {}
+    },
+
+    _clearPendingDraft() {
+        const key = this._getDraftKey();
+        if (!key) return;
+        try {
+            localStorage.removeItem(key);
+        } catch (_) {}
+    },
+
+    _recoverPendingDraft() {
+        if (typeof isOwner === 'undefined' || !isOwner || typeof kartVerisi === 'undefined' || !kartVerisi?.auth_id) return;
+        const key = this._getDraftKey();
+        if (!key) return;
+
+        let parsed = null;
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return;
+            parsed = JSON.parse(raw);
+        } catch (_) {
+            this._clearPendingDraft();
+            return;
+        }
+
+        if (!parsed || typeof parsed !== 'object' || !parsed.ts || (Date.now() - Number(parsed.ts) > DRAFT_TTL_MS) || !parsed.patch || typeof parsed.patch !== 'object') {
+            this._clearPendingDraft();
+            return;
+        }
+
+        let applied = false;
+        const currentClean = this.getTemizVeri(kartVerisi);
+        DRAFT_ALLOWED_KEYS.forEach((col) => {
+            if (!(col in parsed.patch)) return;
+            const draftVal = parsed.patch[col];
+            const curVal = currentClean ? currentClean[col] : undefined;
+            if (JSON.stringify(draftVal) !== JSON.stringify(curVal)) {
+                kartVerisi[col] = JSON.parse(JSON.stringify(draftVal));
+                applied = true;
+            }
+        });
+
+        if (!applied) {
+            this._clearPendingDraft();
+            return;
+        }
+
+        if (typeof RenderEngine !== 'undefined') {
+            RenderEngine.vitrinCiz(kartVerisi);
+            RenderEngine.linklerCiz(kartVerisi);
+            if (kartVerisi.tops) RenderEngine.companionCiz(kartVerisi.tops);
+            if (typeof RenderEngine.trophiesCiz === 'function') RenderEngine.trophiesCiz(kartVerisi);
+        }
+        if (typeof SectionManager !== 'undefined') {
+            SectionManager.flaglariGuncelle(kartVerisi);
+        }
+
+        this.toastGoster('Kaydedilmemiş değişikliklerin kurtarıldı.', 'info');
+        this.degisiklikYapildi();
+    },
+
+    _guvenliObje(v) {
+        if (!v) return {};
+        if (typeof v === 'string') {
+            try {
+                const parsed = JSON.parse(v);
+                return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch {
+                return {};
+            }
+        }
+        return (typeof v === 'object' && !Array.isArray(v)) ? v : {};
+    },
+
+    _temizListeDizi(rawList) {
+        if (Array.isArray(rawList)) {
+            return rawList.flat(Infinity).filter(item => item && typeof item === 'object' && !Array.isArray(item));
+        }
+        if (rawList && typeof rawList === 'object') {
+            return Object.values(rawList).flat(Infinity).filter(item => item && typeof item === 'object' && !Array.isArray(item));
+        }
+        return [];
     },
 
     getTemizVeri(veri) {
         if (!veri) return null;
-        const front = veri.front_data || {};
-        const links = (Array.isArray(veri.links) && veri.links.length > 0)
-            ? veri.links
-                .filter(l => l && typeof l === 'object' && l.url && typeof l.url === 'string' && l.url.trim() !== '')
-                .map(l => {
-                    const fallbackName = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.extractDomainName === 'function')
-                        ? RenderEngine.extractDomainName(l.url)
-                        : 'Bağlantı';
-                    const temizIsim = (l.baslik || l.isim || fallbackName).trim().slice(0, 15);
-                    return {
-                        baslik: temizIsim,
-                        isim: temizIsim,
-                        url: l.url.trim()
-                    };
-                })
-            : null;
-        let tops = null;
+        const front = JSON.parse(JSON.stringify(this._guvenliObje(veri.front_data)));
+        const links = (Array.isArray(veri.links) ? veri.links : [])
+            .filter(l => l && typeof l === 'object' && l.url && typeof l.url === 'string' && l.url.trim() !== '')
+            .map(l => {
+                const fallbackName = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.extractDomainName === 'function')
+                    ? RenderEngine.extractDomainName(l.url)
+                    : 'Bağlantı';
+                const temizIsim = (l.baslik || l.isim || fallbackName).trim().slice(0, 15);
+                return {
+                    baslik: temizIsim,
+                    isim: temizIsim,
+                    url: l.url.trim()
+                };
+            });
+
+        let tops = { aktifListeId: null, listeler: [] };
         if (veri.tops && Array.isArray(veri.tops.listeler) && veri.tops.listeler.length > 0) {
             const temizListeler = veri.tops.listeler.map((l, lIdx) => {
                 const ogeler = Array.isArray(l.ogeler) ? l.ogeler : [];
@@ -72,16 +267,13 @@ export const Global = {
                 listeler: temizListeler
             };
         }
-        const gaming = (Array.isArray(veri.gaming) && veri.gaming.length > 0) ? veri.gaming : null;
-        let trophies = null;
-        if (Array.isArray(veri.trophies) && veri.trophies.length > 0) {
-            trophies = veri.trophies;
-        } else if (veri.trophies && typeof veri.trophies === 'object' && Object.keys(veri.trophies).length > 0) {
-            trophies = veri.trophies;
-        }
-        const widgets = (Array.isArray(veri.widgets) && veri.widgets.length > 0) ? veri.widgets : null;
-        const theme_config = veri.theme_config || {};
-        const kullanici_notlari = (veri.kullanici_notlari && typeof veri.kullanici_notlari === 'object') ? veri.kullanici_notlari : {};
+
+        const gaming = this._temizListeDizi(veri.gaming);
+        const trophies = this._temizListeDizi(veri.trophies);
+        const widgets = this._temizListeDizi(veri.widgets);
+        const theme_config = JSON.parse(JSON.stringify(this._guvenliObje(veri.theme_config)));
+        const kullanici_notlari = JSON.parse(JSON.stringify(this._guvenliObje(veri.kullanici_notlari)));
+
         return {
             front_data: front,
             links,
@@ -94,248 +286,329 @@ export const Global = {
         };
     },
 
-    _degisiklikTimer: null,
+    _buildDirtyPatch() {
+        if (typeof kartVerisi === 'undefined' || !kartVerisi) return {};
+        const guncel = this.getTemizVeri(kartVerisi);
+        const orij = EditManager.state?.orijinalVeri ? this.getTemizVeri(EditManager.state.orijinalVeri) : null;
+        if (!guncel) return {};
+        if (!orij) return guncel;
 
-    degisiklikYapildiDebounced(delay = 200) {
-        clearTimeout(this._degisiklikTimer);
-        this._degisiklikTimer = setTimeout(() => {
-            this._degisiklikTimer = null;
+        const patch = {};
+        const cols = ['front_data', 'links', 'tops', 'gaming', 'trophies', 'widgets', 'theme_config', 'kullanici_notlari'];
+
+        cols.forEach((col) => {
+            if (col === 'tops') {
+                const gTops = { ...(guncel.tops || { listeler: [] }), aktifListeId: null };
+                const oTops = { ...(orij.tops || { listeler: [] }), aktifListeId: null };
+                if (JSON.stringify(gTops) !== JSON.stringify(oTops)) {
+                    patch.tops = JSON.parse(JSON.stringify(guncel.tops));
+                }
+                return;
+            }
+            if (JSON.stringify(guncel[col]) !== JSON.stringify(orij[col])) {
+                patch[col] = JSON.parse(JSON.stringify(guncel[col]));
+            }
+        });
+
+        return patch;
+    },
+
+    autoSave() {
+        return this.degisiklikYapildi();
+    },
+
+    scheduleReorderSave(delay = 800) {
+        clearTimeout(this._reorderTimer);
+        this._reorderTimer = setTimeout(() => {
+            this._reorderTimer = null;
             this.degisiklikYapildi();
         }, delay);
     },
 
     degisiklikYapildi() {
-        clearTimeout(this._degisiklikTimer);
-        this._degisiklikTimer = null;
+        clearTimeout(this._reorderTimer);
+        this._reorderTimer = null;
+        if (typeof isOwner === 'undefined' || !isOwner || EditManager.Appearance?.isPreviewActive) return Promise.resolve(false);
+        if (typeof supabaseClient === 'undefined' || !supabaseClient || !kartVerisi?.auth_id) return Promise.resolve(false);
 
-        if (EditManager.state.orijinalVeri) {
-            const guncelVeri = this.getTemizVeri(kartVerisi);
-            const orijVeri = this.getTemizVeri(EditManager.state.orijinalVeri);
+        const patch = this._buildDirtyPatch();
+        if (Object.keys(patch).length === 0) {
+            EditManager.state.hasUnsavedChanges = false;
+            document.querySelectorAll('.is-reordered').forEach(el => el.classList.remove('is-reordered'));
+            return Promise.resolve(true);
+        }
 
-            // aktifListeId sadece görüntülenen sekmedir; içerik karşılaştırmasında fark yaratmasın
-            if (guncelVeri?.tops && orijVeri?.tops) {
-                orijVeri.tops.aktifListeId = guncelVeri.tops.aktifListeId;
+        EditManager.state.hasUnsavedChanges = true;
+        if (this._isSaving) {
+            this._pendingResave = true;
+            return Promise.resolve(true);
+        }
+
+        return this._flushSave();
+    },
+
+    async _flushSave() {
+        if (this._isSaving) return false;
+        const initialPatch = this._buildDirtyPatch();
+        if (Object.keys(initialPatch).length === 0) {
+            EditManager.state.hasUnsavedChanges = false;
+            return true;
+        }
+
+        this._isSaving = true;
+        this._pendingResave = false;
+        this._hasFailedSave = false;
+        this._setIndicatorState('saving');
+
+        let activePatch = initialPatch;
+        try {
+            const attemptSave = async (patchPayload) => {
+                if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function') {
+                    await ProfileStore.save(patchPayload, { syncCache: false });
+                } else {
+                    const { data: guncellenen, error } = await supabaseClient
+                        .from('profiles')
+                        .update(patchPayload)
+                        .eq('auth_id', kartVerisi.auth_id)
+                        .select('id');
+                    if (error) throw error;
+                    if (!guncellenen || guncellenen.length === 0) {
+                        throw new Error('Profil güncellenmedi: eşleşen kayıt bulunamadı.');
+                    }
+                }
+            };
+
+            try {
+                await attemptSave(activePatch);
+            } catch (firstErr) {
+                const isAuthErr = Boolean(firstErr?.isAuthError) || (typeof ProfileStore !== 'undefined' && ProfileStore._isAuthError?.(firstErr));
+                if (isAuthErr) throw firstErr;
+
+                // Geçici ağ/sunucu kesintisinde 1200ms sonra güncel dirty patch ile tek seferlik sessiz yeniden deneme
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                if (typeof isOwner === 'undefined' || !isOwner || EditManager.Appearance?.isPreviewActive) {
+                    throw firstErr;
+                }
+                const refreshedPatch = this._buildDirtyPatch();
+                if (Object.keys(refreshedPatch).length > 0) {
+                    activePatch = refreshedPatch;
+                }
+                await attemptSave(activePatch);
             }
 
-            const guncelStr = JSON.stringify(guncelVeri);
-            const orijStr = JSON.stringify(orijVeri);
-            const hasPendingMedia = Boolean(EditManager.Media?._pendingBlobs?.pfp || EditManager.Media?._pendingBlobs?.banner);
-            EditManager.state.hasUnsavedChanges = hasPendingMedia || (guncelStr !== orijStr);
-        } else {
-            const hasPendingMedia = Boolean(EditManager.Media?._pendingBlobs?.pfp || EditManager.Media?._pendingBlobs?.banner);
-            EditManager.state.hasUnsavedChanges = hasPendingMedia;
-        }
+            if (EditManager.state?.orijinalVeri) {
+                Object.keys(activePatch).forEach((col) => {
+                    EditManager.state.orijinalVeri[col] = JSON.parse(JSON.stringify(activePatch[col]));
+                });
+            }
 
-        document.body.classList.toggle('has-unsaved-changes', EditManager.state.hasUnsavedChanges);
-        if (!EditManager.state.hasUnsavedChanges) {
-            document.querySelectorAll('.is-reordered').forEach(el => el.classList.remove('is-reordered'));
-        }
+            this._hasFailedSave = false;
+            this._failedPatch = null;
+            this._clearPendingDraft();
 
-        // Herhangi bir değişiklik olduğunda inline display: none kalmışsa temizle
-        const actionBar = document.getElementById('edit-action-bar');
-        if (actionBar && actionBar.style.display === 'none' && !EditManager.Appearance?.isPreviewActive) {
-            actionBar.style.display = '';
+            const remainingPatch = this._buildDirtyPatch();
+            const stillDirty = Object.keys(remainingPatch).length > 0;
+            EditManager.state.hasUnsavedChanges = stillDirty;
+            if (!stillDirty) {
+                document.querySelectorAll('.is-reordered').forEach(el => el.classList.remove('is-reordered'));
+            }
+
+            this._setIndicatorState('idle');
+
+            if (typeof yerelOnbellekKaydet === 'function') {
+                yerelOnbellekKaydet(kartVerisi);
+            }
+            if ((activePatch.front_data || activePatch.tops) && typeof tumGorselleriPreloadEt === 'function') {
+                tumGorselleriPreloadEt(kartVerisi);
+            }
+
+            if (!this._firstSaveNotified) {
+                this._firstSaveNotified = true;
+                if (typeof Onboarding !== 'undefined' && typeof Onboarding.onFirstProfileSaved === 'function') {
+                    Onboarding.onFirstProfileSaved();
+                }
+            }
+            if (typeof Onboarding !== 'undefined' && typeof Onboarding.refreshChecklist === 'function') {
+                Onboarding.refreshChecklist();
+            }
+            return true;
+        } catch (err) {
+            console.error('Otomatik kaydetme hatası:', err);
+            this._hasFailedSave = true;
+            this._failedPatch = activePatch;
+            this._savePendingDraft(activePatch);
+
+            const isAuthErr = Boolean(err?.isAuthError) || (typeof ProfileStore !== 'undefined' && ProfileStore._isAuthError?.(err));
+            if (isAuthErr) {
+                this._setIndicatorState('error', 'Oturum doldu · Tekrar Dene');
+                if (typeof oturumSuresiDolduUyarisi === 'function') {
+                    oturumSuresiDolduUyarisi('Oturum süreniz dolduğu için değişiklikler kaydedilemedi. Lütfen tekrar giriş yapın; değişiklikleriniz yerel olarak korundu.');
+                } else {
+                    this.toastGoster('Oturum süreniz doldu. Değişiklikleriniz yerel olarak korundu.', 'warning');
+                }
+            } else {
+                this._setIndicatorState('error', 'Kaydedilemedi · Tekrar Dene');
+            }
+            return false;
+        } finally {
+            this._isSaving = false;
+            if (this._pendingResave && !this._hasFailedSave) {
+                this.degisiklikYapildi();
+            }
         }
     },
 
-    sifirla() {
-        clearTimeout(this._degisiklikTimer);
-        this._degisiklikTimer = null;
+    retryFailedSave() {
+        if (!this._hasFailedSave || this._isSaving) return;
+        this._hasFailedSave = false;
+        this._setIndicatorState('saving');
+        this.degisiklikYapildi();
+    },
 
-        if (!EditManager.state.orijinalVeri) return;
+    _setIndicatorState(state, errorLabel = 'Kaydedilemedi · Tekrar Dene') {
+        const indicator = document.getElementById('nook-autosave-indicator');
+        if (!indicator) return;
+        const retryBtn = indicator.querySelector('.autosave-error-btn');
 
-        // O an kullanıcının görüntülediği aktif showcase sekmesini koru
-        const suAnkiAktifListeId = kartVerisi.tops?.aktifListeId;
-
-        kartVerisi = JSON.parse(JSON.stringify(EditManager.state.orijinalVeri));
-
-        if (EditManager.Media && typeof EditManager.Media.discardPendingUploads === 'function') {
-            EditManager.Media.discardPendingUploads();
+        if (state === 'saving') {
+            clearTimeout(this._indicatorHideTimer);
+            this._indicatorHideTimer = null;
+            indicator.classList.remove('is-error');
+            if (this._indicatorVisible) return;
+            if (!this._indicatorDelayTimer) {
+                this._indicatorDelayTimer = setTimeout(() => {
+                    this._indicatorDelayTimer = null;
+                    this._indicatorVisible = true;
+                    this._indicatorShownAt = Date.now();
+                    indicator.classList.add('is-saving');
+                }, 100);
+            }
+            return;
         }
 
-        // Vurgu rengini ve temayı orijinal haline döndür
-        const originalColor = kartVerisi.theme_config?.primary_color || '#3b5bdb';
-        const originalThemeId = kartVerisi.theme_config?.theme_id || 'default';
-        const originalMode = (kartVerisi.theme_config?.preset === 'light' || kartVerisi.theme_config?.color_mode === 'light') ? 'light' : 'dark';
-        document.documentElement.style.setProperty('--accent-color', originalColor);
+        if (state === 'error') {
+            clearTimeout(this._indicatorDelayTimer);
+            this._indicatorDelayTimer = null;
+            clearTimeout(this._indicatorHideTimer);
+            this._indicatorHideTimer = null;
+            this._indicatorVisible = false;
+            indicator.classList.remove('is-saving');
+            if (retryBtn) retryBtn.textContent = errorLabel;
+            indicator.classList.add('is-error');
+            return;
+        }
 
-        if (typeof ThemeManager !== 'undefined') {
-            ThemeManager.applyTheme(originalThemeId, {
-                primaryColor: originalColor,
-                colorMode: originalMode
+        // state === 'idle'
+        clearTimeout(this._indicatorDelayTimer);
+        this._indicatorDelayTimer = null;
+        indicator.classList.remove('is-error');
+
+        if (!this._indicatorVisible) {
+            indicator.classList.remove('is-saving');
+            return;
+        }
+
+        const elapsed = Date.now() - this._indicatorShownAt;
+        const remaining = Math.max(0, 360 - elapsed);
+        clearTimeout(this._indicatorHideTimer);
+        this._indicatorHideTimer = setTimeout(() => {
+            this._indicatorHideTimer = null;
+            this._indicatorVisible = false;
+            indicator.classList.remove('is-saving');
+        }, remaining);
+    },
+
+    showUndoToast(mesaj, onUndo, duration = 4000) {
+        const toast = document.getElementById('nook-undo-toast');
+        const msgEl = document.getElementById('nook-undo-msg');
+        const btnEl = document.getElementById('nook-undo-btn');
+        const progressEl = document.getElementById('nook-undo-progress');
+        if (!toast || !msgEl || !btnEl || typeof onUndo !== 'function') return;
+
+        this.dismissUndoToast();
+
+        this._undoCallback = onUndo;
+        msgEl.textContent = mesaj || 'Öğe silindi';
+
+        btnEl.onclick = (e) => {
+            e.stopPropagation();
+            const cb = this._undoCallback;
+            this.dismissUndoToast();
+            if (typeof cb === 'function') cb();
+        };
+
+        if (progressEl) {
+            progressEl.style.transition = 'none';
+            progressEl.style.transform = 'scaleX(1)';
+            void progressEl.offsetWidth;
+            progressEl.style.transition = `transform ${duration}ms linear`;
+            requestAnimationFrame(() => {
+                progressEl.style.transform = 'scaleX(0)';
             });
         }
 
-        // Eğer o an görüntülenen liste orijinal veride de mevcutsa, kullanıcının bulunduğu sekmede kal
-        if (suAnkiAktifListeId && kartVerisi.tops?.listeler?.some(l => l.id === suAnkiAktifListeId)) {
-            kartVerisi.tops.aktifListeId = suAnkiAktifListeId;
-        }
+        toast.classList.add('is-visible');
 
-        EditManager.state.hasUnsavedChanges = false;
-        document.body.classList.remove('has-unsaved-changes');
+        this._undoTimer = setTimeout(() => {
+            this.dismissUndoToast();
+        }, duration);
 
-        if (typeof RenderEngine !== 'undefined') {
-            RenderEngine.vitrinCiz(kartVerisi);
-            RenderEngine.linklerCiz(kartVerisi);
-            RenderEngine.companionCiz(kartVerisi.tops);
-            if (typeof RenderEngine.trophiesCiz === 'function') {
-                RenderEngine.trophiesCiz(kartVerisi);
-            }
-        }
-
-        EditManager.Vitrin.init();
-        if (EditManager.BackViews && typeof EditManager.BackViews.linksDuzenlemeKur === 'function') {
-            EditManager.BackViews.linksDuzenlemeKur();
-        }
-        if (EditManager.TrophiesView) EditManager.TrophiesView.init();
-        if (typeof yerelOnbellekKaydet === 'function') {
-            yerelOnbellekKaydet(kartVerisi);
-        }
-    },
-
-    _isSaving: false,
-
-    async kaydet() {
-        if (this._degisiklikTimer) {
-            this.degisiklikYapildi();
-        }
-        if (this._isSaving || !EditManager.state.hasUnsavedChanges || !supabaseClient) return;
-
-        this._isSaving = true;
-
-        // Açık olan tüm link akordeonlarını kaydet ve kapat (küçült)
-        if (typeof EditManager.BackViews?.kapatTumLinkAkordeonlari === 'function') {
-            EditManager.BackViews.kapatTumLinkAkordeonlari();
-        }
-
-        const saveBtn = document.getElementById('edit-save-btn');
-        if (saveBtn) {
-            saveBtn.disabled = true;
-            saveBtn.textContent = 'Kaydediliyor...';
-        }
-
-        try {
-            if (EditManager.Media && typeof EditManager.Media.commitPendingUploads === 'function') {
-                await EditManager.Media.commitPendingUploads();
-            }
-
-            const guvenliObje = (v) => {
-                if (!v) return {};
-                if (typeof v === 'string') {
-                    try {
-                        const parsed = JSON.parse(v);
-                        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
-                    } catch {
-                        return {};
+        // Kullanıcı başka bir özellikle etkileşime girerse Geri Al bildirimini hemen kapat
+        this._undoGraceTimer = setTimeout(() => {
+            this._undoGraceTimer = null;
+            this._undoPointerHandler = (evt) => {
+                if (evt.target && evt.target.closest && evt.target.closest('#nook-undo-toast')) return;
+                this.dismissUndoToast();
+            };
+            this._undoKeyHandler = (evt) => {
+                if (evt.key === 'Escape') {
+                    this.dismissUndoToast();
+                    return;
+                }
+                if ((evt.ctrlKey || evt.metaKey) && !evt.shiftKey && String(evt.key || '').toLowerCase() === 'z') {
+                    const active = document.activeElement;
+                    const isTextFocused = active && (
+                        active.tagName === 'INPUT'
+                        || active.tagName === 'TEXTAREA'
+                        || active.isContentEditable
+                    );
+                    if (!isTextFocused && typeof this._undoCallback === 'function') {
+                        evt.preventDefault();
+                        const cb = this._undoCallback;
+                        this.dismissUndoToast();
+                        cb();
                     }
                 }
-                return (typeof v === 'object' && !Array.isArray(v)) ? v : {};
             };
+            document.addEventListener('pointerdown', this._undoPointerHandler, true);
+            document.addEventListener('keydown', this._undoKeyHandler, true);
+        }, 120);
+    },
 
-            const temizLinkler = (Array.isArray(kartVerisi.links) ? kartVerisi.links : [])
-                .filter(l => l && typeof l === 'object' && l.url && typeof l.url === 'string' && l.url.trim() !== '')
-                .map(l => {
-                    const fallbackName = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.extractDomainName === 'function')
-                        ? RenderEngine.extractDomainName(l.url)
-                        : 'Bağlantı';
-                    const temizIsim = (l.baslik || l.isim || fallbackName).trim().slice(0, 15);
-                    return {
-                        baslik: temizIsim,
-                        isim: temizIsim,
-                        url: l.url.trim()
-                    };
-                });
+    dismissUndoToast() {
+        clearTimeout(this._undoTimer);
+        this._undoTimer = null;
+        clearTimeout(this._undoGraceTimer);
+        this._undoGraceTimer = null;
+        this._undoCallback = null;
 
-            // Yerel state'teki links dizisini de temizlenmiş versiyonla güncelle
-            kartVerisi.links = temizLinkler;
+        if (this._undoPointerHandler) {
+            document.removeEventListener('pointerdown', this._undoPointerHandler, true);
+            this._undoPointerHandler = null;
+        }
+        if (this._undoKeyHandler) {
+            document.removeEventListener('keydown', this._undoKeyHandler, true);
+            this._undoKeyHandler = null;
+        }
 
-            let gamingPayload = [];
-            if (Array.isArray(kartVerisi.gaming)) {
-                gamingPayload = kartVerisi.gaming.flat(Infinity).filter(item => item && typeof item === 'object' && !Array.isArray(item));
-            }
-            kartVerisi.gaming = gamingPayload;
-
-            let trophiesPayload = [];
-            if (Array.isArray(kartVerisi.trophies)) {
-                const duzlesmis = kartVerisi.trophies.flat(Infinity);
-                trophiesPayload = duzlesmis.filter(item => item && typeof item === 'object' && !Array.isArray(item));
-            } else if (kartVerisi.trophies && typeof kartVerisi.trophies === 'object') {
-                const vals = Object.values(kartVerisi.trophies).flat(Infinity);
-                trophiesPayload = vals.filter(item => item && typeof item === 'object' && !Array.isArray(item));
-            }
-            kartVerisi.trophies = trophiesPayload;
-
-            let widgetsPayload = [];
-            if (Array.isArray(kartVerisi.widgets)) {
-                widgetsPayload = kartVerisi.widgets.flat(Infinity).filter(item => item && typeof item === 'object' && !Array.isArray(item));
-            }
-            kartVerisi.widgets = widgetsPayload;
-
-            const updatePayload = {
-                front_data: JSON.parse(JSON.stringify(guvenliObje(kartVerisi.front_data))),
-                links: JSON.parse(JSON.stringify(temizLinkler)),
-                tops: JSON.parse(JSON.stringify(guvenliObje(kartVerisi.tops))),
-                gaming: JSON.parse(JSON.stringify(gamingPayload)),
-                trophies: JSON.parse(JSON.stringify(trophiesPayload)),
-                widgets: JSON.parse(JSON.stringify(widgetsPayload)),
-                theme_config: JSON.parse(JSON.stringify(guvenliObje(kartVerisi.theme_config))),
-                kullanici_notlari: JSON.parse(JSON.stringify(guvenliObje(kartVerisi.kullanici_notlari)))
-            };
-            const savedSnapshot = {
-                ...JSON.parse(JSON.stringify(kartVerisi)),
-                ...JSON.parse(JSON.stringify(updatePayload))
-            };
-
-            if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function') {
-                await ProfileStore.save(updatePayload, { syncCache: false });
-            } else {
-                const { data: guncellenen, error } = await supabaseClient
-                    .from('profiles')
-                    .update(updatePayload)
-                    .eq('auth_id', kartVerisi.auth_id)
-                    .select('id');
-
-                if (error) {
-                    throw error;
-                }
-
-                if (!guncellenen || guncellenen.length === 0) {
-                    throw new Error('Profil güncellenmedi: eşleşen kayıt bulunamadı.');
-                }
-            }
-
-            EditManager.state.orijinalVeri = savedSnapshot;
-            this.degisiklikYapildi();
-
-            if (typeof yerelOnbellekKaydet === 'function') {
-                yerelOnbellekKaydet(savedSnapshot);
-            }
-            if (typeof tumGorselleriPreloadEt === 'function') {
-                tumGorselleriPreloadEt(savedSnapshot);
-            }
-
-            this.toastGoster("Değişiklikler başarıyla kaydedildi!");
-            if (typeof Onboarding !== 'undefined' && typeof Onboarding.onFirstProfileSaved === 'function') {
-                Onboarding.onFirstProfileSaved();
-            }
-        } catch (err) {
-            console.error("Kaydetme hatası:", err);
-            const errStr = (err.message || '').toLowerCase();
-            if (errStr.includes('jwt') || errStr.includes('expired') || errStr.includes('unauthorized') || err.status === 401 || err.statusCode === 401) {
-                if (typeof oturumSuresiDolduUyarisi === 'function') {
-                    oturumSuresiDolduUyarisi("Oturum süreniz dolduğu için değişiklikler kaydedilemedi. Lütfen tekrar giriş yapın; formdaki değişiklikleriniz korunuyor.");
-                } else {
-                    this.toastGoster("Oturum süreniz doldu. Lütfen sayfayı yenilemeden tekrar giriş yapın.", 'warning');
-                }
-            } else {
-                this.toastGoster("Kaydedilirken bir hata oluştu: " + err.message, 'error');
-            }
-        } finally {
-            this._isSaving = false;
-            if (saveBtn) {
-                saveBtn.disabled = false;
-                saveBtn.textContent = 'Kaydet';
-            }
+        const toast = document.getElementById('nook-undo-toast');
+        const btnEl = document.getElementById('nook-undo-btn');
+        const progressEl = document.getElementById('nook-undo-progress');
+        if (btnEl) btnEl.onclick = null;
+        if (toast) toast.classList.remove('is-visible');
+        if (progressEl) {
+            progressEl.style.transition = 'none';
+            progressEl.style.transform = 'scaleX(0)';
         }
     },
 
@@ -365,9 +638,6 @@ export const Global = {
 };
 
 export const Media = {
-    _pendingBlobs: { pfp: null, banner: null },
-    _pendingObjectUrls: { pfp: null, banner: null },
-
     init() {
         this.overlayleriYerlestir();
 
@@ -597,113 +867,72 @@ export const Media = {
         reader.readAsDataURL(file);
     },
 
-    discardPendingUploads() {
-        ['pfp', 'banner'].forEach((tur) => {
-            this._pendingBlobs[tur] = null;
-            if (this._pendingObjectUrls[tur]) {
-                try {
-                    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-                        URL.revokeObjectURL(this._pendingObjectUrls[tur]);
-                    }
-                } catch (_) {}
-                this._pendingObjectUrls[tur] = null;
-            }
-        });
-    },
-
-    async commitPendingUploads() {
-        const pendingKeys = ['pfp', 'banner'].filter((tur) => Boolean(this._pendingBlobs[tur]));
-        if (pendingKeys.length === 0) return;
-        if (!supabaseClient || !kartVerisi?.auth_id) {
-            throw new Error('Görsel yüklemek için geçerli oturum bulunamadı.');
+    async yukleVeGuncelle(blob, tur) {
+        if (!kartVerisi?.auth_id || typeof supabaseClient === 'undefined' || !supabaseClient) return false;
+        if (tur !== 'pfp' && tur !== 'banner') return false;
+        if (!blob || blob.type !== 'image/webp' || blob.size > 2 * 1024 * 1024) {
+            EditManager.Global.toastGoster("Geçersiz görsel formatı veya boyutu (yalnızca 2 MB altı WebP desteklenir).", "error");
+            return false;
         }
 
-        for (const tur of pendingKeys) {
-            const blob = this._pendingBlobs[tur];
-            if (!blob || blob.type !== 'image/webp' || blob.size > 2 * 1024 * 1024) {
-                throw new Error('Geçersiz görsel formatı veya boyutu (yalnızca 2 MB altı WebP desteklenir).');
+        const fieldKey = tur === 'pfp' ? 'pfp_url' : 'banner_url';
+        const imgEl = document.getElementById(tur === 'pfp' ? 'avatarImg' : 'bannerImg');
+        if (!kartVerisi.front_data) kartVerisi.front_data = {};
+        const prevUrl = kartVerisi.front_data[fieldKey] ?? null;
+
+        EditManager.Global._setIndicatorState('saving');
+
+        try {
+            let authId = kartVerisi.auth_id;
+            const uploadBlob = async (targetAuthId) => {
+                const dosyaYolu = `${targetAuthId}/${tur}.webp`;
+                return supabaseClient.storage
+                    .from('avatars-and-banners')
+                    .upload(dosyaYolu, blob, { contentType: 'image/webp', upsert: true });
+            };
+
+            let { error: uploadErr } = await uploadBlob(authId);
+            if (uploadErr && typeof ProfileStore !== 'undefined' && ProfileStore._isAuthError?.(uploadErr) && supabaseClient.auth?.refreshSession) {
+                const { data: refData, error: refErr } = await supabaseClient.auth.refreshSession();
+                if (!refErr && refData?.session?.user?.id) {
+                    if (typeof aktifKullaniciOturumu !== 'undefined') aktifKullaniciOturumu = refData.session;
+                    authId = refData.session.user.id;
+                    kartVerisi.auth_id = authId;
+                    ({ error: uploadErr } = await uploadBlob(authId));
+                }
             }
-
-            const dosyaYolu = `${kartVerisi.auth_id}/${tur}.webp`;
-            const { error: uploadErr } = await supabaseClient.storage
-                .from('avatars-and-banners')
-                .upload(dosyaYolu, blob, { contentType: 'image/webp', upsert: true });
-
             if (uploadErr) {
                 throw uploadErr;
             }
 
             const { data: publicUrlData } = supabaseClient.storage
                 .from('avatars-and-banners')
-                .getPublicUrl(dosyaYolu);
+                .getPublicUrl(`${authId}/${tur}.webp`);
 
             const yeniUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
-            if (!kartVerisi.front_data) kartVerisi.front_data = {};
+            kartVerisi.front_data[fieldKey] = yeniUrl;
+            if (imgEl) imgEl.src = yeniUrl;
+            imgEl?.closest(tur === 'pfp' ? '.avatar-box' : '.banner-box')?.classList.remove('is-default-media');
 
-            if (tur === 'pfp') {
-                kartVerisi.front_data.pfp_url = yeniUrl;
-                const avatarImg = document.getElementById('avatarImg');
-                if (avatarImg) avatarImg.src = yeniUrl;
-            } else {
-                kartVerisi.front_data.banner_url = yeniUrl;
-                const bannerImg = document.getElementById('bannerImg');
-                if (bannerImg) bannerImg.src = yeniUrl;
+            const saved = await EditManager.Global.degisiklikYapildi();
+            if (!saved) {
+                kartVerisi.front_data[fieldKey] = prevUrl;
+                if (typeof RenderEngine !== 'undefined') RenderEngine.vitrinCiz(kartVerisi);
+                return false;
             }
-
-            this._pendingBlobs[tur] = null;
-            if (this._pendingObjectUrls[tur]) {
-                try {
-                    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-                        URL.revokeObjectURL(this._pendingObjectUrls[tur]);
-                    }
-                } catch (_) {}
-                this._pendingObjectUrls[tur] = null;
-            }
-        }
-    },
-
-    async yukleVeGuncelle(blob, tur) {
-        if (!kartVerisi?.auth_id) return;
-        if (tur !== 'pfp' && tur !== 'banner') return;
-        if (!blob || blob.type !== 'image/webp' || blob.size > 2 * 1024 * 1024) {
-            EditManager.Global.toastGoster("Geçersiz görsel formatı veya boyutu (yalnızca 2 MB altı WebP desteklenir).", "error");
-            return;
-        }
-
-        try {
-            if (this._pendingObjectUrls[tur]) {
-                try {
-                    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-                        URL.revokeObjectURL(this._pendingObjectUrls[tur]);
-                    }
-                } catch (_) {}
-                this._pendingObjectUrls[tur] = null;
-            }
-
-            const previewUrl = (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function')
-                ? URL.createObjectURL(blob)
-                : '';
-
-            this._pendingBlobs[tur] = blob;
-            this._pendingObjectUrls[tur] = previewUrl || null;
-
-            if (!kartVerisi.front_data) kartVerisi.front_data = {};
-
-            if (tur === 'pfp') {
-                kartVerisi.front_data.pfp_url = previewUrl;
-                const avatarImg = document.getElementById('avatarImg');
-                if (avatarImg && previewUrl) avatarImg.src = previewUrl;
-            } else {
-                kartVerisi.front_data.banner_url = previewUrl;
-                const bannerImg = document.getElementById('bannerImg');
-                if (bannerImg && previewUrl) bannerImg.src = previewUrl;
-            }
-
-            EditManager.Global.degisiklikYapildi();
-            EditManager.Global.toastGoster("Görsel hazırlandı. Kalıcı olması için 'Kaydet' butonuna basın.", 'success');
+            return true;
         } catch (err) {
-            console.error("Görsel hazırlama hatası:", err);
-            EditManager.Global.toastGoster("Görsel hazırlanamadı: " + err.message, 'error');
+            console.error("Görsel yükleme hatası:", err);
+            kartVerisi.front_data[fieldKey] = prevUrl;
+            if (typeof RenderEngine !== 'undefined') RenderEngine.vitrinCiz(kartVerisi);
+            EditManager.Global._setIndicatorState('idle');
+            const isAuthErr = typeof ProfileStore !== 'undefined' && ProfileStore._isAuthError?.(err);
+            if (isAuthErr && typeof oturumSuresiDolduUyarisi === 'function') {
+                oturumSuresiDolduUyarisi("Oturum süreniz dolduğu için görsel yüklenemedi. Lütfen tekrar giriş yapın.");
+            } else {
+                EditManager.Global.toastGoster("Görsel yüklenemedi: " + (err?.message || 'Bağlantı hatası'), 'error');
+            }
+            return false;
         }
     }
 };

@@ -1,16 +1,37 @@
 export function domElemanlariniOlustur() {
-        // 1. Action Bar Enjeksiyonu
-        if (!document.getElementById('edit-action-bar')) {
-            const bar = document.createElement('div');
-            bar.id = 'edit-action-bar';
-            bar.className = 'edit-action-bar';
-            bar.innerHTML = `
-                <div class="edit-action-btns">
-                    <button type="button" id="edit-cancel-btn" class="edit-bar-btn cancel-btn">Sıfırla</button>
-                    <button type="button" id="edit-save-btn" class="edit-bar-btn save-btn">Kaydet</button>
-                </div>
+        // 1. Sol Alt Otomatik Kayıt Göstergesi (#nook-autosave-indicator)
+        if (!document.getElementById('nook-autosave-indicator')) {
+            const indicator = document.createElement('div');
+            indicator.id = 'nook-autosave-indicator';
+            indicator.className = 'nook-autosave-indicator';
+            indicator.setAttribute('role', 'status');
+            indicator.setAttribute('aria-live', 'polite');
+            indicator.setAttribute('aria-atomic', 'true');
+            indicator.innerHTML = `
+                <span class="autosave-spinner-wrap" aria-hidden="true">
+                    <svg class="autosave-spinner-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="9" stroke-opacity="0.2"></circle>
+                        <path d="M12 3a9 9 0 0 1 9 9"></path>
+                    </svg>
+                </span>
+                <button type="button" class="autosave-error-btn" id="nook-autosave-retry-btn">Kaydedilemedi · Tekrar Dene</button>
             `;
-            document.body.appendChild(bar);
+            document.body.appendChild(indicator);
+        }
+
+        // 1.5. 4 Saniyelik Geri Al Bildirim Kutusu (#nook-undo-toast)
+        if (!document.getElementById('nook-undo-toast')) {
+            const undoToast = document.createElement('div');
+            undoToast.id = 'nook-undo-toast';
+            undoToast.className = 'nook-undo-toast';
+            undoToast.setAttribute('role', 'status');
+            undoToast.setAttribute('aria-live', 'polite');
+            undoToast.innerHTML = `
+                <span class="nook-undo-msg" id="nook-undo-msg"></span>
+                <button type="button" class="nook-undo-btn" id="nook-undo-btn">Geri Al</button>
+                <span class="nook-undo-progress" id="nook-undo-progress" aria-hidden="true"></span>
+            `;
+            document.body.appendChild(undoToast);
         }
 
         if (this.Appearance) {

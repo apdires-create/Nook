@@ -101,11 +101,11 @@ export const renderShowcaseViewPart = {
                     `;
                 }).join('');
 
-                if (isUserOwner && listeler.length < 6) {
+                if (isUserOwner && listeler.length < 7) {
                     masterHtml += `
                         <button type="button" class="companion-add-row-btn" id="showcaseMasterAddBtn" style="margin-top: 4px;">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            <span>Yeni Liste Ekle (${listeler.length}/6)</span>
+                            <span>Yeni Liste Ekle (${listeler.length}/7)</span>
                         </button>
                     `;
                 }
@@ -137,35 +137,25 @@ export const renderShowcaseViewPart = {
 
             // Master satır silme tıklamaları
             masterList.querySelectorAll('.companion-row-del-btn').forEach(delBtn => {
-                delBtn.onclick = async (e) => {
+                delBtn.onclick = (e) => {
                     e.stopPropagation();
                     const listId = delBtn.dataset.delList;
                     const listTitle = delBtn.dataset.listTitle || 'Liste';
 
-                    let onay = false;
-                    if (typeof window.onayPopupiGoster === 'function') {
-                        onay = await window.onayPopupiGoster({
-                            baslik: `"${listTitle}" Listesini Sil`,
-                            aciklama: `"${listTitle}" listesini ve içindeki tüm afişleri silmek istediğinize emin misiniz?`,
-                            onayMetni: "Listeyi Sil",
-                            tehlikeliMi: true
-                        });
-                    } else {
-                        onay = confirm(`"${listTitle}" listesini ve içindeki tüm afişleri silmek istediğinize emin misiniz?`);
-                    }
-
-                    if (onay) {
-                        const idx = tops.listeler.findIndex(l => l.id === listId);
-                        if (idx > -1) {
-                            tops.listeler.splice(idx, 1);
-                            if (tops.aktifListeId === listId) tops.aktifListeId = null;
-                            this.companionCiz(tops);
-                            if (typeof EditManager !== 'undefined') {
+                    const prevTops = JSON.parse(JSON.stringify(kartVerisi.tops));
+                    const idx = tops.listeler.findIndex(l => l.id === listId);
+                    if (idx > -1) {
+                        tops.listeler.splice(idx, 1);
+                        if (tops.aktifListeId === listId) tops.aktifListeId = null;
+                        this.companionCiz(tops);
+                        if (typeof EditManager !== 'undefined') {
+                            EditManager.Global.degisiklikYapildi();
+                            EditManager.Global.showUndoToast(`"${listTitle}" listesi silindi`, () => {
+                                kartVerisi.tops = prevTops;
+                                this.companionCiz(kartVerisi.tops);
+                                EditManager.CompanionViews?.init();
                                 EditManager.Global.degisiklikYapildi();
-                            }
-                            if (typeof window.toastBildirimiGoster === 'function') {
-                                window.toastBildirimiGoster(`"${listTitle}" listesi silindi.`, 3000, 'success');
-                            }
+                            });
                         }
                     }
                 };
