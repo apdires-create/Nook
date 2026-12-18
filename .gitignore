@@ -17,6 +17,8 @@ theme_guide.md
 trophies_plan.md
 instructions.md
 denetim_gorevleri.md
+ARCHITECTURE.md
+.agents/
 
 # Build ve paket bağımlılıkları
 node_modules/

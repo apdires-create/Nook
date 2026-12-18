@@ -6,6 +6,177 @@ let turnstileToken = null;
 const turnstileTokens = {};
 const turnstileBekleyenler = {};
 
+const NOOK_REZERVE_ISIMLER = ['admin', 'api', 'login', 'register', 'nook', 'www', 'support', 'help', 'settings', 'about', 'terms', 'privacy'];
+const NOOK_USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
+
+function kullaniciSifreIleMiGirdi(user) {
+    if (!user) return true;
+    if (Array.isArray(user.identities) && user.identities.length > 0) {
+        return user.identities.some((ident) => ident && ident.provider === 'email');
+    }
+    const providers = user.app_metadata?.providers;
+    if (Array.isArray(providers) && providers.length > 0) {
+        return providers.includes('email');
+    }
+    return user.app_metadata?.provider === 'email';
+}
+
+function getOAuthRedirectUrl() {
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (isLocal) {
+        return `${window.location.origin}${window.location.pathname}`;
+    }
+    const isSubfolder = window.location.pathname.startsWith('/Nook');
+    return isSubfolder ? `${window.location.origin}/Nook/` : `${window.location.origin}/`;
+}
+
+async function oauthIleGirisYap(provider, hedefBox = null) {
+    if (!supabaseClient) return false;
+    if (provider !== 'google' && provider !== 'discord') return false;
+    authHataTemizle(hedefBox);
+
+    try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider,
+            options: {
+                redirectTo: getOAuthRedirectUrl()
+            }
+        });
+        if (error) {
+            const msg = error.message || '';
+            const lower = msg.toLowerCase();
+            let trMsg = "Giriş başlatılamadı: " + msg;
+            if (lower.includes('provider is not enabled')) {
+                trMsg = `${provider === 'google' ? 'Google' : 'Discord'} ile giriş şu anda sunucuda etkinleştirilmemiş.`;
+            } else if (lower.includes('rate limit')) {
+                trMsg = "Çok fazla deneme yapıldı. Lütfen biraz bekleyin.";
+            }
+            authHataGoster(trMsg, hedefBox);
+            return false;
+        }
+        return true;
+    } catch (err) {
+        authHataGoster("Bağlantı sırasında beklenmedik bir hata oluştu.", hedefBox);
+        return false;
+    }
+}
+window.oauthIleGirisYap = oauthIleGirisYap;
+
+async function kullaniciAdiMusaitlikSorgula(username) {
+    if (!supabaseClient) return { ok: false, available: false };
+    const escaped = (username || '').replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+    const { data, error } = await supabaseClient
+        .from('public_profiles')
+        .select('kullanici_adi')
+        .ilike('kullanici_adi', escaped)
+        .maybeSingle();
+
+    if (error) {
+        return { ok: false, available: false, error };
+    }
+    return { ok: true, available: !data };
+}
+
+function kullaniciAdiKontroluBagla({
+    inputEl,
+    statusEl,
+    previewEl,
+    ignoreUsername = null,
+    debounceMs = 450,
+    onStateChange = null
+} = {}) {
+    if (!inputEl) return null;
+
+    let timer = null;
+    let reqSeq = 0;
+    let state = 'empty';
+    let currentIgnore = ignoreUsername || null;
+
+    const setStatus = (nextState, text, rawValue) => {
+        state = nextState;
+        if (previewEl) {
+            const previewHandle = (rawValue || '').trim() || 'kullanici';
+            previewEl.textContent = `nookhub.space/@${previewHandle}`;
+        }
+        if (statusEl) {
+            statusEl.textContent = text || '';
+            statusEl.className = 'username-live-status';
+            if (nextState === 'checking') statusEl.classList.add('is-checking');
+            else if (nextState === 'available') statusEl.classList.add('is-available');
+            else if (nextState === 'taken' || nextState === 'reserved') statusEl.classList.add('is-taken');
+            else if (nextState === 'invalid') statusEl.classList.add('is-invalid');
+        }
+        inputEl.classList.toggle('is-valid', nextState === 'available');
+        inputEl.classList.toggle('is-invalid', nextState === 'taken' || nextState === 'reserved' || nextState === 'invalid');
+        if (typeof onStateChange === 'function') onStateChange(nextState);
+    };
+
+    const evaluate = () => {
+        clearTimeout(timer);
+        const mySeq = ++reqSeq;
+        const raw = inputEl.value || '';
+        const clean = raw.trim();
+
+        if (!clean) {
+            setStatus('empty', '', '');
+            return;
+        }
+
+        if (clean.length < 3) {
+            setStatus('invalid', 'En az 3 karakter', clean);
+            return;
+        }
+
+        if (!NOOK_USERNAME_REGEX.test(clean)) {
+            setStatus('invalid', 'Yalnızca harf, rakam ve _', clean);
+            return;
+        }
+
+        if (NOOK_REZERVE_ISIMLER.includes(clean.toLowerCase())) {
+            setStatus('reserved', '✕ ayrılmış', clean);
+            return;
+        }
+
+        if (currentIgnore && clean.toLowerCase() === currentIgnore.toLowerCase()) {
+            setStatus('available', '✓ müsait', clean);
+            return;
+        }
+
+        setStatus('checking', 'Kontrol ediliyor...', clean);
+        timer = setTimeout(async () => {
+            const res = await kullaniciAdiMusaitlikSorgula(clean);
+            if (mySeq !== reqSeq) return;
+            if ((inputEl.value || '').trim() !== clean) return;
+
+            if (!res.ok) {
+                setStatus('error', 'Kontrol edilemedi', clean);
+                return;
+            }
+            if (res.available) {
+                setStatus('available', '✓ müsait', clean);
+            } else {
+                setStatus('taken', '✕ alınmış', clean);
+            }
+        }, debounceMs);
+    };
+
+    inputEl.addEventListener('input', evaluate);
+
+    return {
+        reset() {
+            clearTimeout(timer);
+            reqSeq++;
+            setStatus('empty', '', '');
+        },
+        triggerCheck: evaluate,
+        getState: () => state,
+        setIgnoreUsername(val) {
+            currentIgnore = val || null;
+        }
+    };
+}
+window.kullaniciAdiKontroluBagla = kullaniciAdiKontroluBagla;
+
 function turnstileTokenAlindi(token, widgetEl) {
     turnstileToken = token;
     const widgetId = (widgetEl && widgetEl.id) ? widgetEl.id : 'auth-turnstile';
@@ -311,7 +482,7 @@ async function oturumuKontrolEt() {
         if (user) {
             const { data } = await supabaseClient
                 .from('profiles')
-                .select('kullanici_adi, auth_id')
+                .select('kullanici_adi, auth_id, onboarding')
                 .eq('auth_id', user.id)
                 .single();
 
@@ -321,6 +492,10 @@ async function oturumuKontrolEt() {
                 // Profil tablosu henüz yüklenmediyse veya metadata'da varsa yedek isim
                 aktifKullaniciAdi = user.user_metadata?.kullanici_adi || (user.email ? user.email.split('@')[0] : 'kullanici');
             }
+
+            const needsUsername = Boolean(data?.onboarding?.needs_username);
+            window.nookNeedsUsername = needsUsername;
+            const isAuthCallback = Boolean(isEmailConfirm || (accessToken && !isPasswordRecovery));
 
             // Şifre kurtarma (recovery) ile gelindiyse ve henüz kullanıcının profil sayfasında değilsek,
             // kullanıcıyı doğrudan kendi profil sayfasına yönlendir.
@@ -334,8 +509,14 @@ async function oturumuKontrolEt() {
                 }
             }
 
-            // E-posta onayıyla (signup / PKCE code) gelindiyse ve başka bir sayfadaysa kendi profiline yönlendir.
-            if (isEmailConfirm && aktifKullaniciAdi) {
+            if (needsUsername) {
+                setTimeout(() => {
+                    if (typeof window.authModaliniAc === 'function') {
+                        window.authModaliniAc('claim-username');
+                    }
+                }, 150);
+            } else if (isAuthCallback && aktifKullaniciAdi) {
+                // E-posta onayı veya OAuth dönüşüyle gelindiyse kendi profiline yönlendir.
                 const currentU = (typeof KULLANICI_ADI !== 'undefined' && KULLANICI_ADI) ? KULLANICI_ADI : new URLSearchParams(window.location.search).get('user');
                 if (!currentU || currentU.toLowerCase() !== aktifKullaniciAdi.toLowerCase()) {
                     const targetBase = (typeof buildProfileUrl === 'function') ? buildProfileUrl(aktifKullaniciAdi) : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
@@ -350,6 +531,7 @@ async function oturumuKontrolEt() {
             }
         } else {
             aktifKullaniciAdi = null;
+            window.nookNeedsUsername = false;
             isOwner = false;
             document.body.classList.remove('is-owner');
         }
@@ -607,19 +789,13 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
         }
     }
 
-    const REZERVE_ISIMLER = ['admin', 'api', 'login', 'register', 'nook', 'www', 'support', 'help', 'settings', 'about', 'terms', 'privacy'];
-    if (REZERVE_ISIMLER.includes(temizKullaniciAdi.toLowerCase())) {
+    if (NOOK_REZERVE_ISIMLER.includes(temizKullaniciAdi.toLowerCase())) {
         authHataGoster("Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.");
         return false;
     }
 
-    const { data: existingUser } = await supabaseClient
-        .from('public_profiles')
-        .select('kullanici_adi')
-        .ilike('kullanici_adi', (temizKullaniciAdi || '').replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_'))
-        .maybeSingle();
-
-    if (existingUser) {
+    const musaitlik = await kullaniciAdiMusaitlikSorgula(temizKullaniciAdi);
+    if (musaitlik.ok && !musaitlik.available) {
         authHataGoster("Bu kullanıcı adı zaten alınmış! Lütfen başka bir isim dene.");
         return false;
     }
@@ -810,18 +986,30 @@ function authModaliniBaslat() {
     const formContainer = document.getElementById('auth-form-container');
     const forgotContainer = document.getElementById('auth-forgot-container');
     const recoveryContainer = document.getElementById('auth-recovery-container');
+    const claimContainer = document.getElementById('auth-claim-container');
     const loggedInView = document.getElementById('auth-logged-in-view');
 
     // Başlık ve form alanları
     const title = document.getElementById('auth-title');
+    const oauthGoogleBtn = document.getElementById('auth-oauth-google');
+    const oauthDiscordBtn = document.getElementById('auth-oauth-discord');
     const usernameGroup = document.getElementById('auth-username-group');
     const usernameInput = document.getElementById('auth-username');
+    const usernamePreview = document.getElementById('auth-username-preview');
+    const usernameStatus = document.getElementById('auth-username-status');
     const emailInput = document.getElementById('auth-email');
     const passwordInput = document.getElementById('auth-password');
     const auxLinks = document.getElementById('auth-aux-links');
     const submitBtn = document.getElementById('auth-submit-btn');
     const switchText = document.getElementById('auth-switch-text');
     const switchBtn = document.getElementById('auth-switch-action');
+
+    // OAuth ilk giriş kullanıcı adı belirleme elemanları
+    const claimUsernameInput = document.getElementById('auth-claim-username');
+    const claimUsernamePreview = document.getElementById('auth-claim-username-preview');
+    const claimUsernameStatus = document.getElementById('auth-claim-username-status');
+    const claimSubmitBtn = document.getElementById('auth-claim-submit-btn');
+    const claimLogoutBtn = document.getElementById('auth-claim-logout-btn');
 
     // Şifremi Unuttum elemanları
     const forgotTrigger = document.getElementById('auth-forgot-trigger');
@@ -839,6 +1027,8 @@ function authModaliniBaslat() {
     const accountDisplayEmail = document.getElementById('account-display-email');
     const accountAvatarInitial = document.getElementById('account-avatar-initial');
     const accountPageLink = document.getElementById('account-page-link');
+    const accountProviderNote = document.getElementById('account-provider-note');
+    const accountPasswordGroup = document.getElementById('account-password-group');
     const accountTogglePassBtn = document.getElementById('account-toggle-pass-btn');
     const accountPassSection = document.getElementById('account-password-section');
     const accountCurrentPassword = document.getElementById('account-current-password');
@@ -847,11 +1037,24 @@ function authModaliniBaslat() {
     const accountChangePassBtn = document.getElementById('account-change-password-btn');
     const deleteAccountBtn = document.getElementById('auth-delete-account-btn');
     const deleteConfirmBox = document.getElementById('account-delete-confirm-box');
+    const deleteWarningText = document.getElementById('account-delete-warning-text');
     const deletePasswordInput = document.getElementById('account-delete-password');
     const deleteConfirmBtn = document.getElementById('account-delete-confirm-btn');
     const deleteCancelBtn = document.getElementById('account-delete-cancel-btn');
 
     if (!modal) return;
+
+    const registerUsernameCtrl = kullaniciAdiKontroluBagla({
+        inputEl: usernameInput,
+        statusEl: usernameStatus,
+        previewEl: usernamePreview
+    });
+
+    const claimUsernameCtrl = kullaniciAdiKontroluBagla({
+        inputEl: claimUsernameInput,
+        statusEl: claimUsernameStatus,
+        previewEl: claimUsernamePreview
+    });
 
     modal.querySelectorAll('form').forEach((formEl) => {
         formEl.addEventListener('submit', (e) => e.preventDefault());
@@ -860,19 +1063,32 @@ function authModaliniBaslat() {
     const modaliAc = (mode = 'login') => {
         authHataTemizle();
         modal.classList.add('is-open');
+        modal.classList.toggle('is-locked', mode === 'claim-username');
 
         // Form görünürlüklerini ayarla
         if (formContainer) formContainer.style.display = 'none';
         if (forgotContainer) forgotContainer.style.display = 'none';
         if (recoveryContainer) recoveryContainer.style.display = 'none';
+        if (claimContainer) claimContainer.style.display = 'none';
         if (loggedInView) loggedInView.style.display = 'none';
 
-        if (mode === 'account') {
+        if (mode === 'claim-username') {
+            if (claimContainer) claimContainer.style.display = 'flex';
+            if (title) title.textContent = 'Kullanıcı Adını Seç';
+            const suggested = NOOK_USERNAME_REGEX.test(aktifKullaniciAdi || '') ? aktifKullaniciAdi : '';
+            if (claimUsernameInput) claimUsernameInput.value = suggested;
+            if (claimUsernameCtrl) {
+                claimUsernameCtrl.setIgnoreUsername(suggested || null);
+                claimUsernameCtrl.triggerCheck();
+            }
+            setTimeout(() => claimUsernameInput?.focus(), 60);
+        } else if (mode === 'account') {
             if (loggedInView) loggedInView.style.display = 'flex';
             if (title) title.textContent = 'Hesabım';
 
             const uName = aktifKullaniciAdi || (aktifKullaniciOturumu?.user?.email?.split('@')[0]) || 'Kullanıcı';
             const uEmail = aktifKullaniciOturumu?.user?.email || '';
+            const hasPassword = kullaniciSifreIleMiGirdi(aktifKullaniciOturumu?.user);
 
             if (accountDisplayUsername) accountDisplayUsername.textContent = `@${uName}`;
             if (accountDisplayEmail) accountDisplayEmail.textContent = uEmail;
@@ -881,6 +1097,20 @@ function authModaliniBaslat() {
                 accountPageLink.href = (typeof buildProfileUrl === 'function') ? buildProfileUrl(uName) : `?user=${encodeURIComponent(uName)}`;
                 accountPageLink.style.display = (KULLANICI_ADI && KULLANICI_ADI.toLowerCase() === uName.toLowerCase()) ? 'none' : 'inline-flex';
             }
+
+            if (accountPasswordGroup) {
+                accountPasswordGroup.style.display = hasPassword ? 'flex' : 'none';
+            }
+            if (accountProviderNote) {
+                if (!hasPassword) {
+                    const providerName = aktifKullaniciOturumu?.user?.app_metadata?.provider === 'discord' ? 'Discord' : 'Google';
+                    accountProviderNote.textContent = `Bu hesap ${providerName} ile bağlıdır.`;
+                    accountProviderNote.style.display = 'block';
+                } else {
+                    accountProviderNote.style.display = 'none';
+                }
+            }
+
             if (accountPassSection) accountPassSection.style.display = 'none';
             if (accountTogglePassBtn) accountTogglePassBtn.classList.remove('is-active');
             if (accountCurrentPassword) accountCurrentPassword.value = '';
@@ -891,7 +1121,17 @@ function authModaliniBaslat() {
             // Hesap silme panelini sıfırla
             if (deleteConfirmBox) deleteConfirmBox.style.display = 'none';
             if (deleteAccountBtn) deleteAccountBtn.style.display = 'inline-block';
-            if (deletePasswordInput) deletePasswordInput.value = '';
+            if (deleteWarningText) {
+                deleteWarningText.textContent = hasPassword
+                    ? 'Bu işlem geri alınamaz. Hesabını ve tüm içeriklerini silmek için şifreni gir:'
+                    : `Bu işlem geri alınamaz. Onaylamak için kullanıcı adını (@${uName}) yaz:`;
+            }
+            if (deletePasswordInput) {
+                deletePasswordInput.value = '';
+                deletePasswordInput.type = hasPassword ? 'password' : 'text';
+                deletePasswordInput.placeholder = hasPassword ? 'Mevcut Hesap Şifresi' : uName;
+                deletePasswordInput.autocomplete = hasPassword ? 'current-password' : 'off';
+            }
             turnstileSifirla('account-delete-turnstile');
         } else if (mode === 'recovery') {
             if (recoveryContainer) recoveryContainer.style.display = 'flex';
@@ -917,6 +1157,8 @@ function authModaliniBaslat() {
             if (isLoginMode) {
                 if (title) title.textContent = 'Giriş Yap';
                 if (usernameGroup) usernameGroup.style.display = 'none';
+                if (usernameInput) usernameInput.value = '';
+                registerUsernameCtrl?.reset();
                 if (auxLinks) auxLinks.style.display = 'flex';
                 if (submitBtn) submitBtn.textContent = 'Giriş Yap';
                 if (switchText) switchText.textContent = 'Hesabın yok mu?';
@@ -924,6 +1166,7 @@ function authModaliniBaslat() {
             } else {
                 if (title) title.textContent = 'Kayıt Ol';
                 if (usernameGroup) usernameGroup.style.display = 'flex';
+                registerUsernameCtrl?.triggerCheck();
                 if (auxLinks) auxLinks.style.display = 'none';
                 if (submitBtn) submitBtn.textContent = 'Kayıt Ol';
                 if (switchText) switchText.textContent = 'Zaten hesabın var mı?';
@@ -942,6 +1185,7 @@ function authModaliniBaslat() {
     window.recoveryModaliniAc = () => modaliAc('recovery');
 
     const modaliKapat = () => {
+        if (modal.classList.contains('is-locked')) return;
         modal.classList.remove('is-open');
         authHataTemizle();
     };
@@ -1001,6 +1245,86 @@ function authModaliniBaslat() {
         });
     }
 
+    // OAuth Butonları (Google & Discord)
+    [oauthGoogleBtn, oauthDiscordBtn].forEach((btn) => {
+        if (!btn) return;
+        const defaultLabel = btn.querySelector('span')?.textContent || '';
+        btn.addEventListener('click', async () => {
+            const provider = btn.dataset.oauthProvider;
+            const span = btn.querySelector('span');
+            if (oauthGoogleBtn) oauthGoogleBtn.disabled = true;
+            if (oauthDiscordBtn) oauthDiscordBtn.disabled = true;
+            if (span) span.textContent = 'Yönlendiriliyor...';
+
+            const ok = await oauthIleGirisYap(provider, '#auth-error-box');
+            if (!ok) {
+                if (oauthGoogleBtn) oauthGoogleBtn.disabled = false;
+                if (oauthDiscordBtn) oauthDiscordBtn.disabled = false;
+                if (span) span.textContent = defaultLabel;
+            }
+        });
+    });
+
+    // OAuth İlk Giriş: Kullanıcı Adını Onayla
+    if (claimSubmitBtn) {
+        claimSubmitBtn.addEventListener('click', async () => {
+            const errBox = '#auth-claim-error-box';
+            authHataTemizle(errBox);
+            const clean = (claimUsernameInput?.value || '').trim();
+            if (!NOOK_USERNAME_REGEX.test(clean)) {
+                authHataGoster("Kullanıcı adı 3-20 karakter olmalı, harf, rakam veya alt çizgi (_) içermelidir.", errBox);
+                claimUsernameInput?.focus();
+                return;
+            }
+            if (NOOK_REZERVE_ISIMLER.includes(clean.toLowerCase())) {
+                authHataGoster("Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.", errBox);
+                claimUsernameInput?.focus();
+                return;
+            }
+
+            claimSubmitBtn.disabled = true;
+            claimSubmitBtn.textContent = 'Kaydediliyor...';
+            try {
+                const { data: claimed, error } = await supabaseClient.rpc('claim_username', { p_username: clean });
+                if (error) {
+                    authHataGoster(error.message || "Kullanıcı adı kaydedilemedi.", errBox);
+                    claimSubmitBtn.disabled = false;
+                    claimSubmitBtn.textContent = 'Kullanıcı Adını Onayla';
+                    return;
+                }
+                aktifKullaniciAdi = claimed || clean;
+                window.nookNeedsUsername = false;
+                authButonMetniniGuncelle();
+                authBasariGoster("Kullanıcı adın kaydedildi! Profiline yönlendiriliyorsun...", errBox);
+                const targetUrl = (typeof buildProfileUrl === 'function')
+                    ? buildProfileUrl(aktifKullaniciAdi)
+                    : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
+                setTimeout(() => {
+                    window.location.href = targetUrl;
+                }, 600);
+            } catch (err) {
+                authHataGoster("İşlem sırasında bir hata oluştu: " + (err.message || err), errBox);
+                claimSubmitBtn.disabled = false;
+                claimSubmitBtn.textContent = 'Kullanıcı Adını Onayla';
+            }
+        });
+    }
+
+    if (claimUsernameInput && claimSubmitBtn) {
+        claimUsernameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                claimSubmitBtn.click();
+            }
+        });
+    }
+
+    if (claimLogoutBtn) {
+        claimLogoutBtn.addEventListener('click', async () => {
+            await sistemdenCikisYap('/');
+        });
+    }
+
     // Giriş & Kayıt Gönder
     if (submitBtn) {
         submitBtn.addEventListener('click', async (e) => {
@@ -1010,6 +1334,17 @@ function authModaliniBaslat() {
             if (!email || !password) {
                 authHataGoster("E-posta ve şifre zorunludur!");
                 return;
+            }
+            if (!isLoginMode && registerUsernameCtrl) {
+                const uState = registerUsernameCtrl.getState();
+                if (uState === 'taken') {
+                    authHataGoster("Bu kullanıcı adı zaten alınmış! Lütfen başka bir isim dene.");
+                    return;
+                }
+                if (uState === 'reserved') {
+                    authHataGoster("Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.");
+                    return;
+                }
             }
 
             submitBtn.disabled = true;
@@ -1223,19 +1558,81 @@ function authModaliniBaslat() {
         });
     }
 
-    // Hesabı Şifre Doğrulamasıyla Kalıcı Olarak Sil
+    // Hesabı Şifre veya Kullanıcı Adı Doğrulamasıyla Kalıcı Olarak Sil
     if (deleteConfirmBtn) {
         deleteConfirmBtn.addEventListener('click', async () => {
-            const girilenSifre = (deletePasswordInput?.value || '').trim();
+            const hasPassword = kullaniciSifreIleMiGirdi(aktifKullaniciOturumu?.user);
+            const girilenDeger = (deletePasswordInput?.value || '').trim();
             const deleteMsgBox = document.getElementById('account-delete-msg');
             if (deleteMsgBox) authHataTemizle(deleteMsgBox);
 
-            if (!girilenSifre) {
-                if (deleteMsgBox) authHataGoster("Lütfen hesap şifrenizi girin.", deleteMsgBox);
-                else toastBildirimiGoster("Hesabınızı silmek için lütfen şifrenizi girin.", 3500, 'warning');
+            if (!girilenDeger) {
+                const bosUyari = hasPassword
+                    ? "Lütfen hesap şifrenizi girin."
+                    : "Lütfen onaylamak için kullanıcı adınızı yazın.";
+                if (deleteMsgBox) authHataGoster(bosUyari, deleteMsgBox);
+                else toastBildirimiGoster(bosUyari, 3500, 'warning');
                 deletePasswordInput?.focus();
                 return;
             }
+
+            if (!hasPassword) {
+                const temizOnay = girilenDeger.replace(/^@+/, '').trim();
+                const beklenen = (aktifKullaniciAdi || '').trim();
+                if (!beklenen || temizOnay.toLowerCase() !== beklenen.toLowerCase()) {
+                    const eslesmedi = "Girdiğiniz kullanıcı adı eşleşmiyor. Hesap silinmedi.";
+                    if (deleteMsgBox) authHataGoster(eslesmedi, deleteMsgBox);
+                    toastBildirimiGoster(eslesmedi, 4000, 'error');
+                    deletePasswordInput?.focus();
+                    return;
+                }
+
+                deleteConfirmBtn.disabled = true;
+                if (deleteCancelBtn) deleteCancelBtn.disabled = true;
+                deleteConfirmBtn.textContent = 'Siliniyor...';
+
+                try {
+                    try {
+                        const authId = aktifKullaniciOturumu.user.id;
+                        const { data: dosyalar, error: listError } = await supabaseClient.storage
+                            .from('avatars-and-banners')
+                            .list(authId);
+
+                        if (!listError && dosyalar && dosyalar.length > 0) {
+                            const silinecekYollar = dosyalar.map(d => `${authId}/${d.name}`);
+                            await supabaseClient.storage.from('avatars-and-banners').remove(silinecekYollar);
+                        }
+                    } catch (storageErr) {
+                        console.error('Storage temizliği sırasında hata:', storageErr);
+                    }
+
+                    const { error: rpcErr } = await supabaseClient.rpc('delete_user_account');
+                    if (rpcErr) {
+                        deleteConfirmBtn.disabled = false;
+                        if (deleteCancelBtn) deleteCancelBtn.disabled = false;
+                        deleteConfirmBtn.textContent = 'Evet, Hesabımı Sil';
+                        if (deleteMsgBox) authHataGoster("Hesap silinirken hata oluştu: " + rpcErr.message, deleteMsgBox);
+                        toastBildirimiGoster("Hesap silinirken bir hata oluştu: " + rpcErr.message, 4500, 'error');
+                    } else {
+                        toastBildirimiGoster("Hesabınız kalıcı olarak silindi. Hoşça kalın.", 4000, 'success');
+                        modaliKapat();
+                        setTimeout(async () => {
+                            await sistemdenCikisYap('/');
+                        }, 1200);
+                    }
+                } catch (genelErr) {
+                    console.error("Hesap silme işleminde beklenmedik hata:", genelErr);
+                    deleteConfirmBtn.disabled = false;
+                    if (deleteCancelBtn) deleteCancelBtn.disabled = false;
+                    deleteConfirmBtn.textContent = 'Evet, Hesabımı Sil';
+                    const msg = "İşlem gerçekleştirilemedi: " + (genelErr.message || genelErr);
+                    if (deleteMsgBox) authHataGoster(msg, deleteMsgBox);
+                    toastBildirimiGoster(msg, 4000, 'error');
+                }
+                return;
+            }
+
+            const girilenSifre = girilenDeger;
 
             let token = turnstileTokens['account-delete-turnstile'] || turnstileToken;
             if (!token) {

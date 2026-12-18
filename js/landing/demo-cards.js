@@ -148,8 +148,30 @@ export function createAuthFlipCardHtml(prefix, cardKey) {
                         <button type="button" class="landing-box-close" id="${prefix}-flip-back-btn" aria-label="Giriş formunu kapat">&times;</button>
                         <h2 id="${prefix}-main-title" class="landing-title">Nook</h2>
                         <div class="landing-form-container" id="${prefix}-main-form">
+                            <div class="landing-oauth-row" id="${prefix}-oauth-row">
+                                <button type="button" class="landing-oauth-btn landing-oauth-google" id="${prefix}-oauth-google" data-oauth-provider="google">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                                        <path fill="#EA4335" d="M12 10.2v3.92h5.45c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.41-.19-2.04H12z"/>
+                                        <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.46l-3.3-2.56c-.91.61-2.08.97-3.45.97-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10 10 0 0 0 12 22z"/>
+                                        <path fill="#FBBC05" d="M6.3 13.75a6 6 0 0 1 0-3.5V7.61H2.89a10 10 0 0 0 0 8.78l3.41-2.64z"/>
+                                        <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 3.01 14.75 2 12 2a10 10 0 0 0-9.11 5.61l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
+                                    </svg>
+                                    <span>Google</span>
+                                </button>
+                                <button type="button" class="landing-oauth-btn landing-oauth-discord" id="${prefix}-oauth-discord" data-oauth-provider="discord">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                                        <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.07.07 0 0 0-.08-.04A19.7 19.7 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/>
+                                    </svg>
+                                    <span>Discord</span>
+                                </button>
+                            </div>
+                            <div class="landing-auth-divider" aria-hidden="true"><span>veya</span></div>
                             <div class="landing-username-group" id="${prefix}-username-group">
-                                <input type="text" id="${prefix}-username" class="landing-auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" aria-label="Kullanıcı adı" autocomplete="off">
+                                <input type="text" id="${prefix}-username" class="landing-auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" aria-label="Kullanıcı adı" maxlength="20" autocomplete="username" spellcheck="false">
+                                <div class="username-live-meta is-landing" id="${prefix}-username-meta">
+                                    <span class="username-live-preview" id="${prefix}-username-preview">nookhub.space/@kullanici</span>
+                                    <span class="username-live-status" id="${prefix}-username-status" aria-live="polite"></span>
+                                </div>
                             </div>
                             <div>
                                 <input type="email" id="${prefix}-email" class="landing-auth-input" placeholder="E-posta" aria-label="E-posta adresi" autocomplete="email">

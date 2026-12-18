@@ -883,9 +883,32 @@
             </div>
 
             <form id="auth-form-container" class="auth-form-container" novalidate>
+                <div class="auth-oauth-group" id="auth-oauth-group">
+                    <button type="button" class="auth-oauth-btn auth-oauth-google" data-oauth-provider="google" id="auth-oauth-google">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                            <path fill="#EA4335" d="M12 10.2v3.92h5.45c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.41-.19-2.04H12z"/>
+                            <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.46l-3.3-2.56c-.91.61-2.08.97-3.45.97-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10 10 0 0 0 12 22z"/>
+                            <path fill="#FBBC05" d="M6.3 13.75a6 6 0 0 1 0-3.5V7.61H2.89a10 10 0 0 0 0 8.78l3.41-2.64z"/>
+                            <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 3.01 14.75 2 12 2a10 10 0 0 0-9.11 5.61l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
+                        </svg>
+                        <span>Google ile devam et</span>
+                    </button>
+                    <button type="button" class="auth-oauth-btn auth-oauth-discord" data-oauth-provider="discord" id="auth-oauth-discord">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                            <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.07.07 0 0 0-.08-.04A19.7 19.7 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/>
+                        </svg>
+                        <span>Discord ile devam et</span>
+                    </button>
+                </div>
+                <div class="auth-divider" aria-hidden="true"><span>veya</span></div>
+
                 <div class="auth-input-group" id="auth-username-group" style="display: none;">
                     <label for="auth-username" class="sr-only">Kullanıcı Adı</label>
-                    <input type="text" id="auth-username" class="auth-input" placeholder="Kullanıcı Adı (Örn: apdi)">
+                    <input type="text" id="auth-username" class="auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" maxlength="20" autocomplete="username" spellcheck="false">
+                    <div class="username-live-meta" id="auth-username-meta">
+                        <span class="username-live-preview" id="auth-username-preview">nookhub.space/@kullanici</span>
+                        <span class="username-live-status" id="auth-username-status" aria-live="polite"></span>
+                    </div>
                 </div>
                 <div class="auth-input-group">
                     <label for="auth-email" class="sr-only">E-posta</label>
@@ -947,6 +970,27 @@
                 <button type="button" id="auth-recovery-submit-btn" class="auth-submit-btn">Şifreyi Güncelle ve Giriş Yap</button>
             </form>
 
+            <!-- OAUTH İLK GİRİŞ: KULLANICI ADINI BELİRLE -->
+            <form id="auth-claim-container" class="auth-form-container" style="display: none;" novalidate>
+                <p class="auth-info-desc">Nook profil bağlantın için benzersiz bir kullanıcı adı seç.</p>
+                <div class="auth-input-group">
+                    <label for="auth-claim-username" class="sr-only">Kullanıcı Adı</label>
+                    <input type="text" id="auth-claim-username" class="auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" maxlength="20" autocomplete="username" spellcheck="false">
+                    <div class="username-live-meta" id="auth-claim-username-meta">
+                        <span class="username-live-preview" id="auth-claim-username-preview">nookhub.space/@kullanici</span>
+                        <span class="username-live-status" id="auth-claim-username-status" aria-live="polite"></span>
+                    </div>
+                </div>
+
+                <div id="auth-claim-error-box" class="auth-error-box" style="display: none;"></div>
+
+                <button type="button" id="auth-claim-submit-btn" class="auth-submit-btn">Kullanıcı Adını Onayla</button>
+
+                <div class="auth-switch">
+                    <button type="button" id="auth-claim-logout-btn" class="auth-switch-btn">Farklı hesapla devam et</button>
+                </div>
+            </form>
+
             <!-- HESABIM GÖRÜNÜMÜ -->
             <div id="auth-logged-in-view" class="auth-logged-in-view" style="display: none;">
                 <div class="account-card-header">
@@ -960,8 +1004,10 @@
                     <a href="#" id="account-page-link" class="account-profile-link" target="_self" style="display: none;">Sayfama Git ↗</a>
                 </div>
 
+                <p class="account-provider-note" id="account-provider-note" style="display: none;"></p>
+
                 <!-- HESAP EYLEMLERİ: ŞİFRE DEĞİŞTİR -->
-                <div class="account-actions-group">
+                <div class="account-actions-group" id="account-password-group">
                     <button type="button" id="account-toggle-pass-btn" class="account-toggle-btn">
                         <span class="account-toggle-label">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -998,7 +1044,7 @@
                     <button type="button" id="auth-delete-account-btn" class="account-delete-link">Hesabımı kalıcı olarak sil</button>
                     
                     <form id="account-delete-confirm-box" class="account-delete-confirm-box" style="display: none;" novalidate>
-                        <p class="account-delete-warning-text">Bu işlem geri alınamaz. Hesabını ve tüm içeriklerini silmek için şifreni gir:</p>
+                        <p class="account-delete-warning-text" id="account-delete-warning-text">Bu işlem geri alınamaz. Hesabını ve tüm içeriklerini silmek için şifreni gir:</p>
                         <div class="auth-input-group">
                             <label for="account-delete-password" class="sr-only">Mevcut Hesap Şifresi</label>
                             <input type="password" id="account-delete-password" class="auth-input" placeholder="Mevcut Hesap Şifresi" autocomplete="current-password">

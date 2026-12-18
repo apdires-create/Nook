@@ -56,7 +56,11 @@ export function landingEkraniniBaslat() {
         const flipBackBtn = document.getElementById(`${prefix}-flip-back-btn`);
         const landingBox = document.getElementById(`${prefix}-landing-box`);
         const mainTitle = document.getElementById(`${prefix}-main-title`);
+        const oauthGoogleBtn = document.getElementById(`${prefix}-oauth-google`);
+        const oauthDiscordBtn = document.getElementById(`${prefix}-oauth-discord`);
         const usernameInput = document.getElementById(`${prefix}-username`);
+        const usernameStatus = document.getElementById(`${prefix}-username-status`);
+        const usernamePreview = document.getElementById(`${prefix}-username-preview`);
         const emailInput = document.getElementById(`${prefix}-email`);
         const passwordInput = document.getElementById(`${prefix}-password`);
         const submitBtn = document.getElementById(`${prefix}-submit-btn`);
@@ -75,6 +79,34 @@ export function landingEkraniniBaslat() {
 
         let isLoginMode = true;
         if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
+
+        const usernameCtrl = (typeof window.kullaniciAdiKontroluBagla === 'function')
+            ? window.kullaniciAdiKontroluBagla({
+                inputEl: usernameInput,
+                statusEl: usernameStatus,
+                previewEl: usernamePreview
+            })
+            : null;
+
+        [oauthGoogleBtn, oauthDiscordBtn].forEach((btn) => {
+            if (!btn) return;
+            const defaultLabel = btn.querySelector('span')?.textContent || '';
+            btn.addEventListener('click', async () => {
+                if (typeof window.oauthIleGirisYap !== 'function') return;
+                const provider = btn.dataset.oauthProvider;
+                const span = btn.querySelector('span');
+                if (oauthGoogleBtn) oauthGoogleBtn.disabled = true;
+                if (oauthDiscordBtn) oauthDiscordBtn.disabled = true;
+                if (span) span.textContent = '...';
+
+                const ok = await window.oauthIleGirisYap(provider, errorBoxSelector);
+                if (!ok) {
+                    if (oauthGoogleBtn) oauthGoogleBtn.disabled = false;
+                    if (oauthDiscordBtn) oauthDiscordBtn.disabled = false;
+                    if (span) span.textContent = defaultLabel;
+                }
+            });
+        });
 
         if (visualWrapper) {
             visualWrapper.addEventListener('mouseenter', () => { hoveredCardsCount++; });
@@ -129,6 +161,7 @@ export function landingEkraniniBaslat() {
                     if (switchText) switchText.textContent = 'Hesabın yok mu?';
                     switchBtn.textContent = 'Kayıt Ol';
                     if (usernameInput) usernameInput.value = '';
+                    usernameCtrl?.reset();
                     if (auxLinks) auxLinks.style.display = 'flex';
                 } else {
                     if (landingBox) landingBox.classList.add('register-mode');
@@ -136,6 +169,7 @@ export function landingEkraniniBaslat() {
                     if (submitBtn) submitBtn.textContent = 'Kayıt Ol';
                     if (switchText) switchText.textContent = 'Zaten hesabın var mı?';
                     switchBtn.textContent = 'Giriş Yap';
+                    usernameCtrl?.triggerCheck();
                     if (auxLinks) auxLinks.style.display = 'none';
                 }
                 if (typeof turnstileWidgetiHazirla === 'function') {
@@ -206,6 +240,16 @@ export function landingEkraniniBaslat() {
                     const username = usernameInput?.value.trim();
                     if (!username || username.length < 3) {
                         if (typeof authHataGoster === 'function') authHataGoster("En az 3 karakterli bir kullanıcı adı gereklidir!", errorBoxSelector);
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Kayıt Ol';
+                        return;
+                    }
+                    const uState = usernameCtrl?.getState();
+                    if (uState === 'taken' || uState === 'reserved') {
+                        const msg = uState === 'reserved'
+                            ? "Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin."
+                            : "Bu kullanıcı adı zaten alınmış! Lütfen başka bir isim dene.";
+                        if (typeof authHataGoster === 'function') authHataGoster(msg, errorBoxSelector);
                         submitBtn.disabled = false;
                         submitBtn.textContent = 'Kayıt Ol';
                         return;
