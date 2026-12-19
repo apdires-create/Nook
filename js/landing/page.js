@@ -1,15 +1,15 @@
 import { AppState } from '../state.js';
-import { NookProfileCard, createAuthFlipCardHtml } from './demo-cards.js';
+import { NookProfileCard, createAuthFlipCardHtml, createDemoFlipCardHtml } from './demo-cards.js';
 import { initDiscoverShowcase } from './discover-decks.js';
 
 export function landingEkraniniBaslat() {
     if (AppState.landingInitialized) return;
     AppState.landingInitialized = true;
-    // 1. İki slota da birebir aynı kart bileşenini bas ve demo kartları mount et
+    // 1. Hero'da gerçek çift yüzlü demo kartı, Başla bölümünde doğrudan açık kayıt/giriş kartı
     const heroCardSlot = document.getElementById('hero-card-slot');
     const aboutCardSlot = document.getElementById('about-card-slot');
-    if (heroCardSlot) heroCardSlot.innerHTML = createAuthFlipCardHtml('landing', 'hero-card');
-    if (aboutCardSlot) aboutCardSlot.innerHTML = createAuthFlipCardHtml('claim', 'claim-card');
+    if (heroCardSlot) heroCardSlot.innerHTML = createDemoFlipCardHtml('hero-demo', 'hero-card');
+    if (aboutCardSlot) aboutCardSlot.innerHTML = createAuthFlipCardHtml('claim', 'claim-card', { startOpen: true });
     if (window.NookProfileCard) window.NookProfileCard.mountAll();
 
     // 2. Ortak DOM Elemanları
@@ -49,7 +49,81 @@ export function landingEkraniniBaslat() {
 
     const rastgeleBaslikSec = (dizi) => dizi[Math.floor(Math.random() * dizi.length)];
 
-    function bindAuthCard(prefix) {
+    function bindDemoFlipCard(prefix) {
+        const visualWrapper = document.getElementById(`${prefix}-visual-wrapper`);
+        const flipCardInner = document.getElementById(`${prefix}-flip-card`);
+        const flipFrontTrigger = document.getElementById(`${prefix}-flip-front-trigger`);
+        const flipBackTrigger = document.getElementById(`${prefix}-flip-back-trigger`);
+
+        if (visualWrapper) {
+            const resetTilt = () => {
+                visualWrapper.style.setProperty('--tilt-x', '0deg');
+                visualWrapper.style.setProperty('--tilt-y', '0deg');
+                visualWrapper.classList.remove('is-tilting');
+            };
+            visualWrapper.addEventListener('mouseenter', () => { hoveredCardsCount++; });
+            visualWrapper.addEventListener('mousemove', (e) => {
+                if (flipCardInner && flipCardInner.classList.contains('is-flipped')) return;
+                const rect = visualWrapper.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const px = (e.clientX - rect.left) / rect.width - 0.5;
+                const py = (e.clientY - rect.top) / rect.height - 0.5;
+                const rotY = (px * 7).toFixed(2);
+                const rotX = (-py * 6).toFixed(2);
+                visualWrapper.style.setProperty('--tilt-x', `${rotX}deg`);
+                visualWrapper.style.setProperty('--tilt-y', `${rotY}deg`);
+                visualWrapper.classList.add('is-tilting');
+            });
+            visualWrapper.addEventListener('mouseleave', () => {
+                hoveredCardsCount = Math.max(0, hoveredCardsCount - 1);
+                resetTilt();
+            });
+        }
+
+        const flipToBack = () => {
+            if (visualWrapper) {
+                visualWrapper.style.setProperty('--tilt-x', '0deg');
+                visualWrapper.style.setProperty('--tilt-y', '0deg');
+                visualWrapper.classList.remove('is-tilting');
+                visualWrapper.classList.add('is-flat');
+            }
+            if (flipCardInner) flipCardInner.classList.add('is-flipped');
+        };
+
+        const flipToFront = () => {
+            if (flipCardInner) flipCardInner.classList.remove('is-flipped');
+            if (visualWrapper) visualWrapper.classList.remove('is-flat');
+        };
+
+        if (flipFrontTrigger) {
+            flipFrontTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                flipToBack();
+            });
+            flipFrontTrigger.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    flipToBack();
+                }
+            });
+        }
+
+        if (flipBackTrigger) {
+            flipBackTrigger.addEventListener('click', (e) => {
+                if (e.target.closest('.demo-back-link-row')) return;
+                e.stopPropagation();
+                flipToFront();
+            });
+        }
+
+        return {
+            flipToBack,
+            flipToFront,
+            isFlipped: () => Boolean(flipCardInner && flipCardInner.classList.contains('is-flipped'))
+        };
+    }
+
+    function bindAuthCard(prefix, options = {}) {
         const visualWrapper = document.getElementById(`${prefix}-visual-wrapper`);
         const flipCardInner = document.getElementById(`${prefix}-flip-card`);
         const flipFrontTrigger = document.getElementById(`${prefix}-flip-front-trigger`);
@@ -77,8 +151,25 @@ export function landingEkraniniBaslat() {
         const forgotTurnstileId = `${prefix}-forgot-turnstile`;
         const errorBoxSelector = `#${prefix}-error-box`;
 
-        let isLoginMode = true;
-        if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
+        let isLoginMode = options.defaultMode !== 'register';
+        const applyModeUI = () => {
+            if (isLoginMode) {
+                if (landingBox) landingBox.classList.remove('register-mode');
+                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
+                if (submitBtn) submitBtn.textContent = 'Giriş Yap';
+                if (switchText) switchText.textContent = 'Hesabın yok mu?';
+                if (switchBtn) switchBtn.textContent = 'Kayıt Ol';
+                if (auxLinks) auxLinks.style.display = 'flex';
+            } else {
+                if (landingBox) landingBox.classList.add('register-mode');
+                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(registerBasliklari);
+                if (submitBtn) submitBtn.textContent = 'Kayıt Ol';
+                if (switchText) switchText.textContent = 'Zaten hesabın var mı?';
+                if (switchBtn) switchBtn.textContent = 'Giriş Yap';
+                if (auxLinks) auxLinks.style.display = 'none';
+            }
+        };
+        applyModeUI();
 
         const usernameCtrl = (typeof window.kullaniciAdiKontroluBagla === 'function')
             ? window.kullaniciAdiKontroluBagla({
@@ -155,23 +246,12 @@ export function landingEkraniniBaslat() {
                 if (typeof authHataTemizle === 'function') authHataTemizle(errorBoxSelector);
 
                 if (isLoginMode) {
-                    if (landingBox) landingBox.classList.remove('register-mode');
-                    if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
-                    if (submitBtn) submitBtn.textContent = 'Giriş Yap';
-                    if (switchText) switchText.textContent = 'Hesabın yok mu?';
-                    switchBtn.textContent = 'Kayıt Ol';
                     if (usernameInput) usernameInput.value = '';
                     usernameCtrl?.reset();
-                    if (auxLinks) auxLinks.style.display = 'flex';
                 } else {
-                    if (landingBox) landingBox.classList.add('register-mode');
-                    if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(registerBasliklari);
-                    if (submitBtn) submitBtn.textContent = 'Kayıt Ol';
-                    if (switchText) switchText.textContent = 'Zaten hesabın var mı?';
-                    switchBtn.textContent = 'Giriş Yap';
                     usernameCtrl?.triggerCheck();
-                    if (auxLinks) auxLinks.style.display = 'none';
                 }
+                applyModeUI();
                 if (typeof turnstileWidgetiHazirla === 'function') {
                     requestAnimationFrame(() => turnstileWidgetiHazirla(turnstileId));
                 }
@@ -280,12 +360,17 @@ export function landingEkraniniBaslat() {
         return {
             flipToBack,
             flipToFront,
+            prepareTurnstile: () => {
+                if (typeof turnstileWidgetiHazirla === 'function') {
+                    requestAnimationFrame(() => turnstileWidgetiHazirla(turnstileId));
+                }
+            },
             isFlipped: () => Boolean(flipCardInner && flipCardInner.classList.contains('is-flipped'))
         };
     }
 
-    const heroCard = bindAuthCard('landing');
-    const aboutCard = bindAuthCard('claim');
+    const heroCard = bindDemoFlipCard('hero-demo');
+    const aboutCard = bindAuthCard('claim', { startOpen: true, defaultMode: 'register' });
 
     function stopCardRotation() {
         if (autoRotateTimer) {
@@ -312,42 +397,45 @@ export function landingEkraniniBaslat() {
 
     startCardRotation();
 
-    // 3. Aksiyon Butonları, Akıllı Yönlendirme & Başla Kartı Otomatik Açılış
-    let aboutAutoOpened = false;
+    // 3. Aksiyon Butonları -> auth-modal & Başla Kartı Turnstile Hazırlığı
+    let aboutTurnstileReady = false;
     const hakkindaEl = document.getElementById('hakkinda');
     if ('IntersectionObserver' in window && hakkindaEl && landingScreen) {
         const aboutAutoObs = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                if (entry.isIntersecting && !aboutAutoOpened && !aboutCard.isFlipped()) {
-                    aboutAutoOpened = true;
-                    window.setTimeout(() => {
-                        if (!aboutCard.isFlipped()) aboutCard.flipToBack('register');
-                    }, 260);
+                if (entry.isIntersecting && !aboutTurnstileReady) {
+                    aboutTurnstileReady = true;
+                    aboutCard.prepareTurnstile();
                     aboutAutoObs.disconnect();
                 }
             });
-        }, { root: landingScreen, threshold: 0.52 });
+        }, { root: landingScreen, threshold: 0.35 });
         aboutAutoObs.observe(hakkindaEl);
     }
 
     if (heroLoginBtn) {
         heroLoginBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const isMobile = mobileMq ? mobileMq.matches : window.innerWidth <= 900;
-            const useBottomCard = isMobile || activeSectionId === 'temalar' || activeSectionId === 'hakkinda';
-            const targetSection = document.getElementById(useBottomCard ? 'hakkinda' : 'hero');
+            if (typeof window.authModaliniAc === 'function') {
+                window.authModaliniAc('login');
+                return;
+            }
+            const targetSection = document.getElementById('hakkinda');
             if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            window.setTimeout(() => {
-                if (useBottomCard) aboutCard.flipToBack('login');
-                else heroCard.flipToBack('login');
-            }, isMobile || activeSectionId === 'kesfet' || activeSectionId === 'temalar' ? 280 : 60);
+            aboutCard.flipToBack('login');
         });
     }
 
     if (heroStartBtn) {
         heroStartBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            heroCard.flipToBack('register');
+            if (typeof window.authModaliniAc === 'function') {
+                window.authModaliniAc('register');
+                return;
+            }
+            const targetSection = document.getElementById('hakkinda');
+            if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            aboutCard.flipToBack('register');
         });
     }
 
@@ -607,5 +695,28 @@ export function landingEkraniniBaslat() {
             });
         }
     }
+
+    // Footer e-posta kopyalama butonu
+    document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const email = btn.getAttribute('data-copy-email');
+            if (!email || !navigator.clipboard?.writeText) return;
+            try {
+                await navigator.clipboard.writeText(email);
+                btn.classList.add('is-copied');
+                btn.setAttribute('aria-label', 'E-posta kopyalandı');
+                btn.setAttribute('title', 'Kopyalandı');
+                if (typeof window.toastBildirimiGoster === 'function') {
+                    window.toastBildirimiGoster('E-posta kopyalandı', 2000, 'success');
+                }
+                clearTimeout(btn._copyTimer);
+                btn._copyTimer = setTimeout(() => {
+                    btn.classList.remove('is-copied');
+                    btn.setAttribute('aria-label', 'E-postayı kopyala');
+                    btn.setAttribute('title', 'E-postayı kopyala');
+                }, 1800);
+            } catch {}
+        });
+    });
 
 }

@@ -63,6 +63,10 @@ async function main() {
         'dist/og-image.png',
         'dist/robots.txt',
         'dist/sitemap.xml',
+        'dist/css/legal.css',
+        'dist/js/legal.js',
+        'dist/privacy/index.html',
+        'dist/terms/index.html',
         'dist/assets/images/nook.png',
         'dist/themes/grid-minimal/theme.css',
         'dist/themes/obsidian-minimal/theme.css',
@@ -78,7 +82,16 @@ async function main() {
     }
 
     // 2. HTML CSP ve sıfır satır içi script kontrolü
-    for (const htmlFile of ['index.html', '404.html', 'dist/index.html', 'dist/404.html']) {
+    for (const htmlFile of [
+        'index.html',
+        '404.html',
+        'privacy/index.html',
+        'terms/index.html',
+        'dist/index.html',
+        'dist/404.html',
+        'dist/privacy/index.html',
+        'dist/terms/index.html'
+    ]) {
         assertStrictCspHtml(htmlFile);
     }
 

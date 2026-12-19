@@ -254,6 +254,38 @@ async function main() {
     }
     copyDirRecursive(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
 
+    // Statik yasal sayfalar, css/legal.css ve js/legal.js (minify)
+    const legalCssSrc = path.join(ROOT, 'css', 'legal.css');
+    if (fs.existsSync(legalCssSrc)) {
+        const rawLegalCss = fs.readFileSync(legalCssSrc, 'utf8');
+        const minLegalCss = await esbuild.transform(rawLegalCss, {
+            loader: 'css',
+            minify: true,
+            legalComments: 'none'
+        });
+        fs.mkdirSync(path.join(DIST, 'css'), { recursive: true });
+        fs.writeFileSync(path.join(DIST, 'css', 'legal.css'), Buffer.from(minLegalCss.code, 'utf8'));
+    }
+    const legalJsSrc = path.join(ROOT, 'js', 'legal.js');
+    if (fs.existsSync(legalJsSrc)) {
+        const rawLegalJs = fs.readFileSync(legalJsSrc, 'utf8');
+        const minLegalJs = await esbuild.transform(rawLegalJs, {
+            loader: 'js',
+            minify: true,
+            target: 'es2020',
+            legalComments: 'none'
+        });
+        fs.mkdirSync(path.join(DIST, 'js'), { recursive: true });
+        fs.writeFileSync(path.join(DIST, 'js', 'legal.js'), Buffer.from(minLegalJs.code, 'utf8'));
+    }
+    for (const legalDir of ['privacy', 'terms']) {
+        const srcLegalHtml = path.join(ROOT, legalDir, 'index.html');
+        if (fs.existsSync(srcLegalHtml)) {
+            fs.mkdirSync(path.join(DIST, legalDir), { recursive: true });
+            fs.copyFileSync(srcLegalHtml, path.join(DIST, legalDir, 'index.html'));
+        }
+    }
+
     // 5. dist/index.html & dist/404.html
     const srcIndexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     let distIndexHtml = replaceBlock(

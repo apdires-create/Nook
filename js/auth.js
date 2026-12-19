@@ -21,6 +21,142 @@ function kullaniciSifreIleMiGirdi(user) {
     return user.app_metadata?.provider === 'email';
 }
 
+let oauthPfpImportInFlight = false;
+
+function izinliOAuthAvatarUrlMi(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return false;
+    try {
+        const parsed = new URL(rawUrl.trim());
+        if (parsed.protocol !== 'https:' || parsed.port || parsed.username || parsed.password) {
+            return false;
+        }
+        const host = parsed.hostname.toLowerCase();
+        return host === 'cdn.discordapp.com'
+            || host === 'media.discordapp.net'
+            || host === 'lh3.googleusercontent.com'
+            || host.endsWith('.googleusercontent.com');
+    } catch {
+        return false;
+    }
+}
+
+function gorseliWebpBlobaCevir(imageUrl, size = 512, timeoutMs = 5000) {
+    return new Promise((resolve) => {
+        if (typeof Image !== 'function' || typeof document === 'undefined') {
+            resolve(null);
+            return;
+        }
+        let settled = false;
+        const done = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(val);
+        };
+        const timer = setTimeout(() => done(null), timeoutMs);
+
+        try {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.decoding = 'async';
+            img.onload = () => {
+                try {
+                    const w = img.naturalWidth || img.width;
+                    const h = img.naturalHeight || img.height;
+                    if (!w || !h) {
+                        done(null);
+                        return;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        done(null);
+                        return;
+                    }
+                    const minSide = Math.min(w, h);
+                    const sx = (w - minSide) / 2;
+                    const sy = (h - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    canvas.toBlob(
+                        (blob) => done(blob && blob.type === 'image/webp' ? blob : null),
+                        'image/webp',
+                        0.85
+                    );
+                } catch {
+                    done(null);
+                }
+            };
+            img.onerror = () => done(null);
+            img.src = imageUrl;
+        } catch {
+            done(null);
+        }
+    });
+}
+
+async function oauthAvatarIceAktar(user, profileRow = null) {
+    if (!supabaseClient || !user || !user.id || oauthPfpImportInFlight) return false;
+    const rawAvatar = String(user.user_metadata?.avatar_url || user.user_metadata?.picture || '').trim();
+    if (!izinliOAuthAvatarUrlMi(rawAvatar)) return false;
+
+    oauthPfpImportInFlight = true;
+    try {
+        let row = profileRow;
+        if (!row) {
+            const { data } = await supabaseClient
+                .from('profiles')
+                .select('kullanici_adi, front_data, onboarding')
+                .eq('auth_id', user.id)
+                .single();
+            row = data;
+        }
+        if (!row) return false;
+
+        const onboarding = (row.onboarding && typeof row.onboarding === 'object') ? row.onboarding : {};
+        const frontData = (row.front_data && typeof row.front_data === 'object') ? row.front_data : {};
+        if (onboarding.oauth_pfp_imported === true) return false;
+        if (frontData.pfp_url && String(frontData.pfp_url).trim() !== '') return false;
+
+        const webpBlob = await gorseliWebpBlobaCevir(rawAvatar, 512, 5000);
+        if (!webpBlob || webpBlob.size > 2 * 1024 * 1024) return false;
+
+        const storagePath = `${user.id}/pfp.webp`;
+        const { error: uploadErr } = await supabaseClient.storage
+            .from('avatars-and-banners')
+            .upload(storagePath, webpBlob, {
+                contentType: 'image/webp',
+                upsert: true,
+                cacheControl: '3600'
+            });
+        if (uploadErr) return false;
+
+        const pfpUrl = `${SUPABASE_URL}/storage/v1/object/public/avatars-and-banners/${user.id}/pfp.webp?v=${Date.now()}`;
+        const nextFrontData = { ...frontData, pfp_url: pfpUrl };
+        const nextOnboarding = { ...onboarding, oauth_pfp_imported: true };
+
+        const { error: updateErr } = await supabaseClient
+            .from('profiles')
+            .update({ front_data: nextFrontData, onboarding: nextOnboarding })
+            .eq('auth_id', user.id);
+        if (updateErr) return false;
+
+        if (row.kullanici_adi) {
+            try {
+                localStorage.removeItem(`nook_profile_${row.kullanici_adi}`);
+                localStorage.removeItem(`nook_profile_${row.kullanici_adi.toLowerCase()}`);
+            } catch {}
+        }
+        return true;
+    } catch {
+        return false;
+    } finally {
+        oauthPfpImportInFlight = false;
+    }
+}
+window.oauthAvatarIceAktar = oauthAvatarIceAktar;
+
 function getOAuthRedirectUrl() {
     const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
     if (isLocal) {
@@ -482,7 +618,7 @@ async function oturumuKontrolEt() {
         if (user) {
             const { data } = await supabaseClient
                 .from('profiles')
-                .select('kullanici_adi, auth_id, onboarding')
+                .select('kullanici_adi, auth_id, onboarding, front_data')
                 .eq('auth_id', user.id)
                 .single();
 
@@ -496,6 +632,13 @@ async function oturumuKontrolEt() {
             const needsUsername = Boolean(data?.onboarding?.needs_username);
             window.nookNeedsUsername = needsUsername;
             const isAuthCallback = Boolean(isEmailConfirm || (accessToken && !isPasswordRecovery));
+
+            if (!needsUsername && data && !data.onboarding?.oauth_pfp_imported && !data.front_data?.pfp_url) {
+                const rawMetaAvatar = user.user_metadata?.avatar_url || user.user_metadata?.picture || '';
+                if (rawMetaAvatar) {
+                    await oauthAvatarIceAktar(user, data);
+                }
+            }
 
             // Şifre kurtarma (recovery) ile gelindiyse ve henüz kullanıcının profil sayfasında değilsek,
             // kullanıcıyı doğrudan kendi profil sayfasına yönlendir.
@@ -1294,6 +1437,9 @@ function authModaliniBaslat() {
                 }
                 aktifKullaniciAdi = claimed || clean;
                 window.nookNeedsUsername = false;
+                if (aktifKullaniciOturumu?.user) {
+                    await oauthAvatarIceAktar(aktifKullaniciOturumu.user);
+                }
                 authButonMetniniGuncelle();
                 authBasariGoster("Kullanıcı adın kaydedildi! Profiline yönlendiriliyorsun...", errBox);
                 const targetUrl = (typeof buildProfileUrl === 'function')

@@ -2,16 +2,136 @@ export const NookProfileCard = (() => {
     const THEME_ORDER = ["default", "obsidian", "paper", "grid"];
 
     const NOOK_PROFILES = [
-        { name: "Luna", role: "Oyun Koleksiyoncusu", bio: "Hollow Knight'ı bitirmeden yeni bir indie oyun almamaya çalışıyor. Steam istek listesi artık başlı başına bir ekosistem.", links: ["Steam", "Backloggd", "GitHub"], theme: "default", accent: "#7fdcff" },
-        { name: "Sable", role: "Arayüz Tasarımcısı", bio: "Arayüz tasarlıyor, sonra dört saat boyunca doğru köşe yuvarlaklığını seçmeye çalışıyor. Artık bir yaşam biçimi.", links: ["Dribbble", "Behance", "GitHub"], theme: "obsidian", accent: "#c084fc" },
-        { name: "Wren", role: "Çalma Listesi Küratörü", bio: "Her ruh hali, her mevsim ve özellikle yağmurda eve yürürken dinlenebilecek anime müzikleri için ayrı liste yapıyor.", links: ["Spotify", "Letterboxd"], theme: "paper", accent: "#e08b4f" },
-        { name: "Dex", role: "Kayıt Dosyası Mağduru", bio: "Kahve dökülünce 40 saatlik Stardew Valley çiftliğini kaybetti. İnadına sıfırdan kurdu; şimdi çok daha iyi.", links: ["Steam", "itch.io", "GitHub"], theme: "grid", accent: "#4f8cff" },
-        { name: "Mira", role: "Yarı Zamanlı Başrol", bio: "Anime açılışlarını hayat kararlarından daha ciddiye alıyor. Şu sıralar Frieren'i üçüncü kez izliyor.", links: ["AniList", "Spotify", "Twitch"], theme: "default", accent: "#e879f9" },
-        { name: "Nyx", role: "Manga Okuyucusu", bio: "Her sabah saat 09.00'da yeni bölüm çıkmış mı diye kontrol ediyor. Teknik olarak artık tam zamanlı bir iş sayılır.", links: ["AniList", "GitHub", "Bionluk"], theme: "obsidian", accent: "#f472b6" },
-        { name: "Kite", role: "Sekme Biriktiricisi", bio: "Tarayıcıda 137 sekme açık, sadece 4 tanesi gerçekten lazım. Geri kalanı ise ekranı boş bırakmamak için arkadaşlık ediyor.", links: ["GitHub", "Letterboxd"], theme: "paper", accent: "#d4a373" },
-        { name: "Yuki", role: "Balkon Astronomu", bio: "Bir teleskobu var. Şimdiye kadar iki kez kullandı. Genelde çok pahalı bir salon bitkisi gibi köşede durmasını seviyor.", links: ["GitHub", "Letterboxd", "Spotify"], theme: "grid", accent: "#2ee5c5" },
-        { name: "Rook", role: "Amatör Speedrunner", bio: "Kişisel rekoru 12:04. En kötü anısı ise 11:58'de kontrolcüyü yere bırakmak. İkisi üzerinde de çalışıyor.", links: ["Twitch", "YouTube"], theme: "default", accent: "#fbbf24" },
-        { name: "Ash", role: "Karakter Yapılandırma Uzmanı", bio: "Baldur's Gate 3'te parti kurgulamaya, oyunun kendisinden daha fazla saat harcadı. Hiç pişman değil.", links: ["Steam", "GitHub"], theme: "obsidian", accent: "#fb7185" }
+        {
+            name: "Luna", role: "Oyun Koleksiyoncusu",
+            bio: "Hollow Knight'ı bitirmeden yeni bir indie oyun almamaya çalışıyor. Steam istek listesi artık başlı başına bir ekosistem.",
+            tags: ["GAMER", "INDIE", "COLLECTOR", "PIXEL ART", "OST", "COZY"],
+            linkDetails: [
+                { title: "Steam", url: "steamcommunity.com/id/luna", color: "#66c0f4", badge: "ST" },
+                { title: "Backloggd", url: "backloggd.com/u/luna", color: "#ea6d8c", badge: "BG" },
+                { title: "Discord", url: "discord.gg/lunacove", color: "#5865f2", badge: "DC" },
+                { title: "GitHub", url: "github.com/luna-dev", color: "#e6edf3", badge: "GH" },
+                { title: "YouTube", url: "youtube.com/@lunaplays", color: "#ff0033", badge: "YT" }
+            ],
+            theme: "default", accent: "#7fdcff"
+        },
+        {
+            name: "Sable", role: "Arayüz Tasarımcısı",
+            bio: "Arayüz tasarlıyor, sonra dört saat boyunca doğru köşe yuvarlaklığını seçmeye çalışıyor. Artık bir yaşam biçimi.",
+            tags: ["DESIGNER", "UI/UX", "CODER", "TYPE", "MINIMAL", "CSS"],
+            linkDetails: [
+                { title: "Dribbble", url: "dribbble.com/sable", color: "#ea4c89", badge: "DR" },
+                { title: "Behance", url: "behance.net/sableui", color: "#1769ff", badge: "BE" },
+                { title: "GitHub", url: "github.com/sable-ui", color: "#e6edf3", badge: "GH" },
+                { title: "Figma", url: "figma.com/@sable", color: "#a259ff", badge: "FG" },
+                { title: "Pinterest", url: "pinterest.com/sableui", color: "#e60023", badge: "PI" }
+            ],
+            theme: "obsidian", accent: "#c084fc"
+        },
+        {
+            name: "Wren", role: "Çalma Listesi Küratörü",
+            bio: "Her ruh hali, her mevsim ve özellikle yağmurda eve yürürken dinlenebilecek anime müzikleri için ayrı liste yapıyor.",
+            tags: ["MUSIC", "CURATOR", "ANIME", "FILM", "VINYL", "LOFI"],
+            linkDetails: [
+                { title: "Spotify", url: "open.spotify.com/user/wren", color: "#1db954", badge: "SP" },
+                { title: "Letterboxd", url: "letterboxd.com/wren", color: "#00e054", badge: "LB" },
+                { title: "AniList", url: "anilist.co/user/wren", color: "#02a9ff", badge: "AL" },
+                { title: "Tumblr", url: "tumblr.com/wrennotes", color: "#529ecc", badge: "TB" },
+                { title: "YouTube", url: "youtube.com/@wrenost", color: "#ff0033", badge: "YT" }
+            ],
+            theme: "paper", accent: "#e08b4f"
+        },
+        {
+            name: "Dex", role: "Indie Developer",
+            bio: "Kahve dökülünce 40 saatlik Stardew Valley çiftliğini kaybetti. İnadına sıfırdan kurdu; şimdi çok daha iyi.",
+            tags: ["CODER", "GAMER", "INDIE", "RETRO", "PIXEL", "COFFEE"],
+            linkDetails: [
+                { title: "Steam", url: "steamcommunity.com/id/dex", color: "#66c0f4", badge: "ST" },
+                { title: "itch.io", url: "dexbuilds.itch.io", color: "#fa5c5c", badge: "IT" },
+                { title: "GitHub", url: "github.com/dexbuilds", color: "#e6edf3", badge: "GH" },
+                { title: "Discord", url: "discord.gg/dexlab", color: "#5865f2", badge: "DC" },
+                { title: "YouTube", url: "youtube.com/@dexdev", color: "#ff0033", badge: "YT" }
+            ],
+            theme: "grid", accent: "#4f8cff"
+        },
+        {
+            name: "Mira", role: "Anime Küratörü",
+            bio: "Anime açılışlarını hayat kararlarından daha ciddiye alıyor. Şu sıralar Frieren'i üçüncü kez izliyor.",
+            tags: ["ANIME", "MUSIC", "STREAMER", "MANGA", "OST", "WRITER"],
+            linkDetails: [
+                { title: "AniList", url: "anilist.co/user/mira", color: "#02a9ff", badge: "AL" },
+                { title: "Spotify", url: "open.spotify.com/user/mira", color: "#1db954", badge: "SP" },
+                { title: "Twitch", url: "twitch.tv/miracafe", color: "#9146ff", badge: "TW" },
+                { title: "Discord", url: "discord.gg/miracafe", color: "#5865f2", badge: "DC" },
+                { title: "Pinterest", url: "pinterest.com/miraart", color: "#e60023", badge: "PI" }
+            ],
+            theme: "default", accent: "#e879f9"
+        },
+        {
+            name: "Nyx", role: "Manga Okuyucusu",
+            bio: "Her sabah saat 09.00'da yeni bölüm çıkmış mı diye kontrol ediyor. Teknik olarak artık tam zamanlı bir iş sayılır.",
+            tags: ["MANGA", "WRITER", "DESIGNER", "ANIME", "READER", "MUSIC"],
+            linkDetails: [
+                { title: "AniList", url: "anilist.co/user/nyx", color: "#02a9ff", badge: "AL" },
+                { title: "GitHub", url: "github.com/nyxnotes", color: "#e6edf3", badge: "GH" },
+                { title: "Bionluk", url: "bionluk.com/nyx_tl", color: "#ff4f5a", badge: "BI" },
+                { title: "Tumblr", url: "tumblr.com/nyxpages", color: "#529ecc", badge: "TB" },
+                { title: "Discord", url: "discord.gg/nyxread", color: "#5865f2", badge: "DC" }
+            ],
+            theme: "obsidian", accent: "#f472b6"
+        },
+        {
+            name: "Kite", role: "Full-Stack Developer",
+            bio: "Tarayıcıda 137 sekme açık, sadece 4 tanesi gerçekten lazım. Geri kalanı ise ekranı boş bırakmamak için arkadaşlık ediyor.",
+            tags: ["CODER", "FILM", "LINUX", "MUSIC", "READER", "GAMER"],
+            linkDetails: [
+                { title: "GitHub", url: "github.com/kitedev", color: "#e6edf3", badge: "GH" },
+                { title: "Letterboxd", url: "letterboxd.com/kite", color: "#00e054", badge: "LB" },
+                { title: "Monkeytype", url: "monkeytype.com/kite", color: "#e2b714", badge: "MT" },
+                { title: "Discord", url: "discord.gg/kitedev", color: "#5865f2", badge: "DC" },
+                { title: "YouTube", url: "youtube.com/@kitedev", color: "#ff0033", badge: "YT" }
+            ],
+            theme: "paper", accent: "#d4a373"
+        },
+        {
+            name: "Yuki", role: "Balkon Astronomu",
+            bio: "Bir teleskobu var. Şimdiye kadar iki kez kullandı. Genelde çok pahalı bir salon bitkisi gibi köşede durmasını seviyor.",
+            tags: ["SCIFI", "FILM", "CODER", "MUSIC", "PHOTO", "SPACE"],
+            linkDetails: [
+                { title: "GitHub", url: "github.com/yukisky", color: "#e6edf3", badge: "GH" },
+                { title: "Letterboxd", url: "letterboxd.com/yukisky", color: "#00e054", badge: "LB" },
+                { title: "Spotify", url: "open.spotify.com/user/yuki", color: "#1db954", badge: "SP" },
+                { title: "Pinterest", url: "pinterest.com/yukisky", color: "#e60023", badge: "PI" },
+                { title: "Tumblr", url: "tumblr.com/yukisky", color: "#529ecc", badge: "TB" }
+            ],
+            theme: "grid", accent: "#2ee5c5"
+        },
+        {
+            name: "Rook", role: "Amatör Speedrunner",
+            bio: "Kişisel rekoru 12:04. En kötü anısı ise 11:58'de kontrolcüyü yere bırakmak. İkisi üzerinde de çalışıyor.",
+            tags: ["GAMER", "SPEEDRUN", "STREAM", "CHESS", "RETRO", "CLIPS"],
+            linkDetails: [
+                { title: "Twitch", url: "twitch.tv/rookruns", color: "#9146ff", badge: "TW" },
+                { title: "YouTube", url: "youtube.com/@rookruns", color: "#ff0033", badge: "YT" },
+                { title: "Chess.com", url: "chess.com/member/rook", color: "#81b64c", badge: "CH" },
+                { title: "Discord", url: "discord.gg/rookruns", color: "#5865f2", badge: "DC" },
+                { title: "Steam", url: "steamcommunity.com/id/rook", color: "#66c0f4", badge: "ST" }
+            ],
+            theme: "default", accent: "#fbbf24"
+        },
+        {
+            name: "Ash", role: "RPG Build Uzmanı",
+            bio: "Baldur's Gate 3'te parti kurgulamaya, oyunun kendisinden daha fazla saat harcadı. Hiç pişman değil.",
+            tags: ["GAMER", "RPG", "GUIDES", "WRITER", "FANTASY", "OST"],
+            linkDetails: [
+                { title: "Steam", url: "steamcommunity.com/id/ash", color: "#66c0f4", badge: "ST" },
+                { title: "GitHub", url: "github.com/ashbuilds", color: "#e6edf3", badge: "GH" },
+                { title: "Discord", url: "discord.gg/ashbuilds", color: "#5865f2", badge: "DC" },
+                { title: "YouTube", url: "youtube.com/@ashbuilds", color: "#ff0033", badge: "YT" },
+                { title: "Pinterest", url: "pinterest.com/ashbuilds", color: "#e60023", badge: "PI" }
+            ],
+            theme: "obsidian", accent: "#fb7185"
+        }
     ];
 
     const STORAGE_PREFIX = "nook_last_profile__";
@@ -46,10 +166,107 @@ export const NookProfileCard = (() => {
         return lum > 0.38 ? "#0d0718" : "#ffffff";
     }
 
+    const FALLBACK_LINK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+    const faviconCache = new Map();
+
+    function extractDomainFromUrl(rawUrl) {
+        const clean = String(rawUrl || '').trim().replace(/^https?:\/\//i, '');
+        return clean.split(/[/?#]/)[0].trim().toLowerCase();
+    }
+
+    function applyFaviconToSlot(slotEl, domain) {
+        if (!slotEl || !domain) return;
+        let entry = faviconCache.get(domain);
+
+        const mountImg = (resolved) => {
+            if (!slotEl.isConnected) return;
+            const img = resolved.img.cloneNode(false);
+            img.className = 'demo-back-favicon-img';
+            img.alt = '';
+            img.setAttribute('aria-hidden', 'true');
+            slotEl.innerHTML = '';
+            slotEl.appendChild(img);
+        };
+
+        if (entry) {
+            if (entry.status === 'loaded') {
+                mountImg(entry);
+            } else if (entry.status === 'loading') {
+                entry.listeners.add(mountImg);
+            }
+            return;
+        }
+
+        const url = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+        const img = new Image();
+        img.decoding = 'async';
+        entry = { status: 'loading', url, img, listeners: new Set([mountImg]) };
+        faviconCache.set(domain, entry);
+
+        img.onload = () => {
+            entry.status = 'loaded';
+            entry.listeners.forEach((fn) => fn(entry));
+            entry.listeners.clear();
+        };
+        img.onerror = () => {
+            entry.status = 'error';
+            entry.listeners.clear();
+        };
+        img.src = url;
+    }
+
+    function renderBack(backEl, profile) {
+        if (!backEl) return;
+        const liveAccent = profile.accent || "#2ee5c5";
+        const themeId = profile.theme || "default";
+        const mode = profile.mode || "dark";
+        const linkDetails = Array.isArray(profile.linkDetails) ? profile.linkDetails : [];
+
+        backEl.setAttribute("data-card-theme", themeId);
+        backEl.setAttribute("data-card-mode", mode);
+        backEl.style.setProperty("--card-accent", liveAccent);
+        backEl.style.setProperty("--card-accent-ink", getAccentInk(liveAccent));
+
+        backEl.innerHTML = `
+            <div class="demo-back-inner">
+                <div class="demo-back-header">
+                    <button type="button" class="demo-back-flip-btn" data-demo-flip-back aria-label="Ön yüze dön">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <h3 class="demo-back-title">Bağlantılar</h3>
+                </div>
+                <div class="demo-back-links">
+                    ${linkDetails.map((item) => {
+                        const domain = extractDomainFromUrl(item.url);
+                        return `
+                            <div class="demo-back-link-row">
+                                <span class="demo-back-link-icon" data-favicon-domain="${domain}" style="color: ${item.color || "var(--card-accent)"};">${FALLBACK_LINK_SVG}</span>
+                                <div class="demo-back-link-copy">
+                                    <strong>${item.title}</strong>
+                                    <span>${item.url}</span>
+                                </div>
+                                <span class="demo-back-link-arrow" aria-hidden="true">↗</span>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+            </div>
+        `;
+
+        backEl.querySelectorAll('.demo-back-link-icon[data-favicon-domain]').forEach((slotEl) => {
+            applyFaviconToSlot(slotEl, slotEl.dataset.faviconDomain);
+        });
+    }
+
     function render(container, profile, isEntering) {
         const liveAccent = profile.accent || "#2ee5c5";
         const themeId = profile.theme || "default";
         const mode = profile.mode || "dark";
+        const tags = Array.isArray(profile.tags) ? profile.tags : [];
+        const hasFlipBack = Boolean(container.closest(".flip-card-inner")?.querySelector("[data-nook-card-back]"));
+
         container.setAttribute("data-card-theme", themeId);
         container.setAttribute("data-card-mode", mode);
         container.style.setProperty("--card-accent", liveAccent);
@@ -59,7 +276,16 @@ export const NookProfileCard = (() => {
         container.innerHTML = `
             <div class="user-card-preview-inner${enteringClass}">
                 <div class="user-card-preview-banner">
-                    <span class="user-card-badge">NOOK</span>
+                    ${hasFlipBack ? `
+                        <button type="button" class="user-card-flip-icon" data-demo-flip-front aria-label="Bağlantıları gör" title="Bağlantıları gör">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="17 1 21 5 17 9"></polyline>
+                                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                                <polyline points="7 23 3 19 7 15"></polyline>
+                                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                            </svg>
+                        </button>
+                    ` : ""}
                 </div>
                 <div class="user-card-preview-avatar">
                     ${initials(profile.name)}
@@ -69,11 +295,16 @@ export const NookProfileCard = (() => {
                     <div class="user-card-preview-role" style="color: var(--card-accent);">${profile.role}</div>
                     <div class="user-card-preview-bio">${profile.bio}</div>
                     <div class="user-card-preview-tags">
-                        ${profile.links.map(l => `<span class="user-card-preview-pill">${l}</span>`).join("")}
+                        ${tags.map(t => `<span class="user-card-preview-pill">${t}</span>`).join("")}
                     </div>
                 </div>
             </div>
         `;
+
+        if (hasFlipBack) {
+            const backEl = container.closest(".flip-card-inner")?.querySelector("[data-nook-card-back]");
+            renderBack(backEl, profile);
+        }
 
         if (isEntering) {
             const nextInner = container.querySelector(".user-card-preview-inner");
@@ -114,6 +345,8 @@ export const NookProfileCard = (() => {
 
     function mountNext() {
         document.querySelectorAll("[data-nook-card]").forEach((container) => {
+            const flipInner = container.closest(".flip-card-inner");
+            if (flipInner && flipInner.classList.contains("is-flipped")) return;
             const currentTheme = container.getAttribute("data-card-theme") || "default";
             const currentName = container.querySelector(".user-card-preview-name")?.textContent || "";
             const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length];
@@ -136,16 +369,36 @@ if (typeof window !== 'undefined') {
     window.NookProfileCard = NookProfileCard;
 }
 
-export function createAuthFlipCardHtml(prefix, cardKey) {
+export function createDemoFlipCardHtml(prefix, cardKey) {
     return `
-        <div class="tilted-visual-wrapper" id="${prefix}-visual-wrapper">
+        <div class="tilted-visual-wrapper" id="${prefix}-visual-wrapper" data-nook-demo-flip>
             <div class="flip-card-inner" id="${prefix}-flip-card">
+                <div class="flip-card-front" id="${prefix}-flip-front-trigger">
+                    <div class="nook-profile-card nook-user-card-preview" data-nook-card data-nook-key="${cardKey}"></div>
+                </div>
+                <div class="flip-card-back" id="${prefix}-flip-back-trigger">
+                    <div class="nook-profile-card nook-demo-card-back" id="${prefix}-demo-back" data-nook-card-back="${cardKey}"></div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+export function createAuthFlipCardHtml(prefix, cardKey, options = {}) {
+    const startOpen = Boolean(options.startOpen);
+    const wrapperClasses = startOpen ? "tilted-visual-wrapper is-flat is-auth-only" : "tilted-visual-wrapper";
+    const innerClasses = startOpen ? "flip-card-inner is-flipped" : "flip-card-inner";
+    const boxClasses = startOpen ? "landing-box register-mode" : "landing-box";
+    const closeStyle = startOpen ? ' style="display: none;"' : "";
+    return `
+        <div class="${wrapperClasses}" id="${prefix}-visual-wrapper">
+            <div class="${innerClasses}" id="${prefix}-flip-card">
                 <div class="flip-card-front" id="${prefix}-flip-front-trigger" style="cursor: pointer;" title="Giriş / Kayıt için tıkla">
                     <div class="nook-profile-card nook-user-card-preview" data-nook-card data-nook-key="${cardKey}"></div>
                 </div>
                 <div class="flip-card-back">
-                    <div class="landing-box" id="${prefix}-landing-box">
-                        <button type="button" class="landing-box-close" id="${prefix}-flip-back-btn" aria-label="Giriş formunu kapat">&times;</button>
+                    <div class="${boxClasses}" id="${prefix}-landing-box">
+                        <button type="button" class="landing-box-close" id="${prefix}-flip-back-btn" aria-label="Giriş formunu kapat"${closeStyle}>&times;</button>
                         <h2 id="${prefix}-main-title" class="landing-title">Nook</h2>
                         <div class="landing-form-container" id="${prefix}-main-form">
                             <div class="landing-oauth-row" id="${prefix}-oauth-row">

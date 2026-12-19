@@ -308,7 +308,8 @@ body:not(.is-owner) #nav-item-appearance {
 }
 
 .auth-oauth-btn {
-    height: 42px;
+    min-width: 0;
+    height: 44px;
     padding: 0 12px;
     display: inline-flex;
     align-items: center;
@@ -410,12 +411,6 @@ body:not(.is-owner) #nav-item-appearance {
     font-size: 12px;
     color: var(--text-secondary);
     text-align: center;
-}
-
-@media (max-width: 440px) {
-    .auth-oauth-group {
-        grid-template-columns: 1fr;
-    }
 }
 
 .auth-error-box {
