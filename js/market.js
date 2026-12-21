@@ -3,7 +3,19 @@
  * THEME_SPEC.md 4. Adım — Güvenlik ve Rol Kısıtlamaları Entegre
  */
 
+const _mktT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+    ? I18n.t(key, fallback)
+    : fallback;
+
 const ThemeMarket = {
+    getLocalizedThemeMeta(theme) {
+        if (!theme) return { name: '', description: '' };
+        const id = theme.id || '';
+        return {
+            name: _mktT(`theme.catalog.${id}.name`, theme.name || id),
+            description: _mktT(`theme.catalog.${id}.desc`, theme.description || '')
+        };
+    },
     modalEl: null,
     gridEl: null,
     catalogViewEl: null,
@@ -86,13 +98,13 @@ const ThemeMarket = {
         if (videoTeaserBtn) {
             videoTeaserBtn.onclick = async (e) => {
                 e.stopPropagation();
-                const msg = 'Özel arka plan videosu (MP4/WebM) yükleme özelliği depolama altyapısı nedeniyle yakında Nook Pro ile eklenecek.';
+                const msg = _mktT('market.customVideoToast', 'Özel arka plan videosu (MP4/WebM) yükleme özelliği depolama altyapısı nedeniyle yakında Nook Pro ile eklenecek.');
                 if (typeof EditManager !== 'undefined' && EditManager.Global?.toastGoster) {
                     EditManager.Global.toastGoster(msg, 'warning');
                 } else if (typeof window.toastBildirimiGoster === 'function') {
                     window.toastBildirimiGoster(msg, 3500, 'warning');
                 } else {
-                    await this.onayKutusuGoster('Özel Arka Plan Videosu (Pro)', msg, 'Anladım');
+                    await this.onayKutusuGoster(_mktT('market.customVideoModalTitle', 'Özel Arka Plan Videosu (Pro)'), msg, _mktT('market.gotIt', 'Anladım'));
                 }
             };
         }
@@ -134,6 +146,21 @@ const ThemeMarket = {
 
         // Başka profilden "Canlı Önizle" ile kendi sayfasına dönen kullanıcı için bekleyen önizlemeyi başlat
         this.bekleyenOnizlemeyiKontrolEt();
+
+        window.addEventListener('nook:langchange', () => {
+            if (this.modalEl && this.modalEl.classList.contains('is-open')) {
+                this.katalogCiz();
+            }
+            if (this._previewState && this.previewBarEl && this.previewBarEl.style.display !== 'none') {
+                const theme = this.themesCatalog.find(t => t.id === this._previewState.themeId);
+                if (theme) {
+                    const isOwned = this.userInventory.has(theme.id) || (theme.id === this.getActiveThemeId());
+                    this._configurePreviewActionBtn(theme, isOwned);
+                }
+                const cancelTextEl = document.getElementById('preview-btn-cancel-text');
+                if (cancelTextEl) cancelTextEl.textContent = _mktT('market.goBack', 'Geri Dön');
+            }
+        });
     },
 
     async bekleyenOnizlemeyiKontrolEt() {
@@ -181,17 +208,17 @@ const ThemeMarket = {
                 }
 
                 const theme = this.themesCatalog.find(t => t.id === themeId);
-                const themeName = theme ? theme.name : 'Yeni';
+                const themeName = theme ? this.getLocalizedThemeMeta(theme).name : _mktT('market.newThemeFallback', 'Yeni');
 
                 if (!themeId || !this.userInventory.has(themeId)) {
                     if (typeof window.toastBildirimiGoster === 'function') {
-                        window.toastBildirimiGoster(`Ödeme onayı henüz envantere yansımadı. Birkaç saniye sonra Tema Market'i tekrar kontrol edin.`, 5000, 'warning');
+                        window.toastBildirimiGoster(_mktT('market.paymentPending', "Ödeme onayı henüz envantere yansımadı. Birkaç saniye sonra Tema Market'i tekrar kontrol edin."), 5000, 'warning');
                     }
                     return;
                 }
 
                 if (typeof window.toastBildirimiGoster === 'function') {
-                    window.toastBildirimiGoster(`Tebrikler! "${themeName}" teması envanterinize eklendi.`, 5000, 'success');
+                    window.toastBildirimiGoster(_mktT('market.themeAddedInventory', 'Tebrikler! "{name}" teması envanterinize eklendi.').replace('{name}', themeName), 5000, 'success');
                 }
 
                 // Kullanıcı profil sahibiyse otomatik olarak temayı uygula
@@ -380,19 +407,20 @@ const ThemeMarket = {
             let priceClass = '';
 
             if (isCurrentActive) {
-                priceLabel = 'Kullanımda';
+                priceLabel = _mktT('market.inUse', 'Kullanımda');
                 priceClass = 'is-active-theme';
             } else if (isOwned) {
-                priceLabel = 'Sahipsin';
+                priceLabel = _mktT('market.owned', 'Sahipsin');
                 priceClass = 'is-free';
             } else if (isFree) {
-                priceLabel = 'Ücretsiz';
+                priceLabel = _mktT('market.free', 'Ücretsiz');
                 priceClass = 'is-free';
             }
 
+            const localized = this.getLocalizedThemeMeta(theme);
             const safeId = this.escapeHtml(theme.id);
-            const safeName = this.escapeHtml(theme.name);
-            const safeDesc = this.escapeHtml(theme.description || '');
+            const safeName = this.escapeHtml(localized.name);
+            const safeDesc = this.escapeHtml(localized.description || '');
             const safeIcon = this.escapeHtml(theme.banner_icon || '🎨');
 
             return `
@@ -419,10 +447,11 @@ const ThemeMarket = {
                 if (!theme) return;
 
                 if (!isUserOwner && typeof aktifKullaniciAdi !== 'undefined' && aktifKullaniciAdi) {
+                    const localizedName = this.getLocalizedThemeMeta(theme).name;
                     const onay = await this.onayKutusuGoster(
-                        'Kendi Sayfana Dön',
-                        `"${theme.name}" temasını canlı önizlemek için kendi sayfana dönmek ister misin?`,
-                        'Sayfama Dön'
+                        _mktT('market.returnToOwnTitle', 'Kendi Sayfana Dön'),
+                        _mktT('market.returnToOwnDesc', '"{name}" temasını canlı önizlemek için kendi sayfana dönmek ister misin?').replace('{name}', localizedName),
+                        _mktT('market.returnToOwnConfirm', 'Sayfama Dön')
                     );
                     if (!onay) return;
                     sessionStorage.setItem('nook_pending_preview_theme', theme.id);
@@ -445,7 +474,7 @@ const ThemeMarket = {
         });
     },
 
-    onayKutusuGoster(baslik, aciklama, onayMetni = 'Onayla') {
+    onayKutusuGoster(baslik, aciklama, onayMetni = _mktT('market.confirmDefault', 'Onayla')) {
         if (typeof NookShared !== 'undefined' && typeof NookShared.confirmDialog === 'function') {
             return NookShared.confirmDialog({ baslik, aciklama, onayMetni, tehlikeliMi: false, variant: 'market' });
         }
@@ -462,13 +491,14 @@ const ThemeMarket = {
         actionBtn.className = 'theme-preview-btn is-action';
 
         if (isOwned || isFree) {
-            const label = isOwned ? 'Kaydet' : 'Ücretsiz Uygula';
+            const label = isOwned ? _mktT('market.save', 'Kaydet') : _mktT('market.applyFree', 'Ücretsiz Uygula');
             if (actionTextEl) actionTextEl.textContent = label;
             else actionBtn.textContent = label;
             if (actionIconEl) actionIconEl.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
             actionBtn.onclick = () => this.onizlemeyiKaydet(theme);
         } else {
-            const label = `$${(Number(theme.price_cents || 0) / 100).toFixed(2)} Edin`;
+            const price = `$${(Number(theme.price_cents || 0) / 100).toFixed(2)}`;
+            const label = _mktT('market.buyForPrice', '{price} Edin').replace('{price}', price);
             if (actionTextEl) actionTextEl.textContent = label;
             else actionBtn.textContent = label;
             if (actionIconEl) actionIconEl.innerHTML = '<path d="M7 17L17 7"></path><polyline points="7 7 17 7 17 17"></polyline>';
@@ -526,7 +556,7 @@ const ThemeMarket = {
             const cancelTextEl = document.getElementById('preview-btn-cancel-text');
 
             if (cancelTextEl) {
-                cancelTextEl.textContent = 'Geri Dön';
+                cancelTextEl.textContent = _mktT('market.goBack', 'Geri Dön');
             }
             if (cancelBtn) {
                 cancelBtn.onclick = () => this.onizlemeyiBitir(true, { returnToMarket: true });
@@ -566,7 +596,7 @@ const ThemeMarket = {
         const resolvedTheme = theme || this.themesCatalog.find(t => t.id === chosen.themeId);
         if (chosen.themeId !== 'default' && (resolvedTheme?.price_cents || 0) > 0 && !this.userInventory.has(chosen.themeId)) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('Bu ücretli temayı kaydetmek için önce satın almalısınız.', 3500, 'warning');
+                window.toastBildirimiGoster(_mktT('market.paidThemeSaveWarn', 'Bu ücretli temayı kaydetmek için önce satın almalısınız.'), 3500, 'warning');
             }
             return;
         }
@@ -634,7 +664,7 @@ const ThemeMarket = {
                 await this._claimFreeThemeIfNeeded(client, resolvedTheme || { id: chosen.themeId, price_cents: 0 });
 
                 if (typeof window.toastBildirimiGoster === 'function') {
-                    window.toastBildirimiGoster('Görünüm ayarları kaydedildi!', 3000, 'success');
+                    window.toastBildirimiGoster(_mktT('market.appearanceSaved', 'Görünüm ayarları kaydedildi!'), 3000, 'success');
                 }
                 if (typeof Onboarding !== 'undefined' && typeof Onboarding.onThemeCustomized === 'function') {
                     Onboarding.onThemeCustomized();
@@ -647,7 +677,7 @@ const ThemeMarket = {
                     kartVerisi.theme_config = prevThemeConfig;
                 }
                 if (typeof window.toastBildirimiGoster === 'function') {
-                    window.toastBildirimiGoster('Görünüm kaydedilemedi: ' + (err.message || 'Hata'), 4000, 'error');
+                    window.toastBildirimiGoster(_mktT('market.appearanceSaveError', 'Görünüm kaydedilemedi: {msg}').replace('{msg}', err.message || _mktT('market.genericError', 'Hata')), 4000, 'error');
                 }
                 if (typeof EditManager !== 'undefined' && EditManager.Appearance) {
                     EditManager.Appearance.unfreezeEditMode();
@@ -735,7 +765,7 @@ const ThemeMarket = {
         }
         if (!theme?.checkout_url) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('Bu tema için ödeme bağlantısı henüz tanımlanmamış.', 3500, 'warning');
+                window.toastBildirimiGoster(_mktT('market.checkoutUnavailable', 'Bu tema için ödeme bağlantısı henüz tanımlanmamış.'), 3500, 'warning');
             }
             return;
         }
@@ -768,7 +798,7 @@ const ThemeMarket = {
                         this._configurePreviewActionBtn(theme, true);
                     }
                     if (typeof window.toastBildirimiGoster === 'function') {
-                        window.toastBildirimiGoster(`"${theme.name}" teması envanterine eklendi!`, 3500, 'success');
+                        window.toastBildirimiGoster(_mktT('market.themeAddedShort', '"{name}" teması envanterine eklendi!').replace('{name}', this.getLocalizedThemeMeta(theme).name), 3500, 'success');
                     }
                     return;
                 }
@@ -818,17 +848,18 @@ const ThemeMarket = {
 
     satinAlmaLinkiniUret(checkoutBaseUrl, themeId) {
         if (!aktifKullaniciOturumu?.user?.id) {
+            const msg = _mktT('market.loginToBuy', 'Satın alabilmek için lütfen giriş yapın.');
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster("Satın alabilmek için lütfen giriş yapın.", 3500, 'warning');
+                window.toastBildirimiGoster(msg, 3500, 'warning');
             } else {
-                alert("Satın alabilmek için lütfen giriş yapın.");
+                alert(msg);
             }
             return null;
         }
 
         if (typeof checkoutBaseUrl !== 'string') {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster("Geçersiz ödeme bağlantısı.", 3500, 'error');
+                window.toastBildirimiGoster(_mktT('market.invalidCheckoutUrl', 'Geçersiz ödeme bağlantısı.'), 3500, 'error');
             }
             return null;
         }
@@ -836,7 +867,7 @@ const ThemeMarket = {
         const cleanBase = checkoutBaseUrl.trim();
         if (!cleanBase || /[\u0000-\u001F\u007F\s]/.test(cleanBase)) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster("Geçersiz ödeme bağlantısı.", 3500, 'error');
+                window.toastBildirimiGoster(_mktT('market.invalidCheckoutUrl', 'Geçersiz ödeme bağlantısı.'), 3500, 'error');
             }
             return null;
         }
@@ -846,7 +877,7 @@ const ThemeMarket = {
             url = new URL(cleanBase);
         } catch {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster("Ödeme bağlantısı ayrıştırılamadı.", 3500, 'error');
+                window.toastBildirimiGoster(_mktT('market.parseCheckoutError', 'Ödeme bağlantısı ayrıştırılamadı.'), 3500, 'error');
             }
             return null;
         }
@@ -855,7 +886,7 @@ const ThemeMarket = {
         const isGumroad = host === 'gumroad.com' || host.endsWith('.gumroad.com');
         if (url.protocol !== 'https:' || url.username || url.password || !isGumroad) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster("Ödeme bağlantısı doğrulanamadı (yalnızca https://*.gumroad.com desteklenir).", 3500, 'error');
+                window.toastBildirimiGoster(_mktT('market.unverifiedCheckoutUrl', 'Ödeme bağlantısı doğrulanamadı (yalnızca https://*.gumroad.com desteklenir).'), 3500, 'error');
             }
             return null;
         }
@@ -883,7 +914,7 @@ const ThemeMarket = {
         // Güvenlik: Sadece sayfa sahibi kendi profilindeyken ve sahip olduğu temayı uygulayabilir!
         if (typeof isOwner === 'undefined' || !isOwner || !aktifKullaniciOturumu?.user?.id) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster("Tema sadece profil sahibi tarafından uygulanabilir.", 3500, 'warning');
+                window.toastBildirimiGoster(_mktT('market.ownerOnlyApply', 'Tema sadece profil sahibi tarafından uygulanabilir.'), 3500, 'warning');
             }
             return;
         }
@@ -891,7 +922,7 @@ const ThemeMarket = {
         if (!theme || !theme.id) return;
         if (theme.id !== 'default' && (theme.price_cents || 0) > 0 && !this.userInventory.has(theme.id)) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster("Bu ücretli temayı uygulamak için önce satın almalısınız.", 3500, 'warning');
+                window.toastBildirimiGoster(_mktT('market.paidThemeApplyWarn', 'Bu ücretli temayı uygulamak için önce satın almalısınız.'), 3500, 'warning');
             }
             return;
         }
@@ -953,7 +984,7 @@ const ThemeMarket = {
             }
 
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster(`"${theme.name}" teması profilinize uygulandı!`, 3000, 'success');
+                window.toastBildirimiGoster(_mktT('market.themeApplied', '"{name}" teması profilinize uygulandı!').replace('{name}', this.getLocalizedThemeMeta(theme).name), 3000, 'success');
             }
 
             this.kapat();
@@ -963,7 +994,7 @@ const ThemeMarket = {
             }
             console.error('[ThemeMarket] Tema kaydedilemedi:', err);
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster("Tema uygulanamadı: " + (err.message || "Hata"), 4000, 'error');
+                window.toastBildirimiGoster(_mktT('market.themeApplyError', 'Tema uygulanamadı: {msg}').replace('{msg}', err.message || _mktT('market.genericError', 'Hata')), 4000, 'error');
             }
         }
     }

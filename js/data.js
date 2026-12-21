@@ -2,16 +2,22 @@ function escapeIlike(val) {
     return (val || '').replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
+function _dataT(key, fallback = '') {
+    return (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+        ? I18n.t(key, fallback)
+        : fallback;
+}
+
 // #region 1: SUPABASE PROFİL VERİ ÇEKME MOTORU (DATA FETCHING)
 async function tumVerileriCek() {
     if (!KULLANICI_ADI || !supabaseClient) {
-        yuklemeHataDurumunuGoster("Veritabanı bağlantısı kurulamadı veya kullanıcı adı bulunamadı.");
+        yuklemeHataDurumunuGoster(_dataT('profile.error.dbMissing', 'Veritabanı bağlantısı kurulamadı veya kullanıcı adı bulunamadı.'));
         return false;
     }
 
     // Kullanıcı adı format kontrolü: Geçersizse doğrudan bulunamadı ekranı göster
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(KULLANICI_ADI)) {
-        yuklemeHataDurumunuGoster("Aradığınız kullanıcı bulunamadı veya profil henüz oluşturulmamış.");
+        yuklemeHataDurumunuGoster(_dataT('profile.error.notFound', 'Aradığınız kullanıcı bulunamadı veya profil henüz oluşturulmamış.'));
         return false;
     }
 
@@ -56,12 +62,12 @@ async function tumVerileriCek() {
                     localStorage.removeItem('nook_profile_' + KULLANICI_ADI.toLowerCase());
                     localStorage.removeItem('nook_profile_' + KULLANICI_ADI);
                 } catch {}
-                yuklemeHataDurumunuGoster("Aradığınız kullanıcı bulunamadı veya profil silinmiş.");
+                yuklemeHataDurumunuGoster(_dataT('profile.error.deleted', 'Aradığınız kullanıcı bulunamadı veya profil silinmiş.'));
                 return false;
             }
             if (!onbellektenGeldi) {
                 console.warn("Profil bulunamadı:", error?.message);
-                yuklemeHataDurumunuGoster("Aradığınız kullanıcı bulunamadı veya profil henüz oluşturulmamış.");
+                yuklemeHataDurumunuGoster(_dataT('profile.error.notFound', 'Aradığınız kullanıcı bulunamadı veya profil henüz oluşturulmamış.'));
                 return false;
             }
             console.warn("Ağdan profil güncellenemedi, mevcut yerel önbellek gösteriliyor:", error?.message);
@@ -252,7 +258,7 @@ async function tumVerileriCek() {
         return true;
     } catch (err) {
         console.error("Veriler çekilirken beklenmeyen hata:", err);
-        yuklemeHataDurumunuGoster("Profil yüklenirken bir sorun meydana geldi.");
+        yuklemeHataDurumunuGoster(_dataT('profile.error.loadFailed', 'Profil yüklenirken bir sorun meydana geldi.'));
         return false;
     }
 }
@@ -277,16 +283,16 @@ function yuklemeHataDurumunuGoster(mesaj) {
     appLoadingEl.classList.remove('is-hidden');
 
     if (loadingUserEl) {
-        loadingUserEl.textContent = mesaj || "Aradığınız kullanıcı bulunamadı.";
+        loadingUserEl.textContent = mesaj || _dataT('profile.error.defaultNotFound', 'Aradığınız kullanıcı bulunamadı.');
         loadingUserEl.classList.remove('is-loaded');
     }
 
     if (errorHintEl) {
-        errorHintEl.textContent = "Ana sayfaya dönmek için Nook logosuna tıklayın";
+        errorHintEl.textContent = _dataT('profile.error.homeHint', 'Ana sayfaya dönmek için Nook logosuna tıklayın');
     }
 
     if (loadingBrandEl) {
-        loadingBrandEl.title = "Ana Sayfaya Dön";
+        loadingBrandEl.title = _dataT('profile.error.homeTitle', 'Ana Sayfaya Dön');
         loadingBrandEl.style.cursor = "pointer";
         loadingBrandEl.onclick = () => {
             window.location.href = '/';
@@ -308,11 +314,13 @@ async function icerikAra(aramaMetni, aramaTuru) {
     }
 
     try {
+        const lang = (typeof I18n !== 'undefined' && typeof I18n.getLang === 'function') ? I18n.getLang() : 'tr';
         const { data, error } = await supabaseClient.functions.invoke('bright-task', {
             body: {
                 action: 'search',
                 arama_metni: query,
-                arama_turu: tur
+                arama_turu: tur,
+                lang
             }
         });
 
@@ -320,17 +328,23 @@ async function icerikAra(aramaMetni, aramaTuru) {
             console.error("Supabase Functions arama hatası:", error);
             const status = error.context?.status || error.status;
             if (status === 429) {
-                const rateLimitErr = new Error("Çok hızlı arama yapıyorsunuz. Lütfen birkaç saniye bekleyin.");
+                const rateLimitErr = new Error(_dataT('api.error.RATE_LIMITED', _dataT('profile.error.rateLimit', 'Çok hızlı arama yapıyorsunuz. Lütfen birkaç saniye bekleyin.')));
                 rateLimitErr.code = 'RATE_LIMIT';
                 throw rateLimitErr;
             }
             return [];
         }
 
+        if (data?.error_code === 'RATE_LIMITED') {
+            const rateLimitErr = new Error(_dataT('api.error.RATE_LIMITED', _dataT('profile.error.rateLimit', 'Çok hızlı arama yapıyorsunuz. Lütfen birkaç saniye bekleyin.')));
+            rateLimitErr.code = 'RATE_LIMIT';
+            throw rateLimitErr;
+        }
+
         if (data && Array.isArray(data.sonuclar)) {
             return data.sonuclar.map(item => ({
                 id: item.id || item.kimlik,
-                baslik: item.baslik || 'Bilinmeyen Yapım',
+                baslik: item.baslik || _dataT('api.unknownTitle', 'Bilinmeyen Yapım'),
                 afis_url: item.afis_url || item.gorsel_url || null,
                 skor: item.skor || null,
                 yil: item.yil || null,

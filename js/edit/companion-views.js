@@ -1,4 +1,5 @@
 import { AppState } from '../state.js';
+import { ownerT } from './i18n-owner.js';
 
 export const CompanionViews = {
     init() {
@@ -30,7 +31,9 @@ export const CompanionViews = {
 
                 const isNowEditing = topsCompanion.classList.toggle('is-detail-editing');
                 editToggleBtn.classList.toggle('is-active', isNowEditing);
-                editToggleBtn.title = isNowEditing ? "Düzenlemeyi Bitir" : "Listeyi Düzenle";
+                editToggleBtn.title = isNowEditing
+                    ? ownerT('owner.companion.finishEdit', 'Düzenlemeyi Bitir')
+                    : ownerT('owner.companion.editList', 'Listeyi Düzenle');
 
                 // Footer link / input'u güncelle
                 RenderEngine.companionCiz(kartVerisi.tops);
@@ -47,7 +50,7 @@ export const CompanionViews = {
         if (deleteListBtn) {
             deleteListBtn.onclick = (e) => {
                 e.stopPropagation();
-                const listName = aktifListe.kategori || 'Liste';
+                const listName = aktifListe.kategori || ownerT('owner.companion.listFallback', 'Liste');
                 const prevTops = JSON.parse(JSON.stringify(kartVerisi.tops));
                 const idx = tops.listeler.findIndex(l => l.id === aktifListe.id);
                 if (idx > -1) {
@@ -57,7 +60,7 @@ export const CompanionViews = {
                     RenderEngine.companionCiz(kartVerisi.tops);
                     EditManager.CompanionViews.init();
                     EditManager.Global.degisiklikYapildi();
-                    EditManager.Global.showUndoToast(`"${listName}" listesi silindi`, () => {
+                    EditManager.Global.showUndoToast(ownerT('owner.companion.listDeleted', { name: listName }, `"${listName}" listesi silindi`), () => {
                         kartVerisi.tops = prevTops;
                         RenderEngine.companionCiz(kartVerisi.tops);
                         EditManager.CompanionViews.init();
@@ -106,7 +109,7 @@ export const CompanionViews = {
                         aktifListe.kategori = val;
                         EditManager.Global.degisiklikYapildi();
                     }
-                    detailTitle.textContent = aktifListe.kategori || 'Liste';
+                    detailTitle.textContent = aktifListe.kategori || ownerT('owner.companion.listFallback', 'Liste');
                 };
 
                 input.onblur = kaydetBaslik;
@@ -115,7 +118,7 @@ export const CompanionViews = {
                         ke.preventDefault();
                         input.blur();
                     } else if (ke.key === 'Escape') {
-                        detailTitle.textContent = aktifListe.kategori || 'Liste';
+                        detailTitle.textContent = aktifListe.kategori || ownerT('owner.companion.listFallback', 'Liste');
                     }
                 };
             };
@@ -130,13 +133,13 @@ export const CompanionViews = {
                 if (linkVal) {
                     const validated = EditManager.validateExternalUrl(linkVal);
                     if (!validated) {
-                        EditManager.Global.toastGoster("Lütfen geçerli bir https:// bağlantısı girin.", 'warning');
+                        EditManager.Global.toastGoster(ownerT('owner.companion.invalidHttps', 'Lütfen geçerli bir https:// bağlantısı girin.'), 'warning');
                         linkInput.value = aktifListe.harici_link?.url || '';
                         return;
                     }
                     linkInput.value = validated.url;
                     harici_link = {
-                        baslik: (validated.domain || 'Harici Profil').slice(0, 50),
+                        baslik: (validated.domain || ownerT('owner.common.externalProfile', 'Harici Profil')).slice(0, 50),
                         url: validated.url
                     };
                 }
@@ -177,7 +180,7 @@ export const CompanionViews = {
                 const delBtn = document.createElement('button');
                 delBtn.className = 'item-delete-btn';
                 delBtn.type = 'button';
-                delBtn.title = "Afişi Kaldır";
+                delBtn.title = ownerT('owner.companion.removePoster', 'Afişi Kaldır');
                 delBtn.innerHTML = `
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"></polyline>
@@ -194,7 +197,7 @@ export const CompanionViews = {
                         const targetItem = cardId
                             ? aktifListe.ogeler.find(x => (x.id || x.kimlik) === cardId)
                             : aktifListe.ogeler[idx];
-                        const removedTitle = targetItem?.baslik || 'Afiş';
+                        const removedTitle = targetItem?.baslik || ownerT('owner.companion.posterFallback', 'Afiş');
                         if (cardId) {
                             aktifListe.ogeler = aktifListe.ogeler.filter(x => (x.id || x.kimlik) !== cardId);
                         } else {
@@ -203,7 +206,7 @@ export const CompanionViews = {
                         RenderEngine.companionCiz(kartVerisi.tops);
                         EditManager.CompanionViews.init();
                         EditManager.Global.degisiklikYapildi();
-                        EditManager.Global.showUndoToast(`"${removedTitle}" kaldırıldı`, () => {
+                        EditManager.Global.showUndoToast(ownerT('owner.companion.itemRemoved', { title: removedTitle }, `"${removedTitle}" kaldırıldı`), () => {
                             kartVerisi.tops = prevTops;
                             RenderEngine.companionCiz(kartVerisi.tops);
                             EditManager.CompanionViews.init();
@@ -294,7 +297,7 @@ export const CompanionViews = {
                 }
 
                 if (textDisplay) {
-                    textDisplay.textContent = val.trim() || 'Bu içerik için henüz bir kullanıcı yorumu girilmedi.';
+                    textDisplay.textContent = val.trim() || ownerT('owner.companion.noReview', 'Bu içerik için henüz bir kullanıcı yorumu girilmedi.');
                 }
 
                 // Sağ alt satırdaki yorum rozetini anlık senkronize et
@@ -310,8 +313,8 @@ export const CompanionViews = {
                         }
                         badge = document.createElement('span');
                         badge.className = 'has-comment-badge';
-                        badge.title = 'Kullanıcı yorumunu görmek için tıkla';
-                        badge.setAttribute('aria-label', 'Kullanıcı yorumu mevcut');
+                        badge.title = ownerT('owner.companion.commentBadgeTitle', 'Kullanıcı yorumunu görmek için tıkla');
+                        badge.setAttribute('aria-label', ownerT('owner.companion.commentBadgeAria', 'Kullanıcı yorumu mevcut'));
                         badge.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><svg class="comment-chevron" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
                         footerEl.appendChild(badge);
                     }
@@ -404,7 +407,7 @@ export const CompanionViews = {
                             const targetItem = cardId
                                 ? aktifListe.ogeler.find(x => (x.id || x.kimlik) === cardId)
                                 : aktifListe.ogeler[idx];
-                            const removedTitle = targetItem?.baslik || 'Afiş';
+                            const removedTitle = targetItem?.baslik || ownerT('owner.companion.posterFallback', 'Afiş');
                             if (cardId) {
                                 aktifListe.ogeler = aktifListe.ogeler.filter(x => (x.id || x.kimlik) !== cardId);
                             } else {
@@ -413,7 +416,7 @@ export const CompanionViews = {
                             RenderEngine.companionCiz(kartVerisi.tops);
                             EditManager.CompanionViews.init();
                             EditManager.Global.degisiklikYapildi();
-                            EditManager.Global.showUndoToast(`"${removedTitle}" kaldırıldı`, () => {
+                            EditManager.Global.showUndoToast(ownerT('owner.companion.itemRemoved', { title: removedTitle }, `"${removedTitle}" kaldırıldı`), () => {
                                 kartVerisi.tops = prevTops;
                                 RenderEngine.companionCiz(kartVerisi.tops);
                                 EditManager.CompanionViews.init();

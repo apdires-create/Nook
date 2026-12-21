@@ -169,9 +169,10 @@ export const audioPlayerPart = {
             btn.classList.toggle('is-paused', btnPaused);
             btn.setAttribute('aria-pressed', (btnPlaying || btnLoading) ? 'true' : 'false');
 
+            const _t = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
             const label = btnLoading
-                ? 'Yükleniyor...'
-                : (btnPlaying ? 'Önizlemeyi Duraklat' : (btnPaused ? 'Devam Et' : '30 sn Önizle'));
+                ? _t('showcase.previewLoading', 'Yükleniyor...')
+                : (btnPlaying ? _t('showcase.previewPause', 'Önizlemeyi Duraklat') : (btnPaused ? _t('showcase.previewResume', 'Devam Et') : _t('showcase.previewStart', '30 sn Önizle')));
             btn.title = label;
             btn.setAttribute('aria-label', label);
 

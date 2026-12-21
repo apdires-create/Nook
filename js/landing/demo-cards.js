@@ -3,8 +3,11 @@ export const NookProfileCard = (() => {
 
     const NOOK_PROFILES = [
         {
-            name: "Luna", role: "Oyun Koleksiyoncusu",
+            name: "Luna",
+            role: "Oyun Koleksiyoncusu",
+            roleEn: "Game Collector",
             bio: "Hollow Knight'ı bitirmeden yeni bir indie oyun almamaya çalışıyor. Steam istek listesi artık başlı başına bir ekosistem.",
+            bioEn: "Trying not to buy another indie game before finishing Hollow Knight. Her Steam wishlist is now its own ecosystem.",
             tags: ["GAMER", "INDIE", "COLLECTOR", "PIXEL ART", "OST", "COZY"],
             linkDetails: [
                 { title: "Steam", url: "steamcommunity.com/id/luna", color: "#66c0f4", badge: "ST" },
@@ -16,8 +19,11 @@ export const NookProfileCard = (() => {
             theme: "default", accent: "#7fdcff"
         },
         {
-            name: "Sable", role: "Arayüz Tasarımcısı",
+            name: "Sable",
+            role: "Arayüz Tasarımcısı",
+            roleEn: "UI Designer",
             bio: "Arayüz tasarlıyor, sonra dört saat boyunca doğru köşe yuvarlaklığını seçmeye çalışıyor. Artık bir yaşam biçimi.",
+            bioEn: "Designs interfaces, then spends four hours picking the exact border radius. It is a lifestyle now.",
             tags: ["DESIGNER", "UI/UX", "CODER", "TYPE", "MINIMAL", "CSS"],
             linkDetails: [
                 { title: "Dribbble", url: "dribbble.com/sable", color: "#ea4c89", badge: "DR" },
@@ -29,8 +35,11 @@ export const NookProfileCard = (() => {
             theme: "obsidian", accent: "#c084fc"
         },
         {
-            name: "Wren", role: "Çalma Listesi Küratörü",
+            name: "Wren",
+            role: "Çalma Listesi Küratörü",
+            roleEn: "Playlist Curator",
             bio: "Her ruh hali, her mevsim ve özellikle yağmurda eve yürürken dinlenebilecek anime müzikleri için ayrı liste yapıyor.",
+            bioEn: "Makes a separate playlist for every mood, season, and especially anime OSTs for walking home in the rain.",
             tags: ["MUSIC", "CURATOR", "ANIME", "FILM", "VINYL", "LOFI"],
             linkDetails: [
                 { title: "Spotify", url: "open.spotify.com/user/wren", color: "#1db954", badge: "SP" },
@@ -42,8 +51,11 @@ export const NookProfileCard = (() => {
             theme: "paper", accent: "#e08b4f"
         },
         {
-            name: "Dex", role: "Indie Developer",
+            name: "Dex",
+            role: "Indie Developer",
+            roleEn: "Indie Developer",
             bio: "Kahve dökülünce 40 saatlik Stardew Valley çiftliğini kaybetti. İnadına sıfırdan kurdu; şimdi çok daha iyi.",
+            bioEn: "Lost a 40-hour Stardew Valley farm to spilled coffee. Rebuilt it out of spite; now it is even better.",
             tags: ["CODER", "GAMER", "INDIE", "RETRO", "PIXEL", "COFFEE"],
             linkDetails: [
                 { title: "Steam", url: "steamcommunity.com/id/dex", color: "#66c0f4", badge: "ST" },
@@ -55,8 +67,11 @@ export const NookProfileCard = (() => {
             theme: "grid", accent: "#4f8cff"
         },
         {
-            name: "Mira", role: "Anime Küratörü",
+            name: "Mira",
+            role: "Anime Küratörü",
+            roleEn: "Anime Curator",
             bio: "Anime açılışlarını hayat kararlarından daha ciddiye alıyor. Şu sıralar Frieren'i üçüncü kez izliyor.",
+            bioEn: "Takes anime openings more seriously than life decisions. Currently rewatching Frieren for the third time.",
             tags: ["ANIME", "MUSIC", "STREAMER", "MANGA", "OST", "WRITER"],
             linkDetails: [
                 { title: "AniList", url: "anilist.co/user/mira", color: "#02a9ff", badge: "AL" },
@@ -68,8 +83,11 @@ export const NookProfileCard = (() => {
             theme: "default", accent: "#e879f9"
         },
         {
-            name: "Nyx", role: "Manga Okuyucusu",
+            name: "Nyx",
+            role: "Manga Okuyucusu",
+            roleEn: "Manga Reader",
             bio: "Her sabah saat 09.00'da yeni bölüm çıkmış mı diye kontrol ediyor. Teknik olarak artık tam zamanlı bir iş sayılır.",
+            bioEn: "Checks for new chapters every morning at 9 AM sharp. Technically qualifies as a full-time job now.",
             tags: ["MANGA", "WRITER", "DESIGNER", "ANIME", "READER", "MUSIC"],
             linkDetails: [
                 { title: "AniList", url: "anilist.co/user/nyx", color: "#02a9ff", badge: "AL" },
@@ -81,8 +99,11 @@ export const NookProfileCard = (() => {
             theme: "obsidian", accent: "#f472b6"
         },
         {
-            name: "Kite", role: "Full-Stack Developer",
+            name: "Kite",
+            role: "Full-Stack Developer",
+            roleEn: "Full-Stack Developer",
             bio: "Tarayıcıda 137 sekme açık, sadece 4 tanesi gerçekten lazım. Geri kalanı ise ekranı boş bırakmamak için arkadaşlık ediyor.",
+            bioEn: "Has 137 browser tabs open and only needs 4 of them. The rest are just there for emotional support.",
             tags: ["CODER", "FILM", "LINUX", "MUSIC", "READER", "GAMER"],
             linkDetails: [
                 { title: "GitHub", url: "github.com/kitedev", color: "#e6edf3", badge: "GH" },
@@ -94,8 +115,11 @@ export const NookProfileCard = (() => {
             theme: "paper", accent: "#d4a373"
         },
         {
-            name: "Yuki", role: "Balkon Astronomu",
+            name: "Yuki",
+            role: "Balkon Astronomu",
+            roleEn: "Balcony Astronomer",
             bio: "Bir teleskobu var. Şimdiye kadar iki kez kullandı. Genelde çok pahalı bir salon bitkisi gibi köşede durmasını seviyor.",
+            bioEn: "Owns a telescope and has used it twice. Mostly enjoys keeping it in the corner like a pricey houseplant.",
             tags: ["SCIFI", "FILM", "CODER", "MUSIC", "PHOTO", "SPACE"],
             linkDetails: [
                 { title: "GitHub", url: "github.com/yukisky", color: "#e6edf3", badge: "GH" },
@@ -107,8 +131,11 @@ export const NookProfileCard = (() => {
             theme: "grid", accent: "#2ee5c5"
         },
         {
-            name: "Rook", role: "Amatör Speedrunner",
+            name: "Rook",
+            role: "Amatör Speedrunner",
+            roleEn: "Amateur Speedrunner",
             bio: "Kişisel rekoru 12:04. En kötü anısı ise 11:58'de kontrolcüyü yere bırakmak. İkisi üzerinde de çalışıyor.",
+            bioEn: "Personal best is 12:04. Worst memory is dropping the controller at 11:58. Working on both.",
             tags: ["GAMER", "SPEEDRUN", "STREAM", "CHESS", "RETRO", "CLIPS"],
             linkDetails: [
                 { title: "Twitch", url: "twitch.tv/rookruns", color: "#9146ff", badge: "TW" },
@@ -120,8 +147,11 @@ export const NookProfileCard = (() => {
             theme: "default", accent: "#fbbf24"
         },
         {
-            name: "Ash", role: "RPG Build Uzmanı",
+            name: "Ash",
+            role: "RPG Build Uzmanı",
+            roleEn: "RPG Build Crafter",
             bio: "Baldur's Gate 3'te parti kurgulamaya, oyunun kendisinden daha fazla saat harcadı. Hiç pişman değil.",
+            bioEn: "Spent more hours planning parties in Baldur's Gate 3 than actually playing it. Zero regrets.",
             tags: ["GAMER", "RPG", "GUIDES", "WRITER", "FANTASY", "OST"],
             linkDetails: [
                 { title: "Steam", url: "steamcommunity.com/id/ash", color: "#66c0f4", badge: "ST" },
@@ -135,6 +165,34 @@ export const NookProfileCard = (() => {
     ];
 
     const STORAGE_PREFIX = "nook_last_profile__";
+
+    const TAG_TR_MAP = {
+        "GAMER": "OYUNCU",
+        "COLLECTOR": "KOLEKSİYON",
+        "PIXEL ART": "PİKSEL SANAT",
+        "PIXEL": "PİKSEL",
+        "DESIGNER": "TASARIMCI",
+        "CODER": "YAZILIM",
+        "TYPE": "TİPOGRAFİ",
+        "MINIMAL": "MİNİMAL",
+        "MUSIC": "MÜZİK",
+        "CURATOR": "KÜRATÖR",
+        "ANIME": "ANİME",
+        "FILM": "FİLM",
+        "VINYL": "PLAK",
+        "COFFEE": "KAHVE",
+        "STREAMER": "YAYINCI",
+        "STREAM": "YAYIN",
+        "WRITER": "YAZAR",
+        "READER": "OKUR",
+        "SCIFI": "BİLİM KURGU",
+        "PHOTO": "FOTOĞRAF",
+        "SPACE": "UZAY",
+        "CHESS": "SATRANÇ",
+        "CLIPS": "KLİP",
+        "GUIDES": "REHBER",
+        "FANTASY": "FANTASTİK"
+    };
 
     function pickRandomIndex(poolLength, excludeIndex) {
         if (poolLength <= 1) return 0;
@@ -215,12 +273,19 @@ export const NookProfileCard = (() => {
         img.src = url;
     }
 
+    function isEnglishLang() {
+        return typeof I18n !== 'undefined' && typeof I18n.getLang === 'function' && I18n.getLang() === 'en';
+    }
+
     function renderBack(backEl, profile) {
         if (!backEl) return;
+        const isEn = isEnglishLang();
         const liveAccent = profile.accent || "#2ee5c5";
         const themeId = profile.theme || "default";
         const mode = profile.mode || "dark";
         const linkDetails = Array.isArray(profile.linkDetails) ? profile.linkDetails : [];
+        const backLabel = isEn ? "Back to front" : "Ön yüze dön";
+        const linksTitle = isEn ? "Links" : "Bağlantılar";
 
         backEl.setAttribute("data-card-theme", themeId);
         backEl.setAttribute("data-card-mode", mode);
@@ -230,12 +295,12 @@ export const NookProfileCard = (() => {
         backEl.innerHTML = `
             <div class="demo-back-inner">
                 <div class="demo-back-header">
-                    <button type="button" class="demo-back-flip-btn" data-demo-flip-back aria-label="Ön yüze dön">
+                    <button type="button" class="demo-back-flip-btn" data-demo-flip-back aria-label="${backLabel}">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="15 18 9 12 15 6"></polyline>
                         </svg>
                     </button>
-                    <h3 class="demo-back-title">Bağlantılar</h3>
+                    <h3 class="demo-back-title">${linksTitle}</h3>
                 </div>
                 <div class="demo-back-links">
                     ${linkDetails.map((item) => {
@@ -261,11 +326,17 @@ export const NookProfileCard = (() => {
     }
 
     function render(container, profile, isEntering) {
+        const isEn = isEnglishLang();
+        container._currentProfile = profile;
         const liveAccent = profile.accent || "#2ee5c5";
         const themeId = profile.theme || "default";
         const mode = profile.mode || "dark";
-        const tags = Array.isArray(profile.tags) ? profile.tags : [];
+        const rawTags = Array.isArray(profile.tags) ? profile.tags : [];
+        const tags = isEn ? rawTags : rawTags.map((t) => TAG_TR_MAP[t] || t);
         const hasFlipBack = Boolean(container.closest(".flip-card-inner")?.querySelector("[data-nook-card-back]"));
+        const displayRole = (isEn && profile.roleEn) ? profile.roleEn : profile.role;
+        const displayBio = (isEn && profile.bioEn) ? profile.bioEn : profile.bio;
+        const flipLabel = isEn ? "View links" : "Bağlantıları gör";
 
         container.setAttribute("data-card-theme", themeId);
         container.setAttribute("data-card-mode", mode);
@@ -277,7 +348,7 @@ export const NookProfileCard = (() => {
             <div class="user-card-preview-inner${enteringClass}">
                 <div class="user-card-preview-banner">
                     ${hasFlipBack ? `
-                        <button type="button" class="user-card-flip-icon" data-demo-flip-front aria-label="Bağlantıları gör" title="Bağlantıları gör">
+                        <button type="button" class="user-card-flip-icon" data-demo-flip-front aria-label="${flipLabel}" title="${flipLabel}">
                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polyline points="17 1 21 5 17 9"></polyline>
                                 <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
@@ -292,8 +363,8 @@ export const NookProfileCard = (() => {
                 </div>
                 <div class="user-card-preview-body">
                     <div class="user-card-preview-name">${profile.name}</div>
-                    <div class="user-card-preview-role" style="color: var(--card-accent);">${profile.role}</div>
-                    <div class="user-card-preview-bio">${profile.bio}</div>
+                    <div class="user-card-preview-role" style="color: var(--card-accent);">${displayRole}</div>
+                    <div class="user-card-preview-bio">${displayBio}</div>
                     <div class="user-card-preview-tags">
                         ${tags.map(t => `<span class="user-card-preview-pill">${t}</span>`).join("")}
                     </div>
@@ -362,6 +433,16 @@ export const NookProfileCard = (() => {
         document.querySelectorAll("[data-nook-card]").forEach(mount);
     }
 
+    if (typeof window !== "undefined") {
+        window.addEventListener("nook:langchange", () => {
+            document.querySelectorAll("[data-nook-card]").forEach((container) => {
+                if (container._currentProfile) {
+                    render(container, container._currentProfile, false);
+                }
+            });
+        });
+    }
+
     return { mountAll, mount, mountNext, renderCard: render, themeOrder: THEME_ORDER, profiles: NOOK_PROFILES };
 })();
 
@@ -393,12 +474,12 @@ export function createAuthFlipCardHtml(prefix, cardKey, options = {}) {
     return `
         <div class="${wrapperClasses}" id="${prefix}-visual-wrapper">
             <div class="${innerClasses}" id="${prefix}-flip-card">
-                <div class="flip-card-front" id="${prefix}-flip-front-trigger" style="cursor: pointer;" title="Giriş / Kayıt için tıkla">
+                <div class="flip-card-front" id="${prefix}-flip-front-trigger" style="cursor: pointer;" title="Giriş / Kayıt için tıkla" data-i18n-title="landing.auth.flipToAuth">
                     <div class="nook-profile-card nook-user-card-preview" data-nook-card data-nook-key="${cardKey}"></div>
                 </div>
                 <div class="flip-card-back">
                     <div class="${boxClasses}" id="${prefix}-landing-box">
-                        <button type="button" class="landing-box-close" id="${prefix}-flip-back-btn" aria-label="Giriş formunu kapat"${closeStyle}>&times;</button>
+                        <button type="button" class="landing-box-close" id="${prefix}-flip-back-btn" aria-label="Giriş formunu kapat" data-i18n-aria="landing.auth.closeForm"${closeStyle}>&times;</button>
                         <h2 id="${prefix}-main-title" class="landing-title">Nook</h2>
                         <div class="landing-form-container" id="${prefix}-main-form">
                             <div class="landing-oauth-row" id="${prefix}-oauth-row">
@@ -418,41 +499,41 @@ export function createAuthFlipCardHtml(prefix, cardKey, options = {}) {
                                     <span>Discord</span>
                                 </button>
                             </div>
-                            <div class="landing-auth-divider" aria-hidden="true"><span>veya</span></div>
+                            <div class="landing-auth-divider" aria-hidden="true"><span data-i18n="common.or">veya</span></div>
                             <div class="landing-username-group" id="${prefix}-username-group">
-                                <input type="text" id="${prefix}-username" class="landing-auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" aria-label="Kullanıcı adı" maxlength="20" autocomplete="username" spellcheck="false">
+                                <input type="text" id="${prefix}-username" class="landing-auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" data-i18n-placeholder="auth.usernamePlaceholder" aria-label="Kullanıcı adı" data-i18n-aria="auth.username" maxlength="20" autocomplete="username" spellcheck="false">
                                 <div class="username-live-meta is-landing" id="${prefix}-username-meta">
                                     <span class="username-live-preview" id="${prefix}-username-preview">nookhub.space/@kullanici</span>
                                     <span class="username-live-status" id="${prefix}-username-status" aria-live="polite"></span>
                                 </div>
                             </div>
                             <div>
-                                <input type="email" id="${prefix}-email" class="landing-auth-input" placeholder="E-posta" aria-label="E-posta adresi" autocomplete="email">
+                                <input type="email" id="${prefix}-email" class="landing-auth-input" placeholder="E-posta" data-i18n-placeholder="auth.email" aria-label="E-posta adresi" data-i18n-aria="auth.emailAddress" autocomplete="email">
                             </div>
                             <div>
-                                <input type="password" id="${prefix}-password" class="landing-auth-input" placeholder="Şifre" aria-label="Şifre">
+                                <input type="password" id="${prefix}-password" class="landing-auth-input" placeholder="Şifre" data-i18n-placeholder="auth.password" aria-label="Şifre" data-i18n-aria="auth.password">
                             </div>
                             <div class="landing-aux-links" id="${prefix}-aux-links">
-                                <button type="button" class="auth-link-btn" id="${prefix}-forgot-trigger">Şifremi unuttum</button>
+                                <button type="button" class="auth-link-btn" id="${prefix}-forgot-trigger" data-i18n="auth.forgotTrigger">Şifremi unuttum</button>
                             </div>
                             <div class="auth-error-box" id="${prefix}-error-box" style="display: none;"></div>
                             <div id="${prefix}-turnstile" class="cf-turnstile"></div>
-                            <button type="button" id="${prefix}-submit-btn" class="landing-submit-btn">Giriş Yap</button>
+                            <button type="button" id="${prefix}-submit-btn" class="landing-submit-btn" data-i18n="auth.login">Giriş Yap</button>
                             <div class="landing-auth-switch">
-                                <span id="${prefix}-switch-text">Hesabın yok mu?</span>
-                                <button type="button" id="${prefix}-switch-action" class="landing-auth-switch-btn">Kayıt Ol</button>
+                                <span id="${prefix}-switch-text" data-i18n="auth.switchToRegister.0">Hesabın yok mu?</span>
+                                <button type="button" id="${prefix}-switch-action" class="landing-auth-switch-btn" data-i18n="auth.register">Kayıt Ol</button>
                             </div>
                         </div>
                         <div class="landing-form-container" id="${prefix}-forgot-form" style="display: none;">
-                            <p class="auth-info-desc">Hesabına kayıtlı e-posta adresini gir, sana şifre sıfırlama bağlantısı gönderelim.</p>
+                            <p class="auth-info-desc" data-i18n="auth.forgotDesc">Hesabına kayıtlı e-posta adresini gir, sana şifre sıfırlama bağlantısı gönderelim.</p>
                             <div>
-                                <input type="email" id="${prefix}-forgot-email" class="landing-auth-input" placeholder="E-posta" autocomplete="email">
+                                <input type="email" id="${prefix}-forgot-email" class="landing-auth-input" placeholder="E-posta" data-i18n-placeholder="auth.email" autocomplete="email">
                             </div>
                             <div class="auth-error-box" id="${prefix}-forgot-error-box" style="display: none;"></div>
                             <div id="${prefix}-forgot-turnstile" class="cf-turnstile"></div>
-                            <button type="button" id="${prefix}-forgot-submit-btn" class="landing-submit-btn">Sıfırlama Bağlantısı Gönder</button>
+                            <button type="button" id="${prefix}-forgot-submit-btn" class="landing-submit-btn" data-i18n="auth.forgotSubmit">Sıfırlama Bağlantısı Gönder</button>
                             <div class="landing-auth-switch">
-                                <button type="button" id="${prefix}-forgot-back-btn" class="landing-auth-switch-btn">← Giriş Yap'a Dön</button>
+                                <button type="button" id="${prefix}-forgot-back-btn" class="landing-auth-switch-btn" data-i18n="auth.forgotBack">← Giriş Yap'a Dön</button>
                             </div>
                         </div>
                     </div>

@@ -1,6 +1,13 @@
 import { AppState } from '../state.js';
 
+const _apiLang = () => (typeof I18n !== 'undefined' && typeof I18n.getLang === 'function') ? I18n.getLang() : 'tr';
+const _apiT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(key, fallback) : fallback;
+
 export const trophiesApiPart = {
+    translateApiError(errorCode, fallback = '') {
+        if (!errorCode) return fallback || _apiT('api.error.SERVER_ERROR', 'Sunucu hatası. Lütfen tekrar dene.');
+        return _apiT(`api.error.${errorCode}`, fallback || errorCode);
+    },
     _ddragonVersion: null,
     _championListCache: null,
     _championSkinsCache: {},
@@ -91,13 +98,15 @@ export const trophiesApiPart = {
      * Not: DataDragon API'sinde ayrı splash/loading art'ı bulunmayan kostüm renkleri (chromas) elenir.
      */
     async getLoLSkins(champId) {
-        if (!champId) return [{ num: 0, name: 'Klasik (Varsayılan)' }];
-        if (this._championSkinsCache[champId]) {
-            return this._championSkinsCache[champId];
+        if (!champId) return [{ num: 0, name: _apiT('trophies.lol.classicDefault', 'Klasik (Varsayılan)') }];
+        const ddLocale = _apiLang() === 'en' ? 'en_US' : 'tr_TR';
+        const cacheKey = `${ddLocale}:${champId}`;
+        if (this._championSkinsCache[cacheKey]) {
+            return this._championSkinsCache[cacheKey];
         }
         try {
             const version = await this.getDDragonVersion();
-            const res = await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/tr_TR/champion/${encodeURIComponent(champId)}.json`);
+            const res = await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/${ddLocale}/champion/${encodeURIComponent(champId)}.json`);
             if (res.ok) {
                 const d = await res.json();
                 const champData = d && d.data && (d.data[champId] || Object.values(d.data)[0]);
@@ -125,18 +134,20 @@ export const trophiesApiPart = {
                         .filter(s => !isChromaSkin(s))
                         .map(s => ({
                             num: s.num,
-                            name: (!s.name || s.name.toLowerCase() === 'default') ? `Klasik ${champName}` : s.name
+                            name: (!s.name || s.name.toLowerCase() === 'default')
+                                ? _apiT('trophies.lol.classicChamp', 'Klasik {name}').replace('{name}', champName)
+                                : s.name
                         }));
 
-                    this._championSkinsCache[champId] = skins;
+                    this._championSkinsCache[cacheKey] = skins;
                     return skins;
                 }
             }
         } catch (e) {
             console.warn(`[TrophiesManager] Skin fetch failed for ${champId}:`, e);
         }
-        const fallback = [{ num: 0, name: `Klasik ${champId}` }];
-        this._championSkinsCache[champId] = fallback;
+        const fallback = [{ num: 0, name: _apiT('trophies.lol.classicChamp', 'Klasik {name}').replace('{name}', champId) }];
+        this._championSkinsCache[cacheKey] = fallback;
         return fallback;
     },
 
@@ -167,7 +178,7 @@ export const trophiesApiPart = {
         const query = String(options.q || '').trim();
         const useWeaponCache = !query && !options.page;
         const baseImg = this.getCS2WeaponImage(targetWeapon);
-        const defaultOpt = { name: '', label: 'Varsayılan (Base)', image: baseImg, color: '' };
+        const defaultOpt = { name: '', label: _apiT('trophies.cs2.defaultSkin', 'Varsayılan (Base)'), image: baseImg, color: '' };
 
         if (!this._cs2SkinsByWeaponCache) {
             this._cs2SkinsByWeaponCache = {};
@@ -192,7 +203,8 @@ export const trophiesApiPart = {
                             weapon: targetWeapon,
                             q: query,
                             page,
-                            limit
+                            limit,
+                            lang: _apiLang()
                         }
                     });
                     if (error || !data || !Array.isArray(data.skins)) {
@@ -367,7 +379,8 @@ export const trophiesApiPart = {
                         action: 'gaming_lookup',
                         tur: normTur,
                         kullanici: String(kullanici).trim(),
-                        bolge: normBolge
+                        bolge: normBolge,
+                        lang: _apiLang()
                     }
                 });
                 if (!error && data?.sonuc) {

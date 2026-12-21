@@ -1,4 +1,5 @@
 import { AppState } from '../state.js';
+import { ownerT } from './i18n-owner.js';
 
 const DRAFT_ALLOWED_KEYS = ['front_data', 'links', 'tops', 'gaming', 'trophies', 'widgets', 'kullanici_notlari'];
 const DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -185,7 +186,7 @@ export const Global = {
             SectionManager.flaglariGuncelle(kartVerisi);
         }
 
-        this.toastGoster('Kaydedilmemiş değişikliklerin kurtarıldı.', 'info');
+        this.toastGoster(ownerT('owner.autosave.draftRecovered', 'Kaydedilmemiş değişikliklerin kurtarıldı.'), 'info');
         this.degisiklikYapildi();
     },
 
@@ -220,7 +221,7 @@ export const Global = {
             .map(l => {
                 const fallbackName = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.extractDomainName === 'function')
                     ? RenderEngine.extractDomainName(l.url)
-                    : 'Bağlantı';
+                    : ownerT('owner.common.linkFallback', 'Bağlantı');
                 const temizIsim = (l.baslik || l.isim || fallbackName).trim().slice(0, 15);
                 return {
                     baslik: temizIsim,
@@ -440,14 +441,14 @@ export const Global = {
 
             const isAuthErr = Boolean(err?.isAuthError) || (typeof ProfileStore !== 'undefined' && ProfileStore._isAuthError?.(err));
             if (isAuthErr) {
-                this._setIndicatorState('error', 'Oturum doldu · Tekrar Dene');
+                this._setIndicatorState('error', ownerT('owner.autosave.sessionExpiredRetry', 'Oturum doldu · Tekrar Dene'));
                 if (typeof oturumSuresiDolduUyarisi === 'function') {
-                    oturumSuresiDolduUyarisi('Oturum süreniz dolduğu için değişiklikler kaydedilemedi. Lütfen tekrar giriş yapın; değişiklikleriniz yerel olarak korundu.');
+                    oturumSuresiDolduUyarisi(ownerT('owner.autosave.sessionExpiredModal', 'Oturum süreniz dolduğu için değişiklikler kaydedilemedi. Lütfen tekrar giriş yapın; değişiklikleriniz yerel olarak korundu.'));
                 } else {
-                    this.toastGoster('Oturum süreniz doldu. Değişiklikleriniz yerel olarak korundu.', 'warning');
+                    this.toastGoster(ownerT('owner.autosave.sessionExpiredToast', 'Oturum süreniz doldu. Değişiklikleriniz yerel olarak korundu.'), 'warning');
                 }
             } else {
-                this._setIndicatorState('error', 'Kaydedilemedi · Tekrar Dene');
+                this._setIndicatorState('error', ownerT('owner.autosave.retry', 'Kaydedilemedi · Tekrar Dene'));
             }
             return false;
         } finally {
@@ -465,7 +466,7 @@ export const Global = {
         this.degisiklikYapildi();
     },
 
-    _setIndicatorState(state, errorLabel = 'Kaydedilemedi · Tekrar Dene') {
+    _setIndicatorState(state, errorLabel = ownerT('owner.autosave.retry', 'Kaydedilemedi · Tekrar Dene')) {
         const indicator = document.getElementById('nook-autosave-indicator');
         if (!indicator) return;
         const retryBtn = indicator.querySelector('.autosave-error-btn');
@@ -528,7 +529,7 @@ export const Global = {
         this.dismissUndoToast();
 
         this._undoCallback = onUndo;
-        msgEl.textContent = mesaj || 'Öğe silindi';
+        msgEl.textContent = mesaj || ownerT('owner.undo.defaultMsg', 'Öğe silindi');
 
         btnEl.onclick = (e) => {
             e.stopPropagation();
@@ -633,7 +634,7 @@ export const Global = {
         if (typeof NookShared !== 'undefined' && typeof NookShared.confirmDialog === 'function') {
             return NookShared.confirmDialog({ ...secenekler, variant: 'block-delete' });
         }
-        return Promise.resolve(window.confirm(secenekler?.aciklama || 'Emin misiniz?'));
+        return Promise.resolve(window.confirm(secenekler?.aciklama || ownerT('owner.confirm.default', 'Emin misiniz?')));
     }
 };
 
@@ -716,7 +717,7 @@ export const Media = {
                 if (!EditManager.state.cropperInstance) return;
 
                 modalSaveBtn.disabled = true;
-                modalSaveBtn.textContent = 'Yükleniyor...';
+                modalSaveBtn.textContent = ownerT('owner.cropper.uploading', 'Yükleniyor...');
 
                 const isPfp = (EditManager.state.guncelHedefTur === 'pfp');
                 const canvas = EditManager.state.cropperInstance.getCroppedCanvas({
@@ -726,9 +727,9 @@ export const Media = {
                 });
 
                 if (!canvas) {
-                    EditManager.Global.toastGoster("Görsel işlenemedi, lütfen tekrar deneyin.", "error");
+                    EditManager.Global.toastGoster(ownerT('owner.media.processError', 'Görsel işlenemedi, lütfen tekrar deneyin.'), "error");
                     modalSaveBtn.disabled = false;
-                    modalSaveBtn.textContent = 'Yükle';
+                    modalSaveBtn.textContent = ownerT('owner.cropper.upload', 'Yükle');
                     return;
                 }
 
@@ -745,16 +746,16 @@ export const Media = {
 
                     // En uç senaryoda optimize görsel hala 2 MB üzerindeyse veya WebP değilse yüklemeyi durdur
                     if (!sonBlob || sonBlob.type !== 'image/webp' || sonBlob.size > 2 * 1024 * 1024) {
-                        EditManager.Global.toastGoster("Görsel WebP formatında optimize edilemedi, lütfen farklı bir görsel seçin.", "error");
+                        EditManager.Global.toastGoster(ownerT('owner.media.webpError', 'Görsel WebP formatında optimize edilemedi, lütfen farklı bir görsel seçin.'), "error");
                         modalSaveBtn.disabled = false;
-                        modalSaveBtn.textContent = 'Yükle';
+                        modalSaveBtn.textContent = ownerT('owner.cropper.upload', 'Yükle');
                         return;
                     }
 
                     await this.yukleVeGuncelle(sonBlob, EditManager.state.guncelHedefTur);
                     modaliKapat();
                     modalSaveBtn.disabled = false;
-                    modalSaveBtn.textContent = 'Yükle';
+                    modalSaveBtn.textContent = ownerT('owner.cropper.upload', 'Yükle');
                 }, 'image/webp', 0.85);
             });
         }
@@ -777,8 +778,11 @@ export const Media = {
             if (!overlay) {
                 overlay = document.createElement('div');
                 overlay.className = 'image-edit-overlay';
-                overlay.innerHTML = `${cameraIconSvg}<span>Kapağı Değiştir</span>`;
+                overlay.innerHTML = `${cameraIconSvg}<span data-i18n="owner.media.changeBanner">${ownerT('owner.media.changeBanner', 'Kapağı Değiştir')}</span>`;
                 bannerBox.appendChild(overlay);
+            } else {
+                const spanEl = overlay.querySelector('span');
+                if (spanEl) spanEl.textContent = ownerT('owner.media.changeBanner', 'Kapağı Değiştir');
             }
             if (!bannerBox._bannerClickBound) {
                 bannerBox._bannerClickBound = true;
@@ -816,13 +820,13 @@ export const Media = {
     cropModaliniAc(file, tur) {
         const inputEl = document.getElementById(tur === 'pfp' ? 'pfp-file-input' : 'banner-file-input');
         if (!file || typeof file.type !== 'string' || !file.type.startsWith('image/') || file.type === 'image/svg+xml') {
-            EditManager.Global.toastGoster("Lütfen yalnızca geçerli bir görsel dosyası seçin.", "error");
+            EditManager.Global.toastGoster(ownerT('owner.media.invalidFile', 'Lütfen yalnızca geçerli bir görsel dosyası seçin.'), "error");
             if (inputEl) inputEl.value = '';
             return;
         }
         // Tarayıcı çökmesini önlemek için yalnızca aşırı büyük (25 MB+) dosyalar için üst sınır
         if (file.size > 25 * 1024 * 1024) {
-            EditManager.Global.toastGoster("Görsel çok büyük! Lütfen 25 MB'tan küçük bir dosya seçin.", "error");
+            EditManager.Global.toastGoster(ownerT('owner.media.tooLarge', "Görsel çok büyük! Lütfen 25 MB'tan küçük bir dosya seçin."), "error");
             if (inputEl) inputEl.value = '';
             return;
         }
@@ -838,7 +842,7 @@ export const Media = {
             if (!modal || !image) return;
 
             image.src = e.target.result;
-            if (title) title.textContent = (tur === 'pfp' ? 'Profil Fotoğrafı' : 'Kapak Görseli');
+            if (title) title.textContent = (tur === 'pfp' ? ownerT('owner.cropper.titlePfp', 'Profil Fotoğrafı') : ownerT('owner.cropper.titleBanner', 'Kapak Görseli'));
 
             modal.classList.toggle('is-pfp-crop', tur === 'pfp');
             modal.classList.add('is-open');
@@ -871,7 +875,7 @@ export const Media = {
         if (!kartVerisi?.auth_id || typeof supabaseClient === 'undefined' || !supabaseClient) return false;
         if (tur !== 'pfp' && tur !== 'banner') return false;
         if (!blob || blob.type !== 'image/webp' || blob.size > 2 * 1024 * 1024) {
-            EditManager.Global.toastGoster("Geçersiz görsel formatı veya boyutu (yalnızca 2 MB altı WebP desteklenir).", "error");
+            EditManager.Global.toastGoster(ownerT('owner.media.invalidFormat', 'Geçersiz görsel formatı veya boyutu (yalnızca 2 MB altı WebP desteklenir).'), "error");
             return false;
         }
 
@@ -928,9 +932,10 @@ export const Media = {
             EditManager.Global._setIndicatorState('idle');
             const isAuthErr = typeof ProfileStore !== 'undefined' && ProfileStore._isAuthError?.(err);
             if (isAuthErr && typeof oturumSuresiDolduUyarisi === 'function') {
-                oturumSuresiDolduUyarisi("Oturum süreniz dolduğu için görsel yüklenemedi. Lütfen tekrar giriş yapın.");
+                oturumSuresiDolduUyarisi(ownerT('owner.media.sessionExpiredUpload', 'Oturum süreniz dolduğu için görsel yüklenemedi. Lütfen tekrar giriş yapın.'));
             } else {
-                EditManager.Global.toastGoster("Görsel yüklenemedi: " + (err?.message || 'Bağlantı hatası'), 'error');
+                const errMsg = err?.message || ownerT('owner.common.connectionError', 'Bağlantı hatası');
+                EditManager.Global.toastGoster(ownerT('owner.media.uploadFailed', { msg: errMsg }, `Görsel yüklenemedi: ${errMsg}`), 'error');
             }
             return false;
         }

@@ -1,4 +1,5 @@
 import { AppState } from '../state.js';
+import { ownerT } from './i18n-owner.js';
 
 export const Vitrin = {
     init() {
@@ -14,7 +15,7 @@ export const Vitrin = {
         if (!el) return;
 
         el.classList.add('editable-hover');
-        el.title = "Düzenlemek için tıkla";
+        el.title = ownerT('owner.vitrin.clickToEdit', 'Düzenlemek için tıkla');
 
         if (el._duzenlemeBagli) return;
         el._duzenlemeBagli = true;
@@ -196,7 +197,7 @@ export const Vitrin = {
                 removeBtn.className = 'tag-remove-btn';
                 removeBtn.type = 'button';
                 removeBtn.innerHTML = '&times;';
-                removeBtn.title = 'Etiketi Sil';
+                removeBtn.title = ownerT('owner.vitrin.deleteTag', 'Etiketi Sil');
                 removeBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
                 removeBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
                 removeBtn.addEventListener('click', (e) => {
@@ -220,7 +221,7 @@ export const Vitrin = {
                     EditManager.Vitrin.init();
                     EditManager.Global.degisiklikYapildi();
                     if (removedTag) {
-                        EditManager.Global.showUndoToast(`"${removedTag}" etiketi silindi`, () => {
+                        EditManager.Global.showUndoToast(ownerT('owner.vitrin.tagDeleted', { tag: removedTag }, `"${removedTag}" etiketi silindi`), () => {
                             if (!kartVerisi.front_data) kartVerisi.front_data = {};
                             kartVerisi.front_data.tags = prevTags;
                             if (prevTagRows) kartVerisi.front_data.tag_rows = prevTagRows;
@@ -249,9 +250,9 @@ export const Vitrin = {
             const addPill = document.createElement('button');
             addPill.className = currentTags.length === 0 ? 'tag-add-pill' : 'tag-add-pill is-compact';
             addPill.type = 'button';
-            addPill.textContent = currentTags.length === 0 ? '+ Etiket Ekle' : '+';
-            addPill.title = 'Etiket Ekle';
-            addPill.setAttribute('aria-label', 'Etiket Ekle');
+            addPill.textContent = currentTags.length === 0 ? ownerT('owner.vitrin.addTagPlus', '+ Etiket Ekle') : '+';
+            addPill.title = ownerT('owner.vitrin.addTag', 'Etiket Ekle');
+            addPill.setAttribute('aria-label', ownerT('owner.vitrin.addTag', 'Etiket Ekle'));
             addPill.addEventListener('click', (e) => {
                 if (typeof isOwner === 'undefined' || !isOwner || (typeof EditManager !== 'undefined' && EditManager.Appearance?.isPreviewActive)) return;
                 e.stopPropagation();
@@ -267,7 +268,7 @@ export const Vitrin = {
             const emptyRow = document.createElement('div');
             emptyRow.className = 'tags-row is-empty-dropzone';
             emptyRow.dataset.row = '1';
-            emptyRow.setAttribute('data-empty-label', '2. Satır');
+            emptyRow.setAttribute('data-empty-label', ownerT('owner.vitrin.row2', '2. Satır'));
             tagsGrid.appendChild(emptyRow);
         }
 
@@ -418,14 +419,14 @@ export const BackViews = {
             const toggleBtn = openRow.querySelector('.nook-link-toggle') || openRow.querySelector('.nook-edit-btn');
             if (toggleBtn) {
                 toggleBtn.innerHTML = KALEM_IKONU;
-                toggleBtn.title = 'Düzenle';
+                toggleBtn.title = ownerT('owner.common.edit', 'Düzenle');
                 toggleBtn.classList.remove('is-delete-mode', 'is-active');
             }
 
             const nameInput = openRow.querySelector('.edit-isim-input');
             const nameDisplay = openRow.querySelector('.nook-link-name');
             if (nameDisplay && nameInput) {
-                nameDisplay.textContent = nameInput.value.trim() || 'Yeni bağlantı';
+                nameDisplay.textContent = nameInput.value.trim() || ownerT('owner.links.newLink', 'Yeni bağlantı');
             }
             const domainDisplay = openRow.querySelector('.nook-link-domain');
             const testBtn = openRow.querySelector('.nook-link-test-btn');
@@ -434,7 +435,7 @@ export const BackViews = {
                 if (p && !p.startsWith('http')) p = 'https://' + p;
                 const d = (typeof RenderEngine !== 'undefined' && RenderEngine.formatLinkDisplayUrl)
                     ? RenderEngine.formatLinkDisplayUrl(p)
-                    : 'Bağlantı';
+                    : ownerT('owner.common.linkFallback', 'Bağlantı');
                 if (domainDisplay) domainDisplay.textContent = d;
                 if (testBtn && p) testBtn.href = RenderEngine.safeUrl(p);
             }
@@ -488,14 +489,14 @@ export const BackViews = {
                 const toggleBtn = rowEl.querySelector('.nook-link-toggle');
                 if (toggleBtn) {
                     toggleBtn.innerHTML = KALEM_IKONU;
-                    toggleBtn.title = 'Düzenle';
+                    toggleBtn.title = ownerT('owner.common.edit', 'Düzenle');
                     toggleBtn.classList.remove('is-delete-mode');
                 }
 
                 const nameInput = rowEl.querySelector('.edit-isim-input');
                 const nameDisplay = rowEl.querySelector('.nook-link-name');
                 if (nameDisplay && nameInput) {
-                    nameDisplay.textContent = nameInput.value.trim() || currentUrl || 'Bağlantı';
+                    nameDisplay.textContent = nameInput.value.trim() || currentUrl || ownerT('owner.common.linkFallback', 'Bağlantı');
                 }
 
                 const domainDisplay = rowEl.querySelector('.nook-link-domain');
@@ -505,7 +506,7 @@ export const BackViews = {
                     if (p && !p.startsWith('http')) p = 'https://' + p;
                     const d = (typeof RenderEngine !== 'undefined' && RenderEngine.formatLinkDisplayUrl)
                         ? RenderEngine.formatLinkDisplayUrl(p)
-                        : 'Bağlantı';
+                        : ownerT('owner.common.linkFallback', 'Bağlantı');
                     if (domainDisplay) domainDisplay.textContent = d;
                     if (testBtn && p) testBtn.href = RenderEngine.safeUrl(p);
                     const anchor = rowEl.querySelector('.nook-link-anchor');
@@ -532,7 +533,7 @@ export const BackViews = {
                 const toggleBtn = rowEl.querySelector('.nook-link-toggle');
                 if (toggleBtn) {
                     toggleBtn.innerHTML = COP_IKONU;
-                    toggleBtn.title = 'Sil';
+                    toggleBtn.title = ownerT('owner.common.delete', 'Sil');
                     toggleBtn.classList.add('is-delete-mode');
                 }
 
@@ -563,9 +564,9 @@ export const BackViews = {
                     renderLinks();
                     if (removedLink && removedLink.url && this.urlGecerliMi(removedLink.url)) {
                         const label = (removedLink.baslik || removedLink.isim || '').trim()
-                            || (typeof RenderEngine !== 'undefined' && RenderEngine.extractDomainName ? RenderEngine.extractDomainName(removedLink.url) : 'Bağlantı');
+                            || (typeof RenderEngine !== 'undefined' && RenderEngine.extractDomainName ? RenderEngine.extractDomainName(removedLink.url) : ownerT('owner.common.linkFallback', 'Bağlantı'));
                         EditManager.Global.degisiklikYapildi();
-                        EditManager.Global.showUndoToast(`"${label}" bağlantısı silindi`, () => {
+                        EditManager.Global.showUndoToast(ownerT('owner.links.deleted', { label }, `"${label}" bağlantısı silindi`), () => {
                             kartVerisi.links = prevLinks;
                             EditManager.BackViews.linksDuzenlemeKur();
                             EditManager.Global.degisiklikYapildi();
@@ -577,7 +578,7 @@ export const BackViews = {
             kartVerisi.links.forEach((link, index) => {
                 const domain = (typeof RenderEngine !== 'undefined' && RenderEngine.formatLinkDisplayUrl)
                     ? RenderEngine.formatLinkDisplayUrl(link.url)
-                    : 'Bağlantı';
+                    : ownerT('owner.common.linkFallback', 'Bağlantı');
 
                 const row = document.createElement('div');
                 row.className = 'nook-link-row';
@@ -587,7 +588,7 @@ export const BackViews = {
 
                 row.innerHTML = `
                     <div class="nook-link-actions" draggable="false">
-                        <button type="button" class="nook-action-btn nook-link-toggle" title="Düzenle" draggable="false">
+                        <button type="button" class="nook-action-btn nook-link-toggle" title="${RenderEngine.escapeHtml(ownerT('owner.common.edit', 'Düzenle'))}" draggable="false">
                             ${KALEM_IKONU}
                         </button>
                     </div>
@@ -595,7 +596,7 @@ export const BackViews = {
                         <a href="${RenderEngine.escapeHtml(RenderEngine.safeUrl(link.url))}" target="_blank" rel="noopener noreferrer" class="nook-link-anchor" draggable="false">
                             <div class="nook-link-icon">${RenderEngine.getLinkIcon(link.url)}</div>
                             <div class="nook-link-texts">
-                                <span class="nook-link-name">${RenderEngine.escapeHtml(baslik) || 'Yeni bağlantı'}</span>
+                                <span class="nook-link-name">${RenderEngine.escapeHtml(baslik) || RenderEngine.escapeHtml(ownerT('owner.links.newLink', 'Yeni bağlantı'))}</span>
                                 <span class="nook-link-domain">${RenderEngine.escapeHtml(domain)}</span>
                             </div>
                         </a>
@@ -607,8 +608,8 @@ export const BackViews = {
                     <div class="nook-link-collapse" style="height: 0px;">
                         <div class="nook-link-form">
                             <div class="nook-url-input-wrap">
-                                <input type="text" class="nook-link-input edit-isim-input" placeholder="Görünen İsim (Otomatik doldurulur)" value="${RenderEngine.escapeHtml(baslik)}" maxlength="15" autocomplete="off" spellcheck="false" draggable="false">
-                                <a href="${RenderEngine.escapeHtml(RenderEngine.safeUrl(link.url))}" target="_blank" rel="noopener noreferrer" class="nook-action-btn nook-link-test-btn" title="Bağlantıyı Aç" draggable="false">
+                                <input type="text" class="nook-link-input edit-isim-input" placeholder="${RenderEngine.escapeHtml(ownerT('owner.links.displayNamePlaceholder', 'Görünen İsim (Otomatik doldurulur)'))}" value="${RenderEngine.escapeHtml(baslik)}" maxlength="15" autocomplete="off" spellcheck="false" draggable="false">
+                                <a href="${RenderEngine.escapeHtml(RenderEngine.safeUrl(link.url))}" target="_blank" rel="noopener noreferrer" class="nook-action-btn nook-link-test-btn" title="${RenderEngine.escapeHtml(ownerT('owner.links.openLink', 'Bağlantıyı Aç'))}" draggable="false">
                                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
                                         <polyline points="15 3 21 3 21 9"></polyline>
@@ -616,7 +617,7 @@ export const BackViews = {
                                     </svg>
                                 </a>
                             </div>
-                            <span class="inline-url-error" style="display: none; color: #ef4444; font-size: var(--cq-fs-mono); margin-top: 0.5cqw;">Lütfen geçerli bir internet adresi girin.</span>
+                            <span class="inline-url-error" style="display: none; color: #ef4444; font-size: var(--cq-fs-mono); margin-top: 0.5cqw;">${RenderEngine.escapeHtml(ownerT('owner.links.invalidUrl', 'Lütfen geçerli bir internet adresi girin.'))}</span>
                         </div>
                     </div>
                 `;
@@ -689,7 +690,7 @@ export const BackViews = {
                     const anchorEl = row.querySelector('.nook-link-anchor');
                     if (anchorEl && val) anchorEl.href = RenderEngine.safeUrl(val);
                     const nameDisplay = row.querySelector('.nook-link-name');
-                    if (nameDisplay) nameDisplay.textContent = nameInput.value.trim() || 'Yeni bağlantı';
+                    if (nameDisplay) nameDisplay.textContent = nameInput.value.trim() || ownerT('owner.links.newLink', 'Yeni bağlantı');
                     return Boolean(val && this.urlGecerliMi(val));
                 };
 
@@ -708,7 +709,7 @@ export const BackViews = {
                         if (this.urlGecerliMi(val)) {
                             const d = (typeof RenderEngine !== 'undefined' && RenderEngine.formatLinkDisplayUrl)
                                 ? RenderEngine.formatLinkDisplayUrl(val)
-                                : 'Bağlantı';
+                                : ownerT('owner.common.linkFallback', 'Bağlantı');
 
                             if (domainEl) domainEl.textContent = d;
                             const newIconSvg = RenderEngine.getLinkIcon(val);
@@ -793,10 +794,12 @@ export const BackViews = {
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>Yeni Bağlantı Ekle</span>
+                <span data-i18n="owner.links.addNew">${ownerT('owner.links.addNew', 'Yeni Bağlantı Ekle')}</span>
             `;
             scrollWrap.appendChild(addBtn);
         } else {
+            const spanEl = addBtn.querySelector('span');
+            if (spanEl) spanEl.textContent = ownerT('owner.links.addNew', 'Yeni Bağlantı Ekle');
             scrollWrap.appendChild(addBtn);
         }
 
@@ -805,7 +808,7 @@ export const BackViews = {
             e.stopPropagation();
             if (!Array.isArray(kartVerisi.links)) kartVerisi.links = [];
             if (kartVerisi.links.length >= 15) {
-                EditManager.Global.toastGoster("Maksimum bağlantı sayısına ulaşıldı (en fazla 15).", 'warning');
+                EditManager.Global.toastGoster(ownerT('owner.links.maxReached', 'Maksimum bağlantı sayısına ulaşıldı (en fazla 15).'), 'warning');
                 return;
             }
 

@@ -145,6 +145,11 @@ const Onboarding = {
         });
 
         this._bindMobileIdlePeekListeners();
+        window.addEventListener('nook:langchange', () => {
+            if (this._isEffectiveOwner() && typeof this.refreshChecklist === 'function') {
+                this.refreshChecklist();
+            }
+        });
     },
 
     _bindMobileIdlePeekListeners() {
@@ -613,12 +618,13 @@ const Onboarding = {
             ? SectionManager.aktifAlanlariAl(kart).length > 0
             : false;
 
+        const _ot = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
         return [
-            { id: 'avatar', label: 'Profil fotoğrafı ekle', done: hasAvatar },
-            { id: 'banner', label: 'Kapak görseli ekle', done: hasBanner },
-            { id: 'link', label: 'İlk bağlantını ekle', done: hasLink },
-            { id: 'theme', label: 'Bir tema veya renk seç', done: hasTheme },
-            { id: 'wing', label: 'İlk kanadını ekle', done: hasWing }
+            { id: 'avatar', label: _ot('onboarding.step.avatar', 'Profil fotoğrafı ekle'), done: hasAvatar },
+            { id: 'banner', label: _ot('onboarding.step.banner', 'Kapak görseli ekle'), done: hasBanner },
+            { id: 'link', label: _ot('onboarding.step.link', 'İlk bağlantını ekle'), done: hasLink },
+            { id: 'theme', label: _ot('onboarding.step.theme', 'Bir tema veya renk seç'), done: hasTheme },
+            { id: 'wing', label: _ot('onboarding.step.wing', 'İlk kanadını ekle'), done: hasWing }
         ];
     },
 
@@ -697,28 +703,30 @@ const Onboarding = {
     _ensureChecklistDom() {
         let root = document.getElementById('nookOnboardingChecklist');
         if (!root) {
+            const _ot = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
             root = document.createElement('aside');
             root.id = 'nookOnboardingChecklist';
             root.className = 'nook-checklist';
-            root.setAttribute('aria-label', 'Profilini Tamamla');
+            root.setAttribute('aria-label', _ot('onboarding.title', 'Profilini Tamamla'));
+            root.setAttribute('data-i18n-aria', 'onboarding.title');
             root.hidden = true;
             root.innerHTML = `
                 <button type="button" class="nook-checklist-pill" id="nookChecklistPill" aria-expanded="false">
                     <span class="nook-checklist-pill-dot" aria-hidden="true"></span>
-                    <span class="nook-checklist-pill-title">Profilini Tamamla</span>
+                    <span class="nook-checklist-pill-title" data-i18n="onboarding.title">${_ot('onboarding.title', 'Profilini Tamamla')}</span>
                     <span class="nook-checklist-count" id="nookChecklistPillCount">0/5</span>
                 </button>
                 <div class="nook-checklist-card" id="nookChecklistCard">
                     <div class="nook-checklist-head">
                         <div class="nook-checklist-head-title">
-                            <span class="nook-checklist-title">Profilini Tamamla</span>
+                            <span class="nook-checklist-title" data-i18n="onboarding.title">${_ot('onboarding.title', 'Profilini Tamamla')}</span>
                             <span class="nook-checklist-count" id="nookChecklistCardCount">0/5</span>
                         </div>
                         <div class="nook-checklist-head-actions">
-                            <button type="button" class="nook-checklist-icon-btn" id="nookChecklistCollapseBtn" title="Küçült" aria-label="Başlangıç listesini küçült">
+                            <button type="button" class="nook-checklist-icon-btn" id="nookChecklistCollapseBtn" title="${_ot('onboarding.collapseTitle', 'Küçült')}" aria-label="${_ot('onboarding.collapseAria', 'Başlangıç listesini küçült')}" data-i18n-title="onboarding.collapseTitle" data-i18n-aria="onboarding.collapseAria">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                             </button>
-                            <button type="button" class="nook-checklist-icon-btn" id="nookChecklistCloseBtn" title="Kapat" aria-label="Başlangıç listesini kapat">&times;</button>
+                            <button type="button" class="nook-checklist-icon-btn" id="nookChecklistCloseBtn" title="${_ot('common.close', 'Kapat')}" aria-label="${_ot('onboarding.closeAria', 'Başlangıç listesini kapat')}" data-i18n-title="common.close" data-i18n-aria="onboarding.closeAria">&times;</button>
                         </div>
                     </div>
                     <div class="nook-checklist-bar" aria-hidden="true">
@@ -727,7 +735,7 @@ const Onboarding = {
                     <ul class="nook-checklist-list" id="nookChecklistList"></ul>
                     <div class="nook-checklist-done-banner" id="nookChecklistDoneBanner" hidden>
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                        <span>Profilin hazır!</span>
+                        <span data-i18n="onboarding.done">${_ot('onboarding.done', 'Profilin hazır!')}</span>
                     </div>
                 </div>
             `;

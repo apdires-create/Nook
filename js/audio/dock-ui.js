@@ -1,5 +1,9 @@
 import { AppState } from '../state.js';
 
+const _adT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+    ? I18n.t(key, fallback)
+    : fallback;
+
 export const audioDockUiPart = {
 // #region 7: ALT YATAY DAVET -> 2 AŞAMALI SAĞ ALT MİNİ BUTON DURUM MAKİNESİ
     _clearDockTimers() {
@@ -133,7 +137,7 @@ export const audioDockUiPart = {
         const inviteBtn = document.getElementById('audioInviteMainBtn');
         if (inviteCover) inviteCover.src = track.coverUrl;
         if (inviteTitle) inviteTitle.textContent = track.title;
-        if (inviteActionText) inviteActionText.textContent = this._isPlaying ? 'Çalıyor' : 'Dinle';
+        if (inviteActionText) inviteActionText.textContent = this._isPlaying ? _adT('audio.playing', 'Çalıyor') : _adT('audio.listen', 'Dinle');
         if (inviteBtn) inviteBtn.setAttribute('aria-pressed', this._isPlaying ? 'true' : 'false');
 
         const popCover = document.getElementById('audioPopoverCover');
@@ -149,7 +153,9 @@ export const audioDockUiPart = {
         if (popSub) popSub.textContent = track.subtitle;
         if (popPlayBtn) {
             popPlayBtn.setAttribute('aria-pressed', this._isPlaying ? 'true' : 'false');
-            popPlayBtn.title = this._isPlaying ? 'Duraklat' : 'Oynat';
+            const playLabel = this._isPlaying ? _adT('audio.pause', 'Duraklat') : _adT('audio.play', 'Oynat');
+            popPlayBtn.title = playLabel;
+            popPlayBtn.setAttribute('aria-label', playLabel);
         }
         if (volInput && document.activeElement !== volInput) {
             volInput.value = String(Math.round(this._volume * 100));
@@ -161,9 +167,13 @@ export const audioDockUiPart = {
         }
         if (cornerBtn) {
             cornerBtn.setAttribute('aria-expanded', this._isPopoverOpen ? 'true' : 'false');
-            cornerBtn.title = this._isOwner
-                ? 'Ses & Müzik Ayarları'
-                : (this._isPlaying ? `${track.title} — Çalıyor` : `${track.title} — Dinle`);
+            const cornerTitle = this._isOwner
+                ? _adT('audio.cornerOwnerTitle', 'Ses & Müzik Ayarları')
+                : (this._isPlaying
+                    ? _adT('audio.cornerPlayingTitle', '{title} — Çalıyor').replace('{title}', track.title)
+                    : _adT('audio.cornerListenTitle', '{title} — Dinle').replace('{title}', track.title));
+            cornerBtn.title = cornerTitle;
+            cornerBtn.setAttribute('aria-label', cornerTitle);
         }
 
         const ownerSection = document.getElementById('audioOwnerSettings');
@@ -202,12 +212,13 @@ export const audioDockUiPart = {
             listEl.innerHTML = Object.values(this.PRESET_TRACKS).map(t => {
                 const isSel = resolvedId === t.id;
                 const coverUrl = this.getCoverDataUri(t.id);
+                const subText = _adT(`audio.track.${t.id}.sub`, t.subtitle);
                 return `
                     <button type="button" class="audio-preset-item${isSel ? ' is-selected' : ''}" data-audio-preset="${t.id}">
                         <img src="${coverUrl}" alt="${t.title}" class="audio-preset-cover">
                         <span class="audio-preset-meta">
                             <span class="audio-preset-name">${t.title}</span>
-                            <span class="audio-preset-sub">${t.subtitle}</span>
+                            <span class="audio-preset-sub">${subText}</span>
                         </span>
                         <span class="audio-preset-check" aria-hidden="true">${isSel ? '✓' : ''}</span>
                     </button>
@@ -241,7 +252,7 @@ export const audioDockUiPart = {
         this._isSaving = true;
         if (saveBtn) {
             saveBtn.disabled = true;
-            saveBtn.textContent = 'Kaydediliyor...';
+            saveBtn.textContent = _adT('audio.saving', 'Kaydediliyor...');
         }
 
         const draft = this._draftConfig || this._audioConfig;
@@ -292,7 +303,7 @@ export const audioDockUiPart = {
             }
 
             if (typeof EditManager !== 'undefined' && EditManager.Global?.toastGoster) {
-                EditManager.Global.toastGoster('Müzik ayarları kaydedildi.', 'success');
+                EditManager.Global.toastGoster(_adT('audio.saveSuccess', 'Müzik ayarları kaydedildi.'), 'success');
             }
             this.setPopoverOpen(false);
         } catch (err) {
@@ -304,13 +315,13 @@ export const audioDockUiPart = {
                 else orij.front_data.audio = prevOrijAudio;
             }
             if (typeof EditManager !== 'undefined' && EditManager.Global?.toastGoster) {
-                EditManager.Global.toastGoster('Müzik ayarları kaydedilemedi.', 'error');
+                EditManager.Global.toastGoster(_adT('audio.saveError', 'Müzik ayarları kaydedilemedi.'), 'error');
             }
         } finally {
             this._isSaving = false;
             if (saveBtn) {
                 saveBtn.disabled = false;
-                saveBtn.textContent = 'Ayarları Kaydet';
+                saveBtn.textContent = _adT('audio.saveBtn', 'Ayarları Kaydet');
             }
             this._syncDockUI();
         }
@@ -416,6 +427,15 @@ export const audioDockUiPart = {
         };
         window.addEventListener('nook:theme-applied', onThemeChange);
         window.addEventListener('nook:theme-cleared', onThemeChange);
+        window.addEventListener('nook:langchange', () => {
+            if (this._isOwner && this._isPopoverOpen) {
+                this._renderOwnerSettings();
+            }
+            this._syncDockUI();
+            if (typeof this._syncPreviewButtons === 'function') {
+                this._syncPreviewButtons();
+            }
+        });
 
         window.addEventListener('pagehide', () => {
             this._cancelFade();
@@ -594,7 +614,7 @@ export const audioDockUiPart = {
             customUploadBtn.dataset.bound = '1';
             customUploadBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const msg = 'Kendi fon müziğini yükleme özelliği depolama altyapısı nedeniyle yakında Nook Pro ile eklenecek.';
+                const msg = _adT('audio.customToast', 'Kendi fon müziğini yükleme özelliği depolama altyapısı nedeniyle yakında Nook Pro ile eklenecek.');
                 if (typeof EditManager !== 'undefined' && EditManager.Global?.toastGoster) {
                     EditManager.Global.toastGoster(msg, 'warning');
                 } else if (typeof window.toastBildirimiGoster === 'function') {

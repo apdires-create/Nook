@@ -3,6 +3,10 @@
  * Her zaman o an aktif olarak görüntülenen profilin bağlantısını paylaşır.
  */
 
+const _shareT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+    ? I18n.t(key, fallback)
+    : fallback;
+
 const ShareManager = {
     QR_LIB_URL: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
     QR_LIB_SRI: 'sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz',
@@ -158,7 +162,7 @@ const ShareManager = {
             this._copyResetTimer = null;
         }
         if (this.copyBtnEl) {
-            this.copyBtnEl.textContent = 'Kopyala';
+            this.copyBtnEl.textContent = _shareT('common.copy', 'Kopyala');
             this.copyBtnEl.classList.remove('is-copied');
         }
     },
@@ -279,7 +283,7 @@ const ShareManager = {
 
         if (this.downloadBtnEl) this.downloadBtnEl.disabled = true;
         if (this.statusEl) {
-            this.statusEl.textContent = 'QR oluşturuluyor...';
+            this.statusEl.textContent = _shareT('share.qrGenerating', 'QR oluşturuluyor...');
             this.statusEl.style.display = 'flex';
         }
 
@@ -400,7 +404,7 @@ const ShareManager = {
             this._isQrReady = false;
             console.warn('[ShareManager] QR üretilemedi:', err);
             if (this.statusEl) {
-                this.statusEl.textContent = 'QR kod şu an yüklenemedi.';
+                this.statusEl.textContent = _shareT('share.qrLoadError', 'QR kod şu an yüklenemedi.');
                 this.statusEl.style.display = 'flex';
             }
         }
@@ -410,7 +414,7 @@ const ShareManager = {
         if (!this.canvasEl || !this._isQrReady) return;
         if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('Tarayıcınız görsel kopyalamayı desteklemiyor, QR İndir butonunu kullanabilirsiniz.', 3200, 'warning');
+                window.toastBildirimiGoster(_shareT('share.clipboardUnsupported', 'Tarayıcınız görsel kopyalamayı desteklemiyor, QR İndir butonunu kullanabilirsiniz.'), 3200, 'warning');
             }
             return;
         }
@@ -434,21 +438,21 @@ const ShareManager = {
             );
 
             if (hasHoverTip) {
-                this.qrTipEl.textContent = 'Kopyalandı ✓';
+                this.qrTipEl.textContent = _shareT('share.copiedCheck', 'Kopyalandı ✓');
                 this.qrTipEl.classList.add('is-copied');
                 if (this._qrTipResetTimer) clearTimeout(this._qrTipResetTimer);
                 this._qrTipResetTimer = setTimeout(() => {
                     if (this.qrTipEl) {
-                        this.qrTipEl.textContent = 'Kopyalamak için tıkla';
+                        this.qrTipEl.textContent = _shareT('share.cursorTip', 'Kopyalamak için tıkla');
                         this.qrTipEl.classList.remove('is-copied');
                     }
                 }, 1600);
             } else if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('QR görseli panoya kopyalandı!', 2600, 'success');
+                window.toastBildirimiGoster(_shareT('share.qrCopied', 'QR görseli panoya kopyalandı!'), 2600, 'success');
             }
         } catch (err) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('QR görseli kopyalanamadı.', 2800, 'warning');
+                window.toastBildirimiGoster(_shareT('share.qrCopyError', 'QR görseli kopyalanamadı.'), 2800, 'warning');
             }
         }
     },
@@ -465,11 +469,11 @@ const ShareManager = {
             link.click();
             link.remove();
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('QR kartı indirildi!', 2500, 'success');
+                window.toastBildirimiGoster(_shareT('share.qrDownloaded', 'QR kartı indirildi!'), 2500, 'success');
             }
         } catch (err) {
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('QR indirilemedi.', 3000, 'warning');
+                window.toastBildirimiGoster(_shareT('share.qrDownloadError', 'QR indirilemedi.'), 3000, 'warning');
             }
         }
     },
@@ -479,13 +483,13 @@ const ShareManager = {
         try {
             await navigator.clipboard.writeText(url);
             if (this.copyBtnEl) {
-                this.copyBtnEl.textContent = 'Kopyalandı';
+                this.copyBtnEl.textContent = _shareT('share.copied', 'Kopyalandı');
                 this.copyBtnEl.classList.add('is-copied');
                 if (this._copyResetTimer) clearTimeout(this._copyResetTimer);
                 this._copyResetTimer = setTimeout(() => this._resetCopyButton(), 2000);
             }
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('Profil bağlantısı panoya kopyalandı!', 2800, 'success');
+                window.toastBildirimiGoster(_shareT('share.linkCopied', 'Profil bağlantısı panoya kopyalandı!'), 2800, 'success');
             }
         } catch (err) {
             if (this.urlInputEl) {
@@ -493,7 +497,7 @@ const ShareManager = {
                 this.urlInputEl.select();
             }
             if (typeof window.toastBildirimiGoster === 'function') {
-                window.toastBildirimiGoster('Bağlantı kopyalanamadı, lütfen seçili alanı kopyalayın.', 3000, 'warning');
+                window.toastBildirimiGoster(_shareT('share.linkCopyError', 'Bağlantı kopyalanamadı, lütfen seçili alanı kopyalayın.'), 3000, 'warning');
             }
         }
     },
@@ -503,11 +507,14 @@ const ShareManager = {
         const username = this.getViewedUsername();
         const url = this.getViewedProfileUrl();
         const title = username ? `@${username} — Nook` : 'Nook';
+        const text = username
+            ? _shareT('share.nativeTextUser', '@{user} Nook profilini incele').replace('{user}', username)
+            : _shareT('share.nativeTextGeneric', 'Nook profilini incele');
 
         try {
             await navigator.share({
                 title,
-                text: username ? `@${username} Nook profilini incele` : 'Nook profilini incele',
+                text,
                 url
             });
         } catch (err) {

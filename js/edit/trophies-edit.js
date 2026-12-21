@@ -1,4 +1,5 @@
 import { AppState } from '../state.js';
+import { ownerT } from './i18n-owner.js';
 
 export const TrophiesView = {
     _isWidgetTur(tur) {
@@ -36,8 +37,11 @@ export const TrophiesView = {
                 e.stopPropagation();
                 const isNowEditing = trophiesCompanion.classList.toggle('is-detail-editing');
                 editToggleBtn.classList.toggle('is-active', isNowEditing);
-                const tekil = (AppState.activeLeftWingMode === 'widgets') ? 'Widget' : 'Oyun';
-                editToggleBtn.title = isNowEditing ? "Düzenlemeyi Bitir" : `${tekil} Düzenle`;
+                editToggleBtn.title = isNowEditing
+                    ? ownerT('owner.companion.finishEdit', 'Düzenlemeyi Bitir')
+                    : ((AppState.activeLeftWingMode === 'widgets')
+                        ? ownerT('owner.trophy.editWidget', 'Widget Düzenle')
+                        : ownerT('owner.trophy.editGame', 'Oyun Düzenle'));
                 RenderEngine.trophiesCiz(kartVerisi);
                 this.init();
                 if (isNowEditing && AppState.activeTrophyDetail) {
@@ -193,14 +197,15 @@ export const TrophiesView = {
                 kartVerisi.trophies = prevTrophies;
                 AppState.activeTrophyDetail = prevActiveDetail;
                 RenderEngine.trophiesCiz(kartVerisi);
-                EditManager.Global.toastGoster(meta.baslik + ' profili kaydedilemedi: ' + (err?.message || 'Bağlantı hatası'), 'error');
+                const errMsg = err?.message || ownerT('owner.common.connectionError', 'Bağlantı hatası');
+                EditManager.Global.toastGoster(ownerT('owner.trophy.saveError', { name: meta.baslik, msg: errMsg }, `${meta.baslik} profili kaydedilemedi: ${errMsg}`), 'error');
                 return false;
             }
         } else {
             EditManager.Global.degisiklikYapildi();
         }
 
-        EditManager.Global.toastGoster(meta.baslik + ' profili güncellendi.', 'success');
+        EditManager.Global.toastGoster(ownerT('owner.trophy.saved', { name: meta.baslik }, `${meta.baslik} profili güncellendi.`), 'success');
         return true;
     },
 
@@ -235,7 +240,7 @@ export const TrophiesView = {
         RenderEngine.trophiesCiz(kartVerisi);
         EditManager.Global.degisiklikYapildi();
 
-        EditManager.Global.showUndoToast(`${baslik} vitrinden kaldırıldı`, () => {
+        EditManager.Global.showUndoToast(ownerT('owner.trophy.removed', { name: baslik }, `${baslik} vitrinden kaldırıldı`), () => {
             kartVerisi.gaming = prevGaming;
             kartVerisi.widgets = prevWidgets;
             kartVerisi.trophies = prevTrophies;
@@ -264,7 +269,7 @@ export const TrophiesView = {
         const editToggleBtn = document.getElementById('trophiesEditToggleBtn');
         if (editToggleBtn) {
             editToggleBtn.classList.add('is-active');
-            editToggleBtn.title = 'Düzenlemeyi Bitir';
+            editToggleBtn.title = ownerT('owner.companion.finishEdit', 'Düzenlemeyi Bitir');
         }
 
         const deleteActiveBtn = document.getElementById('trophiesDeleteActiveBtn');
@@ -340,24 +345,24 @@ export const TrophiesView = {
                 </div>
                 <div class="mt-form-title-group">
                     <div class="mt-form-title">${RenderEngine.escapeHtml(meta.baslik)}</div>
-                    <div class="mt-form-subtitle">${RenderEngine.escapeHtml(meta.domain || 'Profil Entegrasyonu')}</div>
+                    <div class="mt-form-subtitle">${RenderEngine.escapeHtml(meta.domain || ownerT('owner.trophy.defaultSubtitle', 'Profil Entegrasyonu'))}</div>
                 </div>
             </div>
 
             <div class="mt-form-field">
-                <label class="mt-field-label">${RenderEngine.escapeHtml(meta.girdiEtiket || 'Oyuncu Kimliği')}</label>
+                <label class="mt-field-label">${RenderEngine.escapeHtml(meta.girdiEtiket || ownerT('owner.trophy.defaultInputLabel', 'Oyuncu Kimliği'))}</label>
                 <div class="mt-form-row">
                     ${isRiotGame ? `
                         <div class="mt-riot-id-group">
-                            <input type="text" class="mt-form-input mt-riot-name-input" placeholder="Oyuncu Adı" value="${RenderEngine.escapeHtml(riotNameVal)}" maxlength="32" autocomplete="off" spellcheck="false" aria-label="Riot Oyuncu Adı">
+                            <input type="text" class="mt-form-input mt-riot-name-input" placeholder="${RenderEngine.escapeHtml(ownerT('owner.trophy.riotNamePlaceholder', 'Oyuncu Adı'))}" value="${RenderEngine.escapeHtml(riotNameVal)}" maxlength="32" autocomplete="off" spellcheck="false" aria-label="${RenderEngine.escapeHtml(ownerT('owner.trophy.riotNameAria', 'Riot Oyuncu Adı'))}">
                             <span class="mt-riot-hash" aria-hidden="true">#</span>
-                            <input type="text" class="mt-form-input mt-riot-tag-input" placeholder="${RenderEngine.escapeHtml(RIOT_DEFAULT_TAGS[aktifBolge] || 'TR1')}" value="${RenderEngine.escapeHtml(riotTagVal)}" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Riot Etiketi">
+                            <input type="text" class="mt-form-input mt-riot-tag-input" placeholder="${RenderEngine.escapeHtml(RIOT_DEFAULT_TAGS[aktifBolge] || 'TR1')}" value="${RenderEngine.escapeHtml(riotTagVal)}" maxlength="8" autocomplete="off" spellcheck="false" aria-label="${RenderEngine.escapeHtml(ownerT('owner.trophy.riotTagAria', 'Riot Etiketi'))}">
                         </div>
                     ` : `
-                        <input type="text" class="mt-form-input mt-user-input" style="flex: 1; min-width: 0;" placeholder="${RenderEngine.escapeHtml(meta.placeholder || 'kullanıcı_adı')} (Örn: ${RenderEngine.escapeHtml(meta.ornek || '')})" value="${RenderEngine.escapeHtml(mevcutKullanici)}" maxlength="42" autocomplete="off" spellcheck="false">
+                        <input type="text" class="mt-form-input mt-user-input" style="flex: 1; min-width: 0;" placeholder="${RenderEngine.escapeHtml(meta.placeholder || 'username')} (${RenderEngine.escapeHtml(ownerT('owner.trophy.examplePrefix', { ex: meta.ornek || '' }, `Örn: ${meta.ornek || ''}`))})" value="${RenderEngine.escapeHtml(mevcutKullanici)}" maxlength="42" autocomplete="off" spellcheck="false">
                     `}
                     ${isRiotGame ? `
-                        <select class="mt-form-input is-select mt-region-select" style="width: 78px; flex-shrink: 0; text-align: center; font-weight: 700;" title="Sunucu / Bölge Seçin">
+                        <select class="mt-form-input is-select mt-region-select" style="width: 78px; flex-shrink: 0; text-align: center; font-weight: 700;" title="${RenderEngine.escapeHtml(ownerT('owner.trophy.regionTitle', 'Sunucu / Bölge Seçin'))}">
                             <option value="tr" ${aktifBolge === 'tr' ? 'selected' : ''}>TR</option>
                             <option value="euw" ${aktifBolge === 'euw' ? 'selected' : ''}>EUW</option>
                             <option value="eune" ${aktifBolge === 'eune' ? 'selected' : ''}>EUNE</option>
@@ -371,9 +376,9 @@ export const TrophiesView = {
                             <option value="ru" ${aktifBolge === 'ru' ? 'selected' : ''}>RU</option>
                         </select>
                     ` : ''}
-                    <button type="button" class="mt-lookup-btn mt-form-lookup" title="Canlı Bilgileri Sorgula">
+                    <button type="button" class="mt-lookup-btn mt-form-lookup" title="${RenderEngine.escapeHtml(ownerT('owner.trophy.lookupTitle', 'Canlı Bilgileri Sorgula'))}">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                        <span>Sorgula</span>
+                        <span>${RenderEngine.escapeHtml(ownerT('owner.trophy.lookupBtn', 'Sorgula'))}</span>
                     </button>
                 </div>
             </div>
@@ -383,30 +388,30 @@ export const TrophiesView = {
             ${tur === 'lol' ? `
                 <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px;">
                     <div class="mt-form-field">
-                        <label class="mt-field-label">Vitrin Şampiyonu</label>
+                        <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.lolChamp', 'Vitrin Şampiyonu'))}</label>
                         <select class="mt-form-input is-select mt-lol-champ-select">
                             <option value="${RenderEngine.escapeHtml(mevcutSnap.sampiyon || 'Morgana')}" selected>${RenderEngine.escapeHtml(TrophiesManager.formatChampionName(mevcutSnap.sampiyon || 'Morgana'))}</option>
                         </select>
                     </div>
                     <div class="mt-form-field">
-                        <label class="mt-field-label">Ana Rol / Pozisyon</label>
+                        <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.lolRole', 'Ana Rol / Pozisyon'))}</label>
                         <select class="mt-form-input is-select mt-lol-role-select">
-                            <option value="support" ${(mevcutSnap.rol || 'support') === 'support' ? 'selected' : ''}>Destek (Support)</option>
-                            <option value="mid" ${(mevcutSnap.rol || '') === 'mid' ? 'selected' : ''}>Orta Koridor (Mid)</option>
-                            <option value="adc" ${(mevcutSnap.rol || '') === 'adc' ? 'selected' : ''}>Alt Koridor (ADC)</option>
-                            <option value="top" ${(mevcutSnap.rol || '') === 'top' ? 'selected' : ''}>Üst Koridor (Top)</option>
-                            <option value="jungle" ${(mevcutSnap.rol || '') === 'jungle' ? 'selected' : ''}>Orman (Jungle)</option>
+                            <option value="support" ${(mevcutSnap.rol || 'support') === 'support' ? 'selected' : ''}>${RenderEngine.escapeHtml(ownerT('owner.trophy.role.support', 'Destek (Support)'))}</option>
+                            <option value="mid" ${(mevcutSnap.rol || '') === 'mid' ? 'selected' : ''}>${RenderEngine.escapeHtml(ownerT('owner.trophy.role.mid', 'Orta Koridor (Mid)'))}</option>
+                            <option value="adc" ${(mevcutSnap.rol || '') === 'adc' ? 'selected' : ''}>${RenderEngine.escapeHtml(ownerT('owner.trophy.role.adc', 'Alt Koridor (ADC)'))}</option>
+                            <option value="top" ${(mevcutSnap.rol || '') === 'top' ? 'selected' : ''}>${RenderEngine.escapeHtml(ownerT('owner.trophy.role.top', 'Üst Koridor (Top)'))}</option>
+                            <option value="jungle" ${(mevcutSnap.rol || '') === 'jungle' ? 'selected' : ''}>${RenderEngine.escapeHtml(ownerT('owner.trophy.role.jungle', 'Orman (Jungle)'))}</option>
                         </select>
                     </div>
                 </div>
                 <div class="mt-form-field" style="margin-top: 4px;">
-                    <label class="mt-field-label">Vitrin Kostümü</label>
+                    <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.lolSkin', 'Vitrin Kostümü'))}</label>
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <select class="mt-form-input is-select mt-lol-skin-select" style="flex: 1; min-width: 0;">
-                            <option value="${Number(mevcutSnap.kostumNo || 0)}">Kostümler yükleniyor...</option>
+                            <option value="${Number(mevcutSnap.kostumNo || 0)}">${RenderEngine.escapeHtml(ownerT('owner.trophy.skinsLoading', 'Kostümler yükleniyor...'))}</option>
                         </select>
-                        <div class="mt-lol-skin-preview-thumb" style="width: 32px; height: 38px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.4); flex-shrink: 0; background: #0a0d14; display: flex; align-items: center; justify-content: center;" title="Kostüm Önizleme">
-                            <img class="mt-lol-skin-preview-img" src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(mevcutSnap.sampiyon || 'Morgana')}_${Number(mevcutSnap.kostumNo || 0)}.jpg" alt="Kostüm Önizleme" style="width: 100%; height: 100%; object-fit: cover;" data-img-fallback="opacity-dim">
+                        <div class="mt-lol-skin-preview-thumb" style="width: 32px; height: 38px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.4); flex-shrink: 0; background: #0a0d14; display: flex; align-items: center; justify-content: center;" title="${RenderEngine.escapeHtml(ownerT('owner.trophy.skinPreviewTitle', 'Kostüm Önizleme'))}">
+                            <img class="mt-lol-skin-preview-img" src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(mevcutSnap.sampiyon || 'Morgana')}_${Number(mevcutSnap.kostumNo || 0)}.jpg" alt="${RenderEngine.escapeHtml(ownerT('owner.trophy.skinPreviewTitle', 'Kostüm Önizleme'))}" style="width: 100%; height: 100%; object-fit: cover;" data-img-fallback="opacity-dim">
                         </div>
                     </div>
                 </div>
@@ -415,21 +420,21 @@ export const TrophiesView = {
             ${tur === 'valorant' ? `
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
                     <div class="mt-form-field">
-                        <label class="mt-field-label">1. Vitrin Ajanı</label>
+                        <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.valAgent1', '1. Vitrin Ajanı'))}</label>
                         <select class="mt-form-input is-select mt-val-agent-1">
-                            <option value="${RenderEngine.escapeHtml(mevcutSnap.ajan1 || '')}" selected>${RenderEngine.escapeHtml(mevcutSnap.ajan1 || '— Ajan Seç —')}</option>
+                            <option value="${RenderEngine.escapeHtml(mevcutSnap.ajan1 || '')}" selected>${RenderEngine.escapeHtml(mevcutSnap.ajan1 || ownerT('owner.trophy.valSelectAgent', '— Ajan Seç —'))}</option>
                         </select>
                     </div>
                     <div class="mt-form-field">
-                        <label class="mt-field-label">2. Vitrin Ajanı</label>
+                        <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.valAgent2', '2. Vitrin Ajanı'))}</label>
                         <select class="mt-form-input is-select mt-val-agent-2">
-                            <option value="${RenderEngine.escapeHtml(mevcutSnap.ajan2 || '')}" selected>${RenderEngine.escapeHtml(mevcutSnap.ajan2 || '— Ajan Seç —')}</option>
+                            <option value="${RenderEngine.escapeHtml(mevcutSnap.ajan2 || '')}" selected>${RenderEngine.escapeHtml(mevcutSnap.ajan2 || ownerT('owner.trophy.valSelectAgent', '— Ajan Seç —'))}</option>
                         </select>
                     </div>
                     <div class="mt-form-field">
-                        <label class="mt-field-label">3. Vitrin Ajanı</label>
+                        <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.valAgent3', '3. Vitrin Ajanı'))}</label>
                         <select class="mt-form-input is-select mt-val-agent-3">
-                            <option value="${RenderEngine.escapeHtml(mevcutSnap.ajan3 || '')}" selected>${RenderEngine.escapeHtml(mevcutSnap.ajan3 || '— Ajan Seç —')}</option>
+                            <option value="${RenderEngine.escapeHtml(mevcutSnap.ajan3 || '')}" selected>${RenderEngine.escapeHtml(mevcutSnap.ajan3 || ownerT('owner.trophy.valSelectAgent', '— Ajan Seç —'))}</option>
                         </select>
                     </div>
                 </div>
@@ -438,7 +443,7 @@ export const TrophiesView = {
             ${(tur === 'cs2' || tur === 'faceit') ? `
                 <div style="display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px;">
                     <div class="mt-form-field">
-                        <label class="mt-field-label">Oyun Tarzı (Tag)</label>
+                        <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2Playstyle', 'Oyun Tarzı (Tag)'))}</label>
                         <select class="mt-form-input is-select mt-cs2-playstyle-select">
                             ${(TrophiesManager.CS2_PLAYSTYLES || ['Agresif', 'Taktisyen', 'AWP Player', 'Clutch', 'MVP']).map(r => `
                                 <option value="${RenderEngine.escapeHtml(r)}" ${(mevcutSnap.playstyle || mevcutSnap.rol || 'Agresif') === r ? 'selected' : ''}>${RenderEngine.escapeHtml(r)}</option>
@@ -446,46 +451,46 @@ export const TrophiesView = {
                         </select>
                     </div>
                     <div class="mt-form-field">
-                        <label class="mt-field-label">Favori Silah</label>
+                        <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2Weapon', 'Favori Silah'))}</label>
                         <select class="mt-form-input is-select mt-cs2-weapon-select">
                             <option value="${RenderEngine.escapeHtml(mevcutSnap.silah || 'AK-47')}" selected>${RenderEngine.escapeHtml(mevcutSnap.silah || 'AK-47')}</option>
                         </select>
                     </div>
                 </div>
                 <div class="mt-form-field" style="margin-top: 4px;">
-                    <label class="mt-field-label">Silah Skini <span style="opacity:0.6;font-weight:500;">(Seçmek için tıkla)</span></label>
+                    <label class="mt-field-label">${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2Skin', 'Silah Skini'))} <span style="opacity:0.6;font-weight:500;">${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2SkinHint', '(Seçmek için tıkla)'))}</span></label>
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <select class="mt-form-input is-select mt-cs2-skin-select" style="flex: 1; min-width: 0;">
-                            <option value="" ${!mevcutSnap.skin ? 'selected' : ''}>Varsayılan (Base)</option>
+                            <option value="" ${!mevcutSnap.skin ? 'selected' : ''}>${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2SkinDefault', 'Varsayılan (Base)'))}</option>
                             ${mevcutSnap.skin ? `<option value="${RenderEngine.escapeHtml(mevcutSnap.skin)}" data-image="${RenderEngine.escapeHtml(TrophiesManager.sanitizeHttpsUrl(mevcutSnap.silahGorsel || ''))}" data-color="${RenderEngine.escapeHtml(TrophiesManager.sanitizeHexColor(mevcutSnap.skinRarityColor || ''))}" selected>${RenderEngine.escapeHtml(mevcutSnap.skin)}</option>` : ''}
                         </select>
-                        <div style="width: 48px; height: 34px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(222, 155, 53, 0.4); flex-shrink: 0; background: #0a0d14; display: flex; align-items: center; justify-content: center; padding: 2px;" title="Silah / Skin Önizleme">
-                            <img class="mt-cs2-weapon-preview-img" src="${RenderEngine.escapeHtml(TrophiesManager.sanitizeHttpsUrl(mevcutSnap.silahGorsel) || TrophiesManager.getCS2WeaponImage(mevcutSnap.silah || 'AK-47'))}" alt="Silah" style="width: 100%; height: 100%; object-fit: contain;">
+                        <div style="width: 48px; height: 34px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(222, 155, 53, 0.4); flex-shrink: 0; background: #0a0d14; display: flex; align-items: center; justify-content: center; padding: 2px;" title="${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2WeaponPreviewTitle', 'Silah / Skin Önizleme'))}">
+                            <img class="mt-cs2-weapon-preview-img" src="${RenderEngine.escapeHtml(TrophiesManager.sanitizeHttpsUrl(mevcutSnap.silahGorsel) || TrophiesManager.getCS2WeaponImage(mevcutSnap.silah || 'AK-47'))}" alt="${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2WeaponAlt', 'Silah'))}" style="width: 100%; height: 100%; object-fit: contain;">
                         </div>
                     </div>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
                     <div class="mt-form-field">
-                        <label class="mt-field-label">FACEIT Peak ELO <span style="opacity:0.6;font-weight:500;">(Opsiyonel)</span></label>
-                        <input type="text" class="mt-form-input mt-cs2-faceit-peak-input" placeholder="Örn: 2650" maxlength="6" value="${RenderEngine.escapeHtml(mevcutSnap.faceitPeak || '')}">
+                        <label class="mt-field-label">FACEIT Peak ELO <span style="opacity:0.6;font-weight:500;">${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2Optional', '(Opsiyonel)'))}</span></label>
+                        <input type="text" class="mt-form-input mt-cs2-faceit-peak-input" placeholder="${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2FaceitPeakPlaceholder', 'Örn: 2650'))}" maxlength="6" value="${RenderEngine.escapeHtml(mevcutSnap.faceitPeak || '')}">
                     </div>
                     <div class="mt-form-field">
-                        <label class="mt-field-label">Premier Peak <span style="opacity:0.6;font-weight:500;">(Opsiyonel)</span></label>
-                        <input type="text" class="mt-form-input mt-cs2-premier-input" placeholder="Örn: 21450" maxlength="10" value="${RenderEngine.escapeHtml(mevcutSnap.premierPeak || mevcutSnap.premierRating || '')}">
+                        <label class="mt-field-label">Premier Peak <span style="opacity:0.6;font-weight:500;">${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2Optional', '(Opsiyonel)'))}</span></label>
+                        <input type="text" class="mt-form-input mt-cs2-premier-input" placeholder="${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2PremierPlaceholder', 'Örn: 21450'))}" maxlength="10" value="${RenderEngine.escapeHtml(mevcutSnap.premierPeak || mevcutSnap.premierRating || '')}">
                     </div>
                 </div>
             ` : ''}
 
             ${isManualAllowed ? `
                 <div class="mt-form-field">
-                    <label class="mt-field-label" style="color: #f59f00;">Kariyer Zirvesi (Peak ELO / Kademe)</label>
-                    <input type="text" class="mt-form-input mt-peak-input" placeholder="Örn: 2150 veya Diamond" maxlength="24" value="${RenderEngine.escapeHtml(mevcutSnap.manualPeak ? (mevcutSnap.peak || '') : '')}">
+                    <label class="mt-field-label" style="color: #f59f00;">${RenderEngine.escapeHtml(ownerT('owner.trophy.manualPeakLabel', 'Kariyer Zirvesi (Peak ELO / Kademe)'))}</label>
+                    <input type="text" class="mt-form-input mt-peak-input" placeholder="${RenderEngine.escapeHtml(ownerT('owner.trophy.manualPeakPlaceholder', 'Örn: 2150 veya Diamond'))}" maxlength="24" value="${RenderEngine.escapeHtml(mevcutSnap.manualPeak ? (mevcutSnap.peak || '') : '')}">
                 </div>
             ` : ''}
 
             <div class="mt-form-actions-bar">
-                <button type="button" class="mt-action-btn mt-btn-cancel mt-form-cancel">İptal</button>
-                <button type="button" class="mt-action-btn mt-btn-submit mt-form-save">Kaydet</button>
+                <button type="button" class="mt-action-btn mt-btn-cancel mt-form-cancel">${RenderEngine.escapeHtml(ownerT('owner.common.cancel', 'İptal'))}</button>
+                <button type="button" class="mt-action-btn mt-btn-submit mt-form-save">${RenderEngine.escapeHtml(ownerT('owner.common.save', 'Kaydet'))}</button>
             </div>
         `;
 
@@ -565,7 +570,7 @@ export const TrophiesView = {
                 statusEl.style.display = 'flex';
                 statusEl.className = 'mt-status-box mt-lookup-status';
                 const bolgeStr = secilenBolge ? ` (${secilenBolge.toUpperCase()})` : '';
-                statusEl.textContent = `${meta.baslik}${bolgeStr} sunucusundan sorgulanıyor...`;
+                statusEl.textContent = ownerT('owner.trophy.lookupLoading', { name: meta.baslik, region: bolgeStr }, `${meta.baslik}${bolgeStr} sunucusundan sorgulanıyor...`);
             }
 
             const live = await TrophiesManager.canliVeriCek(tur, check.clean, true, secilenBolge);
@@ -573,7 +578,7 @@ export const TrophiesView = {
                 lookupBtn.disabled = false;
                 lookupBtn.innerHTML = `
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <span>Sorgula</span>
+                    <span>${RenderEngine.escapeHtml(ownerT('owner.trophy.lookupBtn', 'Sorgula'))}</span>
                 `;
             }
 
@@ -583,28 +588,29 @@ export const TrophiesView = {
                 if (statusEl) {
                     statusEl.style.display = 'flex';
                     statusEl.className = 'mt-status-box mt-lookup-status is-success';
+                    const unranked = ownerT('owner.trophy.unranked', 'Derecesiz');
                     if (tur === 'lol') {
-                        const s = live.solo?.tier ? `Solo: ${live.solo.tier}` : 'Solo: Derecesiz';
-                        const f = live.flex?.tier ? `Flex: ${live.flex.tier}` : 'Flex: Derecesiz';
-                        statusEl.textContent = `✓ Doğrulandı: ${s} • ${f}`;
+                        const s = `Solo: ${live.solo?.tier || unranked}`;
+                        const f = `Flex: ${live.flex?.tier || unranked}`;
+                        statusEl.textContent = ownerT('owner.trophy.verifiedLol', { solo: s, flex: f }, `✓ Doğrulandı: ${s} • ${f}`);
                     } else if (tur === 'tft') {
-                        const st = live.standard?.tier ? `Standart: ${live.standard.tier}` : 'Standart: Derecesiz';
-                        const d = live.doubleUp?.tier ? `İkili: ${live.doubleUp.tier}` : 'İkili: Derecesiz';
-                        statusEl.textContent = `✓ Doğrulandı: ${st} • ${d}`;
+                        const st = live.standard?.tier || unranked;
+                        const d = live.doubleUp?.tier || unranked;
+                        statusEl.textContent = ownerT('owner.trophy.verifiedTft', { std: st, dbl: d }, `✓ Doğrulandı: Standart: ${st} • İkili: ${d}`);
                     } else if (tur === 'cs2' || tur === 'faceit') {
                         const elo = live.elo ? `${live.elo} ELO` : '';
                         const lvl = live.level ? `Level ${live.level}` : '';
-                        const info = [lvl, elo].filter(Boolean).join(' • ') || 'FACEIT Aktif';
-                        statusEl.textContent = `✓ Doğrulandı: ${live.nickname || check.clean} (${info})`;
+                        const info = [lvl, elo].filter(Boolean).join(' • ') || ownerT('owner.trophy.faceitActive', 'FACEIT Aktif');
+                        statusEl.textContent = ownerT('owner.trophy.verifiedFaceit', { name: live.nickname || check.clean, info }, `✓ Doğrulandı: ${live.nickname || check.clean} (${info})`);
                     } else if (tur === 'chess') {
                         const rapid = live.chess_rapid?.last?.rating || live.rapid || '';
                         const blitz = live.chess_blitz?.last?.rating || live.blitz || '';
-                        const cInfo = [rapid ? `Rapid: ${rapid}` : '', blitz ? `Blitz: ${blitz}` : ''].filter(Boolean).join(' • ') || 'Satranç Profili';
-                        statusEl.textContent = `✓ Doğrulandı: ${live.username || check.clean} (${cInfo})`;
+                        const cInfo = [rapid ? `Rapid: ${rapid}` : '', blitz ? `Blitz: ${blitz}` : ''].filter(Boolean).join(' • ') || ownerT('owner.trophy.chessProfileFallback', 'Satranç Profili');
+                        statusEl.textContent = ownerT('owner.trophy.verifiedChess', { name: live.username || check.clean, info: cInfo }, `✓ Doğrulandı: ${live.username || check.clean} (${cInfo})`);
                     } else if (tur === 'duolingo') {
-                        statusEl.textContent = `✓ Doğrulandı: ${live.username || check.clean} (${live.streak ?? 0} Gün Seri 🔥 • ${live.topLang || 'Dil'})`;
+                        statusEl.textContent = ownerT('owner.trophy.verifiedDuolingo', { name: live.username || check.clean, streak: live.streak ?? 0, lang: live.topLang || ownerT('owner.trophy.langFallback', 'Dil') }, `✓ Doğrulandı: ${live.username || check.clean} (${live.streak ?? 0} Gün Seri 🔥 • ${live.topLang || 'Dil'})`);
                     } else {
-                        statusEl.textContent = `✓ Doğrulandı: Aktif ${norm.heroValue} • Zirve ${norm.peakValue}`;
+                        statusEl.textContent = ownerT('owner.trophy.verifiedGeneric', { active: norm.heroValue, peak: norm.peakValue }, `✓ Doğrulandı: Aktif ${norm.heroValue} • Zirve ${norm.peakValue}`);
                     }
                 }
                 return live;
@@ -613,16 +619,16 @@ export const TrophiesView = {
                     statusEl.style.display = 'flex';
                     if (isManualAllowed) {
                         statusEl.className = 'mt-status-box mt-lookup-status is-warn';
-                        statusEl.textContent = `Canlı API yanıt vermedi; aşağıdan Aktif ve Peak kademeni seçip kaydedebilirsin.`;
+                        statusEl.textContent = ownerT('owner.trophy.manualApiFallback', 'Canlı API yanıt vermedi; aşağıdan Aktif ve Peak kademeni seçip kaydedebilirsin.');
                     } else {
                         statusEl.className = 'mt-status-box mt-lookup-status is-error';
                         if (isRiotGame) {
                             const bUpper = (secilenBolge || 'TR').toUpperCase();
-                            statusEl.textContent = `✕ Oyuncu ${bUpper} sunucusunda bulunamadı. Lütfen Riot ID ve bölgeyi kontrol edin.`;
+                            statusEl.textContent = ownerT('owner.trophy.notFoundRiot', { region: bUpper }, `✕ Oyuncu ${bUpper} sunucusunda bulunamadı. Lütfen Riot ID ve bölgeyi kontrol edin.`);
                         } else if (tur === 'cs2' || tur === 'faceit') {
-                            statusEl.textContent = `✕ FACEIT oyuncusu bulunamadı. Lütfen oyuncu adını kontrol edin.`;
+                            statusEl.textContent = ownerT('owner.trophy.notFoundFaceit', '✕ FACEIT oyuncusu bulunamadı. Lütfen oyuncu adını kontrol edin.');
                         } else {
-                            statusEl.textContent = `✕ ${meta.baslik} hesabı bulunamadı. Lütfen kullanıcı adını kontrol edin.`;
+                            statusEl.textContent = ownerT('owner.trophy.notFoundGeneric', { name: meta.baslik }, `✕ ${meta.baslik} hesabı bulunamadı. Lütfen kullanıcı adını kontrol edin.`);
                         }
                     }
                 }
@@ -676,7 +682,9 @@ export const TrophiesView = {
 
             if (saveBtn) {
                 saveBtn.disabled = true;
-                saveBtn.textContent = (!isManualAllowed && !canli) ? 'Doğrulanıyor...' : 'Kaydediliyor...';
+                saveBtn.textContent = (!isManualAllowed && !canli)
+                    ? ownerT('owner.common.verifying', 'Doğrulanıyor...')
+                    : ownerT('owner.common.saving', 'Kaydediliyor...');
             }
 
             // Yalnızca yeni hesap eklenirken veya kullanıcı adı/bölge değiştiğinde API doğrula
@@ -685,15 +693,15 @@ export const TrophiesView = {
                 if (!canli) {
                     if (saveBtn) {
                         saveBtn.disabled = false;
-                        saveBtn.textContent = 'Kaydet';
+                        saveBtn.textContent = ownerT('owner.common.save', 'Kaydet');
                     }
                     if (isRiotGame) {
                         const bUpper = (secilenBolge || 'TR').toUpperCase();
-                        EditManager.Global.toastGoster(`Oyuncu ${bUpper} sunucusunda doğrulanamadı. Lütfen geçerli bir Riot ID girin.`, 'warning');
+                        EditManager.Global.toastGoster(ownerT('owner.trophy.verifyFailedRiot', { region: bUpper }, `Oyuncu ${bUpper} sunucusunda doğrulanamadı. Lütfen geçerli bir Riot ID girin.`), 'warning');
                     } else if (tur === 'cs2' || tur === 'faceit') {
-                        EditManager.Global.toastGoster('FACEIT oyuncusu bulunamadı. Vitrine eklemek için geçerli bir FACEIT nicki girmelisiniz.', 'warning');
+                        EditManager.Global.toastGoster(ownerT('owner.trophy.verifyFailedFaceit', 'FACEIT oyuncusu bulunamadı. Vitrine eklemek için geçerli bir FACEIT nicki girmelisiniz.'), 'warning');
                     } else {
-                        EditManager.Global.toastGoster(`${meta.baslik} hesabı doğrulanamadı. Vitrine eklemek için geçerli bir hesap belirtmelisiniz.`, 'warning');
+                        EditManager.Global.toastGoster(ownerT('owner.trophy.verifyFailedGeneric', { name: meta.baslik }, `${meta.baslik} hesabı doğrulanamadı. Vitrine eklemek için geçerli bir hesap belirtmelisiniz.`), 'warning');
                     }
                     return;
                 }
@@ -780,7 +788,7 @@ export const TrophiesView = {
                 if (!skinSelect) return;
                 const safeTargetNum = Number.isFinite(Number(targetNum)) ? Math.trunc(Number(targetNum)) : 0;
                 skinSelect.disabled = true;
-                skinSelect.innerHTML = `<option value="${safeTargetNum}">Kostümler yükleniyor...</option>`;
+                skinSelect.innerHTML = `<option value="${safeTargetNum}">${RenderEngine.escapeHtml(ownerT('owner.trophy.skinsLoading', 'Kostümler yükleniyor...'))}</option>`;
                 try {
                     const skins = await TrophiesManager.getLoLSkins(champId);
                     if (!skinSelect.isConnected) return;
@@ -795,7 +803,7 @@ export const TrophiesView = {
                 } catch (err) {
                     if (skinSelect.isConnected) {
                         skinSelect.disabled = false;
-                        skinSelect.innerHTML = `<option value="0">Klasik Kostüm</option>`;
+                        skinSelect.innerHTML = `<option value="0">${RenderEngine.escapeHtml(ownerT('owner.trophy.skinClassic', 'Klasik Kostüm'))}</option>`;
                         updatePreview(champId, 0);
                     }
                 }
@@ -847,7 +855,7 @@ export const TrophiesView = {
                 if (!formWrap.isConnected) return;
                 agentSelects.forEach(({ el, def }) => {
                     if (!el) return;
-                    const emptyOpt = `<option value="" ${!def ? 'selected' : ''}>— Ajan Seç —</option>`;
+                    const emptyOpt = `<option value="" ${!def ? 'selected' : ''}>${RenderEngine.escapeHtml(ownerT('owner.trophy.valSelectAgent', '— Ajan Seç —'))}</option>`;
                     const listOpts = allAgents.map(a => {
                         const isSel = def && (a.name.toLowerCase() === String(def).toLowerCase() || a.uuid === def);
                         return `<option value="${RenderEngine.escapeHtml(a.name)}" ${isSel ? 'selected' : ''}>${RenderEngine.escapeHtml(a.name)}</option>`;
@@ -879,7 +887,7 @@ export const TrophiesView = {
 
                 skinSel.dataset.loading = '1';
                 const prevSkin = skinSel.value;
-                skinSel.innerHTML = `<option value="${RenderEngine.escapeHtml(prevSkin)}" selected>Skinler yükleniyor...</option>`;
+                skinSel.innerHTML = `<option value="${RenderEngine.escapeHtml(prevSkin)}" selected>${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2SkinsLoading', 'Skinler yükleniyor...'))}</option>`;
 
                 try {
                     const skins = await TrophiesManager.getCS2WeaponSkins(curWeapon);
@@ -891,7 +899,7 @@ export const TrophiesView = {
                     skinSel.dataset.loadedFor = curWeapon;
                 } catch {
                     if (skinSel.isConnected) {
-                        skinSel.innerHTML = `<option value="" selected>Varsayılan (Base)</option>`;
+                        skinSel.innerHTML = `<option value="" selected>${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2SkinDefault', 'Varsayılan (Base)'))}</option>`;
                     }
                 } finally {
                     delete skinSel.dataset.loading;
@@ -916,7 +924,7 @@ export const TrophiesView = {
             if (weaponSel) {
                 weaponSel.addEventListener('change', () => {
                     if (skinSel) {
-                        skinSel.innerHTML = `<option value="" selected>Varsayılan (Base)</option>`;
+                        skinSel.innerHTML = `<option value="" selected>${RenderEngine.escapeHtml(ownerT('owner.trophy.cs2SkinDefault', 'Varsayılan (Base)'))}</option>`;
                         skinSel.dataset.loadedFor = '';
                     }
                     if (previewImg) {
@@ -1015,13 +1023,15 @@ export const TrophyPicker = {
         this._aramaMetni = '';
         const isWidgetsMode = (AppState.activeLeftWingMode === 'widgets');
         if (titleEl) {
-            titleEl.textContent = isWidgetsMode ? 'Widget Ekle' : 'Oyun Ekle';
+            titleEl.textContent = isWidgetsMode
+                ? ownerT('owner.trophyPicker.titleWidget', 'Widget Ekle')
+                : ownerT('owner.trophyPicker.titleGame', 'Oyun Ekle');
         }
         if (searchInput) {
             searchInput.value = '';
             searchInput.placeholder = isWidgetsMode
-                ? 'Widget ara (Monkeytype, Chess, Duolingo, osu!)...'
-                : 'Oyun ara (Valorant, LoL, CS2, Faceit...)...';
+                ? ownerT('owner.trophyPicker.searchWidget', 'Widget ara (Monkeytype, Chess, Duolingo, osu!)...')
+                : ownerT('owner.trophyPicker.searchGame', 'Oyun ara (Valorant, LoL, CS2, Faceit...)...');
         }
         if (searchClear) searchClear.classList.remove('is-visible');
 
@@ -1043,7 +1053,7 @@ export const TrophyPicker = {
         if (!list) return;
 
         if (typeof TrophiesManager === 'undefined' || !Array.isArray(TrophiesManager.catalog)) {
-            list.innerHTML = `<div class="trophy-picker-empty">Katalog yüklenemedi.</div>`;
+            list.innerHTML = `<div class="trophy-picker-empty">${EditManager.escapeHtml(ownerT('owner.trophyPicker.catalogFailed', 'Katalog yüklenemedi.'))}</div>`;
             return;
         }
 
@@ -1052,11 +1062,16 @@ export const TrophyPicker = {
         const items = TrophiesManager.katalogFiltrele(this._aramaMetni, mode);
 
         if (items.length === 0) {
-            const aramaGoster = this._aramaMetni ? `"${RenderEngine.escapeHtml(this._aramaMetni)}"` : '';
+            const kindLabel = isWidgetsMode
+                ? ownerT('owner.trophyPicker.kindWidget', 'widget')
+                : ownerT('owner.trophyPicker.kindGame', 'oyun');
+            const emptyMsg = this._aramaMetni
+                ? ownerT('owner.trophyPicker.emptyMatch', { query: `"${this._aramaMetni}"`, kind: kindLabel }, `"${this._aramaMetni}" ile eşleşen ${kindLabel} bulunamadı.`)
+                : ownerT('owner.trophyPicker.emptyGeneric', { kind: kindLabel }, `Eşleşen ${kindLabel} bulunamadı.`);
             list.innerHTML = `
                 <div class="trophy-picker-empty">
                     <span style="font-size: 1.6rem; opacity: 0.6; margin-bottom: 4px;">🔍</span>
-                    <span>${aramaGoster ? aramaGoster + ' ile eşleşen' : 'Eşleşen'} ${isWidgetsMode ? 'widget' : 'oyun'} bulunamadı.</span>
+                    <span>${RenderEngine.escapeHtml(emptyMsg)}</span>
                 </div>
             `;
             return;
@@ -1075,9 +1090,9 @@ export const TrophyPicker = {
 
             let badgeHtml = '';
             if (varMi) {
-                badgeHtml = '<span class="picker-added-badge">Vitrinde</span>';
+                badgeHtml = `<span class="picker-added-badge">${EditManager.escapeHtml(ownerT('owner.trophyPicker.badgeAdded', 'Vitrinde'))}</span>`;
             } else if (item.comingSoon) {
-                badgeHtml = '<span class="picker-soon-badge">Beta Sürecinde</span>';
+                badgeHtml = `<span class="picker-soon-badge">${EditManager.escapeHtml(ownerT('owner.trophyPicker.badgeSoon', 'Beta Sürecinde'))}</span>`;
             }
 
             const faviconUrl = TrophiesManager.getFaviconUrl(item.domain, 128);
@@ -1109,10 +1124,11 @@ export const TrophyPicker = {
             el.onclick = () => {
                 const isSoon = el.dataset.comingSoon === 'true';
                 if (isSoon) {
+                    const soonMsg = ownerT('owner.trophyPicker.soonToast', 'Bu oyun desteği beta sürecinde çok yakında eklenecektir!');
                     if (typeof window.toastBildirimiGoster === 'function') {
-                        window.toastBildirimiGoster("Bu oyun desteği beta sürecinde çok yakında eklenecektir!", 3000, 'warning');
+                        window.toastBildirimiGoster(soonMsg, 3000, 'warning');
                     } else if (typeof EditManager.Global?.toastGoster === 'function') {
-                        EditManager.Global.toastGoster("Bu oyun desteği beta sürecinde çok yakında eklenecektir!", 'warning');
+                        EditManager.Global.toastGoster(soonMsg, 'warning');
                     }
                     this.kapat();
                     return;

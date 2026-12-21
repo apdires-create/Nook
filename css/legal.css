@@ -79,6 +79,36 @@ a:hover {
     display: block;
 }
 
+.legal-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legal-lang-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--legal-border);
+    background: var(--legal-surface-soft);
+    color: var(--legal-text);
+    font-family: var(--legal-font);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.legal-lang-btn:hover {
+    border-color: var(--legal-accent);
+    background: rgba(46, 229, 197, 0.1);
+    color: var(--legal-accent);
+}
+
 .legal-back-link {
     display: inline-flex;
     align-items: center;

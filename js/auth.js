@@ -1,4 +1,10 @@
 // #region 1: DURUM DEĞİŞKENLERİ VE HATA YÖNETİMİ
+function _authT(key, fallback = '') {
+    return (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+        ? I18n.t(key, fallback)
+        : fallback;
+}
+
 let isLoginMode = true;
 let hataliGirisDenemesi = 0;
 let girisKilitliMi = false;
@@ -181,18 +187,19 @@ async function oauthIleGirisYap(provider, hedefBox = null) {
         if (error) {
             const msg = error.message || '';
             const lower = msg.toLowerCase();
-            let trMsg = "Giriş başlatılamadı: " + msg;
+            let trMsg = _authT('auth.oauthStartError', 'Giriş başlatılamadı: {msg}').replace('{msg}', msg);
             if (lower.includes('provider is not enabled')) {
-                trMsg = `${provider === 'google' ? 'Google' : 'Discord'} ile giriş şu anda sunucuda etkinleştirilmemiş.`;
+                const prov = provider === 'google' ? 'Google' : 'Discord';
+                trMsg = _authT('auth.oauthNotEnabled', '{provider} ile giriş şu anda sunucuda etkinleştirilmemiş.').replace('{provider}', prov);
             } else if (lower.includes('rate limit')) {
-                trMsg = "Çok fazla deneme yapıldı. Lütfen biraz bekleyin.";
+                trMsg = _authT('auth.rateLimit', 'Çok fazla deneme yapıldı. Lütfen biraz bekleyin.');
             }
             authHataGoster(trMsg, hedefBox);
             return false;
         }
         return true;
     } catch (err) {
-        authHataGoster("Bağlantı sırasında beklenmedik bir hata oluştu.", hedefBox);
+        authHataGoster(_authT('auth.unexpectedConnError', 'Bağlantı sırasında beklenmedik bir hata oluştu.'), hedefBox);
         return false;
     }
 }
@@ -259,39 +266,39 @@ function kullaniciAdiKontroluBagla({
         }
 
         if (clean.length < 3) {
-            setStatus('invalid', 'En az 3 karakter', clean);
+            setStatus('invalid', _authT('auth.usernameMin3', 'En az 3 karakter'), clean);
             return;
         }
 
         if (!NOOK_USERNAME_REGEX.test(clean)) {
-            setStatus('invalid', 'Yalnızca harf, rakam ve _', clean);
+            setStatus('invalid', _authT('auth.usernameCharsOnly', 'Yalnızca harf, rakam ve _'), clean);
             return;
         }
 
         if (NOOK_REZERVE_ISIMLER.includes(clean.toLowerCase())) {
-            setStatus('reserved', '✕ ayrılmış', clean);
+            setStatus('reserved', _authT('auth.statusReserved', '✕ ayrılmış'), clean);
             return;
         }
 
         if (currentIgnore && clean.toLowerCase() === currentIgnore.toLowerCase()) {
-            setStatus('available', '✓ müsait', clean);
+            setStatus('available', _authT('auth.statusAvailable', '✓ müsait'), clean);
             return;
         }
 
-        setStatus('checking', 'Kontrol ediliyor...', clean);
+        setStatus('checking', _authT('auth.statusChecking', 'Kontrol ediliyor...'), clean);
         timer = setTimeout(async () => {
             const res = await kullaniciAdiMusaitlikSorgula(clean);
             if (mySeq !== reqSeq) return;
             if ((inputEl.value || '').trim() !== clean) return;
 
             if (!res.ok) {
-                setStatus('error', 'Kontrol edilemedi', clean);
+                setStatus('error', _authT('auth.statusCheckFailed', 'Kontrol edilemedi'), clean);
                 return;
             }
             if (res.available) {
-                setStatus('available', '✓ müsait', clean);
+                setStatus('available', _authT('auth.statusAvailable', '✓ müsait'), clean);
             } else {
-                setStatus('taken', '✕ alınmış', clean);
+                setStatus('taken', _authT('auth.statusTaken', '✕ alınmış'), clean);
             }
         }, debounceMs);
     };
@@ -536,8 +543,8 @@ async function oturumuKontrolEt() {
         // 1. URL'de onay bağlantısı hatası var mı kontrol et (#error=access_denied&error_description=...)
         if (window.location.hash && window.location.hash.includes('error=')) {
             const hashParams = new URLSearchParams(window.location.hash.substring(1));
-            const errorDesc = hashParams.get('error_description') || "Doğrulama bağlantısı geçersiz veya süresi dolmuş.";
-            let temizMesaj = "Doğrulama bağlantısı geçersiz veya süresi dolmuş.";
+            const errorDesc = hashParams.get('error_description') || _authT('auth.urlErrorDefault', 'Doğrulama bağlantısı geçersiz veya süresi dolmuş.');
+            let temizMesaj = _authT('auth.urlErrorDefault', 'Doğrulama bağlantısı geçersiz veya süresi dolmuş.');
             try {
                 temizMesaj = decodeURIComponent(errorDesc.replace(/\+/g, ' '));
             } catch {
@@ -712,7 +719,7 @@ async function oturumuKontrolEt() {
                     authButonMetniniGuncelle();
 
                     if (oncekiSahip) {
-                        oturumSuresiDolduUyarisi("Oturum süreniz doldu veya oturum sonlandırıldı. Lütfen tekrar giriş yapın.");
+                        oturumSuresiDolduUyarisi(_authT('auth.sessionExpired', 'Oturum süreniz doldu veya oturum sonlandırıldı. Lütfen tekrar giriş yapın.'));
                     }
                 } else if (event === 'PASSWORD_RECOVERY') {
                     window.isPasswordRecoveryMode = true;
@@ -741,7 +748,7 @@ async function oturumuKontrolEt() {
                         if (vErr || !vData?.user) {
                             console.warn("Sekmeye dönüşte oturumun geçersiz olduğu anlaşıldı:", vErr?.message);
                             await supabaseClient.auth.signOut().catch(() => {});
-                            oturumSuresiDolduUyarisi("Oturum süreniz doldu. Değişiklikleri kaydetmek için lütfen tekrar giriş yapın.");
+                            oturumSuresiDolduUyarisi(_authT('auth.sessionExpiredSave', 'Oturum süreniz doldu. Değişiklikleri kaydetmek için lütfen tekrar giriş yapın.'));
                         }
                     } catch (e) {
                         console.warn("Visibility auth check hatası:", e);
@@ -772,7 +779,7 @@ function toastBildirimiGoster(mesaj, sure = 3000, tur = 'success') {
 }
 window.toastBildirimiGoster = toastBildirimiGoster;
 
-function oturumSuresiDolduUyarisi(mesaj = "Oturum süreniz doldu. Lütfen tekrar giriş yapın.") {
+function oturumSuresiDolduUyarisi(mesaj = _authT('auth.sessionExpiredDefault', 'Oturum süreniz doldu. Lütfen tekrar giriş yapın.')) {
     isOwner = false;
     document.body.classList.remove('is-owner');
     authButonMetniniGuncelle();
@@ -782,6 +789,37 @@ function oturumSuresiDolduUyarisi(mesaj = "Oturum süreniz doldu. Lütfen tekrar
     if (typeof window.authModaliniAc === 'function') {
         window.authModaliniAc('login');
     }
+}
+
+const AUTH_LOGIN_CTA_SEEN_KEY = 'nook_login_cta_seen';
+const AUTH_SWITCH_TO_REGISTER_TEXTS = [
+    'Hesabın yok mu?',
+    "Kendi Nook'unu kurmak ister misin?",
+    'Dijital köşeni henüz açmadın mı?',
+    'Sen de kendi kartını oluştur:'
+];
+
+function authLoginCtaGorulduMu() {
+    try {
+        return sessionStorage.getItem(AUTH_LOGIN_CTA_SEEN_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function authLoginCtaGorulduIsaretle(btn) {
+    if (btn) btn.classList.add('is-cta-seen');
+    try {
+        sessionStorage.setItem(AUTH_LOGIN_CTA_SEEN_KEY, '1');
+    } catch {}
+}
+
+function authSwitchToRegisterMetniSec() {
+    const idx = Math.floor(Math.random() * AUTH_SWITCH_TO_REGISTER_TEXTS.length);
+    if (typeof I18n !== 'undefined' && typeof I18n.t === 'function') {
+        return I18n.t('auth.switchToRegister.' + idx, AUTH_SWITCH_TO_REGISTER_TEXTS[idx]);
+    }
+    return AUTH_SWITCH_TO_REGISTER_TEXTS[idx];
 }
 
 function authButonMetniniGuncelle() {
@@ -797,7 +835,12 @@ function authButonMetniniGuncelle() {
         if (profileUserName) profileUserName.textContent = `@${aktifKullaniciAdi}`;
         if (navMarketBtn) navMarketBtn.style.display = 'inline-flex';
     } else {
-        if (loginTrigger) loginTrigger.style.display = 'inline-flex';
+        if (loginTrigger) {
+            loginTrigger.style.display = 'inline-flex';
+            if (authLoginCtaGorulduMu()) {
+                loginTrigger.classList.add('is-cta-seen');
+            }
+        }
         if (userMenu) userMenu.style.display = 'none';
         if (navMarketBtn) navMarketBtn.style.display = 'none';
     }
@@ -813,15 +856,15 @@ function authButonMetniniGuncelle() {
 async function sistemeGirisYap(email, password, turnstileId = 'auth-turnstile') {
     authHataTemizle();
     if (girisKilitliMi) {
-        authHataGoster("Çok fazla hatalı deneme yaptın. Lütfen daha sonra tekrar dene.");
+        authHataGoster(_authT('auth.lockedOut', 'Çok fazla hatalı deneme yaptın. Lütfen daha sonra tekrar dene.'));
         return false;
     }
     if (!email || !password) {
-        authHataGoster("Lütfen e-posta ve şifrenizi girin.");
+        authHataGoster(_authT('auth.enterEmailPass', 'Lütfen e-posta ve şifrenizi girin.'));
         return false;
     }
     if (password.length < 8) {
-        authHataGoster("Şifre en az 8 karakter olmalıdır.");
+        authHataGoster(_authT('auth.passMin8', 'Şifre en az 8 karakter olmalıdır.'));
         return false;
     }
     let aktifToken = turnstileTokenAl(turnstileId);
@@ -831,9 +874,10 @@ async function sistemeGirisYap(email, password, turnstileId = 'auth-turnstile') 
 
         const submitBtn = document.getElementById('auth-submit-btn') || document.getElementById('landing-submit-btn');
         const eskiText = submitBtn ? submitBtn.textContent : '';
+        const verifyingLabel = _authT('auth.verifying', 'Doğrulanıyor...');
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Doğrulanıyor...';
+            submitBtn.textContent = verifyingLabel;
         }
         try {
             aktifToken = await turnstileTokenBekle(turnstileId, 8000);
@@ -842,10 +886,10 @@ async function sistemeGirisYap(email, password, turnstileId = 'auth-turnstile') 
                 submitBtn.disabled = false;
                 submitBtn.textContent = eskiText;
             }
-            authHataGoster("Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.");
+            authHataGoster(_authT('auth.turnstileFailed', 'Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.'));
             return false;
         } finally {
-            if (submitBtn && submitBtn.textContent === 'Doğrulanıyor...') {
+            if (submitBtn && submitBtn.textContent === verifyingLabel) {
                 submitBtn.disabled = false;
                 submitBtn.textContent = eskiText;
             }
@@ -862,11 +906,11 @@ async function sistemeGirisYap(email, password, turnstileId = 'auth-turnstile') 
         hataliGirisDenemesi++;
         if (hataliGirisDenemesi >= 5) {
             girisKilitliMi = true;
-            authHataGoster("Hatalı deneme limiti aşıldı. Giriş 30 saniye kilitlendi.");
+            authHataGoster(_authT('auth.tooManyAttempts', 'Hatalı deneme limiti aşıldı. Giriş 30 saniye kilitlendi.'));
             setTimeout(() => { girisKilitliMi = false; hataliGirisDenemesi = 0; authHataTemizle(); }, 30000);
         } else {
-            let hataMesaji = "Giriş Hatası: E-posta veya şifre hatalı.";
-            if (error.message.includes("Email not confirmed")) hataMesaji = "Lütfen e-posta adresinizi doğrulayın. Onay mailini gelen kutunuzda göremiyorsanız spam/gereksiz klasörünü kontrol edin.";
+            let hataMesaji = _authT('auth.invalidCredentials', 'Giriş Hatası: E-posta veya şifre hatalı.');
+            if (error.message.includes("Email not confirmed")) hataMesaji = _authT('auth.emailNotConfirmed', 'Lütfen e-posta adresinizi doğrulayın. Onay mailini gelen kutunuzda göremiyorsanız spam/gereksiz klasörünü kontrol edin.');
             authHataGoster(hataMesaji);
         }
         return false;
@@ -882,7 +926,7 @@ async function sistemeGirisYap(email, password, turnstileId = 'auth-turnstile') 
         window.location.href = (typeof buildProfileUrl === 'function') ? buildProfileUrl(profileData.kullanici_adi) : `?user=${encodeURIComponent(profileData.kullanici_adi)}`;
     } else {
         await supabaseClient.auth.signOut();
-        authHataGoster("Bu hesaba ait bir arşiv bulunamadı veya silinmiş. Lütfen yeniden kayıt olun.");
+        authHataGoster(_authT('auth.noProfileFound', 'Bu hesaba ait bir arşiv bulunamadı veya silinmiş. Lütfen yeniden kayıt olun.'));
         return false;
     }
     return true;
@@ -893,15 +937,15 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
     const temizKullaniciAdi = (username || '').trim();
 
     if (!temizKullaniciAdi || !email || !password) {
-        authHataGoster("Lütfen tüm alanları doldurun.");
+        authHataGoster(_authT('auth.fillAllFields', 'Lütfen tüm alanları doldurun.'));
         return false;
     }
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(temizKullaniciAdi)) {
-        authHataGoster("Kullanıcı adı 3-20 karakter olmalı, harf, rakam veya alt çizgi (_) içermelidir.");
+        authHataGoster(_authT('auth.usernameFormat', 'Kullanıcı adı 3-20 karakter olmalı, harf, rakam veya alt çizgi (_) içermelidir.'));
         return false;
     }
     if (password.length < 8) {
-        authHataGoster("Şifreniz en az 8 karakter olmalıdır.");
+        authHataGoster(_authT('auth.passMin8Yours', 'Şifreniz en az 8 karakter olmalıdır.'));
         return false;
     }
     let aktifToken = turnstileTokenAl(turnstileId);
@@ -911,9 +955,10 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
 
         const submitBtn = document.getElementById('auth-submit-btn') || document.getElementById('landing-submit-btn');
         const eskiText = submitBtn ? submitBtn.textContent : '';
+        const verifyingLabel = _authT('auth.verifying', 'Doğrulanıyor...');
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Doğrulanıyor...';
+            submitBtn.textContent = verifyingLabel;
         }
         try {
             aktifToken = await turnstileTokenBekle(turnstileId, 8000);
@@ -922,10 +967,10 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
                 submitBtn.disabled = false;
                 submitBtn.textContent = eskiText;
             }
-            authHataGoster("Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.");
+            authHataGoster(_authT('auth.turnstileFailed', 'Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.'));
             return false;
         } finally {
-            if (submitBtn && submitBtn.textContent === 'Doğrulanıyor...') {
+            if (submitBtn && submitBtn.textContent === verifyingLabel) {
                 submitBtn.disabled = false;
                 submitBtn.textContent = eskiText;
             }
@@ -933,13 +978,13 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
     }
 
     if (NOOK_REZERVE_ISIMLER.includes(temizKullaniciAdi.toLowerCase())) {
-        authHataGoster("Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.");
+        authHataGoster(_authT('auth.usernameReserved', 'Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.'));
         return false;
     }
 
     const musaitlik = await kullaniciAdiMusaitlikSorgula(temizKullaniciAdi);
     if (musaitlik.ok && !musaitlik.available) {
-        authHataGoster("Bu kullanıcı adı zaten alınmış! Lütfen başka bir isim dene.");
+        authHataGoster(_authT('auth.usernameTaken', 'Bu kullanıcı adı zaten alınmış! Lütfen başka bir isim dene.'));
         return false;
     }
 
@@ -957,14 +1002,14 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
     turnstileSifirla(turnstileId);
 
     if (error) {
-        let hataMesaji = "Kayıt Hatası: " + error.message;
+        let hataMesaji = _authT('auth.registerError', 'Kayıt Hatası: {msg}').replace('{msg}', error.message);
         const errLower = (error.message || '').toLowerCase();
         if (errLower.includes("rate limit")) {
-            hataMesaji = "Çok fazla istek yapıldı. Lütfen biraz bekleyin.";
+            hataMesaji = _authT('auth.rateLimit', 'Çok fazla istek yapıldı. Lütfen biraz bekleyin.');
         } else if (errLower.includes("database error saving new user")) {
-            hataMesaji = "Kayıt sırasında bir hata oluştu. Lütfen bilgilerinizi kontrol edin veya farklı bir kullanıcı adı deneyin.";
+            hataMesaji = _authT('auth.registerDbError', 'Kayıt sırasında bir hata oluştu. Lütfen bilgilerinizi kontrol edin veya farklı bir kullanıcı adı deneyin.');
         } else if (errLower.includes("user already registered")) {
-            hataMesaji = "Bu e-posta adresi zaten kayıtlı! Lütfen giriş yapın.";
+            hataMesaji = _authT('auth.emailAlreadyRegistered', 'Bu e-posta adresi zaten kayıtlı! Lütfen giriş yapın.');
         }
         authHataGoster(hataMesaji);
         return false;
@@ -972,7 +1017,7 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
 
     if (data?.user) {
         if (data.user.identities && data.user.identities.length === 0) {
-            authHataGoster("Bu e-posta adresi zaten kayıtlı! Lütfen giriş yapın.");
+            authHataGoster(_authT('auth.emailAlreadyRegistered', 'Bu e-posta adresi zaten kayıtlı! Lütfen giriş yapın.'));
             return false;
         }
 
@@ -981,11 +1026,11 @@ async function sistemeKayitOl(email, password, username, turnstileId = 'auth-tur
         if (regPass) regPass.value = '';
         if (landPass) landPass.value = '';
 
-        authBasariGoster("Kayıt başarılı! Lütfen gelen kutunu kontrol edip e-posta adresini onayla. (Mail gelmediyse spam/gereksiz klasörüne de göz at.)");
+        authBasariGoster(_authT('auth.registerSuccess', 'Kayıt başarılı! Lütfen gelen kutunu kontrol edip e-posta adresini onayla. (Mail gelmediyse spam/gereksiz klasörüne de göz at.)'));
         return true;
     }
 
-    authHataGoster("Kayıt işlemi tamamlanamadı. Lütfen tekrar deneyin.");
+    authHataGoster(_authT('auth.registerFailed', 'Kayıt işlemi tamamlanamadı. Lütfen tekrar deneyin.'));
     return false;
 }
 
@@ -994,12 +1039,12 @@ async function sistemeSifreSifirlamaGonder(email, hedefBox = null, turnstileId =
     authHataTemizle(hedefBox);
     const temizEmail = (email || '').trim();
     if (!temizEmail) {
-        authHataGoster("Lütfen e-posta adresinizi girin.", hedefBox);
+        authHataGoster(_authT('auth.enterEmail', 'Lütfen e-posta adresinizi girin.'), hedefBox);
         return false;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(temizEmail)) {
-        authHataGoster("Lütfen geçerli bir e-posta adresi girin.", hedefBox);
+        authHataGoster(_authT('auth.enterValidEmail', 'Lütfen geçerli bir e-posta adresi girin.'), hedefBox);
         return false;
     }
 
@@ -1010,9 +1055,10 @@ async function sistemeSifreSifirlamaGonder(email, hedefBox = null, turnstileId =
 
         const submitBtn = document.getElementById('auth-forgot-submit-btn') || document.getElementById('landing-forgot-submit-btn');
         const eskiText = submitBtn ? submitBtn.textContent : '';
+        const verifyingLabel = _authT('auth.verifying', 'Doğrulanıyor...');
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Doğrulanıyor...';
+            submitBtn.textContent = verifyingLabel;
         }
         try {
             aktifToken = await turnstileTokenBekle(turnstileId, 8000);
@@ -1021,10 +1067,10 @@ async function sistemeSifreSifirlamaGonder(email, hedefBox = null, turnstileId =
                 submitBtn.disabled = false;
                 submitBtn.textContent = eskiText;
             }
-            authHataGoster("Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.", hedefBox);
+            authHataGoster(_authT('auth.turnstileFailed', 'Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.'), hedefBox);
             return false;
         } finally {
-            if (submitBtn && submitBtn.textContent === 'Doğrulanıyor...') {
+            if (submitBtn && submitBtn.textContent === verifyingLabel) {
                 submitBtn.disabled = false;
                 submitBtn.textContent = eskiText;
             }
@@ -1038,13 +1084,13 @@ async function sistemeSifreSifirlamaGonder(email, hedefBox = null, turnstileId =
     turnstileSifirla(turnstileId);
 
     if (error) {
-        let msg = "Şifre sıfırlama hatası: " + error.message;
-        if (error.message.includes("rate limit")) msg = "Çok fazla istek yapıldı. Lütfen biraz bekleyin.";
+        let msg = _authT('auth.resetError', 'Şifre sıfırlama hatası: {msg}').replace('{msg}', error.message);
+        if (error.message.includes("rate limit")) msg = _authT('auth.rateLimit', 'Çok fazla istek yapıldı. Lütfen biraz bekleyin.');
         authHataGoster(msg, hedefBox);
         return false;
     }
 
-    authBasariGoster("Şifre sıfırlama bağlantısı e-posta adresine gönderildi! Lütfen gelen kutunu (ve gerekiyorsa spam/gereksiz klasörünü) kontrol et.", hedefBox);
+    authBasariGoster(_authT('auth.resetSent', 'Şifre sıfırlama bağlantısı e-posta adresine gönderildi! Lütfen gelen kutunu (ve gerekiyorsa spam/gereksiz klasörünü) kontrol et.'), hedefBox);
     return true;
 }
 window.sistemeSifreSifirlamaGonder = sistemeSifreSifirlamaGonder;
@@ -1055,15 +1101,15 @@ async function sistemeYeniSifreKaydet(yeniSifre, tekrarSifre, hedefBox = '#auth-
     const tekrar = (tekrarSifre || '').trim();
 
     if (!sifre || !tekrar) {
-        authHataGoster("Lütfen her iki şifre alanını da doldurun.", hedefBox);
+        authHataGoster(_authT('auth.enterBothPasswords', 'Lütfen her iki şifre alanını da doldurun.'), hedefBox);
         return false;
     }
     if (sifre.length < 8) {
-        authHataGoster("Yeni şifre en az 8 karakter olmalıdır.", hedefBox);
+        authHataGoster(_authT('auth.newPassMin8', 'Yeni şifre en az 8 karakter olmalıdır.'), hedefBox);
         return false;
     }
     if (sifre !== tekrar) {
-        authHataGoster("Girdiğin şifreler eşleşmiyor.", hedefBox);
+        authHataGoster(_authT('auth.passwordsMismatch', 'Girdiğin şifreler eşleşmiyor.'), hedefBox);
         return false;
     }
 
@@ -1072,11 +1118,11 @@ async function sistemeYeniSifreKaydet(yeniSifre, tekrarSifre, hedefBox = '#auth-
     });
 
     if (error) {
-        authHataGoster("Şifre kaydedilemedi: " + error.message, hedefBox);
+        authHataGoster(_authT('auth.passSaveError', 'Şifre kaydedilemedi: {msg}').replace('{msg}', error.message), hedefBox);
         return false;
     }
 
-    authBasariGoster("Şifreniz başarıyla kaydedildi! Sayfa yönlendiriliyor...", hedefBox);
+    authBasariGoster(_authT('auth.passSavedRedirect', 'Şifreniz başarıyla kaydedildi! Sayfa yönlendiriliyor...'), hedefBox);
     
     // Kullanıcının profiline yönlendir
     let hedefSayfa = window.location.pathname;
@@ -1217,7 +1263,7 @@ function authModaliniBaslat() {
 
         if (mode === 'claim-username') {
             if (claimContainer) claimContainer.style.display = 'flex';
-            if (title) title.textContent = 'Kullanıcı Adını Seç';
+            if (title) title.textContent = _authT('auth.claimTitle', 'Kullanıcı Adını Seç');
             const suggested = NOOK_USERNAME_REGEX.test(aktifKullaniciAdi || '') ? aktifKullaniciAdi : '';
             if (claimUsernameInput) claimUsernameInput.value = suggested;
             if (claimUsernameCtrl) {
@@ -1227,9 +1273,9 @@ function authModaliniBaslat() {
             setTimeout(() => claimUsernameInput?.focus(), 60);
         } else if (mode === 'account') {
             if (loggedInView) loggedInView.style.display = 'flex';
-            if (title) title.textContent = 'Hesabım';
+            if (title) title.textContent = _authT('auth.account', 'Hesabım');
 
-            const uName = aktifKullaniciAdi || (aktifKullaniciOturumu?.user?.email?.split('@')[0]) || 'Kullanıcı';
+            const uName = aktifKullaniciAdi || (aktifKullaniciOturumu?.user?.email?.split('@')[0]) || _authT('profile.card.userFallback', 'Kullanıcı');
             const uEmail = aktifKullaniciOturumu?.user?.email || '';
             const hasPassword = kullaniciSifreIleMiGirdi(aktifKullaniciOturumu?.user);
 
@@ -1247,7 +1293,7 @@ function authModaliniBaslat() {
             if (accountProviderNote) {
                 if (!hasPassword) {
                     const providerName = aktifKullaniciOturumu?.user?.app_metadata?.provider === 'discord' ? 'Discord' : 'Google';
-                    accountProviderNote.textContent = `Bu hesap ${providerName} ile bağlıdır.`;
+                    accountProviderNote.textContent = _authT('auth.providerLinkedNote', 'Bu hesap {provider} ile bağlıdır.').replace('{provider}', providerName);
                     accountProviderNote.style.display = 'block';
                 } else {
                     accountProviderNote.style.display = 'none';
@@ -1266,25 +1312,25 @@ function authModaliniBaslat() {
             if (deleteAccountBtn) deleteAccountBtn.style.display = 'inline-block';
             if (deleteWarningText) {
                 deleteWarningText.textContent = hasPassword
-                    ? 'Bu işlem geri alınamaz. Hesabını ve tüm içeriklerini silmek için şifreni gir:'
-                    : `Bu işlem geri alınamaz. Onaylamak için kullanıcı adını (@${uName}) yaz:`;
+                    ? _authT('auth.deleteWarningPass', 'Bu işlem geri alınamaz. Hesabını ve tüm içeriklerini silmek için şifreni gir:')
+                    : _authT('auth.deleteWarningOAuth', 'Bu işlem geri alınamaz. Onaylamak için kullanıcı adını (@{user}) yaz:').replace('{user}', uName);
             }
             if (deletePasswordInput) {
                 deletePasswordInput.value = '';
                 deletePasswordInput.type = hasPassword ? 'password' : 'text';
-                deletePasswordInput.placeholder = hasPassword ? 'Mevcut Hesap Şifresi' : uName;
+                deletePasswordInput.placeholder = hasPassword ? _authT('auth.currentAccountPassPlaceholder', 'Mevcut Hesap Şifresi') : uName;
                 deletePasswordInput.autocomplete = hasPassword ? 'current-password' : 'off';
             }
             turnstileSifirla('account-delete-turnstile');
         } else if (mode === 'recovery') {
             if (recoveryContainer) recoveryContainer.style.display = 'flex';
-            if (title) title.textContent = 'Yeni Şifre Belirle';
+            if (title) title.textContent = _authT('auth.recoveryTitle', 'Yeni Şifre Belirle');
             if (recoveryPassword) recoveryPassword.value = '';
             if (recoveryPasswordConfirm) recoveryPasswordConfirm.value = '';
             setTimeout(() => recoveryPassword?.focus(), 50);
         } else if (mode === 'forgot') {
             if (forgotContainer) forgotContainer.style.display = 'flex';
-            if (title) title.textContent = 'Şifre Sıfırlama';
+            if (title) title.textContent = _authT('auth.resetPassword', 'Şifre Sıfırlama');
             if (forgotEmail) {
                 if (emailInput?.value) forgotEmail.value = emailInput.value;
                 setTimeout(() => forgotEmail.focus(), 50);
@@ -1298,22 +1344,24 @@ function authModaliniBaslat() {
             isLoginMode = (mode !== 'register');
 
             if (isLoginMode) {
-                if (title) title.textContent = 'Giriş Yap';
+                const tr = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
+                if (title) title.textContent = tr('auth.login', 'Giriş Yap');
                 if (usernameGroup) usernameGroup.style.display = 'none';
                 if (usernameInput) usernameInput.value = '';
                 registerUsernameCtrl?.reset();
                 if (auxLinks) auxLinks.style.display = 'flex';
-                if (submitBtn) submitBtn.textContent = 'Giriş Yap';
-                if (switchText) switchText.textContent = 'Hesabın yok mu?';
-                if (switchBtn) switchBtn.textContent = 'Kayıt Ol';
+                if (submitBtn) submitBtn.textContent = tr('auth.login', 'Giriş Yap');
+                if (switchText) switchText.textContent = authSwitchToRegisterMetniSec();
+                if (switchBtn) switchBtn.textContent = tr('auth.register', 'Kayıt Ol');
             } else {
-                if (title) title.textContent = 'Kayıt Ol';
+                const tr = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
+                if (title) title.textContent = tr('auth.register', 'Kayıt Ol');
                 if (usernameGroup) usernameGroup.style.display = 'flex';
                 registerUsernameCtrl?.triggerCheck();
                 if (auxLinks) auxLinks.style.display = 'none';
-                if (submitBtn) submitBtn.textContent = 'Kayıt Ol';
-                if (switchText) switchText.textContent = 'Zaten hesabın var mı?';
-                if (switchBtn) switchBtn.textContent = 'Giriş Yap';
+                if (submitBtn) submitBtn.textContent = tr('auth.register', 'Kayıt Ol');
+                if (switchText) switchText.textContent = tr('auth.hasAccount', 'Zaten hesabın var mı?');
+                if (switchBtn) switchBtn.textContent = tr('auth.login', 'Giriş Yap');
             }
 
             if (emailInput) setTimeout(() => emailInput.focus(), 50);
@@ -1335,7 +1383,14 @@ function authModaliniBaslat() {
 
     // Giriş yap butonu (logged-out)
     if (loginTriggerBtn) {
-        loginTriggerBtn.addEventListener('click', () => modaliAc('login'));
+        if (authLoginCtaGorulduMu()) {
+            loginTriggerBtn.classList.add('is-cta-seen');
+        }
+        loginTriggerBtn.addEventListener('pointerenter', () => authLoginCtaGorulduIsaretle(loginTriggerBtn), { once: true });
+        loginTriggerBtn.addEventListener('click', () => {
+            authLoginCtaGorulduIsaretle(loginTriggerBtn);
+            modaliAc('login');
+        });
     }
 
     // Profil kullanıcı dropdown'ı
@@ -1397,7 +1452,7 @@ function authModaliniBaslat() {
             const span = btn.querySelector('span');
             if (oauthGoogleBtn) oauthGoogleBtn.disabled = true;
             if (oauthDiscordBtn) oauthDiscordBtn.disabled = true;
-            if (span) span.textContent = 'Yönlendiriliyor...';
+            if (span) span.textContent = _authT('auth.redirecting', 'Yönlendiriliyor...');
 
             const ok = await oauthIleGirisYap(provider, '#auth-error-box');
             if (!ok) {
@@ -1415,24 +1470,24 @@ function authModaliniBaslat() {
             authHataTemizle(errBox);
             const clean = (claimUsernameInput?.value || '').trim();
             if (!NOOK_USERNAME_REGEX.test(clean)) {
-                authHataGoster("Kullanıcı adı 3-20 karakter olmalı, harf, rakam veya alt çizgi (_) içermelidir.", errBox);
+                authHataGoster(_authT('auth.usernameFormat', 'Kullanıcı adı 3-20 karakter olmalı, harf, rakam veya alt çizgi (_) içermelidir.'), errBox);
                 claimUsernameInput?.focus();
                 return;
             }
             if (NOOK_REZERVE_ISIMLER.includes(clean.toLowerCase())) {
-                authHataGoster("Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.", errBox);
+                authHataGoster(_authT('auth.usernameReserved', 'Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.'), errBox);
                 claimUsernameInput?.focus();
                 return;
             }
 
             claimSubmitBtn.disabled = true;
-            claimSubmitBtn.textContent = 'Kaydediliyor...';
+            claimSubmitBtn.textContent = _authT('auth.saving', 'Kaydediliyor...');
             try {
                 const { data: claimed, error } = await supabaseClient.rpc('claim_username', { p_username: clean });
                 if (error) {
-                    authHataGoster(error.message || "Kullanıcı adı kaydedilemedi.", errBox);
+                    authHataGoster(error.message || _authT('auth.claimSaveError', 'Kullanıcı adı kaydedilemedi.'), errBox);
                     claimSubmitBtn.disabled = false;
-                    claimSubmitBtn.textContent = 'Kullanıcı Adını Onayla';
+                    claimSubmitBtn.textContent = _authT('auth.claimSubmit', 'Kullanıcı Adını Onayla');
                     return;
                 }
                 aktifKullaniciAdi = claimed || clean;
@@ -1441,7 +1496,7 @@ function authModaliniBaslat() {
                     await oauthAvatarIceAktar(aktifKullaniciOturumu.user);
                 }
                 authButonMetniniGuncelle();
-                authBasariGoster("Kullanıcı adın kaydedildi! Profiline yönlendiriliyorsun...", errBox);
+                authBasariGoster(_authT('auth.claimSuccess', 'Kullanıcı adın kaydedildi! Profiline yönlendiriliyorsun...'), errBox);
                 const targetUrl = (typeof buildProfileUrl === 'function')
                     ? buildProfileUrl(aktifKullaniciAdi)
                     : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
@@ -1449,9 +1504,9 @@ function authModaliniBaslat() {
                     window.location.href = targetUrl;
                 }, 600);
             } catch (err) {
-                authHataGoster("İşlem sırasında bir hata oluştu: " + (err.message || err), errBox);
+                authHataGoster(_authT('auth.actionFailed', 'İşlem gerçekleştirilemedi: {msg}').replace('{msg}', err.message || err), errBox);
                 claimSubmitBtn.disabled = false;
-                claimSubmitBtn.textContent = 'Kullanıcı Adını Onayla';
+                claimSubmitBtn.textContent = _authT('auth.claimSubmit', 'Kullanıcı Adını Onayla');
             }
         });
     }
@@ -1478,23 +1533,23 @@ function authModaliniBaslat() {
             const email = emailInput?.value.trim();
             const password = passwordInput?.value.trim();
             if (!email || !password) {
-                authHataGoster("E-posta ve şifre zorunludur!");
+                authHataGoster(_authT('auth.emailAndPassRequired', 'E-posta ve şifre zorunludur!'));
                 return;
             }
             if (!isLoginMode && registerUsernameCtrl) {
                 const uState = registerUsernameCtrl.getState();
                 if (uState === 'taken') {
-                    authHataGoster("Bu kullanıcı adı zaten alınmış! Lütfen başka bir isim dene.");
+                    authHataGoster(_authT('auth.usernameTaken', 'Bu kullanıcı adı zaten alınmış! Lütfen başka bir isim dene.'));
                     return;
                 }
                 if (uState === 'reserved') {
-                    authHataGoster("Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.");
+                    authHataGoster(_authT('auth.usernameReserved', 'Bu kullanıcı adı sistem tarafından ayrılmıştır. Lütfen başka bir isim seçin.'));
                     return;
                 }
             }
 
             submitBtn.disabled = true;
-            submitBtn.textContent = 'İşleniyor...';
+            submitBtn.textContent = _authT('auth.processing', 'İşleniyor...');
 
             try {
                 if (isLoginMode) {
@@ -1502,14 +1557,14 @@ function authModaliniBaslat() {
                 } else {
                     const username = usernameInput?.value.trim();
                     if (!username || username.length < 3) {
-                        authHataGoster("Kayıt olmak için en az 3 karakterli bir kullanıcı adı gereklidir!");
+                        authHataGoster(_authT('auth.usernameMin3Register', 'Kayıt olmak için en az 3 karakterli bir kullanıcı adı gereklidir!'));
                         return;
                     }
                     await sistemeKayitOl(email, password, username);
                 }
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = isLoginMode ? 'Giriş Yap' : 'Kayıt Ol';
+                submitBtn.textContent = isLoginMode ? _authT('auth.login', 'Giriş Yap') : _authT('auth.register', 'Kayıt Ol');
             }
         });
     }
@@ -1525,12 +1580,12 @@ function authModaliniBaslat() {
         forgotSubmitBtn.addEventListener('click', async () => {
             const email = forgotEmail?.value.trim();
             forgotSubmitBtn.disabled = true;
-            forgotSubmitBtn.textContent = 'Gönderiliyor...';
+            forgotSubmitBtn.textContent = _authT('auth.sending', 'Gönderiliyor...');
             try {
                 await sistemeSifreSifirlamaGonder(email, '#auth-forgot-error-box');
             } finally {
                 forgotSubmitBtn.disabled = false;
-                forgotSubmitBtn.textContent = 'Sıfırlama Bağlantısı Gönder';
+                forgotSubmitBtn.textContent = _authT('auth.forgotSubmit', 'Sıfırlama Bağlantısı Gönder');
             }
         });
     }
@@ -1541,12 +1596,12 @@ function authModaliniBaslat() {
             const pass = recoveryPassword?.value;
             const confirm = recoveryPasswordConfirm?.value;
             recoverySubmitBtn.disabled = true;
-            recoverySubmitBtn.textContent = 'Kaydediliyor...';
+            recoverySubmitBtn.textContent = _authT('auth.saving', 'Kaydediliyor...');
             try {
                 await sistemeYeniSifreKaydet(pass, confirm, '#auth-recovery-error-box');
             } finally {
                 recoverySubmitBtn.disabled = false;
-                recoverySubmitBtn.textContent = 'Şifreyi Güncelle ve Giriş Yap';
+                recoverySubmitBtn.textContent = _authT('auth.updatePassAndLogin', 'Şifreyi Güncelle ve Giriş Yap');
             }
         });
     }
@@ -1579,40 +1634,40 @@ function authModaliniBaslat() {
             authHataTemizle(msgBox);
 
             if (!currentPass || !newPass || !confirmPass) {
-                authHataGoster("Lütfen tüm şifre alanlarını doldurun.", msgBox);
+                authHataGoster(_authT('auth.fillAllPassFields', 'Lütfen tüm şifre alanlarını doldurun.'), msgBox);
                 return;
             }
             if (newPass.length < 8) {
-                authHataGoster("Yeni şifre en az 8 karakter olmalıdır.", msgBox);
+                authHataGoster(_authT('auth.newPassMin8', 'Yeni şifre en az 8 karakter olmalıdır.'), msgBox);
                 return;
             }
             if (newPass !== confirmPass) {
-                authHataGoster("Girdiğin yeni şifreler uyuşmuyor.", msgBox);
+                authHataGoster(_authT('auth.newPasswordsMismatch', 'Girdiğin yeni şifreler uyuşmuyor.'), msgBox);
                 return;
             }
 
             let token = turnstileTokens['account-pass-turnstile'] || turnstileToken;
             if (!token) {
                 accountChangePassBtn.disabled = true;
-                accountChangePassBtn.textContent = 'Doğrulanıyor...';
+                accountChangePassBtn.textContent = _authT('auth.verifying', 'Doğrulanıyor...');
                 try {
                     token = await turnstileTokenBekle('account-pass-turnstile', 8000);
                 } catch (e) {
                     accountChangePassBtn.disabled = false;
-                    accountChangePassBtn.textContent = 'Şifreyi Güncelle';
-                    authHataGoster("Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.", msgBox);
+                    accountChangePassBtn.textContent = _authT('auth.updatePassword', 'Şifreyi Güncelle');
+                    authHataGoster(_authT('auth.turnstileFailed', 'Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.'), msgBox);
                     return;
                 }
             }
 
             const currentUserEmail = aktifKullaniciOturumu?.user?.email;
             if (!currentUserEmail) {
-                authHataGoster("Oturum bilgisine ulaşılamadı. Lütfen sayfayı yenileyip tekrar giriş yapın.", msgBox);
+                authHataGoster(_authT('auth.sessionMissingRefresh', 'Oturum bilgisine ulaşılamadı. Lütfen sayfayı yenileyip tekrar giriş yapın.'), msgBox);
                 return;
             }
 
             accountChangePassBtn.disabled = true;
-            accountChangePassBtn.textContent = 'Doğrulanıyor...';
+            accountChangePassBtn.textContent = _authT('auth.verifying', 'Doğrulanıyor...');
 
             try {
                 // 1. Mevcut şifreyi signInWithPassword ve Turnstile token ile doğrula
@@ -1626,37 +1681,37 @@ function authModaliniBaslat() {
                 if (verifyErr) {
                     console.error("[Şifre Güncelleme] Doğrulama hatası:", verifyErr);
                     accountChangePassBtn.disabled = false;
-                    accountChangePassBtn.textContent = 'Şifreyi Güncelle';
+                    accountChangePassBtn.textContent = _authT('auth.updatePassword', 'Şifreyi Güncelle');
                     const errLower = (verifyErr.message || '').toLowerCase();
                     if (errLower.includes('invalid login credentials') || errLower.includes('invalid_credentials')) {
-                        authHataGoster("Mevcut şifreniz hatalı.", msgBox);
+                        authHataGoster(_authT('auth.currentPassWrong', 'Mevcut şifreniz hatalı.'), msgBox);
                     } else {
-                        authHataGoster("Doğrulama hatası: " + verifyErr.message, msgBox);
+                        authHataGoster(_authT('auth.verifyError', 'Doğrulama hatası: {msg}').replace('{msg}', verifyErr.message), msgBox);
                     }
                     accountCurrentPassword?.focus();
                     return;
                 }
 
                 // 2. Doğrulama başarılı -> Yeni şifreyi kaydet (Supabase "Require current password" politikası için current_password gönderilir)
-                accountChangePassBtn.textContent = 'Güncelleniyor...';
+                accountChangePassBtn.textContent = _authT('auth.updating', 'Güncelleniyor...');
                 const { error: updateErr } = await supabaseClient.auth.updateUser({
                     password: newPass,
                     current_password: currentPass
                 });
 
                 accountChangePassBtn.disabled = false;
-                accountChangePassBtn.textContent = 'Şifreyi Güncelle';
+                accountChangePassBtn.textContent = _authT('auth.updatePassword', 'Şifreyi Güncelle');
 
                 if (updateErr) {
                     console.error("[Şifre Güncelleme] updateUser hatası:", updateErr);
                     const errLower = (updateErr.message || '').toLowerCase();
                     if (errLower.includes('current password') || errLower.includes('invalid credentials')) {
-                        authHataGoster("Mevcut şifreniz hatalı.", msgBox);
+                        authHataGoster(_authT('auth.currentPassWrong', 'Mevcut şifreniz hatalı.'), msgBox);
                     } else {
-                        authHataGoster("Şifre güncellenemedi: " + updateErr.message, msgBox);
+                        authHataGoster(_authT('auth.passUpdateError', 'Şifre güncellenemedi: {msg}').replace('{msg}', updateErr.message), msgBox);
                     }
                 } else {
-                    authBasariGoster("Şifreniz başarıyla güncellendi!", msgBox);
+                    authBasariGoster(_authT('auth.passUpdated', 'Şifreniz başarıyla güncellendi!'), msgBox);
                     if (accountCurrentPassword) accountCurrentPassword.value = '';
                     if (accountNewPassword) accountNewPassword.value = '';
                     if (accountConfirmPassword) accountConfirmPassword.value = '';
@@ -1670,8 +1725,8 @@ function authModaliniBaslat() {
                 console.error("[Şifre Güncelleme] Beklenmedik hata:", err);
                 turnstileSifirla('account-pass-turnstile');
                 accountChangePassBtn.disabled = false;
-                accountChangePassBtn.textContent = 'Şifreyi Güncelle';
-                authHataGoster("Beklenmedik bir hata oluştu: " + (err.message || err), msgBox);
+                accountChangePassBtn.textContent = _authT('auth.updatePassword', 'Şifreyi Güncelle');
+                authHataGoster(_authT('auth.unexpectedError', 'Beklenmedik bir hata oluştu: {msg}').replace('{msg}', err.message || err), msgBox);
             }
         });
     }
@@ -1714,8 +1769,8 @@ function authModaliniBaslat() {
 
             if (!girilenDeger) {
                 const bosUyari = hasPassword
-                    ? "Lütfen hesap şifrenizi girin."
-                    : "Lütfen onaylamak için kullanıcı adınızı yazın.";
+                    ? _authT('auth.enterAccountPass', 'Lütfen hesap şifrenizi girin.')
+                    : _authT('auth.enterUsernameToConfirm', 'Lütfen onaylamak için kullanıcı adınızı yazın.');
                 if (deleteMsgBox) authHataGoster(bosUyari, deleteMsgBox);
                 else toastBildirimiGoster(bosUyari, 3500, 'warning');
                 deletePasswordInput?.focus();
@@ -1726,7 +1781,7 @@ function authModaliniBaslat() {
                 const temizOnay = girilenDeger.replace(/^@+/, '').trim();
                 const beklenen = (aktifKullaniciAdi || '').trim();
                 if (!beklenen || temizOnay.toLowerCase() !== beklenen.toLowerCase()) {
-                    const eslesmedi = "Girdiğiniz kullanıcı adı eşleşmiyor. Hesap silinmedi.";
+                    const eslesmedi = _authT('auth.usernameMismatchNotDeleted', 'Girdiğiniz kullanıcı adı eşleşmiyor. Hesap silinmedi.');
                     if (deleteMsgBox) authHataGoster(eslesmedi, deleteMsgBox);
                     toastBildirimiGoster(eslesmedi, 4000, 'error');
                     deletePasswordInput?.focus();
@@ -1735,7 +1790,7 @@ function authModaliniBaslat() {
 
                 deleteConfirmBtn.disabled = true;
                 if (deleteCancelBtn) deleteCancelBtn.disabled = true;
-                deleteConfirmBtn.textContent = 'Siliniyor...';
+                deleteConfirmBtn.textContent = _authT('auth.deleting', 'Siliniyor...');
 
                 try {
                     try {
@@ -1756,11 +1811,12 @@ function authModaliniBaslat() {
                     if (rpcErr) {
                         deleteConfirmBtn.disabled = false;
                         if (deleteCancelBtn) deleteCancelBtn.disabled = false;
-                        deleteConfirmBtn.textContent = 'Evet, Hesabımı Sil';
-                        if (deleteMsgBox) authHataGoster("Hesap silinirken hata oluştu: " + rpcErr.message, deleteMsgBox);
-                        toastBildirimiGoster("Hesap silinirken bir hata oluştu: " + rpcErr.message, 4500, 'error');
+                        deleteConfirmBtn.textContent = _authT('auth.deleteConfirmBtn', 'Evet, Hesabımı Sil');
+                        const errTxt = _authT('auth.deleteError', 'Hesap silinirken hata oluştu: {msg}').replace('{msg}', rpcErr.message);
+                        if (deleteMsgBox) authHataGoster(errTxt, deleteMsgBox);
+                        toastBildirimiGoster(errTxt, 4500, 'error');
                     } else {
-                        toastBildirimiGoster("Hesabınız kalıcı olarak silindi. Hoşça kalın.", 4000, 'success');
+                        toastBildirimiGoster(_authT('auth.deleteSuccess', 'Hesabınız kalıcı olarak silindi. Hoşça kalın.'), 4000, 'success');
                         modaliKapat();
                         setTimeout(async () => {
                             await sistemdenCikisYap('/');
@@ -1770,8 +1826,8 @@ function authModaliniBaslat() {
                     console.error("Hesap silme işleminde beklenmedik hata:", genelErr);
                     deleteConfirmBtn.disabled = false;
                     if (deleteCancelBtn) deleteCancelBtn.disabled = false;
-                    deleteConfirmBtn.textContent = 'Evet, Hesabımı Sil';
-                    const msg = "İşlem gerçekleştirilemedi: " + (genelErr.message || genelErr);
+                    deleteConfirmBtn.textContent = _authT('auth.deleteConfirmBtn', 'Evet, Hesabımı Sil');
+                    const msg = _authT('auth.actionFailed', 'İşlem gerçekleştirilemedi: {msg}').replace('{msg}', genelErr.message || genelErr);
                     if (deleteMsgBox) authHataGoster(msg, deleteMsgBox);
                     toastBildirimiGoster(msg, 4000, 'error');
                 }
@@ -1784,28 +1840,29 @@ function authModaliniBaslat() {
             if (!token) {
                 deleteConfirmBtn.disabled = true;
                 if (deleteCancelBtn) deleteCancelBtn.disabled = true;
-                deleteConfirmBtn.textContent = 'Doğrulanıyor...';
+                deleteConfirmBtn.textContent = _authT('auth.verifying', 'Doğrulanıyor...');
                 try {
                     token = await turnstileTokenBekle('account-delete-turnstile', 8000);
                 } catch (e) {
                     deleteConfirmBtn.disabled = false;
                     if (deleteCancelBtn) deleteCancelBtn.disabled = false;
-                    deleteConfirmBtn.textContent = 'Evet, Hesabımı Sil';
-                    if (deleteMsgBox) authHataGoster("Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.", deleteMsgBox);
-                    else toastBildirimiGoster("Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.", 3500, 'warning');
+                    deleteConfirmBtn.textContent = _authT('auth.deleteConfirmBtn', 'Evet, Hesabımı Sil');
+                    const tfMsg = _authT('auth.turnstileFailed', 'Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.');
+                    if (deleteMsgBox) authHataGoster(tfMsg, deleteMsgBox);
+                    else toastBildirimiGoster(tfMsg, 3500, 'warning');
                     return;
                 }
             }
 
             const currentUserEmail = aktifKullaniciOturumu?.user?.email;
             if (!currentUserEmail) {
-                toastBildirimiGoster("Oturum bilgisine ulaşılamadı. Lütfen tekrar giriş yapın.", 3500, 'error');
+                toastBildirimiGoster(_authT('auth.sessionMissingRelogin', 'Oturum bilgisine ulaşılamadı. Lütfen tekrar giriş yapın.'), 3500, 'error');
                 return;
             }
 
             deleteConfirmBtn.disabled = true;
             if (deleteCancelBtn) deleteCancelBtn.disabled = true;
-            deleteConfirmBtn.textContent = 'Doğrulanıyor...';
+            deleteConfirmBtn.textContent = _authT('auth.verifying', 'Doğrulanıyor...');
 
             try {
                 // 1. Şifre Doğrulaması: Kullanıcının girdiği şifreyi signInWithPassword ve Turnstile token ile doğrula
@@ -1819,11 +1876,11 @@ function authModaliniBaslat() {
                 if (authErr) {
                     deleteConfirmBtn.disabled = false;
                     if (deleteCancelBtn) deleteCancelBtn.disabled = false;
-                    deleteConfirmBtn.textContent = 'Evet, Hesabımı Sil';
+                    deleteConfirmBtn.textContent = _authT('auth.deleteConfirmBtn', 'Evet, Hesabımı Sil');
                     const errLower = (authErr.message || '').toLowerCase();
-                    let mesaj = "Doğrulama hatası: " + authErr.message;
+                    let mesaj = _authT('auth.verifyError', 'Doğrulama hatası: {msg}').replace('{msg}', authErr.message);
                     if (errLower.includes('invalid login credentials') || errLower.includes('invalid_credentials')) {
-                        mesaj = "Girdiğiniz şifre hatalı. Hesap silinmedi.";
+                        mesaj = _authT('auth.wrongPassNotDeleted', 'Girdiğiniz şifre hatalı. Hesap silinmedi.');
                     }
                     if (deleteMsgBox) authHataGoster(mesaj, deleteMsgBox);
                     toastBildirimiGoster(mesaj, 4000, 'error');
@@ -1832,7 +1889,7 @@ function authModaliniBaslat() {
                 }
 
                 // 2. Şifre doğru, silme işlemini başlat
-                deleteConfirmBtn.textContent = 'Siliniyor...';
+                deleteConfirmBtn.textContent = _authT('auth.deleting', 'Siliniyor...');
 
                 try {
                     const authId = aktifKullaniciOturumu.user.id;
@@ -1853,11 +1910,12 @@ function authModaliniBaslat() {
                 if (rpcErr) {
                     deleteConfirmBtn.disabled = false;
                     if (deleteCancelBtn) deleteCancelBtn.disabled = false;
-                    deleteConfirmBtn.textContent = 'Evet, Hesabımı Sil';
-                    if (deleteMsgBox) authHataGoster("Hesap silinirken hata oluştu: " + rpcErr.message, deleteMsgBox);
-                    toastBildirimiGoster("Hesap silinirken bir hata oluştu: " + rpcErr.message, 4500, 'error');
+                    deleteConfirmBtn.textContent = _authT('auth.deleteConfirmBtn', 'Evet, Hesabımı Sil');
+                    const errTxt = _authT('auth.deleteError', 'Hesap silinirken hata oluştu: {msg}').replace('{msg}', rpcErr.message);
+                    if (deleteMsgBox) authHataGoster(errTxt, deleteMsgBox);
+                    toastBildirimiGoster(errTxt, 4500, 'error');
                 } else {
-                    toastBildirimiGoster("Hesabınız kalıcı olarak silindi. Hoşça kalın.", 4000, 'success');
+                    toastBildirimiGoster(_authT('auth.deleteSuccess', 'Hesabınız kalıcı olarak silindi. Hoşça kalın.'), 4000, 'success');
                     modaliKapat();
                     setTimeout(async () => {
                         await sistemdenCikisYap('/');
@@ -1868,8 +1926,8 @@ function authModaliniBaslat() {
                 turnstileSifirla('account-delete-turnstile');
                 deleteConfirmBtn.disabled = false;
                 if (deleteCancelBtn) deleteCancelBtn.disabled = false;
-                deleteConfirmBtn.textContent = 'Evet, Hesabımı Sil';
-                const msg = "İşlem gerçekleştirilemedi: " + (genelErr.message || genelErr);
+                deleteConfirmBtn.textContent = _authT('auth.deleteConfirmBtn', 'Evet, Hesabımı Sil');
+                const msg = _authT('auth.actionFailed', 'İşlem gerçekleştirilemedi: {msg}').replace('{msg}', genelErr.message || genelErr);
                 if (deleteMsgBox) authHataGoster(msg, deleteMsgBox);
                 toastBildirimiGoster(msg, 4000, 'error');
             }

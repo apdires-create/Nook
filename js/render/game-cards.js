@@ -1,5 +1,9 @@
 import { AppState } from '../state.js';
 
+const _gcT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+    ? I18n.t(key, fallback)
+    : fallback;
+
 export const renderGameCardsPart = {
 renderLoLRootLayout(norm) {
         if (!norm) return '';
@@ -16,7 +20,7 @@ renderLoLRootLayout(norm) {
         const fallbackShield = TrophiesManager.getDefaultEloShieldSvg();
 
         const handleParts = String(norm.handle || '').split('#');
-        const summonerName = handleParts[0] || norm.handle || 'Sihirdar';
+        const summonerName = handleParts[0] || norm.handle || _gcT('trophies.lol.summonerFallback', 'Sihirdar');
         const summonerTag = handleParts[1] ? `#${handleParts[1]}` : '';
 
         const renderEmblem = (url, altText) => {
@@ -82,7 +86,7 @@ renderLoLRootLayout(norm) {
                                             <line x1="6" y1="20" x2="6" y2="14"></line>
                                         </svg>
                                     </span>
-                                    <span class="trophy-lol-wr-label">Kazanma Oranı</span>
+                                    <span class="trophy-lol-wr-label">${this.escapeHtml(_gcT('trophies.winRate', 'Kazanma Oranı'))}</span>
                                 </div>
                                 <span class="trophy-lol-wr-val val-wr">%${this.escapeHtml(winrate)}</span>
                             </div>
@@ -95,7 +99,7 @@ renderLoLRootLayout(norm) {
                         <div class="trophy-lol-art-bottom-fade"></div>
                         <div class="trophy-lol-champ-caption">
                             <span class="trophy-lol-champ-name">${this.escapeHtml(sampiyon)}</span>
-                            <span class="trophy-lol-champ-role">${this.escapeHtml(norm.rolEtiket || 'Vitrin')}</span>
+                            <span class="trophy-lol-champ-role">${this.escapeHtml(norm.rolEtiket || _gcT('trophies.lol.roleFallback', 'Vitrin'))}</span>
                         </div>
                     </div>
                 </div>
@@ -123,7 +127,7 @@ renderLoLRootLayout(norm) {
             : ['', '', ''];
 
         const handleParts = String(norm.handle || '').split('#');
-        const playerName = handleParts[0] || norm.handle || 'Ajan';
+        const playerName = handleParts[0] || norm.handle || _gcT('trophies.val.agentFallback', 'Ajan');
         const playerTag = handleParts[1] ? `#${handleParts[1]}` : '';
 
         // Ajan listesi henüz API'den çekilmediyse arka planda yükle ve görünümü tazele
@@ -147,11 +151,12 @@ renderLoLRootLayout(norm) {
 
         const agentCardsHtml = agents.map((agentName) => {
             if (!agentName || !String(agentName).trim()) {
+                const noAgentText = _gcT('trophies.val.noAgent', 'Ajan Seçilmedi');
                 return `
-                    <div class="trophy-val-agent-card is-empty" title="Ajan Seçilmedi">
+                    <div class="trophy-val-agent-card is-empty" title="${this.escapeHtml(noAgentText)}">
                         <div class="trophy-val-agent-inner">
                             ${emptySlotSvg}
-                            <span class="trophy-val-agent-name is-empty-label">Ajan Seçilmedi</span>
+                            <span class="trophy-val-agent-name is-empty-label">${this.escapeHtml(noAgentText)}</span>
                         </div>
                     </div>
                 `;
@@ -213,7 +218,7 @@ renderLoLRootLayout(norm) {
      */
     renderCS2RootLayout(norm) {
         if (!norm) return '';
-        const nick = norm.handle || norm.kullanici || 'Oyuncu';
+        const nick = norm.handle || norm.kullanici || _gcT('trophies.cs2.playerFallback', 'Oyuncu');
         const region = (norm.region || 'EU').toUpperCase();
 
         const parseBoundedInt = (val, min, max) => {
@@ -241,7 +246,7 @@ renderLoLRootLayout(norm) {
         const hsText = norm.hs ? `%${norm.hs}` : '—';
         const wrText = norm.winrate ? `%${norm.winrate}` : '—';
 
-        const playstyle = norm.playstyle || norm.rol || 'Agresif';
+        const playstyle = norm.playstyle || norm.rol || _gcT('trophies.playstyle.aggressive', 'Agresif');
         const silah = norm.silah || 'AK-47';
         const skin = norm.skin || '';
         const rawSkinColor = typeof norm.skinRarityColor === 'string' ? norm.skinRarityColor.trim() : '';
@@ -301,7 +306,7 @@ renderLoLRootLayout(norm) {
                                 <div class="trophy-cs2-elo-top-row">
                                     <span class="trophy-cs2-elo-badge">PEAK</span>
                                     ${premierPeak ? `
-                                        <button type="button" class="trophy-cs2-peak-switch" title="FACEIT Peak / Premier Peak Geçişi">FACEIT ⇄</button>
+                                        <button type="button" class="trophy-cs2-peak-switch" title="${this.escapeHtml(_gcT('trophies.cs2.peakSwitchTitle', 'FACEIT Peak / Premier Peak Geçişi'))}">FACEIT ⇄</button>
                                     ` : ''}
                                 </div>
 
@@ -327,7 +332,7 @@ renderLoLRootLayout(norm) {
                             <!-- 2. FAVORİ SİLAH VİTRİN BLOĞU -->
                             <div class="trophy-cs2-weapon-card">
                                 <div class="trophy-cs2-elo-top-row">
-                                    <span class="trophy-cs2-elo-badge">FAVORİ SİLAH</span>
+                                    <span class="trophy-cs2-elo-badge">${this.escapeHtml(_gcT('trophies.cs2.favWeapon', 'FAVORİ SİLAH'))}</span>
                                 </div>
                                 <div class="trophy-cs2-weapon-center">
                                     ${silahGorsel ? `<img src="${this.escapeHtml(silahGorsel)}" alt="${this.escapeHtml(silah)}" class="trophy-cs2-weapon-showcase-img" loading="lazy" data-img-fallback="hide">` : ''}
@@ -341,7 +346,7 @@ renderLoLRootLayout(norm) {
                             <!-- 3. AKTİF FACEIT KAPSÜLÜ -->
                             <div class="trophy-cs2-active-faceit-card">
                                 <span class="trophy-cs2-active-faceit-label">FACEIT</span>
-                                <span class="trophy-cs2-active-faceit-val">${elo ? `${this.escapeHtml(elo.toLocaleString('en-US'))} ELO` : (lvl ? `Level ${this.escapeHtml(lvl)}` : 'Bağlı')}</span>
+                                <span class="trophy-cs2-active-faceit-val">${elo ? `${this.escapeHtml(elo.toLocaleString('en-US'))} ELO` : (lvl ? `Level ${this.escapeHtml(lvl)}` : this.escapeHtml(_gcT('trophies.cs2.connected', 'Bağlı')))}</span>
                             </div>
 
                             <!-- 4. KOMPAKT PERFORMANS KAPSÜLLERİ (K/D & HS%) -->
@@ -366,7 +371,7 @@ renderLoLRootLayout(norm) {
                                             <line x1="6" y1="20" x2="6" y2="14"></line>
                                         </svg>
                                     </span>
-                                    <span class="trophy-cs2-wr-label">Kazanma Oranı</span>
+                                    <span class="trophy-cs2-wr-label">${this.escapeHtml(_gcT('trophies.winRate', 'Kazanma Oranı'))}</span>
                                 </div>
                                 <span class="trophy-cs2-wr-val">${this.escapeHtml(wrText)}</span>
                             </div>

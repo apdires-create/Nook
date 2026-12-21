@@ -1,5 +1,9 @@
 import { AppState } from '../state.js';
 
+const _scT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+    ? I18n.t(key, fallback)
+    : fallback;
+
 export const renderShowcaseViewPart = {
     companionCiz(topsData) {
         this.closeMusicPlatformPopover();
@@ -60,37 +64,40 @@ export const renderShowcaseViewPart = {
                 if (isUserOwner) {
                     masterHtml = `
                         <div class="companion-empty-state">
-                            <div class="companion-empty-title">Henüz kürasyon listesi oluşturulmamış</div>
-                            <div class="companion-empty-desc">Favori film, dizi, oyun, anime, karakter, kitap veya müziklerinizi sergilemek için hemen ilk listenizi oluşturun.</div>
+                            <div class="companion-empty-title">${this.escapeHtml(_scT('showcase.emptyOwnerTitle', 'Henüz kürasyon listesi oluşturulmamış'))}</div>
+                            <div class="companion-empty-desc">${this.escapeHtml(_scT('showcase.emptyOwnerDesc', 'Favori film, dizi, oyun, anime, karakter, kitap veya müziklerinizi sergilemek için hemen ilk listenizi oluşturun.'))}</div>
                             <button type="button" class="companion-add-row-btn" id="showcaseMasterAddFirstBtn">
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                <span>İlk Listeyi Oluştur</span>
+                                <span>${this.escapeHtml(_scT('showcase.createFirstList', 'İlk Listeyi Oluştur'))}</span>
                             </button>
                         </div>
                     `;
                 } else {
                     masterHtml = `
                         <div class="companion-empty-state">
-                            <div class="companion-empty-title">Burası Şimdilik Sessiz</div>
-                            <div class="companion-empty-desc">Kullanıcı bu vitrinde henüz bir kürasyon listesi paylaşmamış.</div>
+                            <div class="companion-empty-title">${this.escapeHtml(_scT('showcase.emptyVisitorTitle', 'Burası Şimdilik Sessiz'))}</div>
+                            <div class="companion-empty-desc">${this.escapeHtml(_scT('showcase.emptyVisitorDesc', 'Kullanıcı bu vitrinde henüz bir kürasyon listesi paylaşmamış.'))}</div>
                         </div>
                     `;
                 }
             } else {
+                const listFallback = _scT('showcase.listFallback', 'Liste');
+                const delListTitle = _scT('showcase.deleteListTitle', 'Listeyi Sil');
                 masterHtml += listeler.map(l => {
                     const count = Array.isArray(l.ogeler) ? l.ogeler.length : 0;
                     const icon = getTurIcon(l.tur);
+                    const countText = _scT('showcase.itemsCount', '{count}/3 içerik ekli').replace('{count}', String(count));
                     return `
                         <div class="companion-row-item" data-list-id="${this.escapeHtml(l.id)}" role="button" tabindex="0">
                             <div class="companion-row-icon-wrap">
                                 <span style="font-size: 1.15rem;">${icon}</span>
                             </div>
                             <div class="companion-row-info">
-                                <span class="companion-row-title">${this.escapeHtml(l.kategori || 'Liste')}</span>
-                                <span class="companion-row-meta">${count}/3 içerik ekli</span>
+                                <span class="companion-row-title">${this.escapeHtml(l.kategori || listFallback)}</span>
+                                <span class="companion-row-meta">${this.escapeHtml(countText)}</span>
                             </div>
                             ${isUserOwner ? `
-                                <button type="button" class="companion-row-del-btn" data-del-list="${this.escapeHtml(l.id)}" data-list-title="${this.escapeHtml(l.kategori || 'Liste')}" title="Listeyi Sil">
+                                <button type="button" class="companion-row-del-btn" data-del-list="${this.escapeHtml(l.id)}" data-list-title="${this.escapeHtml(l.kategori || listFallback)}" title="${this.escapeHtml(delListTitle)}">
                                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                                         <polyline points="3 6 5 6 21 6"></polyline>
                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -102,10 +109,11 @@ export const renderShowcaseViewPart = {
                 }).join('');
 
                 if (isUserOwner && listeler.length < 7) {
+                    const addNewText = _scT('showcase.addNewList', 'Yeni Liste Ekle ({count}/7)').replace('{count}', String(listeler.length));
                     masterHtml += `
                         <button type="button" class="companion-add-row-btn" id="showcaseMasterAddBtn" style="margin-top: 4px;">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            <span>Yeni Liste Ekle (${listeler.length}/7)</span>
+                            <span>${this.escapeHtml(addNewText)}</span>
                         </button>
                     `;
                 }
@@ -140,7 +148,7 @@ export const renderShowcaseViewPart = {
                 delBtn.onclick = (e) => {
                     e.stopPropagation();
                     const listId = delBtn.dataset.delList;
-                    const listTitle = delBtn.dataset.listTitle || 'Liste';
+                    const listTitle = delBtn.dataset.listTitle || _scT('showcase.listFallback', 'Liste');
 
                     const prevTops = JSON.parse(JSON.stringify(kartVerisi.tops));
                     const idx = tops.listeler.findIndex(l => l.id === listId);
@@ -150,7 +158,8 @@ export const renderShowcaseViewPart = {
                         this.companionCiz(tops);
                         if (typeof EditManager !== 'undefined') {
                             EditManager.Global.degisiklikYapildi();
-                            EditManager.Global.showUndoToast(`"${listTitle}" listesi silindi`, () => {
+                            const deletedMsg = _scT('showcase.listDeletedToast', '"{title}" listesi silindi').replace('{title}', listTitle);
+                            EditManager.Global.showUndoToast(deletedMsg, () => {
                                 kartVerisi.tops = prevTops;
                                 this.companionCiz(kartVerisi.tops);
                                 EditManager.CompanionViews?.init();
@@ -184,8 +193,8 @@ export const renderShowcaseViewPart = {
             detailView.style.display = 'flex';
 
             if (detailTitle) {
-                detailTitle.textContent = aktifListe.kategori || 'Liste';
-                detailTitle.title = isUserOwner ? 'İsmi değiştirmek için tıklayın' : '';
+                detailTitle.textContent = aktifListe.kategori || _scT('showcase.listFallback', 'Liste');
+                detailTitle.title = isUserOwner ? _scT('showcase.clickToRename', 'İsmi değiştirmek için tıklayın') : '';
             }
 
             if (editToggleBtn) {
@@ -193,7 +202,7 @@ export const renderShowcaseViewPart = {
             }
 
             if (backBtn) {
-                backBtn.title = "Listelere Geri Dön";
+                backBtn.title = _scT('wing.backToLists', 'Listelere Geri Dön');
                 backBtn.onclick = () => {
                     const topsContainer = document.getElementById('tops-container-wrap');
                     if (topsContainer && topsContainer.classList.contains('has-expanded-item')) {
@@ -230,7 +239,7 @@ export const renderShowcaseViewPart = {
                 const isHero = idx === 0;
 
                 const crownHtml = isHero ? `
-                    <span class="top-hero-crown" title="1. Sıra - Vitrin Tacı">
+                    <span class="top-hero-crown" title="${this.escapeHtml(_scT('showcase.crownTitle', '1. Sıra - Vitrin Tacı'))}">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
                             <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
                         </svg>
@@ -251,8 +260,11 @@ export const renderShowcaseViewPart = {
 
                 const isPreviewActive = !!(item.onizleme_url && typeof AudioEngine !== 'undefined' && typeof AudioEngine.isPreviewPlaying === 'function' && AudioEngine.isPreviewPlaying(item.onizleme_url));
                 const isPreviewLoadingNow = !!(isPreviewActive && typeof AudioEngine !== 'undefined' && AudioEngine._previewLoading);
+                const previewBtnLabel = isPreviewLoadingNow
+                    ? _scT('showcase.previewLoading', 'Yükleniyor...')
+                    : (isPreviewActive ? _scT('showcase.previewStop', 'Önizlemeyi Durdur') : _scT('showcase.previewStart', '30 sn Önizle'));
                 const previewBtnHtml = item.onizleme_url
-                    ? `<button type="button" class="top-music-preview-btn${isPreviewLoadingNow ? ' is-loading' : (isPreviewActive ? ' is-playing' : '')}" data-preview-url="${this.escapeHtml(item.onizleme_url)}" aria-pressed="${isPreviewActive ? 'true' : 'false'}" title="${isPreviewLoadingNow ? 'Yükleniyor...' : (isPreviewActive ? 'Önizlemeyi Durdur' : '30 sn Önizle')}" aria-label="${isPreviewLoadingNow ? 'Yükleniyor...' : (isPreviewActive ? 'Önizlemeyi Durdur' : '30 sn Önizle')}">
+                    ? `<button type="button" class="top-music-preview-btn${isPreviewLoadingNow ? ' is-loading' : (isPreviewActive ? ' is-playing' : '')}" data-preview-url="${this.escapeHtml(item.onizleme_url)}" aria-pressed="${isPreviewActive ? 'true' : 'false'}" title="${this.escapeHtml(previewBtnLabel)}" aria-label="${this.escapeHtml(previewBtnLabel)}">
                             <svg class="icon-play" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
                             <svg class="icon-pause" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
                             <svg class="icon-spinner" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"></circle><path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round"></path></svg>
@@ -264,28 +276,28 @@ export const renderShowcaseViewPart = {
                     bottomMetaBadges.push(`<span class="top-meta-badge is-year">${this.escapeHtml(item.yil)}</span>`);
                 }
                 if (item.sure) {
-                    bottomMetaBadges.push(`<span class="top-meta-badge is-duration" title="Süre">${this.escapeHtml(item.sure)}</span>`);
+                    bottomMetaBadges.push(`<span class="top-meta-badge is-duration" title="${this.escapeHtml(_scT('showcase.meta.duration', 'Süre'))}">${this.escapeHtml(item.sure)}</span>`);
                 }
                 if (item.yonetmen) {
-                    bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="Yönetmen">Yön: ${this.escapeHtml(item.yonetmen)}</span>`);
+                    bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="${this.escapeHtml(_scT('showcase.meta.director', 'Yönetmen'))}">${this.escapeHtml(_scT('showcase.meta.directorPrefix', 'Yön:'))} ${this.escapeHtml(item.yonetmen)}</span>`);
                 }
                 if (item.yayinci) {
-                    bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="Yayıncı Firma">${this.escapeHtml(item.yayinci)}</span>`);
+                    bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="${this.escapeHtml(_scT('showcase.meta.publisher', 'Yayıncı Firma'))}">${this.escapeHtml(item.yayinci)}</span>`);
                 }
                 if (item.studyo) {
-                    bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="Stüdyo">${this.escapeHtml(item.studyo)}</span>`);
+                    bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="${this.escapeHtml(_scT('showcase.meta.studio', 'Stüdyo'))}">${this.escapeHtml(item.studyo)}</span>`);
                 }
                 if (item.yazar) {
-                    bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="Yazar">${this.escapeHtml(item.yazar)}</span>`);
+                    bottomMetaBadges.push(`<span class="top-meta-badge is-extra" title="${this.escapeHtml(_scT('showcase.meta.author', 'Yazar'))}">${this.escapeHtml(item.yazar)}</span>`);
                 }
                 if (item.seri) {
-                    bottomMetaBadges.push(`<span class="top-meta-badge is-series" title="Seri / Evren">${this.escapeHtml(item.seri)}</span>`);
+                    bottomMetaBadges.push(`<span class="top-meta-badge is-series" title="${this.escapeHtml(_scT('showcase.meta.series', 'Seri / Evren'))}">${this.escapeHtml(item.seri)}</span>`);
                 }
                 if (isMusicList || item.parca_linki) {
                     const safeTrackUrl = item.parca_linki ? this.safeUrl(item.parca_linki) : '#';
                     bottomMetaBadges.push(`
-                        <button type="button" class="top-meta-badge top-item-ext-link" data-track-title="${this.escapeHtml(item.baslik || '')}" data-track-artist="${this.escapeHtml(item.sanatci || '')}" data-track-desc="${this.escapeHtml(item.aciklama || '')}" data-apple-url="${safeTrackUrl !== '#' ? this.escapeHtml(safeTrackUrl) : ''}" aria-haspopup="menu" aria-expanded="false" title="Platform seçerek dinle">
-                            <span>Dinle</span>
+                        <button type="button" class="top-meta-badge top-item-ext-link" data-track-title="${this.escapeHtml(item.baslik || '')}" data-track-artist="${this.escapeHtml(item.sanatci || '')}" data-track-desc="${this.escapeHtml(item.aciklama || '')}" data-apple-url="${safeTrackUrl !== '#' ? this.escapeHtml(safeTrackUrl) : ''}" aria-haspopup="menu" aria-expanded="false" title="${this.escapeHtml(_scT('showcase.listenChooseTitle', 'Platform seçerek dinle'))}">
+                            <span>${this.escapeHtml(_scT('showcase.listen', 'Dinle'))}</span>
                             <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </button>
                     `);
@@ -294,7 +306,7 @@ export const renderShowcaseViewPart = {
                 const savedNote = (kartVerisi?.kullanici_notlari && kartVerisi.kullanici_notlari[itemId]) || item.yorum || item.kullanici_notu || item.not || '';
                 const hasNote = Boolean(savedNote.trim());
                 const commentBadgeHtml = hasNote
-                    ? `<span class="has-comment-badge" title="Kullanıcı yorumunu görmek için tıkla" aria-label="Kullanıcı yorumu mevcut">
+                    ? `<span class="has-comment-badge" title="${this.escapeHtml(_scT('showcase.commentBadgeTitle', 'Kullanıcı yorumunu görmek için tıkla'))}" aria-label="${this.escapeHtml(_scT('showcase.commentBadgeAria', 'Kullanıcı yorumu mevcut'))}">
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                         <svg class="comment-chevron" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                        </span>`
@@ -305,16 +317,19 @@ export const renderShowcaseViewPart = {
                     ? `<div class="top-item-meta-footer">${bottomMetaBadges.join('')}${commentBadgeHtml}</div>`
                     : '';
 
+                const reviewPlaceholder = isMusicList
+                    ? _scT('showcase.reviewPlaceholderMusic', 'Bu parça için kısa bir kullanıcı yorumu ekle (maks. 150 karakter)...')
+                    : _scT('showcase.reviewPlaceholderDefault', 'Bu yapım için kısa bir kullanıcı yorumu ekle (maks. 150 karakter)...');
                 const userReviewHtml = `
                     <div class="top-item-user-review">
                         <div class="user-review-header">
                             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                            <span>Kullanıcı Yorumu</span>
+                            <span>${this.escapeHtml(_scT('showcase.userReviewTitle', 'Kullanıcı Yorumu'))}</span>
                         </div>
-                        <p class="user-review-text" id="user-review-text-${this.escapeHtml(itemId)}">${this.escapeHtml(savedNote || 'Bu içerik için henüz bir kullanıcı yorumu girilmedi.')}</p>
+                        <p class="user-review-text" id="user-review-text-${this.escapeHtml(itemId)}">${this.escapeHtml(savedNote || _scT('showcase.noReviewYet', 'Bu içerik için henüz bir kullanıcı yorumu girilmedi.'))}</p>
                         ${isUserOwner ? `
                             <div class="user-review-edit-wrap">
-                                <textarea class="user-review-textarea" data-item-id="${this.escapeHtml(itemId)}" maxlength="150" placeholder="${isMusicList ? 'Bu parça için kısa bir kullanıcı yorumu ekle (maks. 150 karakter)...' : 'Bu yapım için kısa bir kullanıcı yorumu ekle (maks. 150 karakter)...'}">${this.escapeHtml(savedNote)}</textarea>
+                                <textarea class="user-review-textarea" data-item-id="${this.escapeHtml(itemId)}" maxlength="150" placeholder="${this.escapeHtml(reviewPlaceholder)}">${this.escapeHtml(savedNote)}</textarea>
                                 <div class="user-review-char-count">${savedNote.length} / 150</div>
                             </div>
                         ` : ''}
@@ -349,10 +364,12 @@ export const renderShowcaseViewPart = {
             let addPosterSlotHtml = '';
             if (isUserOwner && ogeler.length < 3) {
                 const kalan = 3 - ogeler.length;
-                const slotBadgeText = isMusicList ? '1:1 Kapak' : '2:3 Afiş';
-                const slotSubText = isMusicList ? 'Şarkı aramak için tıkla' : 'Afiş aramak için tıkla';
+                const slotBadgeText = isMusicList ? _scT('showcase.slotBadgeMusic', '1:1 Kapak') : _scT('showcase.slotBadgeDefault', '2:3 Afiş');
+                const slotSubText = isMusicList ? _scT('showcase.slotSubMusic', 'Şarkı aramak için tıkla') : _scT('showcase.slotSubDefault', 'Afiş aramak için tıkla');
+                const addItemHeading = _scT('showcase.addItemHeading', 'İçerik Ekle ({count}/3)').replace('{count}', String(ogeler.length));
+                const slotsLeftText = _scT('showcase.slotsLeft', '{left} slot kaldı').replace('{left}', String(kalan));
                 addPosterSlotHtml = `
-                    <div class="top-poster-add-card" id="top-add-poster-btn" role="button" tabindex="0" title="İçerik Ara ve Ekle">
+                    <div class="top-poster-add-card" id="top-add-poster-btn" role="button" tabindex="0" title="${this.escapeHtml(_scT('showcase.addItemTitle', 'İçerik Ara ve Ekle'))}">
                         <div class="top-poster-add-thumb">
                             <div class="top-poster-add-icon-wrap">
                                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
@@ -360,11 +377,11 @@ export const renderShowcaseViewPart = {
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                 </svg>
                             </div>
-                            <span class="top-poster-badge">${slotBadgeText}</span>
+                            <span class="top-poster-badge">${this.escapeHtml(slotBadgeText)}</span>
                         </div>
                         <div class="top-poster-add-info">
-                            <div class="top-poster-add-title">İçerik Ekle (${ogeler.length}/3)</div>
-                            <div class="top-poster-add-sub">${slotSubText} &bull; ${kalan} slot kaldı</div>
+                            <div class="top-poster-add-title">${this.escapeHtml(addItemHeading)}</div>
+                            <div class="top-poster-add-sub">${this.escapeHtml(slotSubText)} &bull; ${this.escapeHtml(slotsLeftText)}</div>
                         </div>
                     </div>
                 `;
@@ -468,7 +485,7 @@ export const renderShowcaseViewPart = {
                     const currentUrl = aktifListe.harici_link?.url || '';
                     footerEl.innerHTML = `
                         <div class="companion-footer-edit-wrap">
-                            <input type="url" class="companion-footer-link-input" id="companionFooterLinkInput" placeholder="Harici profil / liste bağlantısı ekle (https://...)" value="${this.escapeHtml(currentUrl)}">
+                            <input type="url" class="companion-footer-link-input" id="companionFooterLinkInput" placeholder="${this.escapeHtml(_scT('showcase.externalLinkPlaceholder', 'Harici profil / liste bağlantısı ekle (https://...)'))}" value="${this.escapeHtml(currentUrl)}">
                         </div>
                     `;
                     footerEl.style.display = 'flex';
@@ -576,7 +593,7 @@ _musicPlatformTrigger: null,
             : `https://music.apple.com/tr/search?term=${encodedQuery}`;
 
         popover.innerHTML = `
-            <div class="music-platform-header">Platform Seç</div>
+            <div class="music-platform-header">${this.escapeHtml(_scT('showcase.choosePlatform', 'Platform Seç'))}</div>
             <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-platform-option is-spotify" role="menuitem">
                 <span class="music-platform-icon">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>

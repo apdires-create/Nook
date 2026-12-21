@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <title>Gizlilik Politikası — Nook</title>
-    <meta name="description" content="Nook gizlilik politikası: toplanan veriler, üçüncü taraf altyapılar, çerezler ve hesap/veri silme haklarınız.">
+    <title>Privacy Policy — Nook</title>
+    <meta name="description" content="Nook privacy policy: data collected, third-party infrastructure, cookies, and account/data deletion rights.">
     <link rel="icon" type="image/png" href="/assets/images/ikon.png">
     <link rel="canonical" href="https://nookhub.space/privacy">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,78 +13,150 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/css/legal.css">
 </head>
-<body>
+<body data-title-en="Privacy Policy — Nook" data-title-tr="Gizlilik Politikası — Nook">
     <header class="legal-header">
-        <a href="/" class="legal-brand" aria-label="Nook Ana Sayfa">
+        <a href="/" class="legal-brand" aria-label="Nook Home">
             <img src="/assets/images/ikon.png" alt="Nook" class="legal-brand-img" width="28" height="28">
             <span>Nook</span>
         </a>
-        <a href="/" class="legal-back-link">← Ana Sayfaya Dön</a>
+        <div class="legal-header-actions">
+            <button type="button" class="legal-lang-btn" id="legal-lang-toggle" data-legal-lang-toggle aria-label="Dili değiştir (EN / TR)" title="EN / TR">EN</button>
+            <a href="/" class="legal-back-link" data-legal-back>← Back to Home</a>
+        </div>
     </header>
 
-    <main class="legal-main">
-        <div class="legal-title-wrap">
-            <h1 class="legal-title">Gizlilik Politikası</h1>
-            <span class="legal-updated">Son güncelleme: 19 Aralık 2026</span>
-        </div>
+    <div class="legal-lang-panel" data-legal-lang="en">
+        <main class="legal-main">
+            <div class="legal-title-wrap">
+                <h1 class="legal-title">Privacy Policy</h1>
+                <span class="legal-updated">Last updated: December 19, 2026</span>
+            </div>
 
-        <section class="legal-section">
-            <h2>1. Genel Bakış</h2>
-            <p>Nook (<strong>nookhub.space</strong>), kullanıcıların bağlantılarını, oyun derecelerini, kültür vitrinlerini ve kişisel widget'larını tek bir dijital profil kartında sergilemesini sağlayan bir platformdur. Veri minimizasyonu ve şeffaflık temel ilkemizdir; Nook üçüncü taraf reklam izleyicisi barındırmaz ve kullanıcı verilerini satmaz.</p>
-        </section>
+            <section class="legal-section">
+                <h2>1. Overview</h2>
+                <p>Nook (<strong>nookhub.space</strong>) is a platform that lets users display their links, gaming ranks, culture showcases, and personal widgets in a single digital profile card. Data minimization and transparency are our core principles: Nook does not embed third-party ad trackers and never sells user data.</p>
+            </section>
 
-        <section class="legal-section">
-            <h2>2. Toplanan Veriler</h2>
-            <p>Hizmeti sunabilmek için yalnızca gerekli olan aşağıdaki verileri işleriz:</p>
-            <ul>
-                <li><strong>Hesap verileri:</strong> E-posta adresi, benzersiz kullanıcı adı (<code>@kullanici</code>) ve kimlik doğrulama oturum kimliği (<code>auth_id</code>).</li>
-                <li><strong>Profil ve vitrin verileri:</strong> Kullanıcının isteğe bağlı olarak eklediği görünen ad, unvan, biyografi, etiketler, bağlantılar, vitrin seçkileri (film, dizi, anime, kitap, müzik), oyun/widget kullanıcı adları ve tema tercihleri. Bu bilgiler herkese açık profil görünümünde <code>public_profiles</code> aracılığıyla ziyaretçilere sunulur.</li>
-                <li><strong>Yüklenen medya:</strong> Kullanıcının kendi profili için yüklediği avatar ve kapak görselleri (WebP formatında).</li>
-            </ul>
-            <p class="legal-callout"><strong>Not:</strong> E-posta adresiniz ve oturum kimliğiniz (<code>auth_id</code>) herkese açık profil sayfalarında hiçbir zaman yayınlanmaz.</p>
-        </section>
+            <section class="legal-section">
+                <h2>2. Data We Collect</h2>
+                <p>We only process the data necessary to operate the service:</p>
+                <ul>
+                    <li><strong>Account data:</strong> Email address, unique username (<code>@username</code>), and authentication identifier (<code>auth_id</code>).</li>
+                    <li><strong>Profile &amp; showcase data:</strong> Optional display name, title, bio, tags, links, showcase lists (movies, shows, anime, books, music), gaming/widget usernames, and theme preferences. This information is displayed publicly via <code>public_profiles</code>.</li>
+                    <li><strong>Uploaded media:</strong> Avatar and banner images uploaded for your own profile (stored in WebP format).</li>
+                </ul>
+                <p class="legal-callout"><strong>Note:</strong> Your email address and authentication identifier (<code>auth_id</code>) are never exposed on public profile pages.</p>
+            </section>
 
-        <section class="legal-section">
-            <h2>3. Üçüncü Taraf Hizmetler ve OAuth</h2>
-            <p>Nook'un çalışması için aşağıdaki güvenilir altyapı sağlayıcıları ve açık API'lar kullanılır:</p>
-            <ul>
-                <li><strong>Supabase:</strong> Kimlik doğrulama, veritabanı ve avatar/kapak medya depolama altyapısı.</li>
-                <li><strong>Cloudflare (Turnstile &amp; Workers):</strong> Bot ve kötüye kullanım koruması ile sosyal medya paylaşım önizlemelerinin (OG meta) dağıtımı.</li>
-                <li><strong>Google ve Discord OAuth:</strong> Kullanıcının tercihiyle tek tıkla giriş veya kayıt yaparken yalnızca temel kimlik bilgileri (e-posta adresi ve görünen ad) alınır; harici hesap şifrelerinize hiçbir şekilde erişilmez.</li>
-                <li><strong>Açık salt-okunur oyun/widget API'ları:</strong> Riot Games, Monkeytype, Chess.com, Lichess, FACEIT vb. servislerden yalnızca herkese açık profil istatistikleri salt-okunur (read-only) olarak sorgulanır.</li>
-                <li><strong>Ödeme sağlayıcıları (Gumroad vb.):</strong> Ücretli tema veya dijital ürün alımlarında kart ve ödeme bilgileriniz Nook sunucularında saklanmaz; yalnızca sipariş onayı ve hesap envanteri eşleşmesi işlenir.</li>
-            </ul>
-        </section>
+            <section class="legal-section">
+                <h2>3. Third-Party Services &amp; OAuth</h2>
+                <p>Nook relies on the following infrastructure providers and public APIs:</p>
+                <ul>
+                    <li><strong>Supabase:</strong> Authentication, database, and avatar/banner media storage.</li>
+                    <li><strong>Cloudflare (Turnstile &amp; Workers):</strong> Bot/abuse protection and dynamic social preview (OG meta) delivery.</li>
+                    <li><strong>Google &amp; Discord OAuth:</strong> When you choose single-click sign-in or sign-up, only basic identity details (email address and display name) are requested; we never access your external account passwords.</li>
+                    <li><strong>Public read-only gaming/widget APIs:</strong> Public profile statistics are fetched read-only from services such as Riot Games, Monkeytype, Chess.com, Lichess, and FACEIT.</li>
+                    <li><strong>Payment providers (Gumroad, etc.):</strong> Card and billing details for paid themes or digital items are never stored on Nook servers; only order confirmation and account entitlement matching are processed.</li>
+                </ul>
+            </section>
 
-        <section class="legal-section">
-            <h2>4. Çerezler ve Yerel Depolama</h2>
-            <p>Nook'ta üçüncü taraf reklam, hedefleme veya davranışsal izleme çerezleri kullanılmaz. Yalnızca hizmetin düzgün çalışması için teknik amaçlı oturum çerezleri ile tarayıcının <code>localStorage</code> / <code>sessionStorage</code> alanları (oturum sürekliliği, tema ve açık/koyu mod tercihi, profil önbelleği) kullanılır.</p>
-        </section>
+            <section class="legal-section">
+                <h2>4. Cookies &amp; Local Storage</h2>
+                <p>Nook does not use third-party advertising, targeting, or behavioral tracking cookies. Only essential session cookies and browser <code>localStorage</code> / <code>sessionStorage</code> (for session continuity, language preference, theme/mode selection, and profile caching) are used.</p>
+            </section>
 
-        <section class="legal-section">
-            <h2>5. Veri Saklama, Hesap ve Veri Silme Hakkı (KVKK &amp; GDPR)</h2>
-            <p>Verileriniz hesabınız aktif olduğu sürece saklanır. KVKK ve GDPR kapsamındaki erişim, düzeltme ve silme haklarınızı doğrudan uygulama içinden kullanabilirsiniz:</p>
-            <ul>
-                <li>Profil bilgilerinizin tamamını istediğiniz zaman düzenleyebilir veya kaldırabilirsiniz.</li>
-                <li><strong>Hesabım → Hesabımı kalıcı olarak sil</strong> adımıyla hesabınızı, profil kayıtlarınızı ve yüklediğiniz avatar/kapak görsellerini kalıcı olarak silebilirsiniz.</li>
-            </ul>
-        </section>
+            <section class="legal-section">
+                <h2>5. Data Retention &amp; Deletion Rights (GDPR &amp; KVKK)</h2>
+                <p>Your data is retained while your account remains active. You can exercise your rights to access, edit, and delete your data directly within the app:</p>
+                <ul>
+                    <li>You may edit or remove any profile information at any time.</li>
+                    <li>You can permanently delete your account, profile records, and uploaded avatar/banner images via <strong>My Account → Permanently delete my account</strong>.</li>
+                </ul>
+            </section>
 
-        <section class="legal-section">
-            <h2>6. Güncellemeler ve İletişim</h2>
-            <p>Bu gizlilik politikası hizmet geliştirmelerine ve yasal gerekliliklere paralel olarak güncellenebilir. Güncel sürüm her zaman <a href="/privacy">nookhub.space/privacy</a> adresinde yayınlanır.</p>
-            <p class="legal-email-row">Sorularınız veya veri talepleriniz için bizimle iletişime geçebilirsiniz: <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="E-postayı kopyala" title="E-postayı kopyala"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>.</p>
-        </section>
-    </main>
+            <section class="legal-section">
+                <h2>6. Updates &amp; Contact</h2>
+                <p>This policy may be updated as the service evolves or legal requirements change. The latest version is always published at <a href="/privacy">nookhub.space/privacy</a>.</p>
+                <p class="legal-email-row">For questions or data requests, contact us at: <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="Copy email" title="Copy email"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>.</p>
+            </section>
+        </main>
 
-    <footer class="legal-footer">
-        <nav class="legal-footer-links" aria-label="Yasal bağlantılar">
-            <a href="/">Ana Sayfa</a>
-            <a href="/privacy" aria-current="page">Gizlilik Politikası</a>
-            <a href="/terms">Kullanım Koşulları</a>
-        </nav>
-        <p class="legal-footer-copy">&copy; 2026 Nook. Tüm hakları saklıdır.</p>
-    </footer>
+        <footer class="legal-footer">
+            <nav class="legal-footer-links" aria-label="Legal links">
+                <a href="/">Home</a>
+                <a href="/privacy" aria-current="page">Privacy Policy</a>
+                <a href="/terms">Terms of Service</a>
+            </nav>
+            <p class="legal-footer-copy">&copy; 2026 Nook. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <div class="legal-lang-panel" data-legal-lang="tr" hidden>
+        <main class="legal-main">
+            <div class="legal-title-wrap">
+                <h1 class="legal-title">Gizlilik Politikası</h1>
+                <span class="legal-updated">Son güncelleme: 19 Aralık 2026</span>
+            </div>
+
+            <section class="legal-section">
+                <h2>1. Genel Bakış</h2>
+                <p>Nook (<strong>nookhub.space</strong>), kullanıcıların bağlantılarını, oyun derecelerini, kültür vitrinlerini ve kişisel widget'larını tek bir dijital profil kartında sergilemesini sağlayan bir platformdur. Veri minimizasyonu ve şeffaflık temel ilkemizdir; Nook üçüncü taraf reklam izleyicisi barındırmaz ve kullanıcı verilerini satmaz.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>2. Toplanan Veriler</h2>
+                <p>Hizmeti sunabilmek için yalnızca gerekli olan aşağıdaki verileri işleriz:</p>
+                <ul>
+                    <li><strong>Hesap verileri:</strong> E-posta adresi, benzersiz kullanıcı adı (<code>@kullanici</code>) ve kimlik doğrulama oturum kimliği (<code>auth_id</code>).</li>
+                    <li><strong>Profil ve vitrin verileri:</strong> Kullanıcının isteğe bağlı olarak eklediği görünen ad, unvan, biyografi, etiketler, bağlantılar, vitrin seçkileri (film, dizi, anime, kitap, müzik), oyun/widget kullanıcı adları ve tema tercihleri. Bu bilgiler herkese açık profil görünümünde <code>public_profiles</code> aracılığıyla ziyaretçilere sunulur.</li>
+                    <li><strong>Yüklenen medya:</strong> Kullanıcının kendi profili için yüklediği avatar ve kapak görselleri (WebP formatında).</li>
+                </ul>
+                <p class="legal-callout"><strong>Not:</strong> E-posta adresiniz ve oturum kimliğiniz (<code>auth_id</code>) herkese açık profil sayfalarında hiçbir zaman yayınlanmaz.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>3. Üçüncü Taraf Hizmetler ve OAuth</h2>
+                <p>Nook'un çalışması için aşağıdaki güvenilir altyapı sağlayıcıları ve açık API'lar kullanılır:</p>
+                <ul>
+                    <li><strong>Supabase:</strong> Kimlik doğrulama, veritabanı ve avatar/kapak medya depolama altyapısı.</li>
+                    <li><strong>Cloudflare (Turnstile &amp; Workers):</strong> Bot ve kötüye kullanım koruması ile sosyal medya paylaşım önizlemelerinin (OG meta) dağıtımı.</li>
+                    <li><strong>Google ve Discord OAuth:</strong> Kullanıcının tercihiyle tek tıkla giriş veya kayıt yaparken yalnızca temel kimlik bilgileri (e-posta adresi ve görünen ad) alınır; harici hesap şifrelerinize hiçbir şekilde erişilmez.</li>
+                    <li><strong>Açık salt-okunur oyun/widget API'ları:</strong> Riot Games, Monkeytype, Chess.com, Lichess, FACEIT vb. servislerden yalnızca herkese açık profil istatistikleri salt-okunur (read-only) olarak sorgulanır.</li>
+                    <li><strong>Ödeme sağlayıcıları (Gumroad vb.):</strong> Ücretli tema veya dijital ürün alımlarında kart ve ödeme bilgileriniz Nook sunucularında saklanmaz; yalnızca sipariş onayı ve hesap envanteri eşleşmesi işlenir.</li>
+                </ul>
+            </section>
+
+            <section class="legal-section">
+                <h2>4. Çerezler ve Yerel Depolama</h2>
+                <p>Nook'ta üçüncü taraf reklam, hedefleme veya davranışsal izleme çerezleri kullanılmaz. Yalnızca hizmetin düzgün çalışması için teknik amaçlı oturum çerezleri ile tarayıcının <code>localStorage</code> / <code>sessionStorage</code> alanları (oturum sürekliliği, dil tercihi, tema ve açık/koyu mod tercihi, profil önbelleği) kullanılır.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>5. Veri Saklama, Hesap ve Veri Silme Hakkı (KVKK &amp; GDPR)</h2>
+                <p>Verileriniz hesabınız aktif olduğu sürece saklanır. KVKK ve GDPR kapsamındaki erişim, düzeltme ve silme haklarınızı doğrudan uygulama içinden kullanabilirsiniz:</p>
+                <ul>
+                    <li>Profil bilgilerinizin tamamını istediğiniz zaman düzenleyebilir veya kaldırabilirsiniz.</li>
+                    <li><strong>Hesabım → Hesabımı kalıcı olarak sil</strong> adımıyla hesabınızı, profil kayıtlarınızı ve yüklediğiniz avatar/kapak görsellerini kalıcı olarak silebilirsiniz.</li>
+                </ul>
+            </section>
+
+            <section class="legal-section">
+                <h2>6. Güncellemeler ve İletişim</h2>
+                <p>Bu gizlilik politikası hizmet geliştirmelerine ve yasal gerekliliklere paralel olarak güncellenebilir. Güncel sürüm her zaman <a href="/privacy">nookhub.space/privacy</a> adresinde yayınlanır.</p>
+                <p class="legal-email-row">Sorularınız veya veri talepleriniz için bizimle iletişime geçebilirsiniz: <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="E-postayı kopyala" title="E-postayı kopyala"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>.</p>
+            </section>
+        </main>
+
+        <footer class="legal-footer">
+            <nav class="legal-footer-links" aria-label="Yasal bağlantılar">
+                <a href="/">Ana Sayfa</a>
+                <a href="/privacy" aria-current="page">Gizlilik Politikası</a>
+                <a href="/terms">Kullanım Koşulları</a>
+            </nav>
+            <p class="legal-footer-copy">&copy; 2026 Nook. Tüm hakları saklıdır.</p>
+        </footer>
+    </div>
+
     <script src="/js/legal.js" defer></script>
 </body>
 </html>

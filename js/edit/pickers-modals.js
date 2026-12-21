@@ -1,4 +1,5 @@
 import { AppState } from '../state.js';
+import { ownerT } from './i18n-owner.js';
 
 export const TagPicker = {
     init() {
@@ -87,7 +88,9 @@ export const TagPicker = {
         if (searchInput) {
             const dolu = mevcutTags.length >= 6;
             searchInput.disabled = dolu;
-            searchInput.placeholder = dolu ? 'Maksimum 6 etikete ulaştın' : 'Kendi etiketini yaz...';
+            searchInput.placeholder = dolu
+                ? ownerT('owner.tagPicker.placeholderFull', 'Maksimum 6 etikete ulaştın')
+                : ownerT('owner.tagPicker.placeholder', 'Kendi etiketini yaz...');
         }
 
         if (!Array.isArray(mevcutTags) || mevcutTags.length === 0) {
@@ -115,7 +118,7 @@ export const TagPicker = {
                 return `
                     <span class="tag-picker-active-pill${shortCls}" data-tag="${esc}" title="${esc}">
                         <span class="tag-picker-pill-text">${esc}</span>
-                        <button type="button" class="tag-picker-remove-btn" title="Kaldır">&times;</button>
+                        <button type="button" class="tag-picker-remove-btn" title="${EditManager.escapeHtml(ownerT('owner.common.remove', 'Kaldır'))}">&times;</button>
                     </span>
                 `;
             }).join('');
@@ -123,17 +126,17 @@ export const TagPicker = {
 
         stageEl.innerHTML = `
             <div class="tag-picker-stage-head">
-                <span class="tag-picker-section-title">Seçili Etiketler (${mevcutTags.length}/6)</span>
-                <span class="tag-picker-stage-hint">Satırlar arası sürükle &amp; bırak</span>
+                <span class="tag-picker-section-title">${EditManager.escapeHtml(ownerT('owner.tagPicker.selectedTitle', { count: mevcutTags.length }, `Seçili Etiketler (${mevcutTags.length}/6)`))}</span>
+                <span class="tag-picker-stage-hint">${EditManager.escapeHtml(ownerT('owner.tagPicker.dragHint', 'Satırlar arası sürükle & bırak'))}</span>
             </div>
             <div class="tag-editor-rows">
                 <div class="tag-editor-row" data-row="0">
-                    <span class="tag-editor-row-label">1. Satır</span>
-                    <div class="tag-editor-row-pills${row1.length >= 4 ? ' is-dense-row' : ''}">${renderRowPills(row1, 'Buraya etiket sürükle')}</div>
+                    <span class="tag-editor-row-label">${EditManager.escapeHtml(ownerT('owner.tagPicker.row1', '1. Satır'))}</span>
+                    <div class="tag-editor-row-pills${row1.length >= 4 ? ' is-dense-row' : ''}">${renderRowPills(row1, EditManager.escapeHtml(ownerT('owner.tagPicker.emptyRow1', 'Buraya etiket sürükle')))}</div>
                 </div>
                 <div class="tag-editor-row" data-row="1">
-                    <span class="tag-editor-row-label">2. Satır</span>
-                    <div class="tag-editor-row-pills${row2.length >= 4 ? ' is-dense-row' : ''}">${renderRowPills(row2, 'İsteğe bağlı 2. satır')}</div>
+                    <span class="tag-editor-row-label">${EditManager.escapeHtml(ownerT('owner.tagPicker.row2', '2. Satır'))}</span>
+                    <div class="tag-editor-row-pills${row2.length >= 4 ? ' is-dense-row' : ''}">${renderRowPills(row2, EditManager.escapeHtml(ownerT('owner.tagPicker.emptyRow2', 'İsteğe bağlı 2. satır')))}</div>
                 </div>
             </div>
         `;
@@ -179,7 +182,7 @@ export const TagPicker = {
         if (!temizTag) return false;
 
         if (temizTag.length > 20) {
-            EditManager.Global.toastGoster("Etiket en fazla 20 karakter olabilir!", 'warning');
+            EditManager.Global.toastGoster(ownerT('owner.tagPicker.tooLong', 'Etiket en fazla 20 karakter olabilir!'), 'warning');
             return false;
         }
 
@@ -188,12 +191,12 @@ export const TagPicker = {
 
         const tags = kartVerisi.front_data.tags;
         if (tags.some(t => t.toLowerCase() === temizTag.toLowerCase())) {
-            EditManager.Global.toastGoster("Bu etiket zaten ekli.", 'warning');
+            EditManager.Global.toastGoster(ownerT('owner.tagPicker.duplicate', 'Bu etiket zaten ekli.'), 'warning');
             return false;
         }
 
         if (tags.length >= 6) {
-            EditManager.Global.toastGoster("En fazla 6 etiket ekleyebilirsin!", 'warning');
+            EditManager.Global.toastGoster(ownerT('owner.tagPicker.maxTags', 'En fazla 6 etiket ekleyebilirsin!'), 'warning');
             return false;
         }
 
@@ -245,7 +248,7 @@ export const TagPicker = {
         RenderEngine.vitrinCiz(kartVerisi);
         EditManager.Vitrin.init();
         EditManager.Global.degisiklikYapildi();
-        EditManager.Global.showUndoToast(`"${removedTag}" etiketi silindi`, () => {
+        EditManager.Global.showUndoToast(ownerT('owner.vitrin.tagDeleted', { tag: removedTag }, `"${removedTag}" etiketi silindi`), () => {
             if (!kartVerisi.front_data) kartVerisi.front_data = {};
             kartVerisi.front_data.tags = prevTags;
             if (prevTagRows) kartVerisi.front_data.tag_rows = prevTagRows;
@@ -288,17 +291,14 @@ export const TopsModal = {
 
                     // Eğer başlık boşsa veya varsayılansa, türe uygun dinamik isim öner
                     const nameInput = document.getElementById('tops-name-input');
-                    if (nameInput && (!nameInput.value.trim() || ['Favori Filmlerim', 'Favori Dizilerim', 'Favori Oyunlarım', 'Favori Animelerim', 'Favori Karakterlerim', 'Favori Kitaplarım', 'Favori Şarkılarım', 'Favorilerim'].includes(nameInput.value.trim()))) {
-                        const ornekler = {
-                            film: 'Favori Filmlerim',
-                            dizi: 'Favori Dizilerim',
-                            oyun: 'Favori Oyunlarım',
-                            anime: 'Favori Animelerim',
-                            karakter: 'Favori Karakterlerim',
-                            kitap: 'Favori Kitaplarım',
-                            muzik: 'Favori Şarkılarım'
-                        };
-                        nameInput.value = ornekler[this.seciliTur] || 'Favorilerim';
+                    const defaultNames = [
+                        'Favori Filmlerim', 'Favori Dizilerim', 'Favori Oyunlarım', 'Favori Animelerim',
+                        'Favori Karakterlerim', 'Favori Kitaplarım', 'Favori Şarkılarım', 'Favorilerim',
+                        'Favorite Movies', 'Favorite Shows', 'Favorite Games', 'Favorite Anime',
+                        'Favorite Characters', 'Favorite Books', 'Favorite Songs', 'Favorites'
+                    ];
+                    if (nameInput && (!nameInput.value.trim() || defaultNames.includes(nameInput.value.trim()))) {
+                        nameInput.value = ownerT(`owner.tops.default.${this.seciliTur}`, ownerT('owner.tops.default.fallback', 'Favorilerim'));
                     }
                 };
             });
@@ -309,7 +309,7 @@ export const TopsModal = {
                 const targetId = this.targetListId;
                 if (!targetId || !kartVerisi.tops?.listeler) return;
                 const targetList = kartVerisi.tops.listeler.find(l => l.id === targetId);
-                const listName = targetList?.kategori || 'Liste';
+                const listName = targetList?.kategori || ownerT('owner.companion.listFallback', 'Liste');
 
                 this.kapat();
 
@@ -321,7 +321,7 @@ export const TopsModal = {
                     RenderEngine.companionCiz(kartVerisi.tops);
                     EditManager.CompanionViews?.init();
                     EditManager.Global.degisiklikYapildi();
-                    EditManager.Global.showUndoToast(`"${listName}" listesi silindi`, () => {
+                    EditManager.Global.showUndoToast(ownerT('owner.companion.listDeleted', { name: listName }, `"${listName}" listesi silindi`), () => {
                         kartVerisi.tops = prevTops;
                         RenderEngine.companionCiz(kartVerisi.tops);
                         EditManager.CompanionViews?.init();
@@ -357,14 +357,14 @@ export const TopsModal = {
             const targetList = kartVerisi.tops.listeler.find(l => l.id === targetListId);
             if (!targetList) return;
 
-            if (titleEl) titleEl.textContent = 'Listeyi Düzenle';
+            if (titleEl) titleEl.textContent = ownerT('owner.tops.titleEdit', 'Listeyi Düzenle');
             if (typeGroup) typeGroup.style.display = 'none';
             if (deleteBtn) deleteBtn.style.display = 'inline-flex';
 
             this.seciliTur = targetList.tur || 'film';
 
             if (nameInput) {
-                nameInput.value = targetList.kategori || 'Favorilerim';
+                nameInput.value = targetList.kategori || ownerT('owner.tops.default.fallback', 'Favorilerim');
             }
             if (linkUrlInput) {
                 linkUrlInput.value = targetList.harici_link?.url || '';
@@ -372,18 +372,18 @@ export const TopsModal = {
         } else {
             // YENİ LİSTE OLUŞTURMA MODU: Kategori türü seçilebilir
             if (kartVerisi.tops.listeler.length >= 7) {
-                EditManager.Global.toastGoster("En fazla 7 adet kürasyon listesi oluşturabilirsiniz!", 'warning');
+                EditManager.Global.toastGoster(ownerT('owner.tops.maxLists', 'En fazla 7 adet kürasyon listesi oluşturabilirsiniz!'), 'warning');
                 return;
             }
 
-            if (titleEl) titleEl.textContent = 'Yeni Liste Oluştur';
+            if (titleEl) titleEl.textContent = ownerT('owner.tops.titleNew', 'Yeni Liste Oluştur');
             if (typeGroup) typeGroup.style.display = '';
             if (deleteBtn) deleteBtn.style.display = 'none';
 
             this.seciliTur = 'film';
 
             if (nameInput) {
-                nameInput.value = 'Favori Filmlerim';
+                nameInput.value = ownerT('owner.tops.default.film', 'Favori Filmlerim');
             }
             if (linkUrlInput) {
                 linkUrlInput.value = '';
@@ -412,7 +412,7 @@ export const TopsModal = {
 
         const yeniBaslik = nameInput ? nameInput.value.trim() : '';
         if (!yeniBaslik) {
-            EditManager.Global.toastGoster("Lütfen bir liste ismi girin!", 'warning');
+            EditManager.Global.toastGoster(ownerT('owner.tops.nameRequired', 'Lütfen bir liste ismi girin!'), 'warning');
             return;
         }
 
@@ -421,11 +421,11 @@ export const TopsModal = {
         if (linkUrl) {
             const validated = EditManager.validateExternalUrl(linkUrl);
             if (!validated) {
-                EditManager.Global.toastGoster("Lütfen geçerli bir https:// bağlantısı girin.", 'warning');
+                EditManager.Global.toastGoster(ownerT('owner.companion.invalidHttps', 'Lütfen geçerli bir https:// bağlantısı girin.'), 'warning');
                 return;
             }
             harici_link = {
-                baslik: (validated.domain || 'Harici Profil').slice(0, 50),
+                baslik: (validated.domain || ownerT('owner.common.externalProfile', 'Harici Profil')).slice(0, 50),
                 url: validated.url
             };
         }
@@ -442,7 +442,7 @@ export const TopsModal = {
             }
         } else {
             if (kartVerisi.tops.listeler.length >= 7) {
-                EditManager.Global.toastGoster("En fazla 7 adet kürasyon listesi oluşturabilirsiniz!", 'warning');
+                EditManager.Global.toastGoster(ownerT('owner.tops.maxLists', 'En fazla 7 adet kürasyon listesi oluşturabilirsiniz!'), 'warning');
                 return;
             }
             const yeniId = 'list_' + Date.now();
@@ -486,12 +486,12 @@ export const MediaSearchModal = {
                 const query = e.target.value.trim();
                 if (!query) {
                     this.aktifIstekId++;
-                    this.sonuclariCiz([], 'Aramak için bir isim yazın...');
+                    this.sonuclariCiz([], ownerT('owner.search.emptyPrompt', 'Aramak için bir isim yazın...'));
                     return;
                 }
                 if (query.length < 2) {
                     this.aktifIstekId++;
-                    this.sonuclariCiz([], 'Aramak için en az 2 karakter yazın...');
+                    this.sonuclariCiz([], ownerT('owner.search.minChars', 'Aramak için en az 2 karakter yazın...'));
                     return;
                 }
                 this.debounceTimer = setTimeout(() => {
@@ -511,26 +511,26 @@ export const MediaSearchModal = {
         this.aramaTuru = tur || 'film';
         this.aktifIstekId++;
 
-        const turBasliklari = {
-            film: { baslik: 'Film Ara', placeholder: 'Film adı yazın (Örn: Inception, Interstellar)...', etiket: 'FİLM' },
-            dizi: { baslik: 'Dizi Ara', placeholder: 'Dizi adı yazın (Örn: Breaking Bad, Dark)...', etiket: 'DİZİ' },
-            oyun: { baslik: 'Oyun Ara', placeholder: 'Oyun adı yazın (Örn: Cyberpunk 2077, Elden Ring)...', etiket: 'OYUN' },
-            anime: { baslik: 'Anime Ara', placeholder: 'Anime adı yazın (Örn: Death Note, Attack on Titan)...', etiket: 'ANİME' },
-            karakter: { baslik: 'Karakter Ara', placeholder: 'Karakter adı yazın (Örn: Tyler Durden, Levi, Walter White)...', etiket: 'KARAKTER' },
-            kitap: { baslik: 'Kitap Ara', placeholder: 'Kitap adı yazın (Örn: Dune, 1984, Yüzüklerin Efendisi)...', etiket: 'KİTAP' },
-            muzik: { baslik: 'Müzik Ara', placeholder: 'Şarkı veya sanatçı adı yazın (Örn: Daft Punk, Sezen Aksu)...', etiket: 'MÜZİK' }
+        const turKey = ['film', 'dizi', 'oyun', 'anime', 'karakter', 'kitap', 'muzik'].includes(this.aramaTuru)
+            ? this.aramaTuru
+            : 'film';
+        const config = {
+            baslik: ownerT(`owner.search.${turKey}.title`, 'İçerik Ara'),
+            placeholder: ownerT(`owner.search.${turKey}.placeholder`, 'Ara...'),
+            etiket: ownerT(`owner.search.${turKey}.label`, turKey.toUpperCase())
         };
-
-        const config = turBasliklari[this.aramaTuru] || turBasliklari.film;
+        const noun = this.aramaTuru === 'muzik'
+            ? ownerT('owner.search.nounTrack', 'parçalardan')
+            : ownerT('owner.search.nounWork', 'yapımlardan');
 
         if (titleEl) titleEl.textContent = config.baslik;
-        if (descEl) descEl.textContent = `Seçili kategori türü: ${config.etiket} — Listedeki ${this.aramaTuru === 'muzik' ? 'parçalardan' : 'yapımlardan'} birini seçin.`;
+        if (descEl) descEl.textContent = ownerT('owner.search.descTemplate', { label: config.etiket, noun }, `Seçili kategori türü: ${config.etiket} — Listedeki ${noun} birini seçin.`);
         if (searchInput) {
             searchInput.value = '';
             searchInput.placeholder = config.placeholder;
         }
 
-        this.sonuclariCiz([], 'Aramak için bir isim yazın...');
+        this.sonuclariCiz([], ownerT('owner.search.emptyPrompt', 'Aramak için bir isim yazın...'));
         modal.classList.add('is-open');
         if (searchInput) setTimeout(() => searchInput.focus(), 60);
     },
@@ -546,7 +546,7 @@ export const MediaSearchModal = {
 
     async ara(query) {
         if (!query || query.length < 2) {
-            this.sonuclariCiz([], 'Aramak için en az 2 karakter yazın...');
+            this.sonuclariCiz([], ownerT('owner.search.minChars', 'Aramak için en az 2 karakter yazın...'));
             return;
         }
 
@@ -559,7 +559,7 @@ export const MediaSearchModal = {
                         <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
                         <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
                     </svg>
-                    <span>Aranıyor...</span>
+                    <span>${EditManager.escapeHtml(ownerT('owner.search.searching', 'Aranıyor...'))}</span>
                 </div>
             `;
         }
@@ -569,7 +569,7 @@ export const MediaSearchModal = {
             if (buIstekId !== this.aktifIstekId) return; // Eski isteğin cevabını yoksay
 
             if (!sonuclar || sonuclar.length === 0) {
-                this.sonuclariCiz([], `"${query}" ile ilgili sonuç bulunamadı.`);
+                this.sonuclariCiz([], ownerT('owner.search.noResults', { query }, `"${query}" ile ilgili sonuç bulunamadı.`));
             } else {
                 this.sonuclariCiz(sonuclar);
             }
@@ -577,8 +577,8 @@ export const MediaSearchModal = {
             if (buIstekId !== this.aktifIstekId) return;
             console.error("Arama hatası:", err);
             const mesaj = (err && err.code === 'RATE_LIMIT')
-                ? "Çok hızlı arama yapıyorsunuz. Lütfen birkaç saniye bekleyin."
-                : 'Arama sırasında bir sorun oluştu.';
+                ? ownerT('owner.search.rateLimit', 'Çok hızlı arama yapıyorsunuz. Lütfen birkaç saniye bekleyin.')
+                : ownerT('owner.search.error', 'Arama sırasında bir sorun oluştu.');
             this.sonuclariCiz([], mesaj);
         }
     },
@@ -595,16 +595,9 @@ export const MediaSearchModal = {
             return;
         }
 
-        const turEtiketleri = {
-            film: 'FİLM',
-            dizi: 'DİZİ',
-            oyun: 'OYUN',
-            anime: 'ANİME',
-            karakter: 'KARAKTER',
-            kitap: 'KİTAP',
-            muzik: 'MÜZİK'
-        };
-        const turEtiketi = turEtiketleri[this.aramaTuru] || String(this.aramaTuru || '').toUpperCase();
+        const turEtiketi = ['film', 'dizi', 'oyun', 'anime', 'karakter', 'kitap', 'muzik'].includes(this.aramaTuru)
+            ? ownerT(`owner.search.${this.aramaTuru}.label`, String(this.aramaTuru).toUpperCase())
+            : String(this.aramaTuru || '').toUpperCase();
 
         resultsWrap.innerHTML = sonuclar.map((item, idx) => {
             const rawAfis = item.afis_url || item.gorsel_url;
@@ -626,8 +619,11 @@ export const MediaSearchModal = {
 
             const isPlayingThis = !!(isMusic && item.onizleme_url && typeof AudioEngine !== 'undefined' && typeof AudioEngine.isPreviewPlaying === 'function' && AudioEngine.isPreviewPlaying(item.onizleme_url));
             const isLoadingThis = !!(isPlayingThis && typeof AudioEngine !== 'undefined' && AudioEngine._previewLoading);
+            const previewLabel = isLoadingThis
+                ? ownerT('owner.search.previewLoading', 'Yükleniyor...')
+                : (isPlayingThis ? ownerT('owner.search.previewStop', 'Önizlemeyi Durdur') : ownerT('owner.search.previewPlay', '30 sn Önizle'));
             const previewBtnHtml = (isMusic && item.onizleme_url)
-                ? `<button type="button" class="tops-search-preview-btn${isLoadingThis ? ' is-loading' : (isPlayingThis ? ' is-playing' : '')}" data-preview-url="${EditManager.escapeHtml(item.onizleme_url)}" title="${isLoadingThis ? 'Yükleniyor...' : (isPlayingThis ? 'Önizlemeyi Durdur' : '30 sn Önizle')}" aria-label="${isLoadingThis ? 'Yükleniyor...' : (isPlayingThis ? 'Önizlemeyi Durdur' : '30 sn Önizle')}">
+                ? `<button type="button" class="tops-search-preview-btn${isLoadingThis ? ' is-loading' : (isPlayingThis ? ' is-playing' : '')}" data-preview-url="${EditManager.escapeHtml(item.onizleme_url)}" title="${EditManager.escapeHtml(previewLabel)}" aria-label="${EditManager.escapeHtml(previewLabel)}">
                         <svg class="icon-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
                         <svg class="icon-pause" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
                         <svg class="icon-spinner" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"></circle><path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round"></path></svg>
@@ -701,14 +697,14 @@ export const MediaSearchModal = {
         }
 
         if (aktifListe.ogeler.length >= 3) {
-            EditManager.Global.toastGoster("Bu listeye en fazla 3 adet vitrin afişi ekleyebilirsiniz!", 'warning');
+            EditManager.Global.toastGoster(ownerT('owner.search.maxItems', 'Bu listeye en fazla 3 adet vitrin afişi ekleyebilirsiniz!'), 'warning');
             this.kapat();
             return;
         }
 
         const oge = {
             id: secilen.id || secilen.kimlik || ('top_' + Date.now()),
-            baslik: secilen.baslik || 'Bilinmeyen Yapım',
+            baslik: secilen.baslik || ownerT('owner.search.unknownTitle', 'Bilinmeyen Yapım'),
             aciklama: secilen.aciklama || '',
             afis_url: secilen.afis_url || secilen.gorsel_url || null,
             yil: secilen.yil || null,
@@ -747,16 +743,16 @@ export const Sections = {
 
     META: {
         gaming: {
-            baslik: 'Gaming',
+            baslik: 'Oyunlar',
             alt: 'Rekabetçi oyun derecelerini ve elolarını sergile.',
             icerik: 'eklediğin tüm oyunlar',
             renk: '#ff3b56',
             ikon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><rect x="2" y="6" width="20" height="12" rx="4"></rect></svg>'
         },
         widgets: {
-            baslik: 'Widgets',
+            baslik: 'Widgetlar',
             alt: 'Monkeytype, Chess.com, Duolingo ve osu! istatistikleri.',
-            icerik: 'eklediğin tüm widget\'lar',
+            icerik: 'eklediğin tüm widgetlar',
             renk: '#20c997',
             ikon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>'
         },
@@ -769,7 +765,7 @@ export const Sections = {
             ikon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.45 1-1 1H7v4h10v-4h-2c-.55 0-1-.45-1-1v-2.34"></path><path d="M6 4h12a2 2 0 0 1 2 2v3a6 6 0 0 1-12 0V6a2 2 0 0 1 2-2z"></path></svg>'
         },
         showcase: {
-            baslik: 'Showcase',
+            baslik: 'Vitrin',
             alt: 'Favori film, dizi, oyun, anime ve kitap listelerin.',
             icerik: 'oluşturduğun tüm listeler ve afişler',
             renk: '#228be6',
@@ -852,21 +848,24 @@ export const Sections = {
         const aktifler = SectionManager.aktifAlanlariAl(kartVerisi);
         const esc = (v) => (typeof RenderEngine !== 'undefined' ? RenderEngine.escapeHtml(v) : String(v));
 
+        const tr = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
         list.innerHTML = SectionManager.TUM_ALANLAR.map(id => {
             const meta = this.META[id];
+            const titleText = tr(`wing.${id}`, meta.baslik);
+            const descText = tr(`wing.${id}.desc`, meta.alt);
             const ekli = aktifler.includes(id);
             const rozetler = [
                 meta.beta ? '<span class="picker-soon-badge">Beta</span>' : '',
-                ekli ? '<span class="picker-added-badge">Profilde</span>' : ''
+                ekli ? `<span class="picker-added-badge">${esc(tr('wing.inProfile', 'Profilde'))}</span>` : ''
             ].join('');
             const aksiyon = ekli
-                ? `<button type="button" class="section-manager-btn is-remove" data-section-remove="${id}" title="${esc(meta.baslik)} alanını kaldır">
+                ? `<button type="button" class="section-manager-btn is-remove" data-section-remove="${id}" title="${esc(titleText)}">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                        <span>Kaldır</span>
+                        <span>${esc(tr('common.remove', 'Kaldır'))}</span>
                    </button>`
-                : `<button type="button" class="section-manager-btn is-add" data-section-add="${id}" title="${esc(meta.baslik)} alanını ekle">
+                : `<button type="button" class="section-manager-btn is-add" data-section-add="${id}" title="${esc(titleText)}">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        <span>Ekle</span>
+                        <span>${esc(tr('common.add', 'Ekle'))}</span>
                    </button>`;
 
             return `
@@ -874,10 +873,10 @@ export const Sections = {
                     <div class="picker-item-icon">${meta.ikon}</div>
                     <div class="picker-item-info">
                         <div class="picker-item-title-row">
-                            <span class="picker-item-title">${esc(meta.baslik)}</span>
+                            <span class="picker-item-title">${esc(titleText)}</span>
                             ${rozetler}
                         </div>
-                        <span class="picker-item-desc">${esc(meta.alt)}</span>
+                        <span class="picker-item-desc">${esc(descText)}</span>
                     </div>
                     ${aksiyon}
                 </div>
@@ -917,9 +916,10 @@ export const Sections = {
         }
 
         this.kapat();
+        const sectionName = ownerT(`wing.${id}`, this.META[id].baslik);
         const mesaj = aktifler.length === 0
-            ? `${this.META[id].baslik} eklendi! Daha sonra Hesabım > Alanları Yönet'ten yeni kartlar ekleyebilirsin.`
-            : `${this.META[id].baslik} alanı profiline eklendi.`;
+            ? ownerT('owner.sections.addedFirst', { name: sectionName }, `${sectionName} eklendi! Daha sonra Hesabım > Alanları Yönet'ten yeni kartlar ekleyebilirsin.`)
+            : ownerT('owner.sections.added', { name: sectionName }, `${sectionName} alanı profiline eklendi.`);
         EditManager.Global.toastGoster(mesaj, 'success');
 
         // Yeni eklenen alanı hemen aç
@@ -934,13 +934,15 @@ export const Sections = {
         const aktifler = SectionManager.aktifAlanlariAl(kartVerisi);
         if (!aktifler.includes(id)) return;
 
+        const sectionName = ownerT(`wing.${id}`, meta.baslik);
+        const contentDesc = ownerT(`owner.sections.content.${id}`, meta.icerik);
         const icerikVar = SectionManager._icerikVarMi(kartVerisi, id);
         const onay = await EditManager.Global.confirmGoster({
-            baslik: `"${meta.baslik}" Alanını Kaldır`,
+            baslik: ownerT('owner.sections.removeTitle', { name: sectionName }, `"${sectionName}" Alanını Kaldır`),
             aciklama: icerikVar
-                ? `Bu alan profilinden kaldırılacak ve ${meta.icerik} kalıcı olarak silinecek. Emin misiniz?`
-                : 'Bu alan profilinden kaldırılacak. Daha sonra istediğin zaman tekrar ekleyebilirsin.',
-            onayMetni: 'Alanı Kaldır',
+                ? ownerT('owner.sections.removeDescWithData', { content: contentDesc }, `Bu alan profilinden kaldırılacak ve ${contentDesc} kalıcı olarak silinecek. Emin misiniz?`)
+                : ownerT('owner.sections.removeDescEmpty', 'Bu alan profilinden kaldırılacak. Daha sonra istediğin zaman tekrar ekleyebilirsin.'),
+            onayMetni: ownerT('owner.sections.removeConfirm', 'Alanı Kaldır'),
             tehlikeliMi: true
         });
         if (!onay) return;
@@ -967,7 +969,7 @@ export const Sections = {
             Onboarding.refreshChecklist();
         }
 
-        EditManager.Global.showUndoToast(`${meta.baslik} alanı kaldırıldı`, async () => {
+        EditManager.Global.showUndoToast(ownerT('owner.sections.removedUndo', { name: sectionName }, `${sectionName} alanı kaldırıldı`), async () => {
             const restoreFields = (dataKey && prevData !== undefined) ? { [dataKey]: prevData } : null;
             const restored = await this.alanlariKaydet(prevAlanlar, null, false, restoreFields);
             if (!restored) return;
@@ -1079,7 +1081,7 @@ export const Sections = {
         } catch (err) {
             console.error('[Sections] Alanlar kaydedilemedi:', err);
             geriAl();
-            if (!sessiz) EditManager.Global.toastGoster('Alanlar kaydedilemedi. Lütfen tekrar deneyin.', 'error');
+            if (!sessiz) EditManager.Global.toastGoster(ownerT('owner.sections.saveError', 'Alanlar kaydedilemedi. Lütfen tekrar deneyin.'), 'error');
         } finally {
             this._kaydediliyor = false;
             this._butonlariKilitle(false);

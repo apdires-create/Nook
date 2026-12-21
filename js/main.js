@@ -15,6 +15,11 @@ const initApp = async () => {
     syncPageHiddenState();
     document.addEventListener('visibilitychange', syncPageHiddenState);
 
+    // 0. Çoklu dil (TR / EN) yöneticisini başlat
+    if (typeof I18n !== 'undefined' && typeof I18n.init === 'function') {
+        I18n.init();
+    }
+
     // 1. Auth modalını tüm sayfalarda ve kurtarma akışlarında global olarak hazırla
     if (typeof authModaliniBaslat === 'function') {
         authModaliniBaslat();

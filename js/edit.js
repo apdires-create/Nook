@@ -1,3 +1,4 @@
+import './edit/i18n-owner.js';
 import { AppState } from './state.js';
 import { initPointerSortable, initTagRowSortable } from './edit/sortable.js';
 import { domElemanlariniOlustur } from './edit/modals-dom.js';
@@ -44,6 +45,27 @@ const EditManager = {
         if (this.Sections) this.Sections.init();
         if (typeof AudioEngine !== 'undefined' && typeof AudioEngine.syncOwnerState === 'function') {
             AudioEngine.syncOwnerState(typeof isOwner !== 'undefined' && !!isOwner);
+        }
+
+        if (!this._langListenerBound) {
+            this._langListenerBound = true;
+            window.addEventListener('nook:langchange', () => {
+                if (typeof isOwner === 'undefined' || !isOwner || this.Appearance?.isPreviewActive) return;
+                if (typeof window.I18n !== 'undefined' && typeof window.I18n.applyDom === 'function') {
+                    window.I18n.applyDom(document);
+                }
+                this.Media?.overlayleriYerlestir?.();
+                this.Vitrin?.init?.();
+                this.BackViews?.linksDuzenlemeKur?.();
+                this.CompanionViews?.init?.();
+                if (this.Sections?.acikMi?.()) {
+                    this.Sections.renderListe();
+                }
+                const trophyModal = document.getElementById('trophy-picker-modal');
+                if (trophyModal && trophyModal.classList.contains('is-open')) {
+                    this.TrophyPicker?.renderListe?.();
+                }
+            });
         }
 
         document.body.classList.add('global-edit-mode');

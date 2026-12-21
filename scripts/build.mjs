@@ -199,7 +199,7 @@ async function main() {
     const themes = await buildThemes();
 
     // 3. JS Paketleri
-    const coreFiles = ['js/config.js', 'js/shared.js', 'js/theme.js', 'js/auth.js', 'js/market.js'];
+    const coreFiles = ['js/config.js', 'js/i18n.js', 'js/shared.js', 'js/theme.js', 'js/auth.js', 'js/market.js'];
     const landingSourceFiles = ['js/landing.js', ...walkFiles('js/landing', '.js')];
     const profileSourceFiles = [
         'js/entries/profile.js',

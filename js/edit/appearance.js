@@ -1,4 +1,5 @@
 import { AppState } from '../state.js';
+import { ownerT } from './i18n-owner.js';
 
 export const Appearance = {
     previewPicker: null,
@@ -329,12 +330,12 @@ export const Appearance = {
                     try {
                         if (!sessionStorage.getItem(escHintKey) && typeof window.toastBildirimiGoster === 'function') {
                             sessionStorage.setItem(escHintKey, '1');
-                            window.toastBildirimiGoster('Çıkmak için ESC tuşuna basabilirsin.', 2600, 'info');
+                            window.toastBildirimiGoster(ownerT('owner.appearance.eyedropperEsc', 'Çıkmak için ESC tuşuna basabilirsin.'), 2600, 'info');
                             showedEscHint = true;
                         }
                     } catch (_) {
                         if (typeof window.toastBildirimiGoster === 'function') {
-                            window.toastBildirimiGoster('Çıkmak için ESC tuşuna basabilirsin.', 2600, 'info');
+                            window.toastBildirimiGoster(ownerT('owner.appearance.eyedropperEsc', 'Çıkmak için ESC tuşuna basabilirsin.'), 2600, 'info');
                             showedEscHint = true;
                         }
                     }

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <title>Kullanım Koşulları — Nook</title>
-    <meta name="description" content="Nook kullanım koşulları: hizmet kapsamı, hesap kuralları, kullanıcı içeriği sorumluluğu ve dijital ürün şartları.">
+    <title>Terms of Service — Nook</title>
+    <meta name="description" content="Nook terms of service: scope of service, account rules, user content responsibility, and digital item terms.">
     <link rel="icon" type="image/png" href="/assets/images/ikon.png">
     <link rel="canonical" href="https://nookhub.space/terms">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,78 +13,150 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/css/legal.css">
 </head>
-<body>
+<body data-title-en="Terms of Service — Nook" data-title-tr="Kullanım Koşulları — Nook">
     <header class="legal-header">
-        <a href="/" class="legal-brand" aria-label="Nook Ana Sayfa">
+        <a href="/" class="legal-brand" aria-label="Nook Home">
             <img src="/assets/images/ikon.png" alt="Nook" class="legal-brand-img" width="28" height="28">
             <span>Nook</span>
         </a>
-        <a href="/" class="legal-back-link">← Ana Sayfaya Dön</a>
+        <div class="legal-header-actions">
+            <button type="button" class="legal-lang-btn" id="legal-lang-toggle" data-legal-lang-toggle aria-label="Dili değiştir (EN / TR)" title="EN / TR">EN</button>
+            <a href="/" class="legal-back-link" data-legal-back>← Back to Home</a>
+        </div>
     </header>
 
-    <main class="legal-main">
-        <div class="legal-title-wrap">
-            <h1 class="legal-title">Kullanım Koşulları</h1>
-            <span class="legal-updated">Son güncelleme: 19 Aralık 2026</span>
-        </div>
+    <div class="legal-lang-panel" data-legal-lang="en">
+        <main class="legal-main">
+            <div class="legal-title-wrap">
+                <h1 class="legal-title">Terms of Service</h1>
+                <span class="legal-updated">Last updated: December 19, 2026</span>
+            </div>
 
-        <section class="legal-section">
-            <h2>1. Hizmetin Kapsamı</h2>
-            <p>Nook (<strong>nookhub.space</strong>), kullanıcıların kişisel dijital profil kartı oluşturmasını, bağlantılarını, kültür vitrinini, oyun/widget istatistiklerini ve tema tercihlerini paylaşmasını sağlayan bir web hizmetidir. Nook'u kullanarak bu koşulları kabul etmiş sayılırsınız.</p>
-        </section>
+            <section class="legal-section">
+                <h2>1. Scope of Service</h2>
+                <p>Nook (<strong>nookhub.space</strong>) is a web service that enables users to build a personal digital profile card and share their links, culture showcases, gaming/widget statistics, and theme preferences. By using Nook, you agree to these terms.</p>
+            </section>
 
-        <section class="legal-section">
-            <h2>2. Hesap ve Kullanıcı Adı Kuralları</h2>
-            <ul>
-                <li>Hesap güvenliğini (şifre veya bağlı OAuth hesabı erişimini) korumak kullanıcının sorumluluğundadır.</li>
-                <li>Kullanıcı adları 3–20 karakter uzunluğunda olmalı; yalnızca harf, rakam ve alt çizgi (<code>_</code>) içermelidir. Sistem güvenliği ve işleyişi için rezerve edilen adlar (<code>admin</code>, <code>api</code>, <code>nook</code>, <code>privacy</code>, <code>terms</code> vb.) alınamaz.</li>
-                <li>Başka kişi veya markaları taklit etmek, kimlik hırsızlığı yapmak veya bot/spam amacıyla toplu hesap açmak yasaktır.</li>
-            </ul>
-        </section>
+            <section class="legal-section">
+                <h2>2. Account &amp; Username Rules</h2>
+                <ul>
+                    <li>You are responsible for keeping your account credentials (password or connected OAuth access) secure.</li>
+                    <li>Usernames must be 3–20 characters long and may contain only letters, numbers, and underscores (<code>_</code>). Reserved system names (<code>admin</code>, <code>api</code>, <code>nook</code>, <code>privacy</code>, <code>terms</code>, etc.) cannot be claimed.</li>
+                    <li>Impersonating other people or brands, identity theft, or bulk account creation for spam or bots is prohibited.</li>
+                </ul>
+            </section>
 
-        <section class="legal-section">
-            <h2>3. Kullanıcı İçeriği ve Sorumluluk</h2>
-            <p>Profilinize eklediğiniz metinler, bağlantılar, görseller, yorum notları ve diğer tüm içeriklerin sorumluluğu size aittir. Aşağıdaki içerikler ve kullanımlar kesinlikle yasaktır:</p>
-            <ul>
-                <li>Yasa dışı, tehdit edici, taciz veya nefret söylemi içeren paylaşımlar.</li>
-                <li>Telif hakkı, marka veya fikri mülkiyet haklarını ihlal eden materyaller.</li>
-                <li>Oltalama (phishing), zararlı yazılım veya aldatıcı yönlendirme barındıran bağlantılar.</li>
-                <li>Platformun güvenliğini, erişilebilirliğini veya diğer kullanıcıların deneyimini bozmayı hedefleyen girişimler.</li>
-            </ul>
-        </section>
+            <section class="legal-section">
+                <h2>3. User Content &amp; Responsibility</h2>
+                <p>You are responsible for all text, links, images, notes, and other content you add to your profile. The following are strictly prohibited:</p>
+                <ul>
+                    <li>Illegal, threatening, harassing, or hate-speech content.</li>
+                    <li>Materials that infringe copyright, trademark, or intellectual property rights.</li>
+                    <li>Links containing phishing, malware, or deceptive redirects.</li>
+                    <li>Attempts to disrupt the security, availability, or experience of the platform or its users.</li>
+                </ul>
+            </section>
 
-        <section class="legal-section">
-            <h2>4. Temalar ve Dijital Ürünler</h2>
-            <p>Nook ücretsiz ve ücretli temalar ile dijital özellikler sunabilir. Ücretli olarak satın alınan temalar ve dijital ürünler, yalnızca satın alma işleminin yapıldığı Nook hesabına tanımlanır; izinsiz kopyalanamaz, yeniden dağıtılamaz veya tersine mühendisliğe tabi tutulamaz.</p>
-        </section>
+            <section class="legal-section">
+                <h2>4. Themes &amp; Digital Items</h2>
+                <p>Nook may offer free and paid themes and digital features. Purchased themes and digital items are tied exclusively to the Nook account used for purchase and may not be copied, redistributed, or reverse engineered without permission.</p>
+            </section>
 
-        <section class="legal-section">
-            <h2>5. Üçüncü Taraf Hizmetler ve Marka Feragatnamesi</h2>
-            <p>Profil kartlarında gösterilen harici oyun ve platform istatistikleri ilgili üçüncü taraf açık API'lardan sağlanır. Bu servislerdeki kesintiler, rate limit uygulamaları veya veri gecikmeleri nedeniyle doğabilecek aksaklıklardan Nook sorumlu değildir.</p>
-            <p class="legal-callout">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
-        </section>
+            <section class="legal-section">
+                <h2>5. Third-Party Services &amp; Brand Disclaimer</h2>
+                <p>External game and platform statistics shown on profile cards are retrieved from third-party public APIs. Nook is not responsible for outages, rate limits, or data delays originating from those services.</p>
+                <p class="legal-callout">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+            </section>
 
-        <section class="legal-section">
-            <h2>6. Hesap Askıya Alma, Fesih ve Sorumluluk Sınırı</h2>
-            <p>Bu koşullara aykırı davranan, platform güvenliğini riske atan veya yasa dışı içerik barındıran hesaplar önceden bildirim yapılmaksızın askıya alınabilir veya sonlandırılabilir. Hizmet <em>"olduğu gibi"</em> sunulmaktadır; kesintisiz veya hatasız çalışma garantisi verilmez.</p>
-            <p>Kullanıcılar diledikleri zaman <strong>Hesabım → Hesabımı kalıcı olarak sil</strong> seçeneğini kullanarak hesaplarını kapatabilir ve hizmet kullanımını sonlandırabilir.</p>
-        </section>
+            <section class="legal-section">
+                <h2>6. Suspension, Termination &amp; Limitation of Liability</h2>
+                <p>Accounts that violate these terms, threaten platform security, or host illegal content may be suspended or terminated without prior notice. The service is provided <em>"as is"</em> without warranties of uninterrupted or error-free operation.</p>
+                <p>You may close your account and stop using the service at any time via <strong>My Account → Permanently delete my account</strong>.</p>
+            </section>
 
-        <section class="legal-section">
-            <h2>7. Değişiklikler ve İletişim</h2>
-            <p>Nook bu kullanım koşullarını güncelleyebilir. Güncel metin her zaman <a href="/terms">nookhub.space/terms</a> adresinde yayınlanır ve yayınlandığı tarihte yürürlüğe girer.</p>
-            <p class="legal-email-row">Sorularınız ve bildirimleriniz için: <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="E-postayı kopyala" title="E-postayı kopyala"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>.</p>
-        </section>
-    </main>
+            <section class="legal-section">
+                <h2>7. Changes &amp; Contact</h2>
+                <p>Nook may update these terms from time to time. The latest version is always published at <a href="/terms">nookhub.space/terms</a> and takes effect upon publication.</p>
+                <p class="legal-email-row">For questions and notices: <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="Copy email" title="Copy email"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>.</p>
+            </section>
+        </main>
 
-    <footer class="legal-footer">
-        <nav class="legal-footer-links" aria-label="Yasal bağlantılar">
-            <a href="/">Ana Sayfa</a>
-            <a href="/privacy">Gizlilik Politikası</a>
-            <a href="/terms" aria-current="page">Kullanım Koşulları</a>
-        </nav>
-        <p class="legal-footer-copy">&copy; 2026 Nook. Tüm hakları saklıdır.</p>
-    </footer>
+        <footer class="legal-footer">
+            <nav class="legal-footer-links" aria-label="Legal links">
+                <a href="/">Home</a>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/terms" aria-current="page">Terms of Service</a>
+            </nav>
+            <p class="legal-footer-copy">&copy; 2026 Nook. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <div class="legal-lang-panel" data-legal-lang="tr" hidden>
+        <main class="legal-main">
+            <div class="legal-title-wrap">
+                <h1 class="legal-title">Kullanım Koşulları</h1>
+                <span class="legal-updated">Son güncelleme: 19 Aralık 2026</span>
+            </div>
+
+            <section class="legal-section">
+                <h2>1. Hizmetin Kapsamı</h2>
+                <p>Nook (<strong>nookhub.space</strong>), kullanıcıların kişisel dijital profil kartı oluşturmasını, bağlantılarını, kültür vitrinini, oyun/widget istatistiklerini ve tema tercihlerini paylaşmasını sağlayan bir web hizmetidir. Nook'u kullanarak bu koşulları kabul etmiş sayılırsınız.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>2. Hesap ve Kullanıcı Adı Kuralları</h2>
+                <ul>
+                    <li>Hesap güvenliğini (şifre veya bağlı OAuth hesabı erişimini) korumak kullanıcının sorumluluğundadır.</li>
+                    <li>Kullanıcı adları 3–20 karakter uzunluğunda olmalı; yalnızca harf, rakam ve alt çizgi (<code>_</code>) içermelidir. Sistem güvenliği ve işleyişi için rezerve edilen adlar (<code>admin</code>, <code>api</code>, <code>nook</code>, <code>privacy</code>, <code>terms</code> vb.) alınamaz.</li>
+                    <li>Başka kişi veya markaları taklit etmek, kimlik hırsızlığı yapmak veya bot/spam amacıyla toplu hesap açmak yasaktır.</li>
+                </ul>
+            </section>
+
+            <section class="legal-section">
+                <h2>3. Kullanıcı İçeriği ve Sorumluluk</h2>
+                <p>Profilinize eklediğiniz metinler, bağlantılar, görseller, yorum notları ve diğer tüm içeriklerin sorumluluğu size aittir. Aşağıdaki içerikler ve kullanımlar kesinlikle yasaktır:</p>
+                <ul>
+                    <li>Yasa dışı, tehdit edici, taciz veya nefret söylemi içeren paylaşımlar.</li>
+                    <li>Telif hakkı, marka veya fikri mülkiyet haklarını ihlal eden materyaller.</li>
+                    <li>Oltalama (phishing), zararlı yazılım veya aldatıcı yönlendirme barındıran bağlantılar.</li>
+                    <li>Platformun güvenliğini, erişilebilirliğini veya diğer kullanıcıların deneyimini bozmayı hedefleyen girişimler.</li>
+                </ul>
+            </section>
+
+            <section class="legal-section">
+                <h2>4. Temalar ve Dijital Ürünler</h2>
+                <p>Nook ücretsiz ve ücretli temalar ile dijital özellikler sunabilir. Ücretli olarak satın alınan temalar ve dijital ürünler, yalnızca satın alma işleminin yapıldığı Nook hesabına tanımlanır; izinsiz kopyalanamaz, yeniden dağıtılamaz veya tersine mühendisliğe tabi tutulamaz.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>5. Üçüncü Taraf Hizmetler ve Marka Feragatnamesi</h2>
+                <p>Profil kartlarında gösterilen harici oyun ve platform istatistikleri ilgili üçüncü taraf açık API'lardan sağlanır. Bu servislerdeki kesintiler, rate limit uygulamaları veya veri gecikmeleri nedeniyle doğabilecek aksaklıklardan Nook sorumlu değildir.</p>
+                <p class="legal-callout">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>6. Hesap Askıya Alma, Fesih ve Sorumluluk Sınırı</h2>
+                <p>Bu koşullara aykırı davranan, platform güvenliğini riske atan veya yasa dışı içerik barındıran hesaplar önceden bildirim yapılmaksızın askıya alınabilir veya sonlandırılabilir. Hizmet <em>"olduğu gibi"</em> sunulmaktadır; kesintisiz veya hatasız çalışma garantisi verilmez.</p>
+                <p>Kullanıcılar diledikleri zaman <strong>Hesabım → Hesabımı kalıcı olarak sil</strong> seçeneğini kullanarak hesaplarını kapatabilir ve hizmet kullanımını sonlandırabilir.</p>
+            </section>
+
+            <section class="legal-section">
+                <h2>7. Değişiklikler ve İletişim</h2>
+                <p>Nook bu kullanım koşullarını güncelleyebilir. Güncel metin her zaman <a href="/terms">nookhub.space/terms</a> adresinde yayınlanır ve yayınlandığı tarihte yürürlüğe girer.</p>
+                <p class="legal-email-row">Sorularınız ve bildirimleriniz için: <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="E-postayı kopyala" title="E-postayı kopyala"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>.</p>
+            </section>
+        </main>
+
+        <footer class="legal-footer">
+            <nav class="legal-footer-links" aria-label="Yasal bağlantılar">
+                <a href="/">Ana Sayfa</a>
+                <a href="/privacy">Gizlilik Politikası</a>
+                <a href="/terms" aria-current="page">Kullanım Koşulları</a>
+            </nav>
+            <p class="legal-footer-copy">&copy; 2026 Nook. Tüm hakları saklıdır.</p>
+        </footer>
+    </div>
+
     <script src="/js/legal.js" defer></script>
 </body>
 </html>

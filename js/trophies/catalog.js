@@ -142,12 +142,14 @@ export const trophiesCatalogPart = {
      * DataDragon üzerinden tüm şampiyonları çeker ve Türkçe alfabetik sıralı döner
      */
     async getLoLChampions() {
-        if (this._championListCache && this._championListCache.length > 0) {
+        const lang = (typeof window !== 'undefined' && window.I18n?.getLang?.() === 'en') ? 'en' : 'tr';
+        const ddLocale = lang === 'en' ? 'en_US' : 'tr_TR';
+        if (this._championListCache && this._championListCache.length > 0 && this._championListLocale === ddLocale) {
             return this._championListCache;
         }
         try {
             const version = await this.getDDragonVersion();
-            const res = await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/tr_TR/champion.json`);
+            const res = await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/${ddLocale}/champion.json`);
             if (res.ok) {
                 const d = await res.json();
                 if (d && d.data) {
@@ -163,9 +165,10 @@ export const trophiesCatalogPart = {
                             name: c.name || c.id,
                             defaultRole
                         };
-                    }).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+                    }).sort((a, b) => a.name.localeCompare(b.name, lang));
 
                     this._championListCache = list;
+                    this._championListLocale = ddLocale;
                     // formatChampionName hızlı erişimi için LOL_CHAMPIONS'a ekle
                     list.forEach(c => {
                         if (!this.LOL_CHAMPIONS.some(x => x.id === c.id)) {
@@ -201,11 +204,13 @@ export const trophiesCatalogPart = {
      * Valorant API üzerinden oynanabilir tüm ajanları çeker ve alfabetik sıralı döner
      */
     async getValorantAgents() {
-        if (this._valorantAgentsCache && this._valorantAgentsCache.length > 0) {
+        const lang = (typeof window !== 'undefined' && window.I18n?.getLang?.() === 'en') ? 'en' : 'tr';
+        const valLocale = lang === 'en' ? 'en-US' : 'tr-TR';
+        if (this._valorantAgentsCache && this._valorantAgentsCache.length > 0 && this._valorantAgentsLocale === valLocale) {
             return this._valorantAgentsCache;
         }
         try {
-            const res = await fetch('https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=tr-TR');
+            const res = await fetch(`https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=${valLocale}`);
             if (res.ok) {
                 const json = await res.json();
                 if (json && Array.isArray(json.data)) {
@@ -220,9 +225,10 @@ export const trophiesCatalogPart = {
                                 ? a.backgroundGradientColors.map(c => `#${String(c).replace(/^#/, '').slice(0, 6)}`)
                                 : ['#ff4655', '#1f2937', '#111827', '#090c14']
                         }))
-                        .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+                        .sort((a, b) => a.name.localeCompare(b.name, lang));
 
                     this._valorantAgentsCache = list;
+                    this._valorantAgentsLocale = valLocale;
                     return list;
                 }
             }
@@ -601,8 +607,19 @@ export const trophiesCatalogPart = {
         }
     ],
 
+    _localizeCatalogItem(item) {
+        if (!item) return null;
+        const tr = (k, fb) => (typeof window !== 'undefined' && window.I18n?.t) ? window.I18n.t(k, fb) : fb;
+        return {
+            ...item,
+            alt: tr(`trophies.catalog.${item.id}.alt`, item.alt),
+            girdiEtiket: tr(`trophies.catalog.${item.id}.inputLabel`, item.girdiEtiket),
+            placeholder: tr(`trophies.catalog.${item.id}.placeholder`, item.placeholder)
+        };
+    },
+
     katalogFiltrele(arama = '', mode = 'gaming') {
-        const kaynak = (mode === 'widgets') ? this.widgetCatalog : this.catalog;
+        const kaynak = ((mode === 'widgets') ? this.widgetCatalog : this.catalog).map(item => this._localizeCatalogItem(item));
         const q = (arama || '').toLowerCase().trim();
         if (!q) return kaynak;
         return kaynak.filter(item => {
@@ -616,45 +633,50 @@ export const trophiesCatalogPart = {
 
     katalogOgesiBul(idVeyaTur) {
         if (!idVeyaTur) return null;
-        return this.catalog.find(c => c.id === idVeyaTur || c.tur === idVeyaTur)
+        const found = this.catalog.find(c => c.id === idVeyaTur || c.tur === idVeyaTur)
             || (this.widgetCatalog ? this.widgetCatalog.find(c => c.id === idVeyaTur || c.tur === idVeyaTur) : null)
             || null;
+        return found ? this._localizeCatalogItem(found) : null;
     },
 
     gamingKatalogOgesiBul(idVeyaTur) {
         if (!idVeyaTur) return null;
-        return this.catalog.find(c => c.id === idVeyaTur || c.tur === idVeyaTur) || null;
+        const found = this.catalog.find(c => c.id === idVeyaTur || c.tur === idVeyaTur) || null;
+        return found ? this._localizeCatalogItem(found) : null;
     },
 
     widgetKatalogOgesiBul(idVeyaTur) {
         if (!idVeyaTur || !this.widgetCatalog) return null;
-        return this.widgetCatalog.find(c => c.id === idVeyaTur || c.tur === idVeyaTur) || null;
+        const found = this.widgetCatalog.find(c => c.id === idVeyaTur || c.tur === idVeyaTur) || null;
+        return found ? this._localizeCatalogItem(found) : null;
     },
 
     /**
      * Kullanıcı girdisini oyun türüne göre doğrular ve temizler.
      */
     validateInput(tur, rawValue, preferredRegion = '') {
+        const tr = (k, fb) => (typeof window !== 'undefined' && window.I18n?.t) ? window.I18n.t(k, fb) : fb;
         const item = this.katalogOgesiBul(tur);
         const val = String(rawValue || '').trim().replace(/^@/, '');
         if (!val) {
-            return { ok: false, error: `Lütfen ${item?.girdiEtiket || 'oyuncu kimliği'} girin.` };
+            const label = item?.girdiEtiket || tr('trophies.validate.defaultLabel', 'oyuncu kimliği');
+            return { ok: false, error: tr('trophies.validate.empty', 'Lütfen {label} girin.').replace('{label}', label) };
         }
 
         if (item?.girdiTipi === 'brawlhalla_id') {
             const steamUrlMatch = val.match(/steamcommunity\.com\/profiles\/(7656119\d{10})/i);
             const extracted = steamUrlMatch ? steamUrlMatch[1] : val;
             if (!/^\d+$/.test(extracted)) {
-                return { ok: false, error: 'Lütfen yalnızca sayısal Brawlhalla ID veya 17 haneli Steam64 ID girin.' };
+                return { ok: false, error: tr('trophies.validate.brawlhallaNumeric', 'Lütfen yalnızca sayısal Brawlhalla ID veya 17 haneli Steam64 ID girin.') };
             }
             if (extracted.length > 24) {
-                return { ok: false, error: 'Geçersiz Brawlhalla / Steam64 ID uzunluğu.' };
+                return { ok: false, error: tr('trophies.validate.brawlhallaLen', 'Geçersiz Brawlhalla / Steam64 ID uzunluğu.') };
             }
             return { ok: true, clean: extracted };
         }
 
         if (val.length > 42) {
-            return { ok: false, error: 'Girdi çok uzun (en fazla 42 karakter).' };
+            return { ok: false, error: tr('trophies.validate.tooLong', 'Girdi çok uzun (en fazla 42 karakter).') };
         }
 
         if (item?.girdiTipi === 'riot_id') {
@@ -665,17 +687,17 @@ export const trophiesCatalogPart = {
                         return { ok: true, clean: parsed.full };
                     }
                 }
-                return { ok: false, error: 'Lütfen Riot ID formatında girin (Örn: Oyuncu#TR1).' };
+                return { ok: false, error: tr('trophies.validate.riotFormat', 'Lütfen Riot ID formatında girin (Örn: Oyuncu#TR1).') };
             }
             const [name, tag] = val.split('#');
             if (!name || !name.trim() || !tag || !tag.trim()) {
-                return { ok: false, error: 'Geçerli bir Ad#Tag girin (Örn: Oyuncu#TR1).' };
+                return { ok: false, error: tr('trophies.validate.riotInvalid', 'Geçerli bir Ad#Tag girin (Örn: Oyuncu#TR1).') };
             }
             return { ok: true, clean: `${name.trim()}#${tag.trim().toUpperCase()}` };
         }
 
         if (!/^[a-zA-Z0-9_.\-\s]{1,36}$/.test(val)) {
-            return { ok: false, error: 'Geçersiz karakterler içeriyor.' };
+            return { ok: false, error: tr('trophies.validate.invalidChars', 'Geçersiz karakterler içeriyor.') };
         }
         return { ok: true, clean: val };
     },

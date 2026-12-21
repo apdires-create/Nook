@@ -30,7 +30,9 @@ export const renderTrophiesViewPart = {
             if (isAchievementsMode) {
                 masterTitle.innerHTML = `Trophies <span class="picker-soon-badge" style="margin-left: 6px; font-size: 0.62rem; vertical-align: middle;">BETA</span>`;
             } else {
-                masterTitle.textContent = isWidgetsMode ? 'Widgets' : 'Gaming';
+                masterTitle.textContent = isWidgetsMode
+                    ? (typeof I18n !== 'undefined' ? I18n.t('wing.widgets', 'Widgetlar') : 'Widgetlar')
+                    : (typeof I18n !== 'undefined' ? I18n.t('wing.gaming', 'Oyunlar') : 'Oyunlar');
             }
         }
         if (brandIcon) {
@@ -54,15 +56,16 @@ export const renderTrophiesViewPart = {
         }
 
         // Eğer Trophies (Başarılar) modundaysak (Beta Ekranı)
+        const _tr = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
         if (isAchievementsMode) {
             masterView.style.display = 'flex';
             if (detailView) detailView.style.display = 'none';
             if (detailFooter) { detailFooter.innerHTML = ''; detailFooter.style.display = 'none'; }
             masterList.innerHTML = `
                 <div class="companion-empty-state" style="padding: 4cqh 2cqw; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1cqh;">
-                    <span class="picker-soon-badge" style="font-size: 0.72rem; padding: 4px 10px;">BETA SÜRECİNDE</span>
-                    <div class="companion-empty-title" style="margin-top: 0.4cqh; color: #fcc419;">Kişisel Başarılar & Kupalar</div>
-                    <p class="companion-empty-desc" style="color: var(--text-tertiary); max-width: 240px;">Ödüller, sertifikalar ve kişisel dönüm noktaları vitrini şu an geliştirme aşamasında.</p>
+                    <span class="picker-soon-badge" style="font-size: 0.72rem; padding: 4px 10px;">${this.escapeHtml(_tr('trophies.betaBadge', 'BETA SÜRECİNDE'))}</span>
+                    <div class="companion-empty-title" style="margin-top: 0.4cqh; color: #fcc419;">${this.escapeHtml(_tr('trophies.betaTitle', 'Kişisel Başarılar & Kupalar'))}</div>
+                    <p class="companion-empty-desc" style="color: var(--text-tertiary); max-width: 240px;">${this.escapeHtml(_tr('trophies.betaDesc', 'Ödüller, sertifikalar ve kişisel dönüm noktaları vitrini şu an geliştirme aşamasında.'))}</p>
                 </div>
             `;
             return;
@@ -72,15 +75,17 @@ export const renderTrophiesViewPart = {
             ? (isWidgetsMode ? TrophiesManager.aktifWidgetlariAl(kart) : TrophiesManager.aktifOyunlariAl(kart))
             : [];
 
-        const tekilIsim = isWidgetsMode ? 'Widget' : 'Oyun';
-        const ekleButonMetni = isWidgetsMode ? 'Widget Ekle' : 'Oyun Ekle';
+        const tekilIsim = isWidgetsMode ? _tr('wing.widget', 'Widget') : _tr('wing.game', 'Oyun');
+        const ekleButonMetni = isWidgetsMode ? _tr('wing.addWidget', 'Widget Ekle') : _tr('wing.addGame', 'Oyun Ekle');
         const bosAciklamaSahip = isWidgetsMode
-            ? 'Monkeytype, Chess.com, Duolingo ve osu! istatistiklerini ve serilerini profilinde sergile.'
-            : 'Rekabetçi oyun derecelerini, aktif ve zirve (peak) elolarını profilinde sergile.';
-        const bosBaslikZiyaretci = isWidgetsMode ? 'Henüz Widget Eklenmemiş' : 'Henüz Oyun Eklenmemiş';
+            ? _tr('wing.emptyOwnerWidgets', 'Monkeytype, Chess.com, Duolingo ve osu! istatistiklerini ve serilerini profilinde sergile.')
+            : _tr('wing.emptyOwnerGames', 'Rekabetçi oyun derecelerini, aktif ve zirve (peak) elolarını profilinde sergile.');
+        const bosBaslikZiyaretci = isWidgetsMode
+            ? _tr('wing.emptyVisitorWidgetsTitle', 'Henüz Widget Eklenmemiş')
+            : _tr('wing.emptyVisitorGamesTitle', 'Henüz Oyun Eklenmemiş');
         const bosAciklamaZiyaretci = isWidgetsMode
-            ? 'Kullanıcı bu vitrinde henüz bir yetenek veya alışkanlık widget\'ı paylaşmamış.'
-            : 'Kullanıcı bu vitrinde henüz bir rekabetçi oyun profili paylaşmamış.';
+            ? _tr('wing.emptyVisitorWidgetsDesc', "Kullanıcı bu vitrinde henüz bir yetenek veya alışkanlık widget'ı paylaşmamış.")
+            : _tr('wing.emptyVisitorGamesDesc', 'Kullanıcı bu vitrinde henüz bir rekabetçi oyun profili paylaşmamış.');
 
         // Sadece 1 öğe varsa ve kullanıcı manuel olarak ana listeye dönmediyse doğrudan detayı aç
         if (aktifTrophyler.length === 1 && !AppState.manualTrophyMaster && !AppState.activeTrophyDetail) {
@@ -107,7 +112,7 @@ export const renderTrophiesViewPart = {
                     const rawLive = kart._canli_trophies?.[item.tur] || TrophiesManager._getCache(item.tur, item.kullanici, item.snap?.region || '') || null;
                     const norm = TrophiesManager.getNormalizedTrophyData(item.tur, item.kullanici, rawLive, item.snap);
                     const fallbackHarf = (norm.baslik || 'NK').substring(0, 2).toUpperCase();
-                    const isPlaceholderHero = !norm.heroValue || norm.heroValue === '—' || norm.heroValue === 'Profil Bağlı' || norm.heroValue === 'FACEIT' || norm.heroValue === 'CS2';
+                    const isPlaceholderHero = !norm.heroValue || norm.heroValue === '—' || norm.heroValue === 'Profil Bağlı' || norm.heroValue === 'Profile Linked' || norm.heroValue === 'FACEIT' || norm.heroValue === 'CS2';
                     const summaryPill = (!isPlaceholderHero && (rawLive || item.snap?.aktif))
                         ? `<span class="companion-row-live-pill">${this.escapeHtml(norm.heroValue)}</span>`
                         : '';
@@ -124,7 +129,7 @@ export const renderTrophiesViewPart = {
                             </div>
                             ${summaryPill}
                             ${isUserOwner ? `
-                                <button type="button" class="companion-row-del-btn" data-del-trophy="${this.escapeHtml(item.tur)}" data-trophy-title="${this.escapeHtml(norm.baslik)}" title="${this.escapeHtml(norm.baslik)} ${tekilIsim} Kaldır">
+                                <button type="button" class="companion-row-del-btn" data-del-trophy="${this.escapeHtml(item.tur)}" data-trophy-title="${this.escapeHtml(norm.baslik)}" title="${this.escapeHtml(_tr('trophies.removeTitle', '{name} {unit} Kaldır').replace('{name}', norm.baslik).replace('{unit}', tekilIsim))}">
                                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                                         <polyline points="3 6 5 6 21 6"></polyline>
                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -252,7 +257,9 @@ export const renderTrophiesViewPart = {
             if (editToggleBtn) {
                 editToggleBtn.style.display = (isUserOwner && kullanici) ? 'inline-flex' : 'none';
                 editToggleBtn.classList.toggle('is-active', isDetailEditing);
-                editToggleBtn.title = isDetailEditing ? "Düzenlemeyi Bitir" : `${tekilIsim} Düzenle`;
+                editToggleBtn.title = isDetailEditing
+                    ? _tr('trophies.editFinishTitle', 'Düzenlemeyi Bitir')
+                    : _tr('trophies.editItemTitle', '{unit} Düzenle').replace('{unit}', tekilIsim);
             }
 
             if (deleteActiveBtn) {
@@ -261,7 +268,9 @@ export const renderTrophiesViewPart = {
 
             // Geri butonu
             if (backBtn) {
-                backBtn.title = isWidgetsMode ? "Widget'lara Geri Dön" : "Oyunlara Geri Dön";
+                backBtn.title = isWidgetsMode
+                    ? _tr('wing.backToWidgets', 'Widgetlara Geri Dön')
+                    : _tr('wing.backToGames', 'Oyunlara Geri Dön');
                 backBtn.onclick = () => {
                     AppState.activeTrophyDetail = null;
                     AppState.manualTrophyMaster = true;
@@ -290,7 +299,7 @@ export const renderTrophiesViewPart = {
                             seciliOge.snap.kuyruk = targetMode;
                             // Aktif mod derecesini de snapshot ile senkronize et
                             const updatedNorm = TrophiesManager.getNormalizedTrophyData(activeTur, kullanici, rawLive, seciliOge.snap);
-                            if (updatedNorm && updatedNorm.heroValue && !updatedNorm.heroValue.includes('Derecesiz') && updatedNorm.heroValue !== '—') {
+                            if (updatedNorm && updatedNorm.heroValue && !updatedNorm.heroValue.includes('Derecesiz') && !updatedNorm.heroValue.includes('Unranked') && updatedNorm.heroValue !== '—') {
                                 seciliOge.snap.aktif = updatedNorm.heroValue;
                                 if (updatedNorm.heroSub) seciliOge.snap.aktifAlt = updatedNorm.heroSub;
                             }
@@ -361,7 +370,7 @@ export const renderTrophiesViewPart = {
                     const isVal = activeTur === 'valorant';
                     const footerLabel = isLol ? 'OP.GG' : (isVal ? 'TRACKER.GG' : norm.handle);
                     detailFooter.innerHTML = `
-                        <a href="${this.escapeHtml(this.safeUrl(norm.profileUrl))}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(norm.baslik)} Profilini Gör">
+                        <a href="${this.escapeHtml(this.safeUrl(norm.profileUrl))}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(_tr('trophies.viewProfileTitle', '{name} Profilini Gör').replace('{name}', norm.baslik))}">
                             <span class="companion-link-favicon-wrap">
                                 <img src="${this.escapeHtml(norm.faviconUrl)}" class="companion-row-favicon" loading="lazy" alt="${this.escapeHtml(norm.baslik)}" data-img-fallback="next-inline-flex">
                                 <span class="mt-brand-icon" style="display:none;">${this.escapeHtml(fallbackHarf)}</span>
@@ -378,7 +387,7 @@ export const renderTrophiesViewPart = {
                 }
             } else {
                 if (detailBody) {
-                    detailBody.innerHTML = `<p class="placeholder-text" style="text-align: center; color: var(--text-tertiary); padding: 3cqh 0;">Henüz ${this.escapeHtml(meta.baslik)} hesabı bağlanmamış.</p>`;
+                    detailBody.innerHTML = `<p class="placeholder-text" style="text-align: center; color: var(--text-tertiary); padding: 3cqh 0;">${this.escapeHtml(_tr('trophies.notConnected', 'Henüz {name} hesabı bağlanmamış.').replace('{name}', meta.baslik))}</p>`;
                 }
                 if (detailFooter) {
                     detailFooter.innerHTML = '';
@@ -406,6 +415,7 @@ export const renderTrophiesViewPart = {
         if (norm.tur === 'cs2' || norm.tur === 'faceit') {
             return this.renderCS2RootLayout(norm);
         }
+        const _tr = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
         const fallbackHarf = (norm.baslik || 'NK').substring(0, 2).toUpperCase();
         const stats = Array.isArray(norm.stats) ? norm.stats.slice(0, 4) : [];
 
@@ -434,24 +444,24 @@ export const renderTrophiesViewPart = {
                     ${Array.isArray(norm.modes) && norm.modes.length > 1 ? `
                         <div class="trophy-mode-switcher" data-trophy-tur="${this.escapeHtml(norm.tur)}">
                             ${norm.modes.map(m => `
-                                <button type="button" class="trophy-mode-pill ${norm.activeMode === m.id ? 'is-active' : ''}" data-mode-id="${this.escapeHtml(m.id)}" title="${this.escapeHtml(m.label)} Modu">
+                                <button type="button" class="trophy-mode-pill ${norm.activeMode === m.id ? 'is-active' : ''}" data-mode-id="${this.escapeHtml(m.id)}" title="${this.escapeHtml(_tr('trophies.modeTitle', '{label} Modu').replace('{label}', m.label))}">
                                     ${this.escapeHtml(m.label)}
                                 </button>
                             `).join('')}
                         </div>
                     ` : `
-                        <span class="trophy-id-badge">${this.escapeHtml(norm.badge || 'AKTİF')}</span>
+                        <span class="trophy-id-badge">${this.escapeHtml(norm.badge || _tr('trophies.badgeActive', 'AKTİF'))}</span>
                     `}
                 </div>
 
                 <!-- 2. KATMAN: Hero Derece & Altın Zirve (Peak) Rozeti -->
                 <div class="trophy-hero-banner">
                     <div class="trophy-hero-main">
-                        <span class="trophy-hero-label">${this.escapeHtml(norm.heroLabel || 'GÜNCEL DERECE')}</span>
+                        <span class="trophy-hero-label">${this.escapeHtml(norm.heroLabel || _tr('trophies.heroRankLabel', 'GÜNCEL DERECE'))}</span>
                         <span class="trophy-hero-value" title="${this.escapeHtml(norm.heroValue || '—')}">${this.escapeHtml(norm.heroValue || '—')}</span>
                     </div>
-                    <div class="trophy-peak-box" title="${this.escapeHtml(norm.peakLabel || 'ZİRVE')}: ${this.escapeHtml(norm.peakValue || '—')}">
-                        <span class="trophy-peak-label">★ ${this.escapeHtml(norm.peakLabel || 'ZİRVE')}</span>
+                    <div class="trophy-peak-box" title="${this.escapeHtml(norm.peakLabel || _tr('trophies.peakLabel', 'ZİRVE'))}: ${this.escapeHtml(norm.peakValue || '—')}">
+                        <span class="trophy-peak-label">★ ${this.escapeHtml(norm.peakLabel || _tr('trophies.peakLabel', 'ZİRVE'))}</span>
                         <span class="trophy-peak-value">${this.escapeHtml(norm.peakValue || '—')}</span>
                     </div>
                 </div>

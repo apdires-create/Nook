@@ -1,16 +1,21 @@
 import { AppState } from '../state.js';
 import { NookProfileCard, createAuthFlipCardHtml, createDemoFlipCardHtml } from './demo-cards.js';
 import { initDiscoverShowcase } from './discover-decks.js';
+import { initLandingAudio } from './audio.js';
 
 export function landingEkraniniBaslat() {
     if (AppState.landingInitialized) return;
     AppState.landingInitialized = true;
+    const landingAudio = initLandingAudio();
     // 1. Hero'da gerçek çift yüzlü demo kartı, Başla bölümünde doğrudan açık kayıt/giriş kartı
     const heroCardSlot = document.getElementById('hero-card-slot');
     const aboutCardSlot = document.getElementById('about-card-slot');
     if (heroCardSlot) heroCardSlot.innerHTML = createDemoFlipCardHtml('hero-demo', 'hero-card');
     if (aboutCardSlot) aboutCardSlot.innerHTML = createAuthFlipCardHtml('claim', 'claim-card', { startOpen: true });
     if (window.NookProfileCard) window.NookProfileCard.mountAll();
+    if (typeof I18n !== 'undefined' && typeof I18n.applyDom === 'function') {
+        I18n.applyDom(document.getElementById('landing-screen') || document);
+    }
 
     // 2. Ortak DOM Elemanları
     const landingScreen = document.getElementById('landing-screen');
@@ -23,7 +28,14 @@ export function landingEkraniniBaslat() {
 
     const heroLoginBtn = document.getElementById('hero-login-btn');
     const heroStartBtn = document.getElementById('hero-start-btn');
+    const heroExampleBtn = document.getElementById('hero-example-btn');
     const heroDiscoverBtn = document.getElementById('hero-discover-btn');
+    if (typeof buildProfileUrl === 'function') {
+        const exampleProfileUrl = buildProfileUrl('apdi');
+        if (heroExampleBtn) heroExampleBtn.href = exampleProfileUrl;
+        const footerExampleBtn = document.getElementById('footer-example-btn');
+        if (footerExampleBtn) footerExampleBtn.href = exampleProfileUrl;
+    }
     const mobileSectionLabel = document.getElementById('landing-mobile-section-label');
     const mobileMq = window.matchMedia
         ? window.matchMedia('(max-width: 900px), ((hover: none) and (pointer: coarse) and (max-width: 1380px)), ((max-width: 1120px) and (orientation: portrait))')
@@ -33,19 +45,18 @@ export function landingEkraniniBaslat() {
     let hoveredCardsCount = 0;
     let autoRotateTimer = null;
 
-    const loginBasliklari = [
-        "Nook'a Dön",
-        "Kendi Köşene Geç",
-        "Tekrar Hoş Geldin",
-        "Kaldığın Yerden"
-    ];
+    const getAuthHeadings = (kind) => {
+        const prefix = kind === 'register' ? 'landing.auth.registerTitle.' : 'landing.auth.loginTitle.';
+        const fallback = kind === 'register'
+            ? ['Kendi Köşeni Yarat', 'Dijital Denize Açıl', 'Bir Nook İnşa Et', 'Kendine Bir Alan Aç']
+            : ["Nook'a Dön", 'Kendi Köşene Geç', 'Tekrar Hoş Geldin', 'Kaldığın Yerden'];
+        if (typeof I18n !== 'undefined' && typeof I18n.t === 'function') {
+            return [0, 1, 2, 3].map((i) => I18n.t(prefix + i, fallback[i]));
+        }
+        return fallback;
+    };
 
-    const registerBasliklari = [
-        "Kendi Köşeni Yarat",
-        "Dijital Denize Açıl",
-        "Bir Nook İnşa Et",
-        "Kendine Bir Alan Aç"
-    ];
+    const tr = (key, fallback) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(key, fallback) : fallback;
 
     const rastgeleBaslikSec = (dizi) => dizi[Math.floor(Math.random() * dizi.length)];
 
@@ -88,11 +99,13 @@ export function landingEkraniniBaslat() {
                 visualWrapper.classList.add('is-flat');
             }
             if (flipCardInner) flipCardInner.classList.add('is-flipped');
+            landingAudio.playSfx('flip');
         };
 
         const flipToFront = () => {
             if (flipCardInner) flipCardInner.classList.remove('is-flipped');
             if (visualWrapper) visualWrapper.classList.remove('is-flat');
+            landingAudio.playSfx('flip');
         };
 
         if (flipFrontTrigger) {
@@ -155,21 +168,22 @@ export function landingEkraniniBaslat() {
         const applyModeUI = () => {
             if (isLoginMode) {
                 if (landingBox) landingBox.classList.remove('register-mode');
-                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
-                if (submitBtn) submitBtn.textContent = 'Giriş Yap';
-                if (switchText) switchText.textContent = 'Hesabın yok mu?';
-                if (switchBtn) switchBtn.textContent = 'Kayıt Ol';
+                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(getAuthHeadings('login'));
+                if (submitBtn) submitBtn.textContent = tr('auth.login', 'Giriş Yap');
+                if (switchText) switchText.textContent = tr('auth.switchToRegister.0', 'Hesabın yok mu?');
+                if (switchBtn) switchBtn.textContent = tr('auth.register', 'Kayıt Ol');
                 if (auxLinks) auxLinks.style.display = 'flex';
             } else {
                 if (landingBox) landingBox.classList.add('register-mode');
-                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(registerBasliklari);
-                if (submitBtn) submitBtn.textContent = 'Kayıt Ol';
-                if (switchText) switchText.textContent = 'Zaten hesabın var mı?';
-                if (switchBtn) switchBtn.textContent = 'Giriş Yap';
+                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(getAuthHeadings('register'));
+                if (submitBtn) submitBtn.textContent = tr('auth.register', 'Kayıt Ol');
+                if (switchText) switchText.textContent = tr('auth.hasAccount', 'Zaten hesabın var mı?');
+                if (switchBtn) switchBtn.textContent = tr('auth.login', 'Giriş Yap');
                 if (auxLinks) auxLinks.style.display = 'none';
             }
         };
         applyModeUI();
+        window.addEventListener('nook:langchange', applyModeUI);
 
         const usernameCtrl = (typeof window.kullaniciAdiKontroluBagla === 'function')
             ? window.kullaniciAdiKontroluBagla({
@@ -429,6 +443,7 @@ export function landingEkraniniBaslat() {
     if (heroStartBtn) {
         heroStartBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            landingAudio.playSfx('click');
             if (typeof window.authModaliniAc === 'function') {
                 window.authModaliniAc('register');
                 return;
@@ -599,6 +614,9 @@ export function landingEkraniniBaslat() {
 
 
     initDiscoverShowcase({ landingScreen, mobileMq });
+    document.querySelectorAll('[data-discover-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => landingAudio.playSfx('tab'));
+    });
 
     // 10. Temalar Bölümü: Canlı Tema Stüdyosu
     const studioCard = document.getElementById('theme-studio-card');
@@ -609,7 +627,9 @@ export function landingEkraniniBaslat() {
     const studioState = {
         name: 'apdi',
         role: 'Tasarımcı & Oyuncu',
+        roleEn: 'Designer & Gamer',
         bio: 'Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek bir Nook kartında toplayan dijital koleksiyoncu.',
+        bioEn: 'Digital collector curating favorite works, game ranks, and links inside a single Nook card.',
         links: ['Valorant', 'Letterboxd', 'GitHub'],
         theme: 'default',
         accent: '#2ee5c5',
@@ -629,6 +649,7 @@ export function landingEkraniniBaslat() {
                 studioState.theme = btn.dataset.studioTheme || 'default';
                 studioThemeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
                 renderThemeStudio();
+                landingAudio.playSfx('tab');
                 if (studioList && (mobileMq ? mobileMq.matches : window.innerWidth <= 900)) {
                     btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
                 }
@@ -682,6 +703,7 @@ export function landingEkraniniBaslat() {
                 studioState.accent = btn.dataset.studioAccent || '#2ee5c5';
                 studioSwatchBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
                 renderThemeStudio();
+                landingAudio.playSfx('tab');
             });
         });
         if (studioModeBtn) {
@@ -690,10 +712,24 @@ export function landingEkraniniBaslat() {
                 const isLight = studioState.mode === 'light';
                 studioModeBtn.classList.toggle('is-light', isLight);
                 studioModeBtn.setAttribute('aria-pressed', String(isLight));
-                if (studioModeLabel) studioModeLabel.textContent = isLight ? 'Açık' : 'Koyu';
+                if (studioModeLabel) {
+                    studioModeLabel.textContent = isLight
+                        ? tr('landing.themes.modeLight', 'Açık')
+                        : tr('landing.themes.modeDark', 'Koyu');
+                }
                 renderThemeStudio();
+                landingAudio.playSfx('tab');
             });
         }
+        window.addEventListener('nook:langchange', () => {
+            if (studioModeLabel) {
+                const isLight = studioState.mode === 'light';
+                studioModeLabel.textContent = isLight
+                    ? tr('landing.themes.modeLight', 'Açık')
+                    : tr('landing.themes.modeDark', 'Koyu');
+            }
+            renderThemeStudio();
+        });
     }
 
     // Footer e-posta kopyalama butonu

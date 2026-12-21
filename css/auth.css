@@ -98,6 +98,69 @@
     box-shadow: var(--shadow-elevated);
 }
 
+/* Ziyaretçi Giriş / Davet Butonu (Profil Sayfaları) */
+#auth-login-trigger {
+    position: relative;
+    overflow: hidden;
+    color: var(--text-primary);
+    border-color: color-mix(in oklch, var(--accent-color, #3b5bdb) 42%, var(--border-soft));
+    box-shadow: 0 0 14px color-mix(in oklch, var(--accent-color, #3b5bdb) 26%, transparent);
+}
+
+#auth-login-trigger:hover {
+    color: var(--text-primary);
+    background: var(--nav-btn-hover-bg);
+    border-color: var(--border-highlight);
+    box-shadow: var(--shadow-elevated);
+    transform: translateY(-1px);
+}
+
+#auth-login-trigger::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        115deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.2) 50%,
+        transparent 75%
+    );
+    transform: translateX(-140%);
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #auth-login-trigger:not(.is-cta-seen)::after {
+        animation: navLoginShimmer 6.5s ease-in-out infinite;
+    }
+}
+
+html.is-page-hidden #auth-login-trigger::after {
+    animation-play-state: paused;
+}
+
+#auth-login-trigger.is-cta-seen {
+    color: var(--text-secondary);
+    border-color: var(--border-soft);
+    box-shadow: none;
+}
+
+#auth-login-trigger.is-cta-seen:hover {
+    color: var(--text-primary);
+    border-color: var(--border-highlight);
+    box-shadow: var(--shadow-elevated);
+}
+
+#auth-login-trigger.is-cta-seen::after {
+    animation: none;
+    opacity: 0;
+}
+
+@keyframes navLoginShimmer {
+    0%, 72% { transform: translateX(-140%); }
+    100% { transform: translateX(140%); }
+}
+
 /* Sağ Üst Kompakt İkon Butonları (Paylaş & Mod) */
 .top-nav-icon-btn,
 .top-nav-mode-btn {
@@ -162,6 +225,18 @@ html[data-mode="light"] .top-nav-mode-btn .mode-icon-moon {
     visibility: visible;
     transform: translateY(0);
     pointer-events: auto;
+}
+
+.user-dropdown-lang-badge {
+    margin-left: auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    background: var(--bg-pill);
+    border: 1px solid var(--border-soft);
 }
 
 .user-dropdown-item {

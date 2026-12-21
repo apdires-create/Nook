@@ -11,40 +11,46 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
     let discoverSectionVisible = true;
     let discoverPointerInside = false;
 
-    const DISCOVER_DECKS = {
+    const getDiscoverDecks = (isEn) => ({
         card: [
             {
                 type: 'front',
-                badge: 'PROFİL',
+                badge: isEn ? 'PROFILE' : 'PROFİL',
                 initial: 'A',
                 name: 'apdi',
                 handle: '@apdi',
-                role: 'Tasarımcı & Oyuncu',
-                bio: 'Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek kartta toplayan dijital köşe.',
+                role: isEn ? 'Designer & Gamer' : 'Tasarımcı & Oyuncu',
+                bio: isEn
+                    ? 'A digital corner collecting favorite works, ranks, and links in a single card.'
+                    : 'Sevdiği yapımları sıralayan, rekorlarını ve bağlantılarını tek kartta toplayan dijital köşe.',
                 pills: ['Valorant', 'Letterboxd', 'GitHub'],
                 accent: '#2ee5c5',
                 accentRgb: '46, 229, 197'
             },
             {
                 type: 'front',
-                badge: 'PROFİL',
+                badge: isEn ? 'PROFILE' : 'PROFİL',
                 initial: 'M',
                 name: 'mert',
                 handle: '@mert',
-                role: 'Geliştirici & Satranç',
-                bio: 'Açık kaynak projelerini, klavye hızını ve günlük satranç elosunu tek bağlantıda topluyor.',
+                role: isEn ? 'Developer & Chess' : 'Geliştirici & Satranç',
+                bio: isEn
+                    ? 'Collects open-source projects, typing speed, and daily chess elo in one link.'
+                    : 'Açık kaynak projelerini, klavye hızını ve günlük satranç elosunu tek bağlantıda topluyor.',
                 pills: ['GitHub', 'Chess.com', 'Monkeytype'],
                 accent: '#c084fc',
                 accentRgb: '192, 132, 252'
             },
             {
                 type: 'front',
-                badge: 'PROFİL',
+                badge: isEn ? 'PROFILE' : 'PROFİL',
                 initial: 'E',
                 name: 'ece',
                 handle: '@ece',
-                role: 'Sinema & Müzik',
-                bio: 'Favori filmlerini, dizi seçkilerini ve çalma listelerini kişisel vitrininde paylaşıyor.',
+                role: isEn ? 'Film & Music' : 'Sinema & Müzik',
+                bio: isEn
+                    ? 'Shares favorite movies, series picks, and playlists inside a personal showcase.'
+                    : 'Favori filmlerini, dizi seçkilerini ve çalma listelerini kişisel vitrininde paylaşıyor.',
                 pills: ['Letterboxd', 'Spotify', 'Duolingo'],
                 accent: '#fbbf24',
                 accentRgb: '251, 191, 36'
@@ -53,29 +59,29 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
         showcase: [
             {
                 type: 'showcase',
-                heading: 'Anime & Dizi',
+                heading: isEn ? 'Anime & Series' : 'Anime & Dizi',
                 items: [
-                    { rank: '#1', tier: 'tier-gold', title: 'Frieren', note: 'Yolculuğun kendisini anlatan en sakin seri.', poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg' },
-                    { rank: '#2', tier: 'tier-silver', title: 'Arcane', note: 'Her karesi tablo.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/536/1340287.jpg' },
-                    { rank: '#3', tier: 'tier-bronze', title: 'Edgerunners', note: 'Kısa ama çarpıcı.', poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx120377-ayZPoxiWt4Li.jpg' }
+                    { rank: '#1', tier: 'tier-gold', title: 'Frieren', note: isEn ? 'A quiet story about the journey itself.' : 'Yolculuğun kendisini anlatan en sakin seri.', poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg' },
+                    { rank: '#2', tier: 'tier-silver', title: 'Arcane', note: isEn ? 'Every frame is a painting.' : 'Her karesi tablo.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/536/1340287.jpg' },
+                    { rank: '#3', tier: 'tier-bronze', title: 'Edgerunners', note: isEn ? 'Short and unforgettable.' : 'Kısa ama çarpıcı.', poster: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx120377-ayZPoxiWt4Li.jpg' }
                 ]
             },
             {
                 type: 'showcase',
-                heading: 'Oyun Vitrini',
+                heading: isEn ? 'Game Showcase' : 'Oyun Vitrini',
                 items: [
-                    { rank: '#1', tier: 'tier-gold', title: 'Hollow Knight', note: 'Keşif hissi ve atmosferi hâlâ rakipsiz.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/367520/library_600x900.jpg' },
-                    { rank: '#2', tier: 'tier-silver', title: 'Elden Ring', note: 'Keşif duygusu zirve.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/library_600x900.jpg' },
-                    { rank: '#3', tier: 'tier-bronze', title: 'Hades', note: 'Akıcılığı kusursuz.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145360/library_600x900.jpg' }
+                    { rank: '#1', tier: 'tier-gold', title: 'Hollow Knight', note: isEn ? 'Unmatched sense of wonder and mood.' : 'Keşif hissi ve atmosferi hâlâ rakipsiz.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/367520/library_600x900.jpg' },
+                    { rank: '#2', tier: 'tier-silver', title: 'Elden Ring', note: isEn ? 'Peak exploration.' : 'Keşif duygusu zirve.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/library_600x900.jpg' },
+                    { rank: '#3', tier: 'tier-bronze', title: 'Hades', note: isEn ? 'Effortless flow.' : 'Akıcılığı kusursuz.', poster: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145360/library_600x900.jpg' }
                 ]
             },
             {
                 type: 'showcase',
-                heading: 'Dizi Seçkisi',
+                heading: isEn ? 'Series Picks' : 'Dizi Seçkisi',
                 items: [
-                    { rank: '#1', tier: 'tier-gold', title: 'Breaking Bad', note: 'Her bölümü gerilim ve kurgu dersi.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg' },
-                    { rank: '#2', tier: 'tier-silver', title: 'Severance', note: 'Gerilimi kusursuz.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg' },
-                    { rank: '#3', tier: 'tier-bronze', title: 'Mr. Robot', note: 'Siber anlatının zirvesi.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/211/528026.jpg' }
+                    { rank: '#1', tier: 'tier-gold', title: 'Breaking Bad', note: isEn ? 'A masterclass in tension and editing.' : 'Her bölümü gerilim ve kurgu dersi.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg' },
+                    { rank: '#2', tier: 'tier-silver', title: 'Severance', note: isEn ? 'Flawless suspense.' : 'Gerilimi kusursuz.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg' },
+                    { rank: '#3', tier: 'tier-bronze', title: 'Mr. Robot', note: isEn ? 'Peak cyber storytelling.' : 'Siber anlatının zirvesi.', poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/211/528026.jpg' }
                 ]
             }
         ],
@@ -85,9 +91,9 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
                 game: 'Valorant',
                 tag: 'RIOT ID',
                 rank: 'Ascendant 2',
-                score: '68 RR · %56 WR',
+                score: isEn ? '68 RR · 56% WR' : '68 RR · %56 WR',
                 emblem: 'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/22/smallicon.png',
-                peakLabel: 'ZİRVE',
+                peakLabel: isEn ? 'PEAK' : 'ZİRVE',
                 peak: 'Immortal 1',
                 peakEmblem: 'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png',
                 banner: 'assets/images/valo-banner-2.webp',
@@ -100,7 +106,7 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
                 rank: 'Emerald I',
                 score: '74 LP · Support',
                 emblem: 'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/emerald.svg',
-                peakLabel: 'ZİRVE',
+                peakLabel: isEn ? 'PEAK' : 'ZİRVE',
                 peak: 'Diamond IV',
                 peakEmblem: 'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/diamond.svg',
                 banner: 'assets/images/lol-banner-2.webp',
@@ -111,9 +117,9 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
                 game: 'Counter-Strike 2',
                 tag: 'FACEIT',
                 rank: 'Level 8',
-                score: '1,790 Elo · %54 Win',
+                score: isEn ? '1,790 Elo · 54% Win' : '1,790 Elo · %54 Win',
                 faceitLevel: '8',
-                peakLabel: 'ZİRVE',
+                peakLabel: isEn ? 'PEAK' : 'ZİRVE',
                 peak: 'Level 9',
                 peakFaceitLevel: '9',
                 banner: 'assets/images/cs2-banner.jpg',
@@ -125,16 +131,16 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
                 type: 'widget',
                 kind: 'monkeytype',
                 name: 'Monkeytype',
-                tag: '60SN TEST',
+                tag: isEn ? '60S TEST' : '60SN TEST',
                 metric: '128',
                 unit: 'WPM',
-                heroSub: 'İngilizce 1k · Canlı Hız',
+                heroSub: isEn ? 'English 1k · Live Speed' : 'İngilizce 1k · Canlı Hız',
                 stats: [
-                    { k: 'Doğruluk', v: '%98' },
-                    { k: 'Tutarlılık', v: '%91' }
+                    { k: isEn ? 'Accuracy' : 'Doğruluk', v: isEn ? '98%' : '%98' },
+                    { k: isEn ? 'Consistency' : 'Tutarlılık', v: isEn ? '91%' : '%91' }
                 ],
                 barPct: 98,
-                footerLabel: '15sn En İyi',
+                footerLabel: isEn ? '15s Best' : '15sn En İyi',
                 footerVal: '141 WPM',
                 accent: '#e2b714'
             },
@@ -142,38 +148,40 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
                 type: 'widget',
                 kind: 'chess',
                 name: 'Chess.com',
-                tag: 'SATRANÇ',
+                tag: isEn ? 'CHESS' : 'SATRANÇ',
                 metric: '1840',
                 unit: 'ELO',
-                heroSub: 'Rapid Puanı · @apdi',
+                heroSub: isEn ? 'Rapid Rating · @apdi' : 'Rapid Puanı · @apdi',
                 modes: [
                     { k: 'Rapid', v: '1840' },
                     { k: 'Blitz', v: '1765' },
                     { k: 'Bullet', v: '1710' }
                 ],
-                footerLabel: 'Galibiyet',
-                footerVal: '%58 · 1,240 Oyun',
+                footerLabel: isEn ? 'Win Rate' : 'Galibiyet',
+                footerVal: isEn ? '58% · 1,240 Games' : '%58 · 1,240 Oyun',
                 accent: '#81b64c'
             },
             {
                 type: 'widget',
                 kind: 'duolingo',
                 name: 'Duolingo',
-                tag: 'SERİ',
+                tag: isEn ? 'STREAK' : 'SERİ',
                 metric: '420',
-                unit: 'GÜN',
-                heroSub: 'Kesintisiz Günlük Seri',
+                unit: isEn ? 'DAYS' : 'GÜN',
+                heroSub: isEn ? 'Unbroken Daily Streak' : 'Kesintisiz Günlük Seri',
                 stats: [
-                    { k: 'Lig', v: 'Zümrüt' },
-                    { k: 'Toplam XP', v: '14.2K' }
+                    { k: isEn ? 'League' : 'Lig', v: isEn ? 'Emerald' : 'Zümrüt' },
+                    { k: isEn ? 'Total XP' : 'Toplam XP', v: '14.2K' }
                 ],
-                days: ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'],
-                footerLabel: 'Aktif Dil',
-                footerVal: 'İspanyolca · B1',
+                days: isEn ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'],
+                footerLabel: isEn ? 'Active Language' : 'Aktif Dil',
+                footerVal: isEn ? 'Spanish · B1' : 'İspanyolca · B1',
                 accent: '#58cc02'
             }
         ]
-    };
+    });
+    const isEnglishLang = () => typeof I18n !== 'undefined' && typeof I18n.getLang === 'function' && I18n.getLang() === 'en';
+    const getCurrentDecks = () => getDiscoverDecks(isEnglishLang());
 
     const getWidgetIcon = (kind) => {
         if (kind === 'monkeytype') return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><line x1="6" y1="10" x2="6.01" y2="10"></line><line x1="10" y1="10" x2="10.01" y2="10"></line><line x1="14" y1="10" x2="14.01" y2="10"></line><line x1="18" y1="10" x2="18.01" y2="10"></line><line x1="7" y1="14" x2="17" y2="14"></line></svg>';
@@ -410,8 +418,9 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
             clearTimeout(renderSwapTimer);
             renderSwapTimer = null;
         }
-        discoverActiveKey = DISCOVER_DECKS[key] ? key : 'card';
-        const deck = DISCOVER_DECKS[discoverActiveKey];
+        const decks = getCurrentDecks();
+        discoverActiveKey = decks[key] ? key : 'card';
+        const deck = decks[discoverActiveKey];
 
         const commitRender = () => {
             discoverStage.innerHTML = `
@@ -652,5 +661,11 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
         window.addEventListener('resize', () => {
             syncMobileDeckLayout();
         }, { passive: true });
+        window.addEventListener('nook:langchange', () => {
+            const savedFocus = activeDeckFocusIdx;
+            renderDiscoverPreview(discoverActiveKey, () => {
+                applyDeckPositions(savedFocus);
+            }, true);
+        });
     }
 }

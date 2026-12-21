@@ -306,6 +306,10 @@ body.is-owner .profile-title.is-empty:not(.is-input-active)::before {
     content: "Ünvan ekle...";
     opacity: 0.45;
 }
+
+:root[lang="en"] body.is-owner .profile-title.is-empty:not(.is-input-active)::before {
+    content: "Add title...";
+}
 /* #endregion */
 
 /* #region 3: 2. BÖLGE — ESNEK GÖVDE (BİO / ALINTI) */
@@ -347,6 +351,10 @@ body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
     content: "Açıklama ekle...";
     opacity: 0.45;
     font-style: italic;
+}
+
+:root[lang="en"] body.is-owner .profile-bio.is-empty:not(.is-input-active)::before {
+    content: "Add bio...";
 }
 /* #endregion */
 

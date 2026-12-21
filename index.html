@@ -122,14 +122,23 @@
             <span id="landing-mobile-section-label" class="landing-mobile-section-label" aria-live="polite"></span>
 
             <div class="landing-nav-links" aria-label="Bölüm Gezintisi">
-                <a href="#hero" class="landing-nav-link is-active" data-section="hero">Başlangıç</a>
-                <a href="#kesfet" class="landing-nav-link" data-section="kesfet">Keşfet</a>
-                <a href="#temalar" class="landing-nav-link" data-section="temalar">Temalar</a>
-                <a href="#hakkinda" class="landing-nav-link" data-section="hakkinda">Başla</a>
+                <a href="#hero" class="landing-nav-link is-active" data-section="hero" data-i18n="landing.nav.hero">Başlangıç</a>
+                <a href="#kesfet" class="landing-nav-link" data-section="kesfet" data-i18n="landing.nav.discover">Keşfet</a>
+                <a href="#temalar" class="landing-nav-link" data-section="temalar" data-i18n="landing.nav.themes">Temalar</a>
+                <a href="#hakkinda" class="landing-nav-link" data-section="hakkinda" data-i18n="landing.nav.start">Başla</a>
             </div>
             
             <div class="landing-nav-actions">
-                <button type="button" id="hero-login-btn" class="landing-nav-login-btn">Giriş Yap</button>
+                <button type="button" id="landing-lang-toggle" class="landing-nav-lang-btn" data-lang-toggle aria-label="Dili değiştir / Switch language" title="TR / EN">TR</button>
+                <button type="button" id="landing-audio-toggle" class="landing-nav-audio-btn" aria-pressed="false" aria-label="Okyanus ambiyansını başlat" title="Okyanus ambiyansını başlat">
+                    <svg class="audio-icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                        <polygon points="7 5 19 12 7 19 7 5"></polygon>
+                    </svg>
+                    <span class="audio-eq-bars" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </span>
+                </button>
+                <button type="button" id="hero-login-btn" class="landing-nav-login-btn" data-i18n="landing.nav.login">Giriş Yap</button>
                 
                 <div id="landing-user-menu" class="landing-nav-user-menu" style="display: none;">
                     <button type="button" class="landing-nav-user-trigger" id="landing-user-trigger">
@@ -137,8 +146,8 @@
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
                     <div class="landing-nav-dropdown" id="landing-nav-dropdown">
-                        <a href="#" id="landing-go-profile" class="landing-nav-dropdown-item">Sayfam</a>
-                        <button type="button" id="landing-logout-btn" class="landing-nav-dropdown-item text-danger">Çıkış Yap</button>
+                        <a href="#" id="landing-go-profile" class="landing-nav-dropdown-item" data-i18n="landing.nav.myPage">Sayfam</a>
+                        <button type="button" id="landing-logout-btn" class="landing-nav-dropdown-item text-danger" data-i18n="landing.nav.logout">Çıkış Yap</button>
                     </div>
                 </div>
             </div>
@@ -153,24 +162,26 @@
                     <h1 class="landing-hero-title">
                         <img src="assets/images/nook.png" alt="Nook" class="landing-hero-logo-img" width="1699" height="642" fetchpriority="high" decoding="sync">
                     </h1>
-                    <p class="landing-hero-headline">
+                    <p class="landing-hero-headline" data-i18n="landing.hero.headline">
                         Dijital kimliğin için yaşayan profil kartı.
                     </p>
-                    <p class="landing-hero-subtitle">
+                    <p class="landing-hero-subtitle" data-i18n="landing.hero.subtitle">
                         Sevdiğin oyunlar, diziler, filmler ve daha fazlası. Tüm hobilerin, bağlantıların ve zevklerin tek bir kartta. Oluştur, özelleştir ve paylaş — dakikalar içinde, ücretsiz.
                     </p>
                     <div class="landing-hero-cta-group">
                         <button type="button" class="landing-hero-cta-btn" id="hero-start-btn">
-                            Köşeni Oluştur
+                            <span data-i18n="landing.hero.ctaStart">Köşeni Oluştur</span>
                             <svg class="hero-cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                 <polyline points="12 5 19 12 12 19"></polyline>
                             </svg>
                         </button>
-                        <a href="#kesfet" class="landing-hero-discover-btn" id="hero-discover-btn">
-                            <span>Keşfet</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <polyline points="6 9 12 15 18 9"></polyline>
+                        <a href="/@apdi" target="_blank" rel="noopener noreferrer" class="landing-hero-example-btn" id="hero-example-btn">
+                            <span data-i18n="landing.hero.ctaExample">Örnek Profili Gör</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
                             </svg>
                         </a>
                     </div>
@@ -179,12 +190,19 @@
                 <div class="landing-hero-right">
                     <div id="hero-card-slot" class="landing-card-slot"></div>
                 </div>
+
+                <a href="#kesfet" class="landing-hero-discover-btn" id="hero-discover-btn">
+                    <span data-i18n="landing.hero.ctaDiscover">Keşfet</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </a>
             </section>
 
             <!-- 2.3: KEŞFET BÖLÜMÜ (Çift Yüzlü Kart & Kanat Sistemi) -->
             <section class="landing-section landing-discover" id="kesfet">
                 <div class="landing-section-head landing-reveal">
-                    <h2 class="landing-section-title">Tek bir link listesi değil, kişisel bir kart destesi!</h2>
+                    <h2 class="landing-section-title" data-i18n="landing.discover.title">Tek bir link listesi değil, kişisel bir kart destesi!</h2>
                 </div>
 
                 <div class="discover-grid">
@@ -198,8 +216,8 @@
                                 </svg>
                             </span>
                             <div class="discover-tab-copy">
-                                <span class="discover-tab-kicker">Profil</span>
-                                <h3>İşte profilin, işte linklerin; çevir ve paylaş, bu kadar kolay.</h3>
+                                <span class="discover-tab-kicker" data-i18n="landing.discover.tab.card.kicker">Profil</span>
+                                <h3 data-i18n="landing.discover.tab.card.desc">İşte profilin, işte linklerin; çevir ve paylaş, bu kadar kolay.</h3>
                             </div>
                         </button>
 
@@ -210,8 +228,8 @@
                                 </svg>
                             </span>
                             <div class="discover-tab-copy">
-                                <span class="discover-tab-kicker">Vitrin</span>
-                                <h3>Favori yapımlarını sırala, yanına kendi cümleni bırak.</h3>
+                                <span class="discover-tab-kicker" data-i18n="landing.discover.tab.showcase.kicker">Vitrin</span>
+                                <h3 data-i18n="landing.discover.tab.showcase.desc">Favori yapımlarını sırala, yanına kendi cümleni bırak.</h3>
                             </div>
                         </button>
 
@@ -226,8 +244,8 @@
                                 </svg>
                             </span>
                             <div class="discover-tab-copy">
-                                <span class="discover-tab-kicker">Oyunlar</span>
-                                <h3>Liglerin, rekorların ve oyun kimliğin tek sahnede.</h3>
+                                <span class="discover-tab-kicker" data-i18n="landing.discover.tab.gaming.kicker">Oyunlar</span>
+                                <h3 data-i18n="landing.discover.tab.gaming.desc">Liglerin, rekorların ve oyun kimliğin tek sahnede.</h3>
                             </div>
                         </button>
 
@@ -241,8 +259,8 @@
                                 </svg>
                             </span>
                             <div class="discover-tab-copy">
-                                <span class="discover-tab-kicker">Widgetlar</span>
-                                <h3>Klavye hızından satranç elona, günlük tempon hep canlı.</h3>
+                                <span class="discover-tab-kicker" data-i18n="landing.discover.tab.widgets.kicker">Widgetlar</span>
+                                <h3 data-i18n="landing.discover.tab.widgets.desc">Klavye hızından satranç elona, günlük tempon hep canlı.</h3>
                             </div>
                         </button>
                     </div>
@@ -258,8 +276,8 @@
                 <div class="themes-studio-grid">
                     <div class="themes-studio-controls landing-reveal">
                         <div class="landing-section-head">
-                            <h2 class="landing-section-title">Dört farklı dünya, senin vurgu rengin</h2>
-                            <p class="landing-section-desc">Tipografi, yüzey dokusu ve OKLab dinamik renk motoruyla kartının tüm atmosferini tek dokunuşla değiştir.</p>
+                            <h2 class="landing-section-title" data-i18n="landing.themes.title">Dört farklı dünya, senin vurgu rengin</h2>
+                            <p class="landing-section-desc" data-i18n="landing.themes.desc">Tipografi, yüzey dokusu ve OKLab dinamik renk motoruyla kartının tüm atmosferini tek dokunuşla değiştir.</p>
                         </div>
 
                         <div class="themes-list" id="landing-theme-list">
@@ -267,34 +285,34 @@
                                 <span class="theme-choice-icon" aria-hidden="true">✨</span>
                                 <div class="theme-choice-info">
                                     <strong>Nook Orijinal</strong>
-                                    <span>Montserrat &amp; Roboto Mono · Akışkan cam ve dengeli kontrast</span>
+                                    <span data-i18n="landing.themes.default.desc">Montserrat &amp; Roboto Mono · Akışkan cam ve dengeli kontrast</span>
                                 </div>
                             </button>
                             <button type="button" class="theme-choice-card" data-studio-theme="obsidian">
                                 <span class="theme-choice-icon" aria-hidden="true">🖤</span>
                                 <div class="theme-choice-info">
                                     <strong>Obsidian Minimal</strong>
-                                    <span>Cormorant Garamond · Mat siyah zemin ve lüks editoryal hatlar</span>
+                                    <span data-i18n="landing.themes.obsidian.desc">Cormorant Garamond · Mat siyah zemin ve lüks editoryal hatlar</span>
                                 </div>
                             </button>
                             <button type="button" class="theme-choice-card" data-studio-theme="paper">
                                 <span class="theme-choice-icon" aria-hidden="true">📜</span>
                                 <div class="theme-choice-info">
                                     <strong>Paper Minimal</strong>
-                                    <span>Lora &amp; DM Sans · Sıcak dokulu karton ve sakin mürekkep tonları</span>
+                                    <span data-i18n="landing.themes.paper.desc">Lora &amp; DM Sans · Sıcak dokulu karton ve sakin mürekkep tonları</span>
                                 </div>
                             </button>
                             <button type="button" class="theme-choice-card" data-studio-theme="grid">
                                 <span class="theme-choice-icon" aria-hidden="true">📐</span>
                                 <div class="theme-choice-info">
                                     <strong>Grid Minimal</strong>
-                                    <span>Space Grotesk · Mimari blueprint ızgarası ve teknik rozetler</span>
+                                    <span data-i18n="landing.themes.grid.desc">Space Grotesk · Mimari blueprint ızgarası ve teknik rozetler</span>
                                 </div>
                             </button>
                         </div>
 
                         <div class="themes-accent-bar">
-                            <span class="themes-accent-label">Vurgu &amp; Mod</span>
+                            <span class="themes-accent-label" data-i18n="landing.themes.accentLabel">Vurgu &amp; Mod</span>
                             <div class="themes-accent-controls">
                                 <div class="themes-accent-swatches" id="landing-theme-swatches">
                                     <button type="button" class="studio-swatch is-active" data-studio-accent="#2ee5c5" style="background: #2ee5c5;" aria-label="Turkuaz Deniz"></button>
@@ -305,7 +323,7 @@
                                     <button type="button" class="studio-swatch" data-studio-accent="#f472b6" style="background: #f472b6;" aria-label="Gün Batımı Pembe"></button>
                                     <button type="button" class="studio-swatch" data-studio-accent="#2f9e44" style="background: #2f9e44;" aria-label="Cyber Emerald"></button>
                                 </div>
-                                <button type="button" class="themes-mode-toggle-btn" id="landing-theme-mode-toggle" aria-pressed="false" aria-label="Açık veya koyu moda geç">
+                                <button type="button" class="themes-mode-toggle-btn" id="landing-theme-mode-toggle" aria-pressed="false" aria-label="Açık veya koyu moda geç" data-i18n-aria="landing.themes.modeToggleAria">
                                     <svg class="mode-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                                     </svg>
@@ -320,7 +338,7 @@
                                         <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
                                         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                                     </svg>
-                                    <span id="landing-theme-mode-label">Koyu</span>
+                                    <span id="landing-theme-mode-label" data-i18n="landing.themes.modeDark">Koyu</span>
                                 </button>
                             </div>
                         </div>
@@ -339,8 +357,8 @@
                 <div class="landing-about-grid">
                     <div class="landing-about-content">
                         <div class="landing-section-head landing-reveal">
-                            <h2 class="landing-section-title">5 dakikada dijital kimliğin hazır!</h2>
-                            <p class="landing-section-desc">Kullanıcı adını seç, profilini temalar ve oyun dereceleriyle özelleştir, tek bağlantıyla herkesle paylaş.</p>
+                            <h2 class="landing-section-title" data-i18n="landing.about.title">5 dakikada dijital kimliğin hazır!</h2>
+                            <p class="landing-section-desc" data-i18n="landing.about.desc">Kullanıcı adını seç, profilini temalar ve oyun dereceleriyle özelleştir, tek bağlantıyla herkesle paylaş.</p>
                         </div>
                     </div>
 
@@ -354,18 +372,18 @@
             <footer class="landing-alfa-footer" id="landing-footer">
                 <div class="alfa-footer-col">
                     <h3>Nook</h3>
-                    <p>Bağlantıların, oyun derecelerin ve kültür vitrinin tek bir dijital profil kartında.</p>
-                    <p class="alfa-footer-copy">&copy; 2026 Nook. Tüm hakları saklıdır.</p>
+                    <p data-i18n="landing.footer.tagline">Bağlantıların, oyun derecelerin ve kültür vitrinin tek bir dijital profil kartında.</p>
+                    <p class="alfa-footer-copy" data-i18n="landing.footer.copy">&copy; 2026 Nook. Tüm hakları saklıdır.</p>
                 </div>
                 <div class="alfa-footer-col">
-                    <h3>Yasal &amp; İletişim</h3>
+                    <h3 data-i18n="landing.footer.legalTitle">Yasal &amp; İletişim</h3>
                     <p class="alfa-footer-links">
-                        <a href="/privacy">Gizlilik Politikası</a> · <a href="/terms">Kullanım Koşulları</a> · <a href="/@apdi">Örnek Profil</a>
+                        <a href="/privacy" data-i18n="landing.footer.privacy">Gizlilik Politikası</a> · <a href="/terms" data-i18n="landing.footer.terms">Kullanım Koşulları</a> · <a href="/@apdi" target="_blank" rel="noopener noreferrer" id="footer-example-btn" data-i18n="landing.footer.example">Örnek Profil</a>
                     </p>
-                    <p class="alfa-footer-email">İletişim: <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="E-postayı kopyala" title="E-postayı kopyala"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button></p>
+                    <p class="alfa-footer-email"><span data-i18n="landing.footer.contact">İletişim:</span> <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="E-postayı kopyala" title="E-postayı kopyala" data-i18n-aria="landing.footer.copyEmail" data-i18n-title="landing.footer.copyEmail"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button></p>
                 </div>
                 <div class="alfa-footer-col">
-                    <h3>Yasal Uyarı</h3>
+                    <h3 data-i18n="landing.footer.disclaimerTitle">Yasal Uyarı</h3>
                     <p class="alfa-footer-note">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
                 </div>
             </footer>
@@ -381,7 +399,7 @@
         </a>
         <div class="top-nav-actions">
             <!-- Tema & Görünüm Butonu (Yalnızca profil sahibi için görünür) -->
-            <button type="button" class="top-nav-btn nav-theme-trigger-btn" id="nav-item-appearance" title="Görünüm & Tema">
+            <button type="button" class="top-nav-btn nav-theme-trigger-btn" id="nav-item-appearance" title="Görünüm & Tema" data-i18n-title="profile.nav.themeTitle">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
                     <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
@@ -389,11 +407,11 @@
                     <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
                     <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
                 </svg>
-                <span class="login-text">Tema</span>
+                <span class="login-text" data-i18n="profile.nav.theme">Tema</span>
             </button>
 
             <!-- Hızlı Paylaş Butonu (Hem sahip hem ziyaretçi için görünür) -->
-            <button type="button" class="top-nav-btn top-nav-icon-btn" id="nav-share-btn" title="Profili Paylaş" aria-label="Profili Paylaş">
+            <button type="button" class="top-nav-btn top-nav-icon-btn" id="nav-share-btn" title="Profili Paylaş" aria-label="Profili Paylaş" data-i18n-title="profile.nav.shareTitle" data-i18n-aria="profile.nav.shareTitle">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="18" cy="5" r="3"></circle>
                     <circle cx="6" cy="12" r="3"></circle>
@@ -404,7 +422,7 @@
             </button>
 
             <!-- Ziyaretçi / Genel Aydınlık-Karanlık Mod Geçiş Butonu (Oturum Bazlı) -->
-            <button type="button" class="top-nav-btn top-nav-mode-btn top-nav-icon-btn" id="nav-mode-toggle" title="Aydınlık moda geç" aria-label="Aydınlık moda geç">
+            <button type="button" class="top-nav-btn top-nav-mode-btn top-nav-icon-btn" id="nav-mode-toggle" title="Aydınlık moda geç" aria-label="Aydınlık moda geç" data-i18n-title="profile.nav.modeTitle" data-i18n-aria="profile.nav.modeTitle">
                 <svg class="mode-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
@@ -422,22 +440,22 @@
             </button>
 
             <!-- Giriş yapılmadığında görünen buton -->
-            <button type="button" class="top-nav-btn" id="auth-login-trigger" title="Giriş Yap">
+            <button type="button" class="top-nav-btn" id="auth-login-trigger" title="Giriş Yap" data-i18n-title="profile.nav.login">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                     <circle cx="12" cy="7" r="4"></circle>
                 </svg>
-                <span class="login-text" id="auth-login-text">Giriş Yap</span>
+                <span class="login-text" id="auth-login-text" data-i18n="profile.nav.login">Giriş Yap</span>
             </button>
 
             <!-- Giriş yapıldığında görünen profil dropdown menüsü -->
             <div class="user-dropdown-wrapper" id="profile-user-menu" style="display: none;">
-                <button type="button" class="top-nav-btn" id="profile-user-trigger" title="Kullanıcı Menüsü">
+                <button type="button" class="top-nav-btn" id="profile-user-trigger" title="Kullanıcı Menüsü" data-i18n-title="profile.card.userMenuTitle">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
                     </svg>
-                    <span class="login-text" id="profile-user-name">Kullanıcı</span>
+                    <span class="login-text" id="profile-user-name" data-i18n="profile.card.userFallback">Kullanıcı</span>
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 2px; opacity: 0.7;">
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
@@ -448,7 +466,7 @@
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
-                        Hesabım
+                        <span data-i18n="profile.nav.account">Hesabım</span>
                     </button>
                     <button type="button" class="user-dropdown-item" id="nav-item-sections">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
@@ -458,7 +476,16 @@
                             <line x1="17.5" y1="14" x2="17.5" y2="21"></line>
                             <line x1="14" y1="17.5" x2="21" y2="17.5"></line>
                         </svg>
-                        Alanları Yönet
+                        <span data-i18n="profile.nav.sections">Alanları Yönet</span>
+                    </button>
+                    <button type="button" class="user-dropdown-item user-dropdown-lang-item" id="nav-item-lang" data-lang-toggle aria-label="Dili değiştir (TR / EN)" title="TR / EN">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                        <span data-i18n="profile.nav.language">Dil</span>
+                        <span class="user-dropdown-lang-badge" data-lang-code>TR</span>
                     </button>
                     <button type="button" class="user-dropdown-item text-danger" id="nav-item-logout">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
@@ -466,7 +493,7 @@
                             <polyline points="16 17 21 12 16 7"></polyline>
                             <line x1="21" y1="12" x2="9" y2="12"></line>
                         </svg>
-                        Çıkış Yap
+                        <span data-i18n="profile.nav.logout">Çıkış Yap</span>
                     </button>
                 </div>
             </div>
@@ -481,7 +508,7 @@
         <div class="card-container" id="cardContainer">
             <!-- Sol Kenar: Ribbon / Flag Butonları -->
             <div class="card-flags-wrapper" id="cardFlagsWrapper">
-                <button type="button" class="card-flag-btn flag-trophies" id="triggerTrophiesBtn" data-section="gaming" hidden aria-label="Gaming" title="Gaming (Oyunlar)">
+                <button type="button" class="card-flag-btn flag-trophies" id="triggerTrophiesBtn" data-section="gaming" hidden aria-label="Oyunlar" title="Oyunlar" data-i18n-aria="wing.gaming" data-i18n-title="wing.gaming">
                     <span class="flag-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="6" y1="12" x2="10" y2="12"></line>
@@ -492,7 +519,7 @@
                         </svg>
                     </span>
                 </button>
-                <button type="button" class="card-flag-btn flag-widgets" id="triggerWidgetsBtn" data-section="widgets" hidden aria-label="Widgets" title="Widgets (Yetenek & Alışkanlık)">
+                <button type="button" class="card-flag-btn flag-widgets" id="triggerWidgetsBtn" data-section="widgets" hidden aria-label="Widgetlar" title="Widgetlar (Yetenek & Alışkanlık)" data-i18n-aria="wing.widgets" data-i18n-title="wing.widgets.title">
                     <span class="flag-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -513,7 +540,7 @@
                         </svg>
                     </span>
                 </button>
-                <button type="button" class="card-flag-btn flag-showcase" id="triggerShowcaseBtn" data-section="showcase" hidden aria-label="Showcase" title="Showcase (Vitrin)">
+                <button type="button" class="card-flag-btn flag-showcase" id="triggerShowcaseBtn" data-section="showcase" hidden aria-label="Vitrin" title="Vitrin" data-i18n-aria="wing.showcase" data-i18n-title="wing.showcase">
                     <span class="flag-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
@@ -521,14 +548,14 @@
                     </span>
                 </button>
                 <!-- Alan Ekle Flag'i (Yalnızca sahip için, 4 alanın tümü ekliyse gizlenir) -->
-                <button type="button" class="card-flag-btn flag-add" id="triggerAddSectionBtn" aria-label="Yeni Kart Ekle" title="Yeni Kart Ekle" hidden>
+                <button type="button" class="card-flag-btn flag-add" id="triggerAddSectionBtn" aria-label="Yeni Kart Ekle" title="Yeni Kart Ekle" data-i18n-aria="wing.addSection" data-i18n-title="wing.addSection" hidden>
                     <span class="flag-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
                     </span>
-                    <span class="flag-add-label">Yeni Kart Ekle</span>
+                    <span class="flag-add-label" data-i18n="wing.addSection">Yeni Kart Ekle</span>
                 </button>
             </div>
 
@@ -540,14 +567,14 @@
                     <!-- 1. Bölge: Üst Kimlik -->
                     <header class="identity-zone">
                         <div class="banner-box">
-                            <button type="button" class="mobile-flip-hint" id="cardFlipHintBtn" title="Kartı Çevir" aria-label="Kartı Çevir">
+                            <button type="button" class="mobile-flip-hint" id="cardFlipHintBtn" title="Kartı Çevir" aria-label="Kartı Çevir" data-i18n-title="profile.card.flipTitle" data-i18n-aria="profile.card.flipTitle">
                                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="m2 9 3-3 3 3"></path>
                                     <path d="M13 18H7a2 2 0 0 1-2-2V6"></path>
                                     <path d="m22 15-3 3-3-3"></path>
                                     <path d="M11 6h6a2 2 0 0 1 2 2v10"></path>
                                 </svg>
-                                <span class="mobile-flip-hint-label">Çevir</span>
+                                <span class="mobile-flip-hint-label" data-i18n="profile.card.flipLabel">Çevir</span>
                             </button>
                             <img alt="Banner" class="banner-img" id="bannerImg" width="1200" height="480">
                         </div>
@@ -574,13 +601,13 @@
                     <div class="theme-overlay" aria-hidden="true"></div>
                     <div class="back-links-container" id="backLinksContainer">
                         <header class="back-links-header">
-                            <button type="button" class="nook-icon-btn back-btn" id="flipToFrontBtn" data-action="flip-to-front" title="Ön Yüze Dön" aria-label="Ön Yüze Dön">
+                            <button type="button" class="nook-icon-btn back-btn" id="flipToFrontBtn" data-action="flip-to-front" title="Ön Yüze Dön" aria-label="Ön Yüze Dön" data-i18n-title="profile.card.backToFront" data-i18n-aria="profile.card.backToFront">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                                     <polyline points="15 18 9 12 15 6"></polyline>
                                 </svg>
                             </button>
                             <div class="back-links-title-wrap">
-                                <h2 class="back-links-title">Bağlantılar</h2>
+                                <h2 class="back-links-title" data-i18n="profile.card.linksTitle">Bağlantılar</h2>
                             </div>
                         </header>
                         <div class="back-links-body scrollable-fade" id="linksScrollWrap">
@@ -608,9 +635,9 @@
                                     <rect x="2" y="6" width="20" height="12" rx="4"></rect>
                                 </svg>
                             </div>
-                            <h3 class="companion-title" id="trophiesMasterTitle">Gaming</h3>
+                            <h3 class="companion-title" id="trophiesMasterTitle" data-i18n="wing.gaming">Oyunlar</h3>
                         </div>
-                        <button type="button" class="nook-icon-btn companion-action-btn section-delete-btn" id="trophiesSectionDeleteBtn" title="Alanı Kaldır" aria-label="Alanı Kaldır">
+                        <button type="button" class="nook-icon-btn companion-action-btn section-delete-btn" id="trophiesSectionDeleteBtn" title="Alanı Kaldır" aria-label="Alanı Kaldır" data-i18n-title="wing.removeSection" data-i18n-aria="wing.removeSection">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <polyline points="3 6 5 6 21 6"></polyline>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -626,7 +653,7 @@
                 <div class="companion-header">
                     <div class="companion-title-row">
                         <div class="companion-nav-left">
-                            <button type="button" class="companion-back-btn" id="trophiesBackBtn" title="Geri" aria-label="Geri">
+                            <button type="button" class="companion-back-btn" id="trophiesBackBtn" title="Geri" aria-label="Geri" data-i18n-title="common.back" data-i18n-aria="common.back">
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <line x1="19" y1="12" x2="5" y2="12"></line>
                                     <polyline points="12 19 5 12 12 5"></polyline>
@@ -671,9 +698,9 @@
                                     <path d="M17 6h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4h-1"></path>
                                 </svg>
                             </div>
-                            <h3 class="companion-title">Showcase</h3>
+                            <h3 class="companion-title" data-i18n="wing.showcase">Vitrin</h3>
                         </div>
-                        <button type="button" class="nook-icon-btn companion-action-btn section-delete-btn" id="showcaseSectionDeleteBtn" title="Showcase Alanını Kaldır" aria-label="Showcase Alanını Kaldır">
+                        <button type="button" class="nook-icon-btn companion-action-btn section-delete-btn" id="showcaseSectionDeleteBtn" title="Vitrin Alanını Kaldır" aria-label="Vitrin Alanını Kaldır" data-i18n-title="wing.showcase.remove" data-i18n-aria="wing.showcase.remove">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <polyline points="3 6 5 6 21 6"></polyline>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -689,7 +716,7 @@
                 <div class="companion-header">
                     <div class="companion-title-row">
                         <div class="companion-nav-left">
-                            <button type="button" class="companion-back-btn" id="showcaseBackBtn" title="Listelere Geri Dön" aria-label="Listelere Geri Dön">
+                            <button type="button" class="companion-back-btn" id="showcaseBackBtn" title="Listelere Geri Dön" aria-label="Listelere Geri Dön" data-i18n-title="wing.backToLists" data-i18n-aria="wing.backToLists">
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <line x1="19" y1="12" x2="5" y2="12"></line>
                                     <polyline points="12 19 5 12 12 5"></polyline>
@@ -699,14 +726,14 @@
                         </div>
                         <div class="companion-nav-right">
                             <!-- Tüm Listeyi Sil Butonu (Yalnızca Düzenle açıkken görünür) -->
-                            <button type="button" class="nook-icon-btn companion-action-btn delete-all-list-btn" id="showcaseDeleteListBtn" title="Tüm Listeyi Sil" aria-label="Tüm Listeyi Sil" style="display: none;">
+                            <button type="button" class="nook-icon-btn companion-action-btn delete-all-list-btn" id="showcaseDeleteListBtn" title="Tüm Listeyi Sil" aria-label="Tüm Listeyi Sil" data-i18n-title="wing.deleteList" data-i18n-aria="wing.deleteList" style="display: none;">
                                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <polyline points="3 6 5 6 21 6"></polyline>
                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                 </svg>
                             </button>
                             <!-- Kompakt Düzenleme Modu Toggle Butonu (Sahip için) -->
-                            <button type="button" class="nook-icon-btn companion-edit-toggle-btn" id="showcaseEditToggleBtn" title="Listeyi Düzenle" aria-label="Listeyi Düzenle" style="display: none;">
+                            <button type="button" class="nook-icon-btn companion-edit-toggle-btn" id="showcaseEditToggleBtn" title="Listeyi Düzenle" aria-label="Listeyi Düzenle" data-i18n-title="wing.editList" data-i18n-aria="wing.editList" style="display: none;">
                                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
@@ -733,19 +760,19 @@
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
                 </div>
-                <h3 class="add-section-card-title">İlk Kartını Ekle</h3>
-                <p class="add-section-card-desc">
-                    Gaming, Widget, Başarımlar veya Showcase alanlarından birini ekleyerek profilini zenginleştir.
+                <h3 class="add-section-card-title" data-i18n="wing.mobileEmptyTitle">İlk Kartını Ekle</h3>
+                <p class="add-section-card-desc" data-i18n="wing.mobileEmptyDesc">
+                    Oyunlar, Widgetlar, Başarımlar veya Vitrin alanlarından birini ekleyerek profilini zenginleştir.
                 </p>
                 <button type="button" class="add-section-card-btn" id="mobileAddSectionCardBtn">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    <span>Kart Ekle</span>
+                    <span data-i18n="wing.mobileEmptyBtn">Kart Ekle</span>
                 </button>
-                <p class="add-section-card-hint">
-                    Daha sonra sağ üstteki <strong>Hesabım &gt; Alanları Yönet</strong> menüsünden de yeni kartlar ekleyebilirsin.
+                <p class="add-section-card-hint" data-i18n="profile.card.mobileEmptyHint">
+                    Daha sonra sağ üstteki Hesabım &gt; Alanları Yönet menüsünden de yeni kartlar ekleyebilirsin.
                 </p>
             </div>
         </div>
@@ -756,24 +783,24 @@
     </main>
 
     <!-- ALT SES KAPSÜLÜ & SAĞ ALT MİNİ BUTON (FLOATING AUDIO DOCK) -->
-    <aside class="nook-audio-dock" id="nookAudioDock" aria-label="Fon Müziği ve Ses Kontrolü" hidden>
+    <aside class="nook-audio-dock" id="nookAudioDock" aria-label="Fon Müziği ve Ses Kontrolü" data-i18n-aria="audio.dockAria" hidden>
         <!-- 1. İlk Açılış: Geniş Yatay Davetiye Barı (Tıklanınca hemen, aksi halde 5 sn sonra ortada küçülüp sağ alta kayar) -->
         <div class="audio-invite-bar" id="audioInviteBar">
             <button type="button" class="audio-invite-main" id="audioInviteMainBtn" aria-pressed="false">
                 <img alt="" class="audio-invite-cover" id="audioInviteCover" width="40" height="40">
                 <span class="audio-invite-meta">
                     <span class="audio-invite-title" id="audioInviteTitle">Nook Drift</span>
-                    <span class="audio-invite-sub">Profil Fon Müziği</span>
+                    <span class="audio-invite-sub" data-i18n="audio.inviteSub">Profil Fon Müziği</span>
                 </span>
                 <span class="audio-invite-cta">
                     <svg class="audio-icon-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
                         <polygon points="6 4 20 12 6 20 6 4"></polygon>
                     </svg>
                     <span class="audio-invite-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span id="audioInviteActionText">Dinle</span>
+                    <span id="audioInviteActionText" data-i18n="audio.listen">Dinle</span>
                 </span>
             </button>
-            <button type="button" class="audio-invite-close" id="audioInviteCloseBtn" title="Küçült" aria-label="Ses davetini küçült">&times;</button>
+            <button type="button" class="audio-invite-close" id="audioInviteCloseBtn" title="Küçült" aria-label="Ses davetini küçült" data-i18n-title="audio.collapseTitle" data-i18n-aria="audio.collapseAria">&times;</button>
             <span class="audio-invite-morph-icon" aria-hidden="true">
                 <svg class="audio-corner-note-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 18V5l12-2v13"></path>
@@ -785,7 +812,7 @@
         </div>
 
         <!-- 2. Küçülmüş Durum: Sağ Alt Köşe Mini Buton -->
-        <button type="button" class="audio-corner-btn" id="audioCornerBtn" aria-expanded="false" aria-controls="audioDockPopover" title="Ses & Müzik" aria-label="Ses & Müzik">
+        <button type="button" class="audio-corner-btn" id="audioCornerBtn" aria-expanded="false" aria-controls="audioDockPopover" title="Ses & Müzik" aria-label="Ses & Müzik" data-i18n-title="audio.cornerLabel" data-i18n-aria="audio.cornerLabel">
             <svg class="audio-corner-note-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 18V5l12-2v13"></path>
                 <circle cx="6" cy="18" r="3"></circle>
@@ -795,14 +822,14 @@
         </button>
 
         <!-- 3. Açılır Kontrol & Sahip Müzik Ayarları Paneli -->
-        <div class="audio-dock-popover" id="audioDockPopover" role="dialog" aria-label="Ses Kontrolleri">
+        <div class="audio-dock-popover" id="audioDockPopover" role="dialog" aria-label="Ses Kontrolleri" data-i18n-aria="audio.popoverAria">
             <div class="audio-popover-header">
                 <img alt="" class="audio-popover-cover" id="audioPopoverCover" width="48" height="48">
                 <div class="audio-popover-meta">
                     <div class="audio-popover-title" id="audioPopoverTitle">Nook Drift</div>
-                    <div class="audio-popover-sub" id="audioPopoverSubtitle">Sıcak Ambient</div>
+                    <div class="audio-popover-sub" id="audioPopoverSubtitle" data-i18n="audio.track.nook-drift.sub">Sıcak Ambient</div>
                 </div>
-                <button type="button" class="audio-popover-play-btn" id="audioPopoverPlayBtn" aria-pressed="false" title="Oynat" aria-label="Oynat">
+                <button type="button" class="audio-popover-play-btn" id="audioPopoverPlayBtn" aria-pressed="false" title="Oynat" aria-label="Oynat" data-i18n-title="audio.play" data-i18n-aria="audio.play">
                     <svg class="audio-icon-play" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
                         <polygon points="6 4 20 12 6 20 6 4"></polygon>
                     </svg>
@@ -811,7 +838,7 @@
                         <rect x="14" y="4" width="4" height="16" rx="1"></rect>
                     </svg>
                 </button>
-                <button type="button" class="audio-popover-close-btn" id="audioPopoverCloseBtn" aria-label="Kapat">&times;</button>
+                <button type="button" class="audio-popover-close-btn" id="audioPopoverCloseBtn" aria-label="Kapat" data-i18n-aria="common.close">&times;</button>
             </div>
 
             <div class="audio-popover-body scrollable-fade">
@@ -821,11 +848,11 @@
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                         </svg>
-                        <input type="range" id="audioVolumeSlider" class="audio-volume-slider" min="0" max="100" value="70" aria-label="Fon müziği ses düzeyi">
+                        <input type="range" id="audioVolumeSlider" class="audio-volume-slider" min="0" max="100" value="70" aria-label="Fon müziği ses düzeyi" data-i18n-aria="audio.volumeAria">
                     </label>
 
                     <button type="button" class="audio-switch-row" id="audioSfxToggleBtn" role="switch" aria-checked="true">
-                        <span>Arayüz Ses Efektleri</span>
+                        <span data-i18n="audio.uiSfx">Arayüz Ses Efektleri</span>
                         <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
                     </button>
                 </div>
@@ -833,17 +860,17 @@
                 <!-- Yalnızca Profil Sahibi İçin Görünür (Kaydırılabilir Orta Alan) -->
                 <div class="audio-owner-settings" id="audioOwnerSettings" hidden>
                     <div class="audio-owner-divider">
-                        <span>Müzik Ayarları</span>
-                        <span class="audio-owner-badge">Sahip</span>
+                        <span data-i18n="audio.ownerTitle">Müzik Ayarları</span>
+                        <span class="audio-owner-badge" data-i18n="audio.ownerBadge">Sahip</span>
                     </div>
 
                     <button type="button" class="audio-switch-row" id="audioOwnerEnabledToggle" role="switch" aria-checked="true">
-                        <span>Profilde Fon Müziği</span>
+                        <span data-i18n="audio.ownerEnabled">Profilde Fon Müziği</span>
                         <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
                     </button>
 
                     <button type="button" class="audio-switch-row" id="audioOwnerAutoToggle" role="switch" aria-checked="true">
-                        <span>Temaya Göre Otomatik</span>
+                        <span data-i18n="audio.ownerAuto">Temaya Göre Otomatik</span>
                         <span class="audio-switch-track" aria-hidden="true"><span class="audio-switch-thumb"></span></span>
                     </button>
 
@@ -859,14 +886,14 @@
                         </span>
                         <span class="audio-preset-meta">
                             <span class="audio-custom-upload-title-row">
-                                <span class="audio-preset-name">Kendi Müziğini Ekle</span>
-                                <span class="audio-pro-badge">Pro · Yakında</span>
+                                <span class="audio-preset-name" data-i18n="audio.customTitle">Kendi Müziğini Ekle</span>
+                                <span class="audio-pro-badge" data-i18n="audio.customBadge">Pro · Yakında</span>
                             </span>
-                            <span class="audio-preset-sub">Özel MP3 yükle ve döngü kesitini seç</span>
+                            <span class="audio-preset-sub" data-i18n="audio.customSub">Özel MP3 yükle ve döngü kesitini seç</span>
                         </span>
                     </button>
 
-                    <p class="audio-alpha-note">
+                    <p class="audio-alpha-note" data-i18n="audio.alphaNote">
                         Mevcut hazır parçalar ve arayüz sesleri geçici alfa seçkisidir; ileride stüdyo kalitesinde seslerle güncellenecektir.
                     </p>
                 </div>
@@ -874,7 +901,7 @@
 
             <!-- Sabit Alt Kaydet Alanı (Yalnızca Sahip İçin Görünür) -->
             <div class="audio-popover-footer" id="audioOwnerFooter" hidden>
-                <button type="button" class="audio-owner-save-btn" id="audioOwnerSaveBtn">Ayarları Kaydet</button>
+                <button type="button" class="audio-owner-save-btn" id="audioOwnerSaveBtn" data-i18n="audio.saveBtn">Ayarları Kaydet</button>
             </div>
         </div>
     </aside>
@@ -884,13 +911,13 @@
         <div class="auth-modal-backdrop" id="auth-modal-backdrop"></div>
         <div class="auth-modal-box">
             <div class="auth-modal-header">
-                <h3 class="auth-modal-title" id="auth-title">Giriş Yap</h3>
-                <button type="button" class="auth-modal-close" id="auth-modal-close" aria-label="Kapat">&times;</button>
+                <h3 class="auth-modal-title" id="auth-title" data-i18n="auth.login">Giriş Yap</h3>
+                <button type="button" class="auth-modal-close" id="auth-modal-close" aria-label="Kapat" data-i18n-aria="common.close">&times;</button>
             </div>
 
             <form id="auth-form-container" class="auth-form-container" novalidate>
                 <div class="auth-oauth-group" id="auth-oauth-group">
-                    <button type="button" class="auth-oauth-btn auth-oauth-google" data-oauth-provider="google" id="auth-oauth-google" aria-label="Google ile devam et" title="Google ile devam et">
+                    <button type="button" class="auth-oauth-btn auth-oauth-google" data-oauth-provider="google" id="auth-oauth-google" aria-label="Google ile devam et" title="Google ile devam et" data-i18n-aria="auth.google" data-i18n-title="auth.google">
                         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                             <path fill="#EA4335" d="M12 10.2v3.92h5.45c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.41-.19-2.04H12z"/>
                             <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.46l-3.3-2.56c-.91.61-2.08.97-3.45.97-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10 10 0 0 0 12 22z"/>
@@ -898,88 +925,88 @@
                             <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 3.01 14.75 2 12 2a10 10 0 0 0-9.11 5.61l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
                         </svg>
                     </button>
-                    <button type="button" class="auth-oauth-btn auth-oauth-discord" data-oauth-provider="discord" id="auth-oauth-discord" aria-label="Discord ile devam et" title="Discord ile devam et">
+                    <button type="button" class="auth-oauth-btn auth-oauth-discord" data-oauth-provider="discord" id="auth-oauth-discord" aria-label="Discord ile devam et" title="Discord ile devam et" data-i18n-aria="auth.discord" data-i18n-title="auth.discord">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
                             <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.07.07 0 0 0-.08-.04A19.7 19.7 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/>
                         </svg>
                     </button>
                 </div>
-                <div class="auth-divider" aria-hidden="true"><span>veya</span></div>
+                <div class="auth-divider" aria-hidden="true"><span data-i18n="common.or">veya</span></div>
 
                 <div class="auth-input-group" id="auth-username-group" style="display: none;">
-                    <label for="auth-username" class="sr-only">Kullanıcı Adı</label>
-                    <input type="text" id="auth-username" class="auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" maxlength="20" autocomplete="username" spellcheck="false">
+                    <label for="auth-username" class="sr-only" data-i18n="auth.username">Kullanıcı Adı</label>
+                    <input type="text" id="auth-username" class="auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" data-i18n-placeholder="auth.usernamePlaceholder" maxlength="20" autocomplete="username" spellcheck="false">
                     <div class="username-live-meta" id="auth-username-meta">
                         <span class="username-live-preview" id="auth-username-preview">nookhub.space/@kullanici</span>
                         <span class="username-live-status" id="auth-username-status" aria-live="polite"></span>
                     </div>
                 </div>
                 <div class="auth-input-group">
-                    <label for="auth-email" class="sr-only">E-posta</label>
-                    <input type="email" id="auth-email" class="auth-input" placeholder="E-posta">
+                    <label for="auth-email" class="sr-only" data-i18n="auth.email">E-posta</label>
+                    <input type="email" id="auth-email" class="auth-input" placeholder="E-posta" data-i18n-placeholder="auth.email">
                 </div>
                 <div class="auth-input-group">
-                    <label for="auth-password" class="sr-only">Şifre</label>
-                    <input type="password" id="auth-password" class="auth-input" placeholder="Şifre">
+                    <label for="auth-password" class="sr-only" data-i18n="auth.password">Şifre</label>
+                    <input type="password" id="auth-password" class="auth-input" placeholder="Şifre" data-i18n-placeholder="auth.password">
                 </div>
                 
                 <div class="auth-aux-links" id="auth-aux-links">
-                    <button type="button" class="auth-link-btn" id="auth-forgot-trigger">Şifremi unuttum</button>
+                    <button type="button" class="auth-link-btn" id="auth-forgot-trigger" data-i18n="auth.forgotTrigger">Şifremi unuttum</button>
                 </div>
 
                 <div id="auth-error-box" class="auth-error-box" style="display: none;"></div>
 
                 <div id="auth-turnstile" class="cf-turnstile"></div>
 
-                <button type="button" id="auth-submit-btn" class="auth-submit-btn">Giriş Yap</button>
+                <button type="button" id="auth-submit-btn" class="auth-submit-btn" data-i18n="auth.login">Giriş Yap</button>
 
                 <div class="auth-switch">
-                    <span id="auth-switch-text">Hesabın yok mu?</span>
-                    <button type="button" id="auth-switch-action" class="auth-switch-btn">Kayıt Ol</button>
+                    <span id="auth-switch-text" data-i18n="auth.switchToRegister.0">Hesabın yok mu?</span>
+                    <button type="button" id="auth-switch-action" class="auth-switch-btn" data-i18n="auth.register">Kayıt Ol</button>
                 </div>
             </form>
 
             <!-- ŞİFREMİ UNUTTUM GÖRÜNÜMÜ -->
             <form id="auth-forgot-container" class="auth-form-container" style="display: none;" novalidate>
-                <p class="auth-info-desc">Hesabına kayıtlı e-posta adresini gir, sana şifre sıfırlama bağlantısı gönderelim.</p>
+                <p class="auth-info-desc" data-i18n="auth.forgotDesc">Hesabına kayıtlı e-posta adresini gir, sana şifre sıfırlama bağlantısı gönderelim.</p>
                 <div class="auth-input-group">
-                    <label for="auth-forgot-email" class="sr-only">E-posta Adresi</label>
-                    <input type="email" id="auth-forgot-email" class="auth-input" placeholder="E-posta Adresi">
+                    <label for="auth-forgot-email" class="sr-only" data-i18n="auth.emailAddress">E-posta Adresi</label>
+                    <input type="email" id="auth-forgot-email" class="auth-input" placeholder="E-posta Adresi" data-i18n-placeholder="auth.emailAddress">
                 </div>
                 
                 <div id="auth-forgot-error-box" class="auth-error-box" style="display: none;"></div>
                 <div id="auth-forgot-turnstile" class="cf-turnstile"></div>
 
-                <button type="button" id="auth-forgot-submit-btn" class="auth-submit-btn">Sıfırlama Bağlantısı Gönder</button>
+                <button type="button" id="auth-forgot-submit-btn" class="auth-submit-btn" data-i18n="auth.forgotSubmit">Sıfırlama Bağlantısı Gönder</button>
 
                 <div class="auth-switch">
-                    <button type="button" id="auth-forgot-back-btn" class="auth-switch-btn">← Giriş Yap'a Dön</button>
+                    <button type="button" id="auth-forgot-back-btn" class="auth-switch-btn" data-i18n="auth.forgotBack">← Giriş Yap'a Dön</button>
                 </div>
             </form>
 
             <!-- ŞİFRE KURTARMA (RECOVERY / YENİ ŞİFRE) GÖRÜNÜMÜ -->
             <form id="auth-recovery-container" class="auth-form-container" style="display: none;" novalidate>
-                <p class="auth-info-desc">Lütfen hesabın için yeni ve güçlü bir şifre belirle.</p>
+                <p class="auth-info-desc" data-i18n="auth.recoveryDesc">Lütfen hesabın için yeni ve güçlü bir şifre belirle.</p>
                 <div class="auth-input-group">
-                    <label for="auth-recovery-password" class="sr-only">Yeni Şifre</label>
-                    <input type="password" id="auth-recovery-password" class="auth-input" placeholder="Yeni Şifre (En az 8 karakter)">
+                    <label for="auth-recovery-password" class="sr-only" data-i18n="auth.newPassLabel">Yeni Şifre</label>
+                    <input type="password" id="auth-recovery-password" class="auth-input" placeholder="Yeni Şifre (En az 8 karakter)" data-i18n-placeholder="auth.newPassPlaceholder">
                 </div>
                 <div class="auth-input-group">
-                    <label for="auth-recovery-password-confirm" class="sr-only">Yeni Şifre (Tekrar)</label>
-                    <input type="password" id="auth-recovery-password-confirm" class="auth-input" placeholder="Yeni Şifre (Tekrar)">
+                    <label for="auth-recovery-password-confirm" class="sr-only" data-i18n="auth.newPassConfirmLabel">Yeni Şifre (Tekrar)</label>
+                    <input type="password" id="auth-recovery-password-confirm" class="auth-input" placeholder="Yeni Şifre (Tekrar)" data-i18n-placeholder="auth.newPassConfirmPlaceholder">
                 </div>
 
                 <div id="auth-recovery-error-box" class="auth-error-box" style="display: none;"></div>
 
-                <button type="button" id="auth-recovery-submit-btn" class="auth-submit-btn">Şifreyi Güncelle ve Giriş Yap</button>
+                <button type="button" id="auth-recovery-submit-btn" class="auth-submit-btn" data-i18n="auth.updatePassAndLogin">Şifreyi Güncelle ve Giriş Yap</button>
             </form>
 
             <!-- OAUTH İLK GİRİŞ: KULLANICI ADINI BELİRLE -->
             <form id="auth-claim-container" class="auth-form-container" style="display: none;" novalidate>
-                <p class="auth-info-desc">Nook profil bağlantın için benzersiz bir kullanıcı adı seç.</p>
+                <p class="auth-info-desc" data-i18n="auth.claimDesc">Nook profil bağlantın için benzersiz bir kullanıcı adı seç.</p>
                 <div class="auth-input-group">
-                    <label for="auth-claim-username" class="sr-only">Kullanıcı Adı</label>
-                    <input type="text" id="auth-claim-username" class="auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" maxlength="20" autocomplete="username" spellcheck="false">
+                    <label for="auth-claim-username" class="sr-only" data-i18n="auth.username">Kullanıcı Adı</label>
+                    <input type="text" id="auth-claim-username" class="auth-input" placeholder="Kullanıcı Adı (Örn: apdi)" data-i18n-placeholder="auth.usernamePlaceholder" maxlength="20" autocomplete="username" spellcheck="false">
                     <div class="username-live-meta" id="auth-claim-username-meta">
                         <span class="username-live-preview" id="auth-claim-username-preview">nookhub.space/@kullanici</span>
                         <span class="username-live-status" id="auth-claim-username-status" aria-live="polite"></span>
@@ -988,10 +1015,10 @@
 
                 <div id="auth-claim-error-box" class="auth-error-box" style="display: none;"></div>
 
-                <button type="button" id="auth-claim-submit-btn" class="auth-submit-btn">Kullanıcı Adını Onayla</button>
+                <button type="button" id="auth-claim-submit-btn" class="auth-submit-btn" data-i18n="auth.claimSubmit">Kullanıcı Adını Onayla</button>
 
                 <div class="auth-switch">
-                    <button type="button" id="auth-claim-logout-btn" class="auth-switch-btn">Farklı hesapla devam et</button>
+                    <button type="button" id="auth-claim-logout-btn" class="auth-switch-btn" data-i18n="auth.claimSwitchAccount">Farklı hesapla devam et</button>
                 </div>
             </form>
 
@@ -1005,7 +1032,7 @@
                             <span class="account-email" id="account-display-email">email@ornek.com</span>
                         </div>
                     </div>
-                    <a href="#" id="account-page-link" class="account-profile-link" target="_self" style="display: none;">Sayfama Git ↗</a>
+                    <a href="#" id="account-page-link" class="account-profile-link" target="_self" style="display: none;" data-i18n="auth.goToMyPage">Sayfama Git ↗</a>
                 </div>
 
                 <p class="account-provider-note" id="account-provider-note" style="display: none;"></p>
@@ -1018,7 +1045,7 @@
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                             </svg>
-                            Şifre Değiştir
+                            <span data-i18n="auth.changePassword">Şifre Değiştir</span>
                         </span>
                         <svg class="account-toggle-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="6 9 12 15 18 9"></polyline>
@@ -1026,38 +1053,38 @@
                     </button>
                     <form id="account-password-section" class="account-password-section" style="display: none;" novalidate>
                         <div class="auth-input-group">
-                            <label for="account-current-password" class="sr-only">Mevcut Şifre</label>
-                            <input type="password" id="account-current-password" class="auth-input" placeholder="Mevcut Şifre" autocomplete="current-password">
+                            <label for="account-current-password" class="sr-only" data-i18n="auth.currentPassPlaceholder">Mevcut Şifre</label>
+                            <input type="password" id="account-current-password" class="auth-input" placeholder="Mevcut Şifre" data-i18n-placeholder="auth.currentPassPlaceholder" autocomplete="current-password">
                         </div>
                         <div class="auth-input-group">
-                            <label for="account-new-password" class="sr-only">Yeni Şifre</label>
-                            <input type="password" id="account-new-password" class="auth-input" placeholder="Yeni Şifre (En az 8 karakter)" autocomplete="new-password">
+                            <label for="account-new-password" class="sr-only" data-i18n="auth.newPassLabel">Yeni Şifre</label>
+                            <input type="password" id="account-new-password" class="auth-input" placeholder="Yeni Şifre (En az 8 karakter)" data-i18n-placeholder="auth.newPassPlaceholder" autocomplete="new-password">
                         </div>
                         <div class="auth-input-group">
-                            <label for="account-confirm-password" class="sr-only">Yeni Şifre (Tekrar)</label>
-                            <input type="password" id="account-confirm-password" class="auth-input" placeholder="Yeni Şifre (Tekrar)" autocomplete="new-password">
+                            <label for="account-confirm-password" class="sr-only" data-i18n="auth.newPassConfirmLabel">Yeni Şifre (Tekrar)</label>
+                            <input type="password" id="account-confirm-password" class="auth-input" placeholder="Yeni Şifre (Tekrar)" data-i18n-placeholder="auth.newPassConfirmPlaceholder" autocomplete="new-password">
                         </div>
                         <div id="account-pass-turnstile" class="cf-turnstile"></div>
                         <div id="account-password-msg" class="auth-error-box" style="display: none;"></div>
-                        <button type="button" id="account-change-password-btn" class="auth-submit-btn secondary-submit">Şifreyi Güncelle</button>
+                        <button type="button" id="account-change-password-btn" class="auth-submit-btn secondary-submit" data-i18n="auth.updatePassword">Şifreyi Güncelle</button>
                     </form>
                 </div>
 
                 <!-- DİP ALAN: GÖZE BATMAYAN HESAP SİLME BAĞLANTISI VE ONAY FORMU -->
                 <div class="account-footer-danger">
-                    <button type="button" id="auth-delete-account-btn" class="account-delete-link">Hesabımı kalıcı olarak sil</button>
+                    <button type="button" id="auth-delete-account-btn" class="account-delete-link" data-i18n="auth.deleteAccountTrigger">Hesabımı kalıcı olarak sil</button>
                     
                     <form id="account-delete-confirm-box" class="account-delete-confirm-box" style="display: none;" novalidate>
-                        <p class="account-delete-warning-text" id="account-delete-warning-text">Bu işlem geri alınamaz. Hesabını ve tüm içeriklerini silmek için şifreni gir:</p>
+                        <p class="account-delete-warning-text" id="account-delete-warning-text" data-i18n="auth.deleteWarningPass">Bu işlem geri alınamaz. Hesabını ve tüm içeriklerini silmek için şifreni gir:</p>
                         <div class="auth-input-group">
-                            <label for="account-delete-password" class="sr-only">Mevcut Hesap Şifresi</label>
-                            <input type="password" id="account-delete-password" class="auth-input" placeholder="Mevcut Hesap Şifresi" autocomplete="current-password">
+                            <label for="account-delete-password" class="sr-only" data-i18n="auth.currentAccountPassPlaceholder">Mevcut Hesap Şifresi</label>
+                            <input type="password" id="account-delete-password" class="auth-input" placeholder="Mevcut Hesap Şifresi" data-i18n-placeholder="auth.currentAccountPassPlaceholder" autocomplete="current-password">
                         </div>
                         <div id="account-delete-turnstile" class="cf-turnstile"></div>
                         <div id="account-delete-msg" class="auth-error-box" style="display: none;"></div>
                         <div class="account-delete-btn-group">
-                            <button type="button" id="account-delete-cancel-btn" class="account-delete-cancel-btn">Vazgeç</button>
-                            <button type="button" id="account-delete-confirm-btn" class="account-delete-confirm-btn">Evet, Hesabımı Sil</button>
+                            <button type="button" id="account-delete-cancel-btn" class="account-delete-cancel-btn" data-i18n="auth.cancel">Vazgeç</button>
+                            <button type="button" id="account-delete-confirm-btn" class="account-delete-confirm-btn" data-i18n="auth.deleteConfirmBtn">Evet, Hesabımı Sil</button>
                         </div>
                     </form>
                 </div>
@@ -1077,9 +1104,9 @@
                         <line x1="3" y1="6" x2="21" y2="6"></line>
                         <path d="M16 10a4 4 0 0 1-8 0"></path>
                     </svg>
-                    <h2 class="theme-market-title" id="market-modal-title">Tema Marketi</h2>
+                    <h2 class="theme-market-title" id="market-modal-title" data-i18n="market.title">Tema Marketi</h2>
                 </div>
-                <button type="button" class="theme-market-close-btn" id="theme-market-close-btn" aria-label="Kapat">&times;</button>
+                <button type="button" class="theme-market-close-btn" id="theme-market-close-btn" aria-label="Kapat" data-i18n-aria="common.close">&times;</button>
             </div>
 
             <!-- Liste Görünümü (Yan yana paket kartları) -->
@@ -1092,15 +1119,15 @@
                         <span class="theme-market-switch-track" aria-hidden="true">
                             <span class="theme-market-switch-thumb"></span>
                         </span>
-                        <span class="theme-market-switch-label">Sahip Olunmayanları Gizle</span>
+                        <span class="theme-market-switch-label" data-i18n="market.hideUnowned">Sahip Olunmayanları Gizle</span>
                     </button>
                     <button type="button" class="theme-market-video-btn" id="theme-market-video-teaser">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="2" y="5" width="15" height="14" rx="2.5"></rect>
                             <polygon points="22 7 17 10.5 17 13.5 22 17 22 7"></polygon>
                         </svg>
-                        <span>Özel Arka Plan Videosu</span>
-                        <span class="theme-card-price is-pro-soon">Pro · Yakında</span>
+                        <span data-i18n="market.customVideo">Özel Arka Plan Videosu</span>
+                        <span class="theme-card-price is-pro-soon" data-i18n="market.proSoon">Pro · Yakında</span>
                     </button>
                 </div>
             </div>
@@ -1108,7 +1135,7 @@
     </div>
 
     <!-- 5. CANLI ÖNİZLEME YÜZEN BARI (FLOATING LIVE PREVIEW BAR) -->
-    <aside class="theme-preview-bar" id="theme-preview-bar" style="display: none;" aria-label="Tema Önizleme Modu">
+    <aside class="theme-preview-bar" id="theme-preview-bar" style="display: none;" aria-label="Tema Önizleme Modu" data-i18n-aria="market.previewAria">
         <div class="preview-color-popover" id="preview-color-popover" aria-hidden="true">
             <div class="preview-popover-swatches" id="preview-popover-swatches">
                 <button type="button" class="color-swatch-btn" data-name="Void Violet" data-color="#a855f7" style="background: #a855f7;" title="Void Violet" aria-label="Void Violet"></button>
@@ -1119,16 +1146,16 @@
                 <button type="button" class="color-swatch-btn" data-name="Electric Cyan" data-color="#1098ad" style="background: #1098ad;" title="Electric Cyan" aria-label="Electric Cyan"></button>
                 <button type="button" class="color-swatch-btn" data-name="Titanium Monocle" data-color="#f4f4f5" style="background: #f4f4f5;" title="Titanium Monocle" aria-label="Titanium Monocle"></button>
             </div>
-            <div class="nook-color-sv is-compact" id="preview-sv-pad" role="slider" tabindex="0" aria-label="Renk doygunluğu ve parlaklığı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div class="nook-color-sv is-compact" id="preview-sv-pad" role="slider" tabindex="0" aria-label="Renk doygunluğu ve parlaklığı" data-i18n-aria="market.svPadAria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
                 <div class="nook-color-sv-white"></div>
                 <div class="nook-color-sv-black"></div>
                 <div class="nook-color-sv-thumb" id="preview-sv-thumb"></div>
             </div>
-            <div class="nook-color-hue" id="preview-hue-bar" role="slider" tabindex="0" aria-label="Renk tonu" aria-valuemin="0" aria-valuemax="360" aria-valuenow="270">
+            <div class="nook-color-hue" id="preview-hue-bar" role="slider" tabindex="0" aria-label="Renk tonu" data-i18n-aria="market.hueBarAria" aria-valuemin="0" aria-valuemax="360" aria-valuenow="270">
                 <div class="nook-color-hue-thumb" id="preview-hue-thumb"></div>
             </div>
             <div class="nook-color-hex-row">
-                <button type="button" id="preview-eyedropper-btn" class="nook-color-eyedropper-btn" title="Ekrandan Renk Seç" aria-label="Ekrandan Renk Seç">
+                <button type="button" id="preview-eyedropper-btn" class="nook-color-eyedropper-btn" title="Ekrandan Renk Seç" aria-label="Ekrandan Renk Seç" data-i18n-title="market.eyedropperTitle" data-i18n-aria="market.eyedropperTitle">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m2 22 1-1h3l9-9"></path>
                         <path d="M3 21v-3l9-9"></path>
@@ -1137,29 +1164,29 @@
                 </button>
                 <span class="nook-color-preview-dot" id="preview-picker-dot"></span>
                 <label class="nook-color-hex-label" for="preview-hex-input">HEX</label>
-                <input type="text" id="preview-hex-input" class="nook-color-hex-input" value="#a855f7" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex renk kodu">
+                <input type="text" id="preview-hex-input" class="nook-color-hex-input" value="#a855f7" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex renk kodu" data-i18n-aria="market.hexAria">
             </div>
         </div>
         <div class="theme-preview-bar-inner">
             <div class="theme-preview-bar-controls">
-                <button type="button" class="theme-preview-ctrl-btn" id="preview-mode-toggle" title="Görünüm Modunu Değiştir" aria-label="Görünüm Modunu Değiştir">
+                <button type="button" class="theme-preview-ctrl-btn" id="preview-mode-toggle" title="Görünüm Modunu Değiştir" aria-label="Görünüm Modunu Değiştir" data-i18n-title="market.modeToggleTitle" data-i18n-aria="market.modeToggleTitle">
                     <span id="preview-mode-icon" aria-hidden="true">🌙</span>
-                    <span class="preview-ctrl-label">Mod Değiş</span>
+                    <span class="preview-ctrl-label" data-i18n="market.modeToggleLabel">Mod Değiş</span>
                 </button>
-                <button type="button" class="theme-preview-ctrl-btn" id="preview-color-btn" title="Vurgu Rengini Değiştir" aria-label="Vurgu Rengini Değiştir" aria-expanded="false" aria-controls="preview-color-popover">
+                <button type="button" class="theme-preview-ctrl-btn" id="preview-color-btn" title="Vurgu Rengini Değiştir" aria-label="Vurgu Rengini Değiştir" data-i18n-title="market.colorBtnTitle" data-i18n-aria="market.colorBtnTitle" aria-expanded="false" aria-controls="preview-color-popover">
                     <span class="preview-color-dot" id="preview-color-dot"></span>
-                    <span class="preview-ctrl-label">Renk Seç</span>
+                    <span class="preview-ctrl-label" data-i18n="market.colorBtnLabel">Renk Seç</span>
                 </button>
-                <input type="color" id="preview-native-color-input" class="nook-color-native-input" aria-label="Renk Seçici">
+                <input type="color" id="preview-native-color-input" class="nook-color-native-input" aria-label="Renk Seçici" data-i18n-aria="market.nativeColorAria">
             </div>
             <div class="theme-preview-bar-actions">
                 <button type="button" class="theme-preview-btn is-cancel" id="preview-btn-cancel">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    <span id="preview-btn-cancel-text">Geri Dön</span>
+                    <span id="preview-btn-cancel-text" data-i18n="market.goBack">Geri Dön</span>
                 </button>
                 <button type="button" class="theme-preview-btn is-action" id="preview-btn-action">
                     <svg id="preview-btn-action-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    <span id="preview-btn-action-text">Kaydet</span>
+                    <span id="preview-btn-action-text" data-i18n="market.save">Kaydet</span>
                 </button>
             </div>
         </div>
@@ -1182,21 +1209,21 @@
                         </svg>
                     </span>
                     <div>
-                        <h2 class="share-profile-title" id="share-modal-title">Profili Paylaş</h2>
+                        <h2 class="share-profile-title" id="share-modal-title" data-i18n="share.title">Profili Paylaş</h2>
                         <p class="share-profile-handle" id="share-profile-handle">@kullanici</p>
                     </div>
                 </div>
-                <button type="button" class="share-profile-close-btn" id="share-profile-close-btn" aria-label="Kapat">&times;</button>
+                <button type="button" class="share-profile-close-btn" id="share-profile-close-btn" aria-label="Kapat" data-i18n-aria="common.close">&times;</button>
             </div>
 
             <div class="share-qr-card-wrap" id="share-qr-card-wrap">
-                <canvas class="share-qr-canvas" id="share-qr-canvas" width="560" height="660" role="button" tabindex="0" aria-label="Profil QR Kodu — Kopyalamak için tıkla"></canvas>
-                <div class="share-qr-status" id="share-qr-status" style="display: none;">QR oluşturuluyor...</div>
+                <canvas class="share-qr-canvas" id="share-qr-canvas" width="560" height="660" role="button" tabindex="0" aria-label="Profil QR Kodu — Kopyalamak için tıkla" data-i18n-aria="share.qrAria"></canvas>
+                <div class="share-qr-status" id="share-qr-status" style="display: none;" data-i18n="share.qrGenerating">QR oluşturuluyor...</div>
             </div>
 
             <div class="share-url-row">
-                <input type="text" class="share-url-input" id="share-url-input" readonly aria-label="Profil bağlantısı">
-                <button type="button" class="share-copy-btn" id="share-copy-url-btn">Kopyala</button>
+                <input type="text" class="share-url-input" id="share-url-input" readonly aria-label="Profil bağlantısı" data-i18n-aria="share.urlAria">
+                <button type="button" class="share-copy-btn" id="share-copy-url-btn" data-i18n="common.copy">Kopyala</button>
             </div>
 
             <div class="share-actions-row" id="share-actions-row">
@@ -1206,7 +1233,7 @@
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
-                    <span>QR İndir</span>
+                    <span data-i18n="share.downloadQr">QR İndir</span>
                 </button>
                 <button type="button" class="share-action-btn share-native-btn" id="share-native-btn" style="display: none;">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1214,11 +1241,11 @@
                         <polyline points="16 6 12 2 8 6"></polyline>
                         <line x1="12" y1="2" x2="12" y2="15"></line>
                     </svg>
-                    <span>Paylaş</span>
+                    <span data-i18n="common.share">Paylaş</span>
                 </button>
             </div>
         </div>
-        <span class="share-qr-cursor-tip" id="share-qr-cursor-tip" aria-hidden="true">Kopyalamak için tıkla</span>
+        <span class="share-qr-cursor-tip" id="share-qr-cursor-tip" aria-hidden="true" data-i18n="share.cursorTip">Kopyalamak için tıkla</span>
     </div>
 
     <!-- Supabase JS Client & Turnstile -->
@@ -1228,6 +1255,7 @@
     <!-- Modüler JS Katmanları (Landing / Profil / Owner rota bazlı lazy bundle) -->
     <!-- BUILD:SCRIPTS -->
     <script src="js/config.js" defer></script>
+    <script src="js/i18n.js" defer></script>
     <script src="js/shared.js" defer></script>
     <script type="module" src="js/state.js"></script>
     <script src="js/theme.js" defer></script>

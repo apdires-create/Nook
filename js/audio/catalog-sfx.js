@@ -174,8 +174,12 @@ STORAGE_KEYS: {
     getActiveTrack(presetOverride = null) {
         const id = this.resolveTrackId(presetOverride);
         const track = this.PRESET_TRACKS[id] || this.PRESET_TRACKS['nook-drift'];
+        const subtitle = (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+            ? I18n.t(`audio.track.${track.id}.sub`, track.subtitle)
+            : track.subtitle;
         return {
             ...track,
+            subtitle,
             coverUrl: this.getCoverDataUri(track.id)
         };
     },

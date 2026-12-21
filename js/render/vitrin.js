@@ -1,5 +1,9 @@
 import { AppState } from '../state.js';
 
+const _vitrinT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+    ? I18n.t(key, fallback)
+    : fallback;
+
 export const renderVitrinPart = {
     vitrinCiz(data) {
         if (!data) return;
@@ -204,9 +208,10 @@ export const renderVitrinPart = {
     },
 
     formatLinkDisplayUrl(url) {
-        if (!url || typeof url !== 'string') return 'Bağlantı';
+        const fb = _vitrinT('profile.card.linkFallback', 'Bağlantı');
+        if (!url || typeof url !== 'string') return fb;
         let p = url.trim();
-        if (!p) return 'Bağlantı';
+        if (!p) return fb;
         try {
             if (!p.startsWith('http://') && !p.startsWith('https://')) p = 'https://' + p;
             const parsed = new URL(p);
@@ -214,14 +219,15 @@ export const renderVitrinPart = {
             const path = (parsed.pathname === '/' && !parsed.search && !parsed.hash) ? '' : parsed.pathname;
             return host + path + parsed.search + parsed.hash;
         } catch (e) {
-            return p.replace(/^https?:\/\/(www\.)?/i, '') || 'Bağlantı';
+            return p.replace(/^https?:\/\/(www\.)?/i, '') || fb;
         }
     },
 
     extractDomainName(url) {
-        if (!url || typeof url !== 'string') return 'Bağlantı';
+        const fb = _vitrinT('profile.card.linkFallback', 'Bağlantı');
+        if (!url || typeof url !== 'string') return fb;
         let p = url.trim();
-        if (!p) return 'Bağlantı';
+        if (!p) return fb;
         try {
             if (!p.startsWith('http://') && !p.startsWith('https://')) p = 'https://' + p;
             const host = new URL(p).hostname.replace(/^www\./, '').toLowerCase();
@@ -234,9 +240,9 @@ export const renderVitrinPart = {
             } else if (parts.length === 1) {
                 label = parts[0];
             }
-            return (label.charAt(0).toUpperCase() + label.slice(1)).slice(0, 15) || 'Bağlantı';
+            return (label.charAt(0).toUpperCase() + label.slice(1)).slice(0, 15) || fb;
         } catch (e) {
-            return 'Bağlantı';
+            return fb;
         }
     },
 
@@ -258,7 +264,7 @@ export const renderVitrinPart = {
         const links = Array.isArray(kart.links) ? kart.links : (Array.isArray(data) ? data : []);
 
         if (links.length === 0) {
-            wrapper.innerHTML = `<p class="placeholder-text" style="text-align: center; color: var(--text-tertiary); padding: 4cqh 0; font-size: var(--cq-fs-body);">Henüz bağlantı eklenmemiş.</p>`;
+            wrapper.innerHTML = `<p class="placeholder-text" style="text-align: center; color: var(--text-tertiary); padding: 4cqh 0; font-size: var(--cq-fs-body);">${this.escapeHtml(_vitrinT('profile.card.emptyLinks', 'Henüz bağlantı eklenmemiş.'))}</p>`;
         } else {
             wrapper.innerHTML = links.map(link => {
                 const baslik = (link.baslik || link.isim || '').trim() || this.extractDomainName(link.url);
@@ -311,7 +317,7 @@ safeUrl(url) {
             }
             return new URL(parsed).hostname.replace(/^www\./i, '');
         } catch {
-            return 'Harici Bağlantı';
+            return _vitrinT('profile.card.externalLink', 'Harici Bağlantı');
         }
     },
 
@@ -337,7 +343,7 @@ safeUrl(url) {
             }
             const domain = new URL(parsed).hostname.replace(/^www\./, '');
             if (!domain) return fallbackSvg;
-            return `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64" alt="Site İkonu" loading="lazy" data-img-fallback="next-block"><svg class="link-fallback-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`;
+            return `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64" alt="${this.escapeHtml(_vitrinT('profile.card.siteIconAlt', 'Site İkonu'))}" loading="lazy" data-img-fallback="next-block"><svg class="link-fallback-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`;
         } catch (e) {
             return fallbackSvg;
         }

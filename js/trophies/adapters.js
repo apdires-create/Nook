@@ -1,5 +1,10 @@
 import { AppState } from '../state.js';
 
+const _taT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+    ? I18n.t(key, fallback)
+    : fallback;
+const _taLocale = () => (typeof I18n !== 'undefined' && I18n.getLang?.() === 'en') ? 'en-US' : 'tr-TR';
+
 export const trophiesAdaptersPart = {
 ADAPTERS: {
         // 1. MONKEYTYPE (Doğrudan Açık API)
@@ -68,9 +73,12 @@ ADAPTERS: {
 
                 // Hero alanı: Saniye modundaysa 15s öncelikli (yoksa 30s), Kelime modundaysa 10w öncelikli (yoksa 25w)
                 const heroScore = isWords ? (w10.wpm ? w10 : w25) : (t15.wpm ? t15 : t30);
-                const heroLabel = isWords ? '10 KELİME HIZI' : '15 SANİYE HIZI';
+                const heroLabel = isWords ? _taT('ta.mt.10wLabel', '10 KELİME HIZI') : _taT('ta.mt.15sLabel', '15 SANİYE HIZI');
                 const heroVal = heroScore.wpm ? `${heroScore.wpm} WPM` : '—';
-                const heroSub = heroScore.acc ? `%${heroScore.acc} doğruluk • ${isWords ? 'Kelime Modu' : 'Süre Modu'}` : (isWords ? 'Kelime Testi' : 'Süre Testi');
+                const modeLabel = isWords ? _taT('ta.mt.wordsMode', 'Kelime Modu') : _taT('ta.mt.timeMode', 'Süre Modu');
+                const heroSub = heroScore.acc
+                    ? _taT('ta.mt.accSub', '%{acc} doğruluk • {mode}').replace('{acc}', String(heroScore.acc)).replace('{mode}', modeLabel)
+                    : (isWords ? _taT('ta.mt.wordsTest', 'Kelime Testi') : _taT('ta.mt.timeTest', 'Süre Testi'));
 
                 const tests = d?.typingStats?.completedTests;
                 const streak = d?.streak || 0;
@@ -78,32 +86,32 @@ ADAPTERS: {
 
                 // Alt stat kutuları: Mod'a göre değişen 1. ve 2. kutu
                 const stat1 = isWords
-                    ? { label: '10 KELİME', value: w10.wpm ? `${w10.wpm} WPM` : '—', sub: w10.acc ? `%${w10.acc} doğruluk` : 'Hızlı kelime' }
-                    : { label: '15 SANİYE', value: t15.wpm ? `${t15.wpm} WPM` : '—', sub: t15.acc ? `%${t15.acc} doğruluk` : 'Kısa sprint' };
+                    ? { label: _taT('ta.mt.10w', '10 KELİME'), value: w10.wpm ? `${w10.wpm} WPM` : '—', sub: w10.acc ? _taT('ta.mt.accOnly', '%{acc} doğruluk').replace('{acc}', String(w10.acc)) : _taT('ta.mt.fastWord', 'Hızlı kelime') }
+                    : { label: _taT('ta.mt.15s', '15 SANİYE'), value: t15.wpm ? `${t15.wpm} WPM` : '—', sub: t15.acc ? _taT('ta.mt.accOnly', '%{acc} doğruluk').replace('{acc}', String(t15.acc)) : _taT('ta.mt.shortSprint', 'Kısa sprint') };
 
                 const stat2 = isWords
-                    ? { label: '25 KELİME', value: w25.wpm ? `${w25.wpm} WPM` : '—', sub: w25.acc ? `%${w25.acc} doğruluk` : 'Standart kelime' }
-                    : { label: '30 SANİYE', value: t30.wpm ? `${t30.wpm} WPM` : '—', sub: t30.acc ? `%${t30.acc} doğruluk` : 'Orta tempo' };
+                    ? { label: _taT('ta.mt.25w', '25 KELİME'), value: w25.wpm ? `${w25.wpm} WPM` : '—', sub: w25.acc ? _taT('ta.mt.accOnly', '%{acc} doğruluk').replace('{acc}', String(w25.acc)) : _taT('ta.mt.stdWord', 'Standart kelime') }
+                    : { label: _taT('ta.mt.30s', '30 SANİYE'), value: t30.wpm ? `${t30.wpm} WPM` : '—', sub: t30.acc ? _taT('ta.mt.accOnly', '%{acc} doğruluk').replace('{acc}', String(t30.acc)) : _taT('ta.mt.midPace', 'Orta tempo') };
 
                 return {
                     handle: `@${kullanici}`,
-                    badge: streak ? `🔥 ${streak} GÜN` : 'KLAVYE',
+                    badge: streak ? _taT('ta.mt.badgeStreak', '🔥 {streak} GÜN').replace('{streak}', String(streak)) : _taT('ta.mt.badgeDefault', 'KLAVYE'),
                     heroLabel,
                     heroValue: heroVal,
                     heroSub,
-                    peakLabel: 'EN YÜKSEK (PEAK)',
+                    peakLabel: _taT('ta.mt.peakLabel', 'EN YÜKSEK (PEAK)'),
                     peakValue: peakWpm ? `${peakWpm} WPM` : '—',
                     summaryText: heroVal !== '—' ? heroVal : `@${kullanici}`,
                     activeMode: isWords ? 'words' : 'time',
                     modes: [
-                        { id: 'time', label: 'Saniye' },
-                        { id: 'words', label: 'Kelime' }
+                        { id: 'time', label: _taT('ta.mt.modeTime', 'Saniye') },
+                        { id: 'words', label: _taT('ta.mt.modeWords', 'Kelime') }
                     ],
                     stats: [
                         stat1,
                         stat2,
-                        { label: 'BİTEN TEST', value: tests !== undefined ? Number(tests).toLocaleString('tr-TR') : '—', sub: maxStreak ? `Rekor seri: ${maxStreak} gün` : 'Toplam test' },
-                        { label: 'AKTİF SERİ', value: streak ? `${streak} Gün` : '—', sub: 'Günlük Alışkanlık' }
+                        { label: _taT('ta.mt.testsLabel', 'BİTEN TEST'), value: tests !== undefined ? Number(tests).toLocaleString(_taLocale()) : '—', sub: maxStreak ? _taT('ta.mt.maxStreakSub', 'Rekor seri: {max} gün').replace('{max}', String(maxStreak)) : _taT('ta.mt.totalTestsSub', 'Toplam test') },
+                        { label: _taT('ta.mt.activeStreakLabel', 'AKTİF SERİ'), value: streak ? _taT('ta.mt.daysUnit', '{n} Gün').replace('{n}', String(streak)) : '—', sub: _taT('ta.mt.dailyHabit', 'Günlük Alışkanlık') }
                     ],
                     profileUrl: `https://monkeytype.com/profile/${encodeURIComponent(kullanici)}`
                 };
@@ -135,18 +143,18 @@ ADAPTERS: {
                 let heroMode = 'RAPID ELO';
                 let heroRating = rapid;
                 let activePeak = rapidPeak;
-                let modeSub = '10+ dakikalık standart tempo';
+                let modeSub = _taT('ta.chess.rapidSub', '10+ dakikalık standart tempo');
 
                 if (secilenMod === 'blitz') {
                     heroMode = 'BLITZ ELO';
                     heroRating = blitz;
                     activePeak = blitzPeak;
-                    modeSub = '3-5 dakikalık hızlı tempo';
+                    modeSub = _taT('ta.chess.blitzSub', '3-5 dakikalık hızlı tempo');
                 } else if (secilenMod === 'bullet') {
                     heroMode = 'BULLET ELO';
                     heroRating = bullet;
                     activePeak = bulletPeak;
-                    modeSub = '1-2 dakikalık hiper tempo';
+                    modeSub = _taT('ta.chess.bulletSub', '1-2 dakikalık hiper tempo');
                 }
 
                 // Kariyer zirvesi: Tüm modlar içindeki en yüksek best rating
@@ -165,8 +173,8 @@ ADAPTERS: {
                     badge: d?.fide ? `FIDE ${d.fide}` : 'CHESS.COM',
                     heroLabel: heroMode,
                     heroValue: heroRating ? `${heroRating} ELO` : '—',
-                    heroSub: activePeak ? `Zirve: ${activePeak} • ${modeSub}` : modeSub,
-                    peakLabel: 'KARİYER ZİRVESİ',
+                    heroSub: activePeak ? _taT('ta.chess.peakPrefix', 'Zirve: {val} • {sub}').replace('{val}', String(activePeak)).replace('{sub}', modeSub) : modeSub,
+                    peakLabel: _taT('ta.chess.careerPeak', 'KARİYER ZİRVESİ'),
                     peakValue: maxPeak ? `${maxPeak} ELO` : '—',
                     summaryText: heroRating ? `${heroRating} ELO` : `@${kullanici}`,
                     activeMode: secilenMod,
@@ -176,10 +184,10 @@ ADAPTERS: {
                         { id: 'bullet', label: 'Bullet' }
                     ],
                     stats: [
-                        { label: 'RAPID ELO', value: rapid ? `${rapid} ELO` : '—', sub: rapidPeak ? `Peak: ${rapidPeak}` : '10m+ Tempo' },
-                        { label: 'BLITZ ELO', value: blitz ? `${blitz} ELO` : '—', sub: blitzPeak ? `Peak: ${blitzPeak}` : '3m-5m Tempo' },
-                        { label: 'BULLET ELO', value: bullet ? `${bullet} ELO` : '—', sub: bulletPeak ? `Peak: ${bulletPeak}` : '1m-2m Tempo' },
-                        { label: 'GALİBİYET', value: totalGames > 0 ? `${w.toLocaleString('tr-TR')}` : (puzzlePeak ? `${puzzlePeak}` : '—'), sub: winRate !== null ? `%${winRate} kazanma (${totalGames} maç)` : 'Taktik Zirvesi' }
+                        { label: 'RAPID ELO', value: rapid ? `${rapid} ELO` : '—', sub: rapidPeak ? `Peak: ${rapidPeak}` : _taT('ta.chess.rapidTempo', '10m+ Tempo') },
+                        { label: 'BLITZ ELO', value: blitz ? `${blitz} ELO` : '—', sub: blitzPeak ? `Peak: ${blitzPeak}` : _taT('ta.chess.blitzTempo', '3m-5m Tempo') },
+                        { label: 'BULLET ELO', value: bullet ? `${bullet} ELO` : '—', sub: bulletPeak ? `Peak: ${bulletPeak}` : _taT('ta.chess.bulletTempo', '1m-2m Tempo') },
+                        { label: _taT('ta.chess.winsLabel', 'GALİBİYET'), value: totalGames > 0 ? `${w.toLocaleString(_taLocale())}` : (puzzlePeak ? `${puzzlePeak}` : '—'), sub: winRate !== null ? _taT('ta.chess.winRateSub', '%{wr} kazanma ({total} maç)').replace('{wr}', String(winRate)).replace('{total}', String(totalGames)) : _taT('ta.chess.puzzlePeak', 'Taktik Zirvesi') }
                     ],
                     profileUrl: `https://www.chess.com/member/${encodeURIComponent(kullanici)}`
                 };
@@ -211,16 +219,16 @@ ADAPTERS: {
 
                 let heroMode = 'RAPID ELO';
                 let heroRating = rapid;
-                let modeSub = 'Standart Lichess Modu';
+                let modeSub = _taT('ta.lichess.rapidSub', 'Standart Lichess Modu');
 
                 if (secilenMod === 'blitz') {
                     heroMode = 'BLITZ ELO';
                     heroRating = blitz;
-                    modeSub = 'Hızlı Blitz Modu';
+                    modeSub = _taT('ta.lichess.blitzSub', 'Hızlı Blitz Modu');
                 } else if (secilenMod === 'bullet') {
                     heroMode = 'BULLET ELO';
                     heroRating = bullet;
-                    modeSub = 'Yıldırım Bullet Modu';
+                    modeSub = _taT('ta.lichess.bulletSub', 'Yıldırım Bullet Modu');
                 }
 
                 const ratings = [rapid, blitz, bullet].filter(Boolean);
@@ -233,7 +241,7 @@ ADAPTERS: {
                     heroLabel: heroMode,
                     heroValue: heroRating ? `${heroRating} ELO` : '—',
                     heroSub: modeSub,
-                    peakLabel: 'EN YÜKSEK',
+                    peakLabel: _taT('ta.lichess.highest', 'EN YÜKSEK'),
                     peakValue: maxRating ? `${maxRating} ELO` : '—',
                     summaryText: heroRating ? `${heroRating} ELO` : `@${clean}`,
                     activeMode: secilenMod,
@@ -243,10 +251,10 @@ ADAPTERS: {
                         { id: 'bullet', label: 'Bullet' }
                     ],
                     stats: [
-                        { label: 'RAPID ELO', value: rapid ? `${rapid} ELO` : '—', sub: perfs.rapid?.games ? `${perfs.rapid.games} maç` : 'Dereceli' },
-                        { label: 'BLITZ ELO', value: blitz ? `${blitz} ELO` : '—', sub: perfs.blitz?.games ? `${perfs.blitz.games} maç` : 'Dereceli' },
-                        { label: 'BULLET ELO', value: bullet ? `${bullet} ELO` : '—', sub: perfs.bullet?.games ? `${perfs.bullet.games} maç` : 'Dereceli' },
-                        { label: 'BULMACA (PUZZLE)', value: puzzle ? `${puzzle}` : '—', sub: totalGames > 0 ? `${totalGames} maç oynandı` : 'Taktik' }
+                        { label: 'RAPID ELO', value: rapid ? `${rapid} ELO` : '—', sub: perfs.rapid?.games ? _taT('ta.lichess.matchesSub', '{n} maç').replace('{n}', String(perfs.rapid.games)) : _taT('ta.lichess.ranked', 'Dereceli') },
+                        { label: 'BLITZ ELO', value: blitz ? `${blitz} ELO` : '—', sub: perfs.blitz?.games ? _taT('ta.lichess.matchesSub', '{n} maç').replace('{n}', String(perfs.blitz.games)) : _taT('ta.lichess.ranked', 'Dereceli') },
+                        { label: 'BULLET ELO', value: bullet ? `${bullet} ELO` : '—', sub: perfs.bullet?.games ? _taT('ta.lichess.matchesSub', '{n} maç').replace('{n}', String(perfs.bullet.games)) : _taT('ta.lichess.ranked', 'Dereceli') },
+                        { label: _taT('ta.lichess.puzzleLabel', 'BULMACA (PUZZLE)'), value: puzzle ? `${puzzle}` : '—', sub: totalGames > 0 ? _taT('ta.lichess.playedSub', '{n} maç oynandı').replace('{n}', String(totalGames)) : _taT('ta.lichess.tactics', 'Taktik') }
                     ],
                     profileUrl: `https://lichess.org/@/${encodeURIComponent(d?.username || clean)}`
                 };
@@ -303,7 +311,7 @@ ADAPTERS: {
                 const wrRaw = d?.winrate ? String(d.winrate).replace(/%/g, '').trim() : null;
                 const matches = d?.matches ? String(d.matches).trim() : null;
 
-                const playstyle = d?.playstyle || d?.rol || 'Agresif';
+                const playstyle = d?.playstyle || d?.rol || _taT('trophies.playstyle.aggressive', 'Agresif');
                 const silah = d?.silah || 'AK-47';
                 const skin = d?.skin || '';
                 const skinRarityColor = TrophiesManager.sanitizeHexColor(d?.skinRarityColor);
@@ -311,7 +319,7 @@ ADAPTERS: {
 
                 const isPremier = secilenMod === 'premier' && Boolean(premierFormatted);
                 const heroLabel = isPremier ? 'PREMIER CS RATING' : 'FACEIT ELO';
-                const heroValue = isPremier ? premierFormatted : (elo ? `${elo} ELO` : (lvl ? `Level ${lvl}` : 'FACEIT Aktif'));
+                const heroValue = isPremier ? premierFormatted : (elo ? `${elo} ELO` : (lvl ? `Level ${lvl}` : _taT('ta.cs2.faceitActive', 'FACEIT Aktif')));
                 const heroSub = isPremier ? 'Valve Premier' : (lvl ? `Level ${lvl} • FACEIT` : 'FACEIT Matchmaking');
                 const peakLabel = isPremier ? 'PREMIER PEAK' : 'FACEIT PEAK';
                 const peakValue = isPremier ? premierFormatted : (faceitPeak ? `${faceitPeak} ELO` : (lvl ? `Level ${lvl}` : '—'));
@@ -343,9 +351,9 @@ ADAPTERS: {
                     summaryText: elo ? `Lvl ${lvl || '?'} • ${elo} ELO` : (premierFormatted ? `${premierFormatted} CS Rating` : nick),
                     activeMode: secilenMod,
                     stats: [
-                        { label: 'FACEIT', value: elo ? `${elo} ELO` : '—', sub: lvl ? `Level ${lvl} / 10` : 'Rekabetçi' },
-                        { label: 'K/D ORANI', value: kd || '—', sub: matches ? `${matches} Maç` : 'Ortalama' },
-                        { label: 'HEADSHOT', value: hsRaw ? `%${hsRaw}` : '—', sub: 'İsabet Oranı' }
+                        { label: 'FACEIT', value: elo ? `${elo} ELO` : '—', sub: lvl ? `Level ${lvl} / 10` : _taT('ta.cs2.competitive', 'Rekabetçi') },
+                        { label: _taT('ta.cs2.kdLabel', 'K/D ORANI'), value: kd || '—', sub: matches ? _taT('ta.cs2.matchesSub', '{n} Maç').replace('{n}', matches) : _taT('ta.cs2.average', 'Ortalama') },
+                        { label: 'HEADSHOT', value: hsRaw ? `%${hsRaw}` : '—', sub: _taT('ta.cs2.accuracySub', 'İsabet Oranı') }
                     ],
                     profileUrl: `https://www.faceit.com/en/players/${encodeURIComponent(nick)}`
                 };
@@ -382,7 +390,8 @@ ADAPTERS: {
                 const peakTier = d?.peakRank || d?.highest_rank?.patched_tier || curTier || null;
                 const peakSeason = d?.peakSeason || (d?.highest_rank?.season ? d.highest_rank.season.toUpperCase() : null);
 
-                const tierWithRr = curTier ? (rr !== undefined && rr !== null ? `${curTier} (${rr} RR)` : curTier) : 'Riot ID Bağlı';
+                const riotLinked = _taT('ta.val.riotLinked', 'Riot ID Bağlı');
+                const tierWithRr = curTier ? (rr !== undefined && rr !== null ? `${curTier} (${rr} RR)` : curTier) : riotLinked;
 
                 return {
                     handle: parsed.full,
@@ -395,17 +404,17 @@ ADAPTERS: {
                         d?.ajan2 || '',
                         d?.ajan3 || ''
                     ],
-                    heroLabel: 'GÜNCEL KADEME (RANK)',
-                    heroValue: curTier || 'Riot ID Bağlı',
-                    heroSub: rr !== undefined && rr !== null ? `${rr} RR` : 'Valorant Rekabetçi',
-                    peakLabel: 'KARİYER ZİRVESİ',
+                    heroLabel: _taT('ta.val.heroLabel', 'GÜNCEL KADEME (RANK)'),
+                    heroValue: curTier || riotLinked,
+                    heroSub: rr !== undefined && rr !== null ? `${rr} RR` : _taT('ta.val.comp', 'Valorant Rekabetçi'),
+                    peakLabel: _taT('ta.val.careerPeak', 'KARİYER ZİRVESİ'),
                     peakValue: peakTier || `#${parsed.tag}`,
                     summaryText: curTier ? `${curTier}${rr !== undefined ? ` (${rr} RR)` : ''}` : parsed.full,
                     stats: [
-                        { label: 'KADEME PUANI', value: rr !== undefined && rr !== null ? `${rr} RR` : '—', sub: curTier || 'Rekabetçi Mod' },
-                        { label: 'KARİYER ZİRVESİ', value: peakTier || '—', sub: peakSeason ? `Sezon: ${peakSeason}` : 'Tüm Zamanlar' },
-                        { label: 'TOPLAM MMR / ELO', value: mmr ? `${mmr}` : '—', sub: 'Eşleştirme Puanı' },
-                        { label: 'SON MAÇ DEĞİŞİMİ', value: lastChange !== undefined && lastChange !== null ? `${lastChange > 0 ? '+' : ''}${lastChange} RR` : (d?.region || parsed.displayRegion), sub: 'Rekabetçi Güncelleme' }
+                        { label: _taT('ta.val.rrLabel', 'KADEME PUANI'), value: rr !== undefined && rr !== null ? `${rr} RR` : '—', sub: curTier || _taT('ta.val.compMode', 'Rekabetçi Mod') },
+                        { label: _taT('ta.val.careerPeak', 'KARİYER ZİRVESİ'), value: peakTier || '—', sub: peakSeason ? _taT('ta.val.seasonPrefix', 'Sezon: {s}').replace('{s}', peakSeason) : _taT('ta.val.allTime', 'Tüm Zamanlar') },
+                        { label: _taT('ta.val.mmrLabel', 'TOPLAM MMR / ELO'), value: mmr ? `${mmr}` : '—', sub: _taT('ta.val.mmrSub', 'Eşleştirme Puanı') },
+                        { label: _taT('ta.val.lastChangeLabel', 'SON MAÇ DEĞİŞİMİ'), value: lastChange !== undefined && lastChange !== null ? `${lastChange > 0 ? '+' : ''}${lastChange} RR` : (d?.region || parsed.displayRegion), sub: _taT('ta.val.compUpdate', 'Rekabetçi Güncelleme') }
                     ],
                     profileUrl: `https://tracker.gg/valorant/profile/riot/${encodeURIComponent(parsed.full)}/overview`
                 };
@@ -431,14 +440,16 @@ ADAPTERS: {
                 const activeQueue = (secilen === 'flex' && flex) ? flex : (solo || flex || d);
                 const isFlex = secilen === 'flex' && Boolean(flex);
 
-                const displayRank = activeQueue?.tier || d?.tier || 'Derecesiz (Unranked)';
+                const unrankedFull = _taT('ta.lol.unrankedFull', 'Derecesiz (Unranked)');
+                const unrankedShort = _taT('ta.lol.unranked', 'Derecesiz');
+                const displayRank = activeQueue?.tier || d?.tier || unrankedFull;
                 const lp = activeQueue?.lp || d?.lp || null;
                 const wr = activeQueue?.winrate || d?.winrate || null;
-                const peak = d?.peak || (displayRank !== 'Derecesiz (Unranked)' ? displayRank : `#${parsed.tag}`);
+                const peak = d?.peak || (displayRank !== unrankedFull ? displayRank : `#${parsed.tag}`);
 
                 // Stat kutucuklarında hem Solo hem Flex aynı anda sergilenir!
-                const soloText = solo?.tier ? `${solo.tier}${solo.lp ? ` (${solo.lp})` : ''}` : 'Derecesiz';
-                const flexText = flex?.tier ? `${flex.tier}${flex.lp ? ` (${flex.lp})` : ''}` : 'Derecesiz';
+                const soloText = solo?.tier ? `${solo.tier}${solo.lp ? ` (${solo.lp})` : ''}` : unrankedShort;
+                const flexText = flex?.tier ? `${flex.tier}${flex.lp ? ` (${flex.lp})` : ''}` : unrankedShort;
 
                 // Şampiyon, kostüm ve rol bilgisi (varsayılan Morgana - Destek)
                 const sampiyonId = d?.sampiyon || 'Morgana';
@@ -472,12 +483,12 @@ ADAPTERS: {
                 return {
                     handle: parsed.full,
                     badge: `${region} • RIOT`,
-                    heroLabel: isFlex ? 'ESNEK (FLEX) DERECELİ' : 'TEK / ÇİFT DERECELİ',
+                    heroLabel: isFlex ? _taT('ta.lol.flexLabel', 'ESNEK (FLEX) DERECELİ') : _taT('ta.lol.soloLabel', 'TEK / ÇİFT DERECELİ'),
                     heroValue: displayRank,
                     heroSub: lp ? `${lp}${cleanWr && cleanWr !== '—' ? ` • %${cleanWr} WR` : ''}` : 'League of Legends',
-                    peakLabel: 'ZİRVE (PEAK)',
+                    peakLabel: _taT('ta.lol.peakLabel', 'ZİRVE (PEAK)'),
                     peakValue: peak,
-                    summaryText: displayRank !== 'Derecesiz (Unranked)' ? `${displayRank}${lp ? ` (${lp})` : ''}` : parsed.full,
+                    summaryText: displayRank !== unrankedFull ? `${displayRank}${lp ? ` (${lp})` : ''}` : parsed.full,
                     activeMode: secilen,
                     region,
                     winrate: cleanWr,
@@ -497,10 +508,10 @@ ADAPTERS: {
                         { id: 'flex', label: 'Flex' }
                     ],
                     stats: [
-                        { label: 'TEK / ÇİFT (SOLO)', value: soloText, sub: solo?.winrate && solo.winrate !== '—' ? `%${solo.winrate} galibiyet` : 'Solo/Duo Kuyruğu' },
-                        { label: 'ESNEK (FLEX)', value: flexText, sub: flex?.winrate && flex.winrate !== '—' ? `%${flex.winrate} galibiyet` : 'Flex 5v5 Kuyruğu' },
-                        { label: 'SUNUCU BÖLGESİ', value: region, sub: 'Resmi Riot Sunucusu' },
-                        { label: 'SİHİRDAR KİMLİĞİ', value: parsed.name, sub: `Etiket: #${parsed.tag}` }
+                        { label: _taT('ta.lol.soloStat', 'TEK / ÇİFT (SOLO)'), value: soloText, sub: solo?.winrate && solo.winrate !== '—' ? _taT('ta.lol.winSub', '%{wr} galibiyet').replace('{wr}', String(solo.winrate)) : _taT('ta.lol.soloQueue', 'Solo/Duo Kuyruğu') },
+                        { label: _taT('ta.lol.flexStat', 'ESNEK (FLEX)'), value: flexText, sub: flex?.winrate && flex.winrate !== '—' ? _taT('ta.lol.winSub', '%{wr} galibiyet').replace('{wr}', String(flex.winrate)) : _taT('ta.lol.flexQueue', 'Flex 5v5 Kuyruğu') },
+                        { label: _taT('ta.lol.serverLabel', 'SUNUCU BÖLGESİ'), value: region, sub: _taT('ta.lol.officialServer', 'Resmi Riot Sunucusu') },
+                        { label: _taT('ta.lol.summonerLabel', 'SİHİRDAR KİMLİĞİ'), value: parsed.name, sub: _taT('ta.lol.tagPrefix', 'Etiket: #{tag}').replace('{tag}', parsed.tag) }
                     ],
                     profileUrl: `https://www.op.gg/summoners/${region.toLowerCase().replace(/[0-9]/g, '') || 'tr'}/${encodeURIComponent(parsed.name)}-${encodeURIComponent(parsed.tag)}`
                 };
@@ -524,33 +535,35 @@ ADAPTERS: {
                 const activeQueue = (secilen === 'double' && doubleUp) ? doubleUp : (standard || doubleUp || d);
                 const isDouble = secilen === 'double' && Boolean(doubleUp);
 
-                const displayRank = activeQueue?.tier || d?.tier || 'Derecesiz (Unranked)';
+                const unrankedFull = _taT('ta.lol.unrankedFull', 'Derecesiz (Unranked)');
+                const unrankedShort = _taT('ta.lol.unranked', 'Derecesiz');
+                const displayRank = activeQueue?.tier || d?.tier || unrankedFull;
                 const lp = activeQueue?.lp || d?.lp || null;
                 const wr = activeQueue?.winrate || d?.winrate || null;
-                const peak = d?.peak || (displayRank !== 'Derecesiz (Unranked)' ? displayRank : `#${parsed.tag}`);
+                const peak = d?.peak || (displayRank !== unrankedFull ? displayRank : `#${parsed.tag}`);
 
-                const standardText = standard?.tier ? `${standard.tier}${standard.lp ? ` (${standard.lp})` : ''}` : 'Derecesiz';
-                const doubleText = doubleUp?.tier ? `${doubleUp.tier}${doubleUp.lp ? ` (${doubleUp.lp})` : ''}` : 'Derecesiz';
+                const standardText = standard?.tier ? `${standard.tier}${standard.lp ? ` (${standard.lp})` : ''}` : unrankedShort;
+                const doubleText = doubleUp?.tier ? `${doubleUp.tier}${doubleUp.lp ? ` (${doubleUp.lp})` : ''}` : unrankedShort;
 
                 return {
                     handle: parsed.full,
                     badge: `TFT • ${region}`,
-                    heroLabel: isDouble ? 'MUHTEŞEM İKİLİ (DOUBLE UP)' : 'TFT DERECELİ KADEME',
+                    heroLabel: isDouble ? _taT('ta.tft.doubleLabel', 'MUHTEŞEM İKİLİ (DOUBLE UP)') : _taT('ta.tft.stdLabel', 'TFT DERECELİ KADEME'),
                     heroValue: displayRank,
-                    heroSub: lp ? `${lp}${wr && wr !== '—' ? ` • %${wr} WR` : ''}` : 'Strateji Modu',
-                    peakLabel: 'ZİRVE (PEAK)',
+                    heroSub: lp ? `${lp}${wr && wr !== '—' ? ` • %${wr} WR` : ''}` : _taT('ta.tft.strategyMode', 'Strateji Modu'),
+                    peakLabel: _taT('ta.lol.peakLabel', 'ZİRVE (PEAK)'),
                     peakValue: peak,
-                    summaryText: displayRank !== 'Derecesiz (Unranked)' ? `${displayRank}${lp ? ` (${lp})` : ''}` : parsed.full,
+                    summaryText: displayRank !== unrankedFull ? `${displayRank}${lp ? ` (${lp})` : ''}` : parsed.full,
                     activeMode: secilen,
                     modes: [
-                        { id: 'standard', label: 'Standart' },
+                        { id: 'standard', label: _taT('ta.tft.modeStd', 'Standart') },
                         { id: 'double', label: 'Double Up' }
                     ],
                     stats: [
-                        { label: 'STANDART DERECELİ', value: standardText, sub: standard?.winrate && standard.winrate !== '—' ? `%${standard.winrate} galibiyet` : 'TFT Ranked Solo' },
-                        { label: 'İKİLİ (DOUBLE UP)', value: doubleText, sub: doubleUp?.winrate && doubleUp.winrate !== '—' ? `%${doubleUp.winrate} galibiyet` : 'TFT 2v2 Modu' },
-                        { label: 'SUNUCU BÖLGESİ', value: region, sub: 'Riot Resmi' },
-                        { label: 'STRATEJİST', value: parsed.name, sub: `Etiket: #${parsed.tag}` }
+                        { label: _taT('ta.tft.stdStat', 'STANDART DERECELİ'), value: standardText, sub: standard?.winrate && standard.winrate !== '—' ? _taT('ta.lol.winSub', '%{wr} galibiyet').replace('{wr}', String(standard.winrate)) : 'TFT Ranked Solo' },
+                        { label: _taT('ta.tft.doubleStat', 'İKİLİ (DOUBLE UP)'), value: doubleText, sub: doubleUp?.winrate && doubleUp.winrate !== '—' ? _taT('ta.lol.winSub', '%{wr} galibiyet').replace('{wr}', String(doubleUp.winrate)) : _taT('ta.tft.doubleSub', 'TFT 2v2 Modu') },
+                        { label: _taT('ta.lol.serverLabel', 'SUNUCU BÖLGESİ'), value: region, sub: _taT('ta.tft.riotOfficial', 'Riot Resmi') },
+                        { label: _taT('ta.tft.tactician', 'STRATEJİST'), value: parsed.name, sub: _taT('ta.lol.tagPrefix', 'Etiket: #{tag}').replace('{tag}', parsed.tag) }
                     ],
                     profileUrl: `https://lolchess.gg/profile/${region.toLowerCase().replace(/[0-9]/g, '') || 'tr'}/${encodeURIComponent(parsed.name)}-${encodeURIComponent(parsed.tag)}`
                 };
@@ -580,14 +593,14 @@ ADAPTERS: {
 
                 const ratingVal = rawRating
                     ? `${rawRating} ELO`
-                    : (rawTier || (rawWins != null ? `${rawWins} Galibiyet` : (rawLevel ? `Seviye ${rawLevel}` : clean)));
-                const peakVal = rawPeak ? `${rawPeak} ELO` : 'Belirtilmedi';
+                    : (rawTier || (rawWins != null ? _taT('ta.bh.winsVal', '{n} Galibiyet').replace('{n}', String(rawWins)) : (rawLevel ? _taT('ta.bh.levelVal', 'Seviye {n}').replace('{n}', String(rawLevel)) : clean)));
+                const peakVal = rawPeak ? `${rawPeak} ELO` : _taT('ta.bh.unspecified', 'Belirtilmedi');
 
                 const stats = [
-                    { label: 'AKTİF KADEME', value: rawTier || ratingVal, sub: rawRating ? '1v1 Solo Dereceli' : 'Genel İstatistik' },
-                    { label: 'ZİRVE (PEAK)', value: peakVal, sub: 'Kariyer Rekoru' },
-                    { label: 'OYUNCU KİMLİĞİ', value: rawName || clean, sub: bhId ? `ID #${bhId}` : 'Oyuncu Adı' },
-                    { label: 'SIRALAMA', value: d?.globalRank ? `#${d.globalRank}` : (d?.region ? `${d.region}` : (rawWins != null && rawGames ? `%${Math.round((rawWins / rawGames) * 100)} WR` : 'Corehalla')), sub: rawWins != null && rawGames ? 'Kazanma Oranı' : 'Bölge / Küresel Sıralama' }
+                    { label: _taT('ta.bh.activeTier', 'AKTİF KADEME'), value: rawTier || ratingVal, sub: rawRating ? _taT('ta.bh.solo1v1', '1v1 Solo Dereceli') : _taT('ta.bh.generalStats', 'Genel İstatistik') },
+                    { label: _taT('ta.lol.peakLabel', 'ZİRVE (PEAK)'), value: peakVal, sub: _taT('ta.bh.careerRecord', 'Kariyer Rekoru') },
+                    { label: _taT('ta.bh.playerId', 'OYUNCU KİMLİĞİ'), value: rawName || clean, sub: bhId ? `ID #${bhId}` : _taT('ta.bh.playerName', 'Oyuncu Adı') },
+                    { label: _taT('ta.bh.rankLabel', 'SIRALAMA'), value: d?.globalRank ? `#${d.globalRank}` : (d?.region ? `${d.region}` : (rawWins != null && rawGames ? `%${Math.round((rawWins / rawGames) * 100)} WR` : 'Corehalla')), sub: rawWins != null && rawGames ? _taT('trophies.winRate', 'Kazanma Oranı') : _taT('ta.bh.globalSub', 'Bölge / Küresel Sıralama') }
                 ];
 
                 return {
@@ -595,7 +608,7 @@ ADAPTERS: {
                     badge: rawTier ? String(rawTier).toUpperCase() : '1v1 RANKED',
                     heroLabel: 'BRAWLHALLA 1V1',
                     heroValue: ratingVal,
-                    peakLabel: 'ZİRVE (PEAK)',
+                    peakLabel: _taT('ta.lol.peakLabel', 'ZİRVE (PEAK)'),
                     peakValue: peakVal,
                     summaryText: ratingVal,
                     stats: stats,
@@ -621,7 +634,7 @@ ADAPTERS: {
                             username: u.username || clean,
                             streak: u.streak ?? 0,
                             totalXp: u.totalXp ?? 0,
-                            topLang: topCourse?.title || u.learningLanguage || 'Dil',
+                            topLang: topCourse?.title || u.learningLanguage || _taT('ta.duo.langFallback', 'Dil'),
                             topLangXp: topCourse?.xp ?? 0,
                             coursesCount: courses.length
                         };
@@ -631,23 +644,23 @@ ADAPTERS: {
             },
             map(d, kullanici) {
                 const clean = String(kullanici || '').trim().replace(/^@/, '');
-                const streakStr = (d && d.streak != null) ? `${d.streak} Gün 🔥` : '—';
-                const xpStr = (d && d.totalXp != null) ? `${Number(d.totalXp).toLocaleString('tr-TR')} XP` : '—';
+                const streakStr = (d && d.streak != null) ? _taT('ta.duo.streakVal', '{n} Gün 🔥').replace('{n}', String(d.streak)) : '—';
+                const xpStr = (d && d.totalXp != null) ? `${Number(d.totalXp).toLocaleString(_taLocale())} XP` : '—';
                 return {
                     handle: `@${clean}`,
                     badge: 'STREAK',
-                    heroLabel: 'GÜNLÜK SERİ',
+                    heroLabel: _taT('ta.duo.dailyStreak', 'GÜNLÜK SERİ'),
                     heroValue: streakStr,
-                    heroSub: d?.topLang ? `Aktif: ${d.topLang}` : 'Dil Pratiği',
-                    peakLabel: 'TOPLAM XP',
+                    heroSub: d?.topLang ? _taT('ta.duo.activePrefix', 'Aktif: {lang}').replace('{lang}', d.topLang) : _taT('ta.duo.practice', 'Dil Pratiği'),
+                    peakLabel: _taT('ta.duo.totalXp', 'TOPLAM XP'),
                     peakValue: xpStr,
-                    peakSub: d?.coursesCount ? `${d.coursesCount} Dil Kursu` : 'Kariyer XP',
+                    peakSub: d?.coursesCount ? _taT('ta.duo.coursesSub', '{n} Dil Kursu').replace('{n}', String(d.coursesCount)) : _taT('ta.duo.careerXp', 'Kariyer XP'),
                     summaryText: streakStr !== '—' ? streakStr : `@${clean}`,
                     stats: [
-                        { label: 'AKTİF SERİ', value: streakStr, sub: 'Kesintisiz Gün' },
-                        { label: 'TOPLAM XP', value: xpStr, sub: 'Tüm Zamanlar' },
-                        { label: 'ANA DİL KURSU', value: d?.topLang || '—', sub: d?.topLangXp ? `${Number(d.topLangXp).toLocaleString('tr-TR')} XP` : 'Öğreniliyor' },
-                        { label: 'KURS SAYISI', value: d?.coursesCount ? `${d.coursesCount} Dil` : '—', sub: 'Duolingo Profili' }
+                        { label: _taT('ta.duo.activeStreak', 'AKTİF SERİ'), value: streakStr, sub: _taT('ta.duo.consecutive', 'Kesintisiz Gün') },
+                        { label: _taT('ta.duo.totalXp', 'TOPLAM XP'), value: xpStr, sub: _taT('ta.duo.allTime', 'Tüm Zamanlar') },
+                        { label: _taT('ta.duo.mainCourse', 'ANA DİL KURSU'), value: d?.topLang || '—', sub: d?.topLangXp ? `${Number(d.topLangXp).toLocaleString(_taLocale())} XP` : _taT('ta.duo.learning', 'Öğreniliyor') },
+                        { label: _taT('ta.duo.courseCount', 'KURS SAYISI'), value: d?.coursesCount ? _taT('ta.duo.langUnit', '{n} Dil').replace('{n}', String(d.coursesCount)) : '—', sub: _taT('ta.duo.profile', 'Duolingo Profili') }
                     ],
                     profileUrl: `https://www.duolingo.com/profile/${encodeURIComponent(clean)}`
                 };
@@ -661,24 +674,25 @@ ADAPTERS: {
             },
             map(d, kullanici) {
                 const clean = String(kullanici || '').trim().replace(/^@/, '');
-                const ppStr = d?.pp ? `${Number(d.pp).toLocaleString('tr-TR')} PP` : '—';
-                const rankStr = d?.globalRank ? `#${Number(d.globalRank).toLocaleString('tr-TR')}` : ppStr;
-                const peakStr = d?.peakRank ? `#${Number(d.peakRank).toLocaleString('tr-TR')}` : rankStr;
+                const loc = _taLocale();
+                const ppStr = d?.pp ? `${Number(d.pp).toLocaleString(loc)} PP` : '—';
+                const rankStr = d?.globalRank ? `#${Number(d.globalRank).toLocaleString(loc)}` : ppStr;
+                const peakStr = d?.peakRank ? `#${Number(d.peakRank).toLocaleString(loc)}` : rankStr;
                 return {
                     handle: `@${d?.username || clean}`,
                     badge: 'OSU! STD',
-                    heroLabel: 'PERFORMANS / RANK',
+                    heroLabel: _taT('ta.osu.heroLabel', 'PERFORMANS / RANK'),
                     heroValue: ppStr !== '—' ? ppStr : rankStr,
-                    heroSub: d?.globalRank ? `Global ${rankStr}` : 'Ritim & Aim',
-                    peakLabel: 'ZİRVE SIRALAMA',
+                    heroSub: d?.globalRank ? `Global ${rankStr}` : _taT('ta.osu.rhythmAim', 'Ritim & Aim'),
+                    peakLabel: _taT('ta.osu.peakRank', 'ZİRVE SIRALAMA'),
                     peakValue: peakStr,
-                    peakSub: d?.countryRank ? `${d.country || 'Ülke'} #${Number(d.countryRank).toLocaleString('tr-TR')}` : 'Kariyer Zirvesi',
+                    peakSub: d?.countryRank ? `${d.country || _taT('ta.osu.countryFallback', 'Ülke')} #${Number(d.countryRank).toLocaleString(loc)}` : _taT('ta.osu.careerPeak', 'Kariyer Zirvesi'),
                     summaryText: ppStr !== '—' ? ppStr : `@${clean}`,
                     stats: [
-                        { label: 'PERFORMANS (PP)', value: ppStr, sub: 'Toplam PP' },
-                        { label: 'GLOBAL RANK', value: rankStr, sub: peakStr !== '—' ? `Peak: ${peakStr}` : 'Dünya Sıralaması' },
-                        { label: 'DOĞRULUK (ACC)', value: d?.accuracy || '—', sub: 'Hit Accuracy' },
-                        { label: 'OYUN SAYISI', value: d?.playCount ? Number(d.playCount).toLocaleString('tr-TR') : '—', sub: 'Play Count' }
+                        { label: _taT('ta.osu.ppLabel', 'PERFORMANS (PP)'), value: ppStr, sub: _taT('ta.osu.totalPp', 'Toplam PP') },
+                        { label: 'GLOBAL RANK', value: rankStr, sub: peakStr !== '—' ? `Peak: ${peakStr}` : _taT('ta.osu.worldRank', 'Dünya Sıralaması') },
+                        { label: _taT('ta.osu.accLabel', 'DOĞRULUK (ACC)'), value: d?.accuracy || '—', sub: 'Hit Accuracy' },
+                        { label: _taT('ta.osu.playCount', 'OYUN SAYISI'), value: d?.playCount ? Number(d.playCount).toLocaleString(loc) : '—', sub: 'Play Count' }
                     ],
                     profileUrl: `https://osu.ppy.sh/users/${encodeURIComponent(clean)}`
                 };
@@ -725,17 +739,17 @@ ADAPTERS: {
             ? adapter.map(mergedRaw, kullanici)
             : {
                 handle: `@${kullanici}`,
-                badge: 'AKTİF',
-                heroLabel: 'DERECE',
+                badge: _taT('ta.default.badge', 'AKTİF'),
+                heroLabel: _taT('ta.default.heroLabel', 'DERECE'),
                 heroValue: '—',
-                peakLabel: 'ZİRVE',
+                peakLabel: _taT('ta.default.peakLabel', 'ZİRVE'),
                 peakValue: '—',
                 summaryText: `@${kullanici}`,
                 stats: [],
                 profileUrl: `https://${meta.domain}`
             };
 
-        const isPlaceholderVal = (v) => !v || v === '—' || v === 'Profil Bağlı' || v === 'FACEIT' || v === 'CS2' || v === 'Ranked 1v1' || v === 'Belirtilmedi' || String(v).includes('Derecesiz') || String(v).startsWith('#');
+        const isPlaceholderVal = (v) => !v || v === '—' || v === 'Profil Bağlı' || v === 'Profile Linked' || v === 'FACEIT' || v === 'CS2' || v === 'Ranked 1v1' || v === 'Belirtilmedi' || v === 'Not specified' || String(v).includes('Derecesiz') || String(v).includes('Unranked') || String(v).startsWith('#');
 
         // Snapshot (veya kullanıcı tarafından onaylanmış Aktif/Peak kademesi) birleştirmesi
         const hasMultipleModes = Array.isArray(mapped.modes) && mapped.modes.length > 1;
@@ -817,7 +831,7 @@ ADAPTERS: {
      */
     buildSnapshot(tur, kullanici, rawData = null, manualAktif = '', manualPeak = '', kuyruk = '') {
         const norm = this.getNormalizedTrophyData(tur, kullanici, rawData, null);
-        const isPlaceholderVal = (v) => !v || v === '—' || v === 'Profil Bağlı' || v === 'FACEIT' || v === 'CS2' || v === 'Ranked 1v1' || v === 'Belirtilmedi' || String(v).includes('Derecesiz') || String(v).startsWith('#');
+        const isPlaceholderVal = (v) => !v || v === '—' || v === 'Profil Bağlı' || v === 'Profile Linked' || v === 'FACEIT' || v === 'CS2' || v === 'Ranked 1v1' || v === 'Belirtilmedi' || v === 'Not specified' || String(v).includes('Derecesiz') || String(v).includes('Unranked') || String(v).startsWith('#');
 
         const isManualAllowed = (tur === 'brawlhalla');
         const cleanManualAktif = isManualAllowed ? String(manualAktif || '').trim() : '';
