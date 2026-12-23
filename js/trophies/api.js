@@ -22,16 +22,21 @@ export const trophiesApiPart = {
         if (!valItem) return;
 
         if (!this._preloadedUrls) this._preloadedUrls = new Set();
+        if (!this._loadedUrls) this._loadedUrls = new Set();
         const preloadUrl = (url) => {
             if (!url || this._preloadedUrls.has(url)) return;
             this._preloadedUrls.add(url);
             const img = new Image();
             img.decoding = 'async';
+            img.onload = () => { this._loadedUrls.add(url); };
             img.src = url;
         };
 
         const snap = valItem.snap || {};
-        const selectedAgents = [snap.ajan1, snap.ajan2, snap.ajan3].filter(Boolean);
+        const valAgentsBlock = Array.isArray(snap.blocks) ? snap.blocks.find(b => b && b.type === 'val_agents') : null;
+        const selectedAgents = Array.isArray(valAgentsBlock?.meta?.agents) && valAgentsBlock.meta.agents.length > 0
+            ? valAgentsBlock.meta.agents.filter(Boolean)
+            : [snap.ajan1, snap.ajan2, snap.ajan3].filter(Boolean);
 
         const doPreload = () => {
             selectedAgents.forEach(a => {
@@ -65,15 +70,20 @@ export const trophiesApiPart = {
         if (!lolItem) return;
 
         if (!this._preloadedUrls) this._preloadedUrls = new Set();
+        if (!this._loadedUrls) this._loadedUrls = new Set();
         const preloadUrl = (url) => {
             if (!url || this._preloadedUrls.has(url)) return;
             this._preloadedUrls.add(url);
             const img = new Image();
             img.decoding = 'async';
+            img.onload = () => { this._loadedUrls.add(url); };
             img.src = url;
         };
 
         const snap = lolItem.snap || {};
+        const blockRanks = Array.isArray(snap.blocks)
+            ? snap.blocks.filter(b => b && (b.type === 'rank' || b.type === 'peak') && b.value).map(b => b.value)
+            : [];
         [
             snap.aktif,
             snap.peak,
@@ -81,16 +91,97 @@ export const trophiesApiPart = {
             snap.flex?.tier,
             snap.raw?.solo?.tier,
             snap.raw?.flex?.tier,
-            snap.raw?.tier
+            snap.raw?.tier,
+            ...blockRanks
         ].forEach(tier => {
             if (tier) preloadUrl(this.getRankEmblemUrl('lol', tier));
         });
 
-        if (snap.sampiyon) {
-            const kostumNo = Number.isFinite(Number(snap.kostumNo)) ? Number(snap.kostumNo) : 0;
-            const champId = String(snap.sampiyon).trim();
-            preloadUrl(`https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(champId)}_${kostumNo}.jpg`);
+        const champBlock = Array.isArray(snap.blocks) ? snap.blocks.find(b => b && b.type === 'lol_champion') : null;
+        const champId = String(champBlock?.meta?.champId || snap.sampiyon || '').trim();
+        if (champId) {
+            const kostumNo = Number.isFinite(Number(champBlock?.meta?.skinNum ?? snap.kostumNo))
+                ? Number(champBlock?.meta?.skinNum ?? snap.kostumNo)
+                : 0;
+            const useSplash = Number(champBlock?.span) >= 4;
+            const folder = useSplash ? 'splash' : 'loading';
+            preloadUrl(`https://ddragon.leagueoflegends.com/cdn/img/champion/${folder}/${encodeURIComponent(champId)}_${kostumNo}.jpg`);
         }
+    },
+
+    /**
+     * Sayfa açılışında CS2 render ve seçili silah görselini arka planda önceden önbelleğe alır
+     */
+    preloadCS2Assets(gamingList) {
+        if (!Array.isArray(gamingList)) return;
+        const cs2Item = gamingList.find(t => t && (t.tur === 'cs2' || t.tur === 'faceit'));
+        if (!cs2Item) return;
+
+        if (!this._preloadedUrls) this._preloadedUrls = new Set();
+        if (!this._loadedUrls) this._loadedUrls = new Set();
+        const preloadUrl = (url) => {
+            if (!url || this._preloadedUrls.has(url)) return;
+            this._preloadedUrls.add(url);
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = () => { this._loadedUrls.add(url); };
+            img.src = url;
+        };
+
+        const snap = cs2Item.snap || {};
+        const weaponBlock = Array.isArray(snap.blocks) ? snap.blocks.find(b => b && b.type === 'cs2_weapon') : null;
+        const silah = weaponBlock?.meta?.weapon || snap.silah || 'AK-47';
+        const weaponUrl = weaponBlock?.meta?.image || snap.silahGorsel || this.getCS2WeaponImage?.(silah) || '';
+        if (weaponUrl) preloadUrl(weaponUrl);
+
+        if (!this._cs2WeaponsCache && typeof this.getCS2Weapons === 'function') {
+            this.getCS2Weapons().catch(() => {});
+        }
+    },
+
+    /**
+     * Gaming ve Widget görsellerini ve canlı API verilerini arka planda önceden ısıtır
+     */
+    prefetchTrophies(kart) {
+        if (!kart || typeof kart !== 'object') return;
+        if (!kart._canli_trophies) kart._canli_trophies = {};
+
+        this.preloadValorantAssets(kart.gaming);
+        this.preloadLoLAssets(kart.gaming);
+        this.preloadCS2Assets(kart.gaming);
+
+        const games = this.aktifOyunlariAl?.(kart) || [];
+        const widgets = this.aktifWidgetlariAl?.(kart) || [];
+        const allItems = [...games, ...widgets];
+
+        allItems.forEach(item => {
+            if (!item || !item.tur || !item.kullanici) return;
+            const isExplicitManualV2 = Boolean(
+                item.snap?.v === 2 &&
+                item.snap?.verification === 'manual' &&
+                (!Array.isArray(item.snap?.blocks) || !item.snap.blocks.some(b => b && b.source === 'api'))
+            );
+            if (isExplicitManualV2) return;
+            const region = item.snap?.region || '';
+            const hasLive = Boolean(kart._canli_trophies?.[item.tur]);
+            const hasCache = Boolean(this._getCache?.(item.tur, item.kullanici, region));
+            const flagKey = `_fetchingTrophy_${item.tur}_${item.kullanici}`;
+            if (hasLive || hasCache || window[flagKey]) return;
+
+            window[flagKey] = true;
+            this.canliVeriCek(item.tur, item.kullanici, false, region).then(fetched => {
+                delete window[flagKey];
+                if (fetched) {
+                    kart._canli_trophies[item.tur] = fetched;
+                    if (item.tur === 'monkeytype') kart.canli_monkeytype = fetched;
+                    if (AppState.activeTrophyDetail === item.tur) {
+                        window.RenderEngine?.trophiesCiz?.(kart);
+                    }
+                }
+            }).catch(() => {
+                delete window[flagKey];
+            });
+        });
     },
 
     /**

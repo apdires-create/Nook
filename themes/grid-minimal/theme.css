@@ -643,4 +643,22 @@
         --card-shadow: var(--shadow-card);
     }
 }
+
+[data-theme="grid-minimal"] .bento-game-header,
+[data-theme="grid-minimal"] .bento-block {
+    border-radius: var(--radius-item);
+    background-color: var(--grid-plate-bg);
+    background-image: var(--grid-plate-pattern);
+    border: 1px solid var(--border-soft);
+    border-left: 3px solid color-mix(in oklch, var(--game-accent, var(--accent-color)) 58%, var(--border-highlight));
+    box-shadow: var(--shadow-row);
+}
+
+[data-theme="grid-minimal"] .bento-type-peak {
+    border-left-color: var(--color-tier-gold, #f59f00);
+}
+
+[data-theme="grid-minimal"] .bento-block-label {
+    font-family: var(--font-mono);
+}
 } /* end @layer themes */

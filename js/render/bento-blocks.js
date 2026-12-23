@@ -1,0 +1,385 @@
+import { AppState } from '../state.js';
+
+const _bbT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
+    ? I18n.t(key, fallback)
+    : fallback;
+
+const SPAN_LABEL_MAP = {
+    2: '1/3',
+    3: '1/2',
+    4: '2/3',
+    6: '1/1'
+};
+
+export const renderBentoBlocksPart = {
+    renderTrustBadge(trustLevel, compact = false) {
+        if (trustLevel === 'verified') {
+            const label = _bbT('trophies.verifiedBadge', 'Onaylı');
+            const title = _bbT('trophies.verifiedTitle', 'Hesap sahipliği doğrulanmış');
+            return `<span class="trophy-verify-badge is-verified" title="${this.escapeHtml(title)}" aria-label="${this.escapeHtml(label)}"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>${compact ? '' : `<span>${this.escapeHtml(label)}</span>`}</span>`;
+        }
+        return '';
+    },
+
+    _renderBentoBlockToolbar(block) {
+        const spanText = SPAN_LABEL_MAP[block.span] || '1/2';
+        const isLockedApi = block.source === 'api';
+        return `
+            <div class="bento-block-toolbar">
+                <button type="button" class="bento-tool-btn bento-drag-handle" data-block-id="${this.escapeHtml(block.id)}" title="${this.escapeHtml(_bbT('bento.dragTitle', 'Sürükle ve sırala'))}" aria-label="${this.escapeHtml(_bbT('bento.dragTitle', 'Sürükle ve sırala'))}">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg>
+                </button>
+                <div class="bento-tool-right">
+                    <div class="bento-span-wrap" data-block-id="${this.escapeHtml(block.id)}">
+                        <button type="button" class="bento-tool-btn bento-span-pill" data-action="toggle-span-menu" data-block-id="${this.escapeHtml(block.id)}" title="${this.escapeHtml(_bbT('bento.resizeTitle', 'Boyut değiştir'))}" aria-expanded="false">${this.escapeHtml(spanText)}</button>
+                    </div>
+                    ${!isLockedApi ? `
+                        <button type="button" class="bento-tool-btn bento-edit-btn" data-action="edit-block" data-block-id="${this.escapeHtml(block.id)}" title="${this.escapeHtml(_bbT('bento.editTitle', 'Bloğu düzenle'))}" aria-label="${this.escapeHtml(_bbT('bento.editTitle', 'Bloğu düzenle'))}">
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                        </button>
+                    ` : ''}
+                    <button type="button" class="bento-tool-btn bento-del-btn" data-action="delete-block" data-block-id="${this.escapeHtml(block.id)}" title="${this.escapeHtml(_bbT('bento.deleteTitle', 'Bloğu sil'))}" aria-label="${this.escapeHtml(_bbT('bento.deleteTitle', 'Bloğu sil'))}">&times;</button>
+                </div>
+            </div>
+        `;
+    },
+
+    _renderBentoBlockInner(block, norm, isEditing) {
+        const type = block.type;
+        const label = block.label || (typeof TrophiesManager !== 'undefined' && TrophiesManager.getModuleLabel?.(type)) || type;
+        const val = block.value || '';
+        const sub = block.sub || '';
+        const meta = block.meta || {};
+
+        if (type === 'rank' || type === 'peak') {
+            const emblemUrl = (typeof TrophiesManager !== 'undefined' && val)
+                ? TrophiesManager.getRankEmblemUrl?.(norm.tur, val)
+                : '';
+            const isPeak = type === 'peak';
+            const displayLabel = isPeak ? `★ ${label}` : label;
+            const isLolEmblem = norm.tur === 'lol' || norm.tur === 'tft';
+            return `
+                <div class="bento-metric-layout is-rank-like ${emblemUrl ? 'has-emblem' : ''}">
+                    ${emblemUrl ? `
+                        <div class="bento-emblem-wrap${isLolEmblem ? ' is-lol-emblem' : ''}">
+                            <img src="${this.escapeHtml(emblemUrl)}" alt="${this.escapeHtml(val)}" class="bento-emblem-img" decoding="async" data-img-fallback="hide">
+                        </div>
+                    ` : ''}
+                    <div class="bento-metric-text">
+                        <span class="bento-block-label">${this.escapeHtml(displayLabel)}</span>
+                        <span class="bento-block-value">${this.escapeHtml(val || '—')}</span>
+                        ${sub ? `<span class="bento-block-sub">${this.escapeHtml(sub)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (type === 'stat') {
+            return `
+                <div class="bento-metric-layout is-stat">
+                    <span class="bento-block-label">${this.escapeHtml(label)}</span>
+                    <span class="bento-block-value">${this.escapeHtml(val || '—')}</span>
+                    ${sub ? `<span class="bento-block-sub">${this.escapeHtml(sub)}</span>` : ''}
+                </div>
+            `;
+        }
+
+        if (type === 'main') {
+            const bhLegend = (norm.tur === 'brawlhalla' && typeof TrophiesManager !== 'undefined' && typeof TrophiesManager.getBrawlhallaLegendData === 'function')
+                ? TrophiesManager.getBrawlhallaLegendData(val)
+                : null;
+            const renderBhWeaponChip = (w) => {
+                const icon = TrophiesManager.getBrawlhallaWeaponIconSvg?.(w) || '';
+                return `<span class="bento-chip is-weapon">${icon}<span>${this.escapeHtml(w)}</span></span>`;
+            };
+            const chipsHtml = bhLegend
+                ? `${renderBhWeaponChip(bhLegend.w1)}${renderBhWeaponChip(bhLegend.w2)}`
+                : (sub ? `<span class="bento-chip">${this.escapeHtml(sub)}</span>` : '');
+            return `
+                <div class="bento-metric-layout is-main">
+                    <span class="bento-block-label">${this.escapeHtml(label)}</span>
+                    <div class="bento-main-row">
+                        <span class="bento-block-value is-text">${this.escapeHtml(val || '—')}</span>
+                        ${chipsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (type === 'playtime') {
+            return `
+                <div class="bento-metric-layout is-playtime">
+                    <span class="bento-block-label">
+                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span>${this.escapeHtml(label)}</span>
+                    </span>
+                    <span class="bento-block-value">${this.escapeHtml(val || '—')}</span>
+                    ${sub ? `<span class="bento-block-sub">${this.escapeHtml(sub)}</span>` : ''}
+                </div>
+            `;
+        }
+
+        if (type === 'mode') {
+            if (norm.tur === 'valorant' && typeof TrophiesManager !== 'undefined' && !TrophiesManager._valorantGameModesCache && !AppState.fetchingValGameModes) {
+                AppState.fetchingValGameModes = true;
+                TrophiesManager.getValorantGameModes().then((list) => {
+                    AppState.fetchingValGameModes = false;
+                    if (list && list.length > 0 && AppState.activeTrophyDetail === 'valorant' && typeof kartVerisi !== 'undefined' && kartVerisi) {
+                        this.trophiesCiz(kartVerisi);
+                    }
+                }).catch(() => {
+                    AppState.fetchingValGameModes = false;
+                });
+            }
+            const modeIconUrl = (typeof TrophiesManager !== 'undefined' && typeof TrophiesManager.getGameModeIconUrl === 'function')
+                ? TrophiesManager.getGameModeIconUrl(norm.tur, val)
+                : '';
+            const modeFallbackSvg = (typeof TrophiesManager !== 'undefined' && typeof TrophiesManager.getGameModeFallbackSvg === 'function')
+                ? TrophiesManager.getGameModeFallbackSvg(val)
+                : '';
+            return `
+                <div class="bento-metric-layout is-mode ${modeIconUrl || modeFallbackSvg ? 'has-emblem' : ''}">
+                    <div class="bento-emblem-wrap is-mode-icon">
+                        ${modeIconUrl ? `
+                            <img src="${this.escapeHtml(modeIconUrl)}" alt="${this.escapeHtml(val || label)}" class="bento-emblem-img" decoding="async" data-img-fallback="next-inline-flex">
+                            <span class="bento-mode-svg-fallback" style="display:none;align-items:center;justify-content:center;">${modeFallbackSvg}</span>
+                        ` : `
+                            <span class="bento-mode-svg-fallback" style="display:inline-flex;align-items:center;justify-content:center;">${modeFallbackSvg}</span>
+                        `}
+                    </div>
+                    <div class="bento-metric-text">
+                        <span class="bento-block-label">${this.escapeHtml(label)}</span>
+                        <span class="bento-block-value">${this.escapeHtml(val || '—')}</span>
+                        ${sub ? `<span class="bento-block-sub">${this.escapeHtml(sub)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (type === 'status') {
+            return `
+                <div class="bento-status-row">
+                    <span class="bento-status-dot" aria-hidden="true"></span>
+                    <span class="bento-status-text">${this.escapeHtml(val || _bbT('bento.emptyValue', '—'))}</span>
+                    ${sub ? `<span class="bento-status-meta">${this.escapeHtml(sub)}</span>` : ''}
+                </div>
+            `;
+        }
+
+        if (type === 'note') {
+            return `
+                <div class="bento-note-layout">
+                    ${label ? `<span class="bento-block-label">${this.escapeHtml(label)}</span>` : ''}
+                    <p class="bento-note-text">${this.escapeHtml(val || (isEditing ? _bbT('bento.notePlaceholder', 'Kısa bir not yaz...') : '—'))}</p>
+                </div>
+            `;
+        }
+
+        if (type === 'lol_champion') {
+            const champId = String(meta.champId || val || 'Morgana').trim();
+            const skinNum = Number.isFinite(Number(meta.skinNum)) ? Math.max(0, Math.trunc(Number(meta.skinNum))) : 0;
+            const champDisplay = (typeof TrophiesManager !== 'undefined' && TrophiesManager.formatChampionName)
+                ? TrophiesManager.formatChampionName(champId)
+                : champId;
+            const roleLabel = sub || meta.role || '';
+            const useSplash = block.span >= 4;
+            const artUrl = useSplash
+                ? `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(champId)}_${skinNum}.jpg`
+                : `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(champId)}_${skinNum}.jpg`;
+            const fallbackUrl = useSplash
+                ? `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Morgana_0.jpg`
+                : `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Morgana_0.jpg`;
+            return `
+                <div class="bento-art-card is-lol-champ ${useSplash ? 'is-landscape' : 'is-portrait'}">
+                    <img src="${this.escapeHtml(artUrl)}" alt="${this.escapeHtml(champDisplay)}" class="bento-art-img" loading="eager" decoding="async" data-img-fallback="src" data-img-fallback-src="${this.escapeHtml(fallbackUrl)}">
+                    <div class="bento-art-fade" aria-hidden="true"></div>
+                    <div class="bento-art-caption">
+                        <span class="bento-art-title">${this.escapeHtml(champDisplay)}</span>
+                        ${roleLabel ? `<span class="bento-art-badge">${this.escapeHtml(roleLabel)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (type === 'val_agents') {
+            if (typeof TrophiesManager !== 'undefined' && !TrophiesManager._valorantAgentsCache && !AppState.fetchingValAgents) {
+                AppState.fetchingValAgents = true;
+                TrophiesManager.getValorantAgents().then(() => {
+                    AppState.fetchingValAgents = false;
+                    if (AppState.activeTrophyDetail === 'valorant' && typeof kartVerisi !== 'undefined' && kartVerisi) {
+                        this.trophiesCiz(kartVerisi);
+                    }
+                }).catch(() => {
+                    AppState.fetchingValAgents = false;
+                });
+            }
+            const agents = Array.isArray(meta.agents) ? meta.agents.filter(Boolean).slice(0, 3) : [];
+            if (agents.length === 0) {
+                return `
+                    <div class="bento-empty-visual">
+                        <span class="bento-block-label">${this.escapeHtml(label)}</span>
+                        <span class="bento-block-sub">${this.escapeHtml(_bbT('bento.selectAgents', 'Ajan seçmek için düzenle'))}</span>
+                    </div>
+                `;
+            }
+            const span = Number(block.span) || 6;
+            const maxVisible = span >= 6 ? 3 : (span >= 4 ? 2 : 1);
+            const visibleAgents = agents.slice(0, maxVisible);
+
+            // Geniş blok (2/3 veya 1/1) + tek ajan => Yatay Hero düzeni (isim solda, ajan sağda)
+            if (visibleAgents.length === 1 && span >= 4) {
+                const art = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getValorantAgentData)
+                    ? TrophiesManager.getValorantAgentData(visibleAgents[0])
+                    : { name: visibleAgents[0], bustPortrait: '', background: '', colors: ['#ff4655', '#1f2937', '#111827', '#090c14'] };
+                const c1 = art.colors?.[0] || '#ff4655';
+                const c2 = art.colors?.[2] || '#1f2937';
+                return `
+                    <div class="bento-val-hero" style="--val-c1: ${this.escapeHtml(c1)}; --val-c2: ${this.escapeHtml(c2)};" title="${this.escapeHtml(art.name)}">
+                        ${art.background ? `<img src="${this.escapeHtml(art.background)}" alt="" class="bento-val-hero-bg" loading="eager" decoding="async" data-img-fallback="hide">` : ''}
+                        <div class="bento-val-hero-fade" aria-hidden="true"></div>
+                        <div class="bento-val-hero-caption">
+                            <span class="bento-val-hero-kicker">${this.escapeHtml(label)}</span>
+                            <span class="bento-val-hero-name">${this.escapeHtml(art.name)}</span>
+                        </div>
+                        ${art.bustPortrait ? `<img src="${this.escapeHtml(art.bustPortrait)}" alt="${this.escapeHtml(art.name)}" class="bento-val-hero-portrait" loading="eager" decoding="async" data-img-fallback="hide">` : ''}
+                    </div>
+                `;
+            }
+
+            const tilesHtml = visibleAgents.map(name => {
+                const art = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getValorantAgentData)
+                    ? TrophiesManager.getValorantAgentData(name)
+                    : { name, bustPortrait: '', background: '', colors: ['#ff4655', '#1f2937', '#111827', '#090c14'] };
+                const c1 = art.colors?.[0] || '#ff4655';
+                const c2 = art.colors?.[2] || '#1f2937';
+                return `
+                    <div class="bento-val-tile" style="--val-c1: ${this.escapeHtml(c1)}; --val-c2: ${this.escapeHtml(c2)};" title="${this.escapeHtml(art.name)}">
+                        ${art.background ? `<img src="${this.escapeHtml(art.background)}" alt="" class="bento-val-bg" loading="eager" decoding="async" data-img-fallback="hide">` : ''}
+                        ${art.bustPortrait ? `<img src="${this.escapeHtml(art.bustPortrait)}" alt="${this.escapeHtml(art.name)}" class="bento-val-portrait" loading="eager" decoding="async" data-img-fallback="hide">` : ''}
+                        <div class="bento-art-fade" aria-hidden="true"></div>
+                        <span class="bento-val-name">${this.escapeHtml(art.name)}</span>
+                    </div>
+                `;
+            }).join('');
+            return `<div class="bento-val-strip" data-count="${visibleAgents.length}" data-span="${span}">${tilesHtml}</div>`;
+        }
+
+        if (type === 'cs2_weapon') {
+            if (typeof TrophiesManager !== 'undefined' && !TrophiesManager._cs2WeaponsCache && !AppState.fetchingCs2Weapons) {
+                AppState.fetchingCs2Weapons = true;
+                TrophiesManager.getCS2Weapons().then(() => {
+                    AppState.fetchingCs2Weapons = false;
+                    if ((AppState.activeTrophyDetail === 'cs2' || AppState.activeTrophyDetail === 'faceit') && typeof kartVerisi !== 'undefined' && kartVerisi) {
+                        this.trophiesCiz(kartVerisi);
+                    }
+                }).catch(() => {
+                    AppState.fetchingCs2Weapons = false;
+                });
+            }
+            const weaponName = String(meta.weapon || val || 'AK-47').trim();
+            const skinName = String(meta.skin || sub || '').trim();
+            const rawRarity = String(meta.rarityColor || '').trim();
+            const rarityColor = /^#[0-9a-fA-F]{6}$/.test(rawRarity) ? rawRarity : '';
+            const safeImg = (typeof TrophiesManager !== 'undefined' && TrophiesManager.sanitizeHttpsUrl)
+                ? (TrophiesManager.sanitizeHttpsUrl(meta.image || '') || TrophiesManager.sanitizeHttpsUrl(TrophiesManager.getCS2WeaponImage?.(weaponName) || ''))
+                : '';
+            return `
+                <div class="bento-weapon-card">
+                    <div class="bento-weapon-head">
+                        <span class="bento-block-label">${this.escapeHtml(label)}</span>
+                        ${meta.playstyle ? `<span class="bento-chip is-accent">${this.escapeHtml(meta.playstyle)}</span>` : ''}
+                    </div>
+                    <div class="bento-weapon-visual">
+                        ${safeImg ? `<img src="${this.escapeHtml(safeImg)}" alt="${this.escapeHtml(weaponName)}" class="bento-weapon-img" loading="eager" decoding="async" data-img-fallback="hide">` : ''}
+                    </div>
+                    <div class="bento-weapon-meta">
+                        <span class="bento-weapon-name">${this.escapeHtml(weaponName)}</span>
+                        ${skinName ? `<span class="bento-weapon-skin" ${rarityColor ? `style="color: ${this.escapeHtml(rarityColor)};"` : ''}>${this.escapeHtml(skinName)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="bento-metric-layout">
+                <span class="bento-block-label">${this.escapeHtml(label)}</span>
+                <span class="bento-block-value">${this.escapeHtml(val || '—')}</span>
+            </div>
+        `;
+    },
+
+    renderGamingBentoCard(norm, options = {}) {
+        if (!norm) return '';
+        const isEditing = Boolean(options.isEditing);
+        const setupStep = options.setupStep ?? 2;
+        const activeBlockId = options.activeBlockId || null;
+        const blocks = Array.isArray(norm.blocks) ? norm.blocks : [];
+        const fallbackHarf = (norm.baslik || 'NK').substring(0, 2).toUpperCase();
+        const region = norm.region ? String(norm.region).toUpperCase() : '';
+        const trustLevel = norm.trustLevel || (norm.verified ? 'verified' : 'manual');
+
+        const blocksHtml = blocks.map(b => {
+            const isSelected = isEditing && activeBlockId && b.id === activeBlockId;
+            const classes = [
+                'bento-block',
+                `bento-type-${b.type}`,
+                b.source === 'api' ? 'is-api-source' : 'is-manual-source',
+                isSelected ? 'is-block-editing' : ''
+            ].filter(Boolean).join(' ');
+            return `
+                <div class="${classes}" data-block-id="${this.escapeHtml(b.id)}" data-block-type="${this.escapeHtml(b.type)}" data-span="${b.span || 3}">
+                    ${isEditing ? this._renderBentoBlockToolbar(b) : ''}
+                    <div class="bento-block-content">
+                        ${this._renderBentoBlockInner(b, norm, isEditing)}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const headerHtml = !isEditing ? `
+            <div class="bento-game-header is-compact">
+                <div class="bento-header-left">
+                    <div class="bento-game-icon">
+                        ${norm.faviconUrl ? `
+                            <img src="${this.escapeHtml(norm.faviconUrl)}" alt="${this.escapeHtml(norm.baslik)}" loading="lazy" data-img-fallback="next-inline-flex">
+                            <span style="display:none;">${this.escapeHtml(fallbackHarf)}</span>
+                        ` : `
+                            <span style="display:inline-flex;">${this.escapeHtml(fallbackHarf)}</span>
+                        `}
+                    </div>
+                    <div class="bento-header-handle-row">
+                        <span class="bento-header-handle" title="${this.escapeHtml(norm.handle)}">${this.escapeHtml(norm.handle || norm.baslik)}</span>
+                        ${this.renderTrustBadge(trustLevel, true)}
+                    </div>
+                </div>
+                ${region ? `<span class="bento-region-badge">${this.escapeHtml(region)}</span>` : ''}
+            </div>
+        ` : '';
+
+        if (isEditing && setupStep === 1) {
+            return `
+                <div class="trophy-root-card bento-card is-editing is-step-1" style="--game-accent: ${this.escapeHtml(norm.accent || '#5c7cfa')};" data-trophy-tur="${this.escapeHtml(norm.tur)}" data-username="${this.escapeHtml(norm.kullanici)}">
+                    <div class="bento-edit-identity-slot"></div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="trophy-root-card bento-card ${isEditing ? 'is-editing' : ''}" style="--game-accent: ${this.escapeHtml(norm.accent || '#5c7cfa')};" data-trophy-tur="${this.escapeHtml(norm.tur)}" data-username="${this.escapeHtml(norm.kullanici)}">
+                ${headerHtml}
+
+                ${isEditing ? '<div class="bento-edit-identity-slot"></div>' : ''}
+
+                ${blocks.length > 0 ? `
+                    <div class="bento-grid">${blocksHtml}</div>
+                ` : `
+                    <div class="bento-empty-grid">
+                        <span>${this.escapeHtml(_bbT('bento.emptyBlocks', 'Henüz modül bloğu eklenmemiş.'))}</span>
+                    </div>
+                `}
+
+                ${isEditing ? '<div class="bento-edit-footer-slot"></div>' : ''}
+            </div>
+        `;
+    }
+};

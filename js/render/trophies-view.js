@@ -19,10 +19,11 @@ export const renderTrophiesViewPart = {
         const isWidgetsMode = (mode === 'widgets');
         const isAchievementsMode = (mode === 'achievements');
 
-        // Sayfa açılışında Valorant ve LoL vitrin görsellerini arka planda önceden yükle
-        if (typeof TrophiesManager !== 'undefined' && Array.isArray(data?.gaming)) {
-            TrophiesManager.preloadValorantAssets(data.gaming);
-            TrophiesManager.preloadLoLAssets?.(data.gaming);
+        const kart = (data && data.kullanici_adi) ? data : (typeof kartVerisi !== 'undefined' ? kartVerisi : {});
+
+        // Sayfa açılışında aktif oyun/widget görsellerini ve canlı önbellekleri arka planda ısıt
+        if (typeof TrophiesManager !== 'undefined') {
+            TrophiesManager.prefetchTrophies?.(kart);
         }
 
         // Dinamik Üst Başlık ve İkon Güncellemesi (Gaming / Widgets / Trophies)
@@ -48,7 +49,6 @@ export const renderTrophiesViewPart = {
             }
         }
 
-        const kart = (data && data.kullanici_adi) ? data : (typeof kartVerisi !== 'undefined' ? kartVerisi : {});
         const isUserOwner = (typeof isOwner !== 'undefined' && isOwner);
         if (!kart._canli_trophies) kart._canli_trophies = {};
         if (kart.canli_monkeytype && !kart._canli_trophies.monkeytype) {
@@ -60,6 +60,7 @@ export const renderTrophiesViewPart = {
         if (isAchievementsMode) {
             masterView.style.display = 'flex';
             if (detailView) detailView.style.display = 'none';
+            if (detailBody) detailBody._lastTrophyHtml = '';
             if (detailFooter) { detailFooter.innerHTML = ''; detailFooter.style.display = 'none'; }
             masterList.innerHTML = `
                 <div class="companion-empty-state" style="padding: 4cqh 2cqw; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1cqh;">
@@ -100,6 +101,7 @@ export const renderTrophiesViewPart = {
             // ==========================================
             masterView.style.display = 'flex';
             if (detailView) detailView.style.display = 'none';
+            if (detailBody) detailBody._lastTrophyHtml = '';
             if (detailFooter) { detailFooter.innerHTML = ''; detailFooter.style.display = 'none'; }
 
             const trophiesCompanion = document.getElementById('trophiesCompanionCard');
@@ -124,7 +126,7 @@ export const renderTrophiesViewPart = {
                                 <span style="display:none; font-weight: 800; font-size: 0.75rem; color: var(--text-primary);">${this.escapeHtml(fallbackHarf)}</span>
                             </div>
                             <div class="companion-row-info">
-                                <span class="companion-row-title">${this.escapeHtml(norm.baslik)}</span>
+                                <span class="companion-row-title">${this.escapeHtml(norm.baslik)}${this.renderVerifyBadge(norm, true)}</span>
                                 <span class="companion-row-meta">${this.escapeHtml(norm.handle)}</span>
                             </div>
                             ${summaryPill}
@@ -243,19 +245,23 @@ export const renderTrophiesViewPart = {
             const trophiesCompanion = document.getElementById('trophiesCompanionCard');
             const isDetailEditing = trophiesCompanion && trophiesCompanion.classList.contains('is-detail-editing');
 
-            // LoL, Valorant ve CS2 kartları açıkken özel banner temasını üst karta bağla
+            // Oyun detayına özel atmosferik banner sınıfları
             if (trophiesCompanion) {
-                trophiesCompanion.classList.toggle('is-lol-view', activeTur === 'lol');
-                trophiesCompanion.classList.toggle('is-valorant-view', activeTur === 'valorant');
-                trophiesCompanion.classList.toggle('is-cs2-view', activeTur === 'cs2' || activeTur === 'faceit');
+                trophiesCompanion.classList.remove('is-lol-view', 'is-valorant-view', 'is-cs2-view');
+                if (activeTur === 'lol') trophiesCompanion.classList.add('is-lol-view');
+                else if (activeTur === 'valorant') trophiesCompanion.classList.add('is-valorant-view');
+                else if (activeTur === 'cs2' || activeTur === 'faceit') trophiesCompanion.classList.add('is-cs2-view');
             }
 
             const seciliOge = aktifTrophyler.find(t => t.tur === activeTur) || null;
-            const kullanici = seciliOge ? seciliOge.kullanici : '';
+            const draftForActive = (isDetailEditing && typeof EditManager !== 'undefined' && EditManager.BentoEditor?.isOpenFor?.(activeTur))
+                ? EditManager.BentoEditor.draft
+                : null;
+            const kullanici = seciliOge ? seciliOge.kullanici : (draftForActive ? (draftForActive.kullanici || meta.baslik) : '');
 
             const editToggleBtn = document.getElementById('trophiesEditToggleBtn');
             if (editToggleBtn) {
-                editToggleBtn.style.display = (isUserOwner && kullanici) ? 'inline-flex' : 'none';
+                editToggleBtn.style.display = (isUserOwner && (seciliOge?.kullanici || draftForActive)) ? 'inline-flex' : 'none';
                 editToggleBtn.classList.toggle('is-active', isDetailEditing);
                 editToggleBtn.title = isDetailEditing
                     ? _tr('trophies.editFinishTitle', 'Düzenlemeyi Bitir')
@@ -263,7 +269,7 @@ export const renderTrophiesViewPart = {
             }
 
             if (deleteActiveBtn) {
-                deleteActiveBtn.style.display = (isUserOwner && isDetailEditing && kullanici) ? 'inline-flex' : 'none';
+                deleteActiveBtn.style.display = (isUserOwner && isDetailEditing && seciliOge?.kullanici) ? 'inline-flex' : 'none';
             }
 
             // Geri butonu
@@ -275,6 +281,12 @@ export const renderTrophiesViewPart = {
                     AppState.activeTrophyDetail = null;
                     AppState.manualTrophyMaster = true;
                     if (trophiesCompanion) trophiesCompanion.classList.remove('is-detail-editing');
+                    if (typeof EditManager !== 'undefined' && EditManager.BentoEditor?.draft) {
+                        EditManager.BentoEditor.draft = null;
+                        EditManager.BentoEditor.activeBlockId = null;
+                        EditManager.BentoEditor.drawerOpen = false;
+                        EditManager.BentoEditor._apiStatus = null;
+                    }
                     if (typeof Router !== 'undefined' && typeof Router.popNavState === 'function') {
                         Router.popNavState('trophy-detail');
                     }
@@ -282,72 +294,71 @@ export const renderTrophiesViewPart = {
                 };
             }
 
-            if (kullanici && typeof TrophiesManager !== 'undefined') {
-                let rawLive = kart._canli_trophies?.[activeTur] || TrophiesManager._getCache(activeTur, kullanici, seciliOge?.snap?.region || '') || null;
-                const norm = TrophiesManager.getNormalizedTrophyData(activeTur, kullanici, rawLive, seciliOge?.snap);
+            if ((kullanici || draftForActive) && typeof TrophiesManager !== 'undefined') {
+                let rawLive = kart._canli_trophies?.[activeTur] || (seciliOge ? TrophiesManager._getCache(activeTur, kullanici, seciliOge?.snap?.region || '') : null) || null;
+                const baseNorm = TrophiesManager.getNormalizedTrophyData(activeTur, seciliOge?.kullanici || draftForActive?.kullanici || '', rawLive, seciliOge?.snap || null);
+                const isBentoEdit = Boolean(draftForActive && baseNorm.useBento && typeof EditManager !== 'undefined' && EditManager.BentoEditor);
+                const renderNorm = isBentoEdit ? EditManager.BentoEditor.getRenderNorm(activeTur, baseNorm) : baseNorm;
 
                 if (detailBody) {
-                    detailBody.innerHTML = this.renderTrophyRootLayout(norm);
-
-                    // Mod Switcher Buton Dinleyicileri (Faceit, Premier vb.)
-                    detailBody.querySelectorAll('.trophy-mode-pill').forEach(pill => {
-                        pill.onclick = (e) => {
-                            e.stopPropagation();
-                            const targetMode = pill.dataset.modeId;
-                            if (!targetMode) return;
-                            if (!seciliOge.snap) seciliOge.snap = {};
-                            seciliOge.snap.kuyruk = targetMode;
-                            // Aktif mod derecesini de snapshot ile senkronize et
-                            const updatedNorm = TrophiesManager.getNormalizedTrophyData(activeTur, kullanici, rawLive, seciliOge.snap);
-                            if (updatedNorm && updatedNorm.heroValue && !updatedNorm.heroValue.includes('Derecesiz') && !updatedNorm.heroValue.includes('Unranked') && updatedNorm.heroValue !== '—') {
-                                seciliOge.snap.aktif = updatedNorm.heroValue;
-                                if (updatedNorm.heroSub) seciliOge.snap.aktifAlt = updatedNorm.heroSub;
-                            }
-                            // Kullanıcı profil sahibiyse arka planda profiles tablosuna yaz (Kaydet butonunu tetikleme)
-                            if (isUserOwner && typeof EditManager !== 'undefined') {
-                                const isWidget = (typeof EditManager.Trophies?._isWidgetTur === 'function')
-                                    ? EditManager.Trophies._isWidgetTur(activeTur)
-                                    : (activeTur === 'monkeytype' || activeTur === 'chess' || activeTur === 'duolingo' || activeTur === 'osu' || activeTur === 'lichess');
-                                if (EditManager.state?.orijinalVeri) {
-                                    if (isWidget) {
-                                        EditManager.state.orijinalVeri.widgets = JSON.parse(JSON.stringify(kart.widgets || []));
-                                    } else {
-                                        EditManager.state.orijinalVeri.gaming = JSON.parse(JSON.stringify(kart.gaming || []));
-                                    }
-                                }
-                                if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function' && kart?.auth_id) {
-                                    const updatePayload = isWidget ? { widgets: kart.widgets } : { gaming: kart.gaming };
-                                    ProfileStore.save(updatePayload, { authId: kart.auth_id, requireRow: false, syncCache: false }).catch(() => {});
-                                } else if (typeof supabaseClient !== 'undefined' && supabaseClient && kart?.auth_id) {
-                                    const updatePayload = isWidget ? { widgets: kart.widgets } : { gaming: kart.gaming };
-                                    supabaseClient.from('profiles').update(updatePayload).eq('auth_id', kart.auth_id).then(() => {}).catch(() => {});
-                                }
-                            }
-                            this.trophiesCiz(kart);
-                        };
+                    const nextHtml = this.renderTrophyRootLayout(renderNorm, {
+                        isEditing: isBentoEdit,
+                        setupStep: isBentoEdit ? (EditManager.BentoEditor.draft?.step || 2) : 2,
+                        activeBlockId: isBentoEdit ? EditManager.BentoEditor.activeBlockId : null
                     });
+                    if (isBentoEdit || detailBody._lastTrophyHtml !== nextHtml) {
+                        detailBody.innerHTML = nextHtml;
+                        detailBody._lastTrophyHtml = isBentoEdit ? '' : nextHtml;
 
-                    // CS2 Peak Kutusu (FACEIT Peak <-> Premier Peak) Switch Dinleyicisi
-                    const peakSwitchBtn = detailBody.querySelector('.trophy-cs2-peak-switch');
-                    if (peakSwitchBtn) {
-                        peakSwitchBtn.onclick = (e) => {
-                            e.stopPropagation();
-                            const peakCard = peakSwitchBtn.closest('.trophy-cs2-elo-card.is-peak');
-                            if (!peakCard) return;
-                            const nextMode = peakCard.dataset.peakMode === 'premier' ? 'faceit' : 'premier';
-                            peakCard.dataset.peakMode = nextMode;
-                            const faceitView = peakCard.querySelector('.trophy-cs2-peak-view[data-mode="faceit"]');
-                            const premierView = peakCard.querySelector('.trophy-cs2-peak-view[data-mode="premier"]');
-                            if (faceitView) faceitView.style.display = nextMode === 'faceit' ? 'flex' : 'none';
-                            if (premierView) premierView.style.display = nextMode === 'premier' ? 'flex' : 'none';
-                            peakSwitchBtn.textContent = nextMode === 'premier' ? 'PREMIER ⇄' : 'FACEIT ⇄';
-                            peakSwitchBtn.classList.toggle('is-premier-active', nextMode === 'premier');
-                        };
+                        if (isBentoEdit) {
+                            EditManager.BentoEditor.bindDom(detailBody);
+                        } else {
+                            // Mod Switcher Buton Dinleyicileri (Solo/Flex, Rapid/Blitz vb.)
+                            detailBody.querySelectorAll('.trophy-mode-pill').forEach(pill => {
+                                pill.onclick = (e) => {
+                                    e.stopPropagation();
+                                    const targetMode = pill.dataset.modeId;
+                                    if (!targetMode || !seciliOge) return;
+                                    if (!seciliOge.snap) seciliOge.snap = {};
+                                    seciliOge.snap.kuyruk = targetMode;
+                                    const updatedNorm = TrophiesManager.getNormalizedTrophyData(activeTur, kullanici, rawLive, seciliOge.snap);
+                                    if (updatedNorm && updatedNorm.heroValue && !updatedNorm.heroValue.includes('Derecesiz') && !updatedNorm.heroValue.includes('Unranked') && updatedNorm.heroValue !== '—') {
+                                        seciliOge.snap.aktif = updatedNorm.heroValue;
+                                        if (updatedNorm.heroSub) seciliOge.snap.aktifAlt = updatedNorm.heroSub;
+                                    }
+                                    if (isUserOwner && typeof EditManager !== 'undefined') {
+                                        const isWidget = (typeof EditManager.Trophies?._isWidgetTur === 'function')
+                                            ? EditManager.Trophies._isWidgetTur(activeTur)
+                                            : (activeTur === 'monkeytype' || activeTur === 'chess' || activeTur === 'duolingo' || activeTur === 'osu' || activeTur === 'lichess');
+                                        if (EditManager.state?.orijinalVeri) {
+                                            if (isWidget) {
+                                                EditManager.state.orijinalVeri.widgets = JSON.parse(JSON.stringify(kart.widgets || []));
+                                            } else {
+                                                EditManager.state.orijinalVeri.gaming = JSON.parse(JSON.stringify(kart.gaming || []));
+                                            }
+                                        }
+                                        if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function' && kart?.auth_id) {
+                                            const updatePayload = isWidget ? { widgets: kart.widgets } : { gaming: kart.gaming };
+                                            ProfileStore.save(updatePayload, { authId: kart.auth_id, requireRow: false, syncCache: false }).catch(() => {});
+                                        } else if (typeof supabaseClient !== 'undefined' && supabaseClient && kart?.auth_id) {
+                                            const updatePayload = isWidget ? { widgets: kart.widgets } : { gaming: kart.gaming };
+                                            supabaseClient.from('profiles').update(updatePayload).eq('auth_id', kart.auth_id).then(() => {}).catch(() => {});
+                                        }
+                                    }
+                                    this.trophiesCiz(kart);
+                                };
+                            });
+                        }
                     }
                 }
 
-                // Eğer canlı veri henüz bellekte yoksa arka planda lazy olarak çek ve görünümü tazele
-                if (!rawLive && !window[`_fetchingTrophy_${activeTur}_${kullanici}`]) {
+                // Eğer canlı veri henüz bellekte yoksa (ve tamamen manuel v2 oyun değilse) arka planda lazy olarak çek
+                const isExplicitManualV2 = Boolean(
+                    seciliOge?.snap?.v === 2 &&
+                    seciliOge?.snap?.verification === 'manual' &&
+                    (!Array.isArray(seciliOge?.snap?.blocks) || !seciliOge.snap.blocks.some(b => b && b.source === 'api'))
+                );
+                if (!isBentoEdit && !isExplicitManualV2 && seciliOge?.kullanici && !rawLive && !window[`_fetchingTrophy_${activeTur}_${kullanici}`]) {
                     window[`_fetchingTrophy_${activeTur}_${kullanici}`] = true;
                     const savedRegion = seciliOge?.snap?.region || '';
                     TrophiesManager.canliVeriCek(activeTur, kullanici, false, savedRegion).then(fetched => {
@@ -365,28 +376,34 @@ export const renderTrophiesViewPart = {
                 }
 
                 if (detailFooter) {
-                    const fallbackHarf = (norm.baslik || 'NK').substring(0, 2).toUpperCase();
-                    const isLol = activeTur === 'lol';
-                    const isVal = activeTur === 'valorant';
-                    const footerLabel = isLol ? 'OP.GG' : (isVal ? 'TRACKER.GG' : norm.handle);
-                    detailFooter.innerHTML = `
-                        <a href="${this.escapeHtml(this.safeUrl(norm.profileUrl))}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(_tr('trophies.viewProfileTitle', '{name} Profilini Gör').replace('{name}', norm.baslik))}">
-                            <span class="companion-link-favicon-wrap">
-                                <img src="${this.escapeHtml(norm.faviconUrl)}" class="companion-row-favicon" loading="lazy" alt="${this.escapeHtml(norm.baslik)}" data-img-fallback="next-inline-flex">
-                                <span class="mt-brand-icon" style="display:none;">${this.escapeHtml(fallbackHarf)}</span>
-                            </span>
-                            <span class="companion-link-domain">${this.escapeHtml(footerLabel)}</span>
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" class="mt-link-icon">
-                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                                <polyline points="15 3 21 3 21 9"></polyline>
-                                <line x1="10" y1="14" x2="21" y2="3"></line>
-                            </svg>
-                        </a>
-                    `;
-                    detailFooter.style.display = 'flex';
+                    if (isBentoEdit || !baseNorm.profileUrl || !seciliOge?.kullanici) {
+                        detailFooter.innerHTML = '';
+                        detailFooter.style.display = 'none';
+                    } else {
+                        const fallbackHarf = (baseNorm.baslik || 'NK').substring(0, 2).toUpperCase();
+                        const isLol = activeTur === 'lol';
+                        const isVal = activeTur === 'valorant';
+                        const footerLabel = isLol ? 'OP.GG' : (isVal ? 'TRACKER.GG' : baseNorm.handle);
+                        detailFooter.innerHTML = `
+                            <a href="${this.escapeHtml(this.safeUrl(baseNorm.profileUrl))}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(_tr('trophies.viewProfileTitle', '{name} Profilini Gör').replace('{name}', baseNorm.baslik))}">
+                                <span class="companion-link-favicon-wrap">
+                                    <img src="${this.escapeHtml(baseNorm.faviconUrl)}" class="companion-row-favicon" loading="lazy" alt="${this.escapeHtml(baseNorm.baslik)}" data-img-fallback="next-inline-flex">
+                                    <span class="mt-brand-icon" style="display:none;">${this.escapeHtml(fallbackHarf)}</span>
+                                </span>
+                                <span class="companion-link-domain">${this.escapeHtml(footerLabel)}</span>
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" class="mt-link-icon">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
+                            </a>
+                        `;
+                        detailFooter.style.display = 'flex';
+                    }
                 }
             } else {
                 if (detailBody) {
+                    detailBody._lastTrophyHtml = '';
                     detailBody.innerHTML = `<p class="placeholder-text" style="text-align: center; color: var(--text-tertiary); padding: 3cqh 0;">${this.escapeHtml(_tr('trophies.notConnected', 'Henüz {name} hesabı bağlanmamış.').replace('{name}', meta.baslik))}</p>`;
                 }
                 if (detailFooter) {
@@ -401,23 +418,28 @@ export const renderTrophiesViewPart = {
         }
     },
 
-    /**
-     * Tüm oyunları taşma yapmadan sergileyen 4 katmanlı Evrensel Root Layout şablonu.
-     */
-    renderTrophyRootLayout(norm) {
+    renderVerifyBadge(norm, compact = false) {
         if (!norm) return '';
-        if (norm.tur === 'lol') {
-            return this.renderLoLRootLayout(norm);
+        const trust = norm.trustLevel || (norm.verified === true ? 'verified' : 'manual');
+        if (typeof this.renderTrustBadge === 'function') {
+            return this.renderTrustBadge(trust, compact);
         }
-        if (norm.tur === 'valorant') {
-            return this.renderValorantRootLayout(norm);
-        }
-        if (norm.tur === 'cs2' || norm.tur === 'faceit') {
-            return this.renderCS2RootLayout(norm);
+        return '';
+    },
+
+    /**
+     * Tüm Gaming oyunlarını Modüler Bento ile, Widget'ları klasik 4 katmanlı Root Layout ile çizer.
+     */
+    renderTrophyRootLayout(norm, options = {}) {
+        if (!norm) return '';
+        if (norm.useBento && typeof this.renderGamingBentoCard === 'function') {
+            return this.renderGamingBentoCard(norm, options);
         }
         const _tr = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
         const fallbackHarf = (norm.baslik || 'NK').substring(0, 2).toUpperCase();
-        const stats = Array.isArray(norm.stats) ? norm.stats.slice(0, 4) : [];
+        const stats = Array.isArray(norm.stats)
+            ? norm.stats.filter(s => s && (s.label || s.value !== undefined)).slice(0, 4)
+            : [];
 
         const statsHtml = stats.map(s => `
             <div class="trophy-stat-box">
@@ -437,7 +459,7 @@ export const renderTrophiesViewPart = {
                             <span class="trophy-id-fallback" style="display: none;">${this.escapeHtml(fallbackHarf)}</span>
                         </div>
                         <div class="trophy-id-texts">
-                            <div class="trophy-id-handle" title="${this.escapeHtml(norm.handle)}">${this.escapeHtml(norm.handle)}</div>
+                            <div class="trophy-id-handle" title="${this.escapeHtml(norm.handle)}">${this.escapeHtml(norm.handle)}${this.renderVerifyBadge(norm, true)}</div>
                             <div class="trophy-id-platform">${this.escapeHtml(norm.baslik)} • ${this.escapeHtml(norm.domain)}</div>
                         </div>
                     </div>
@@ -466,10 +488,12 @@ export const renderTrophiesViewPart = {
                     </div>
                 </div>
 
-                <!-- 3. KATMAN: 2x2 Sabit İstatistik Izgarası -->
-                <div class="trophy-stats-grid">
+                ${stats.length > 0 ? `
+                <!-- 3. KATMAN: Esnek İstatistik Izgarası -->
+                <div class="trophy-stats-grid" data-stat-count="${stats.length}">
                     ${statsHtml}
                 </div>
+                ` : ''}
             </div>
         `;
     },

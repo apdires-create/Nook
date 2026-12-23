@@ -628,4 +628,21 @@
         mix-blend-mode: normal;
     }
 }
+
+[data-theme="paper-minimal"] .bento-game-header,
+[data-theme="paper-minimal"] .bento-block {
+    border-radius: var(--radius-item);
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    border-bottom: 2px solid var(--border-highlight);
+    box-shadow: var(--shadow-row);
+}
+
+[data-theme="paper-minimal"] .bento-type-peak {
+    border-bottom-color: var(--color-tier-gold, #b45309);
+}
+
+[data-theme="paper-minimal"] .bento-type-rank {
+    border-bottom-color: color-mix(in oklch, var(--game-accent, var(--accent-color)) 52%, var(--border-highlight));
+}
 } /* end @layer themes */

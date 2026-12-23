@@ -357,6 +357,81 @@ ADAPTERS: {
                     ],
                     profileUrl: `https://www.faceit.com/en/players/${encodeURIComponent(nick)}`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const isPlaceholder = (v) => !v || v === '—' || v === 'Profil Bağlı' || v === 'Profile Linked' || v === 'FACEIT' || v === 'CS2' || v === 'Belirtilmedi' || String(v).includes('Derecesiz') || String(v).includes('Unranked');
+                const hasLive = Boolean(rawData && (rawData.elo || rawData.level || rawData.kd || rawData.hs || rawData.winrate || rawData.nickname));
+                const apiSource = hasLive ? 'api' : 'manual';
+                const blocks = [];
+
+                const activeRank = mapped?.elo
+                    ? `${mapped.elo} ELO`
+                    : (mapped?.level ? `Level ${mapped.level}` : (!isPlaceholder(snap?.aktif) ? snap.aktif : ''));
+                if (activeRank || !liveOnly) {
+                    blocks.push({
+                        id: 'b_cs2_faceit',
+                        type: 'rank',
+                        span: 3,
+                        source: (mapped?.elo || mapped?.level) ? apiSource : 'manual',
+                        label: 'FACEIT',
+                        value: activeRank || '—',
+                        sub: mapped?.level ? `Level ${mapped.level} / 10` : '',
+                        meta: { queue: 'faceit' }
+                    });
+                }
+
+                const peakVal = mapped?.faceitPeak
+                    ? `${mapped.faceitPeak} ELO`
+                    : (mapped?.premierPeak
+                        ? `${mapped.premierPeak} CS`
+                        : (!isPlaceholder(snap?.peak) ? snap.peak : ''));
+                if (peakVal || !liveOnly) {
+                    blocks.push({
+                        id: 'b_cs2_peak',
+                        type: 'peak',
+                        span: 3,
+                        source: (snap?.faceitPeak || snap?.premierPeak) ? 'manual' : apiSource,
+                        label: mapped?.premierPeak && !mapped?.faceitPeak ? 'Premier Peak' : _taT('bento.mod.peak', 'Zirve'),
+                        value: peakVal || '—',
+                        sub: (mapped?.faceitPeak && mapped?.premierPeak) ? `Premier: ${mapped.premierPeak}` : ''
+                    });
+                }
+
+                if (mapped?.kd || !liveOnly) {
+                    blocks.push({ id: 'b_cs2_kd', type: 'stat', span: 2, source: mapped?.kd ? apiSource : 'manual', label: 'K/D', value: mapped?.kd || '—' });
+                }
+                if (mapped?.hs || !liveOnly) {
+                    blocks.push({ id: 'b_cs2_hs', type: 'stat', span: 2, source: mapped?.hs ? apiSource : 'manual', label: 'HS %', value: mapped?.hs ? `%${mapped.hs}` : '—' });
+                }
+                if (mapped?.winrate || !liveOnly) {
+                    blocks.push({ id: 'b_cs2_wr', type: 'stat', span: 2, source: mapped?.winrate ? apiSource : 'manual', label: 'Winrate', value: mapped?.winrate ? `%${mapped.winrate}` : '—' });
+                }
+
+                if (!liveOnly) {
+                    const weapon = snap?.silah || mapped?.silah || 'AK-47';
+                    const skin = snap?.skin || mapped?.skin || '';
+                    const image = TrophiesManager.sanitizeHttpsUrl(snap?.silahGorsel || mapped?.silahGorsel || '') || TrophiesManager.getCS2WeaponImage(weapon);
+                    const rarityColor = TrophiesManager.sanitizeHexColor(snap?.skinRarityColor || mapped?.skinRarityColor || '');
+                    const playstyle = snap?.playstyle || snap?.rol || mapped?.playstyle || '';
+                    blocks.push({
+                        id: 'b_cs2_weapon',
+                        type: 'cs2_weapon',
+                        span: 6,
+                        source: 'manual',
+                        label: _taT('trophies.cs2.favWeapon', 'Favori Silah'),
+                        value: weapon,
+                        sub: skin,
+                        meta: {
+                            weapon,
+                            ...(skin ? { skin } : {}),
+                            ...(image ? { image } : {}),
+                            ...(rarityColor ? { rarityColor } : {}),
+                            ...(playstyle ? { playstyle } : {})
+                        }
+                    });
+                }
+
+                return blocks;
             }
         },
 
@@ -367,6 +442,9 @@ ADAPTERS: {
             },
             map(d, kullanici) {
                 return TrophiesManager.ADAPTERS.cs2.map(d, kullanici);
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                return TrophiesManager.ADAPTERS.cs2.toBlocks(mapped, rawData, snap, liveOnly);
             }
         },
 
@@ -418,6 +496,64 @@ ADAPTERS: {
                     ],
                     profileUrl: `https://tracker.gg/valorant/profile/riot/${encodeURIComponent(parsed.full)}/overview`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const isPlaceholder = (v) => !v || v === '—' || String(v).includes('Riot ID Bağlı') || String(v).includes('Riot Linked') || String(v).includes('Derecesiz') || String(v).includes('Unranked') || String(v).startsWith('#');
+                const hasLive = Boolean(rawData && (rawData.currentRank || rawData.current_data || rawData.peakRank || rawData.highest_rank));
+                const apiSource = hasLive ? 'api' : 'manual';
+                const blocks = [];
+
+                const curRank = !isPlaceholder(mapped?.heroValue) ? mapped.heroValue : (!isPlaceholder(snap?.aktif) ? snap.aktif : '');
+                if (curRank || !liveOnly) {
+                    blocks.push({
+                        id: 'b_val_rank',
+                        type: 'rank',
+                        span: 3,
+                        source: (hasLive && !isPlaceholder(mapped?.heroValue)) ? 'api' : 'manual',
+                        label: _taT('bento.mod.rank', 'Derece'),
+                        value: curRank || '—',
+                        sub: (mapped?.rr !== undefined && mapped?.rr !== null) ? `${mapped.rr} RR` : (snap?.aktifAlt && !isPlaceholder(snap.aktifAlt) ? snap.aktifAlt : '')
+                    });
+                }
+
+                const peakVal = !isPlaceholder(mapped?.peakValue) ? mapped.peakValue : (!isPlaceholder(snap?.peak) ? snap.peak : '');
+                if (peakVal || !liveOnly) {
+                    blocks.push({
+                        id: 'b_val_peak',
+                        type: 'peak',
+                        span: 3,
+                        source: (hasLive && !isPlaceholder(mapped?.peakValue)) ? 'api' : 'manual',
+                        label: _taT('bento.mod.peak', 'Zirve'),
+                        value: peakVal || '—'
+                    });
+                }
+
+                if (mapped?.winrate && liveOnly === false) {
+                    blocks.push({
+                        id: 'b_val_wr',
+                        type: 'stat',
+                        span: 3,
+                        source: apiSource,
+                        label: 'Winrate',
+                        value: `%${String(mapped.winrate).replace(/%/g, '').trim()}`
+                    });
+                }
+
+                if (!liveOnly) {
+                    const rawAgents = Array.isArray(mapped?.agents) ? mapped.agents : [snap?.ajan1, snap?.ajan2, snap?.ajan3];
+                    const agents = rawAgents.map(a => String(a || '').trim()).filter(Boolean).slice(0, 3);
+                    blocks.push({
+                        id: 'b_val_agents',
+                        type: 'val_agents',
+                        span: 6,
+                        source: 'manual',
+                        label: _taT('bento.mod.val_agents', 'Vitrin Ajanları'),
+                        value: agents.join(', '),
+                        meta: { agents }
+                    });
+                }
+
+                return blocks;
             }
         },
 
@@ -515,6 +651,87 @@ ADAPTERS: {
                     ],
                     profileUrl: `https://www.op.gg/summoners/${region.toLowerCase().replace(/[0-9]/g, '') || 'tr'}/${encodeURIComponent(parsed.name)}-${encodeURIComponent(parsed.tag)}`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const isPlaceholder = (v) => !v || v === '—' || String(v).includes('Derecesiz') || String(v).includes('Unranked') || String(v).startsWith('#');
+                const hasLive = Boolean(rawData && (rawData.solo || rawData.flex || rawData.tier));
+                const apiSource = hasLive ? 'api' : 'manual';
+                const blocks = [];
+
+                const soloTier = (rawData?.solo?.tier || (!isPlaceholder(mapped?.soloTier) ? mapped.soloTier : (!isPlaceholder(snap?.aktif) ? snap.aktif : '')));
+                const soloSub = rawData?.solo?.lp || (rawData?.activeQueue === 'solo' ? rawData?.lp : '') || '';
+                if (soloTier || !liveOnly) {
+                    blocks.push({
+                        id: 'b_lol_solo',
+                        type: 'rank',
+                        span: 3,
+                        source: (rawData?.solo?.tier || (hasLive && !isPlaceholder(soloTier))) ? apiSource : 'manual',
+                        label: 'Solo / Duo',
+                        value: soloTier || '—',
+                        sub: soloSub ? String(soloSub) : '',
+                        meta: { queue: 'solo' }
+                    });
+                }
+
+                const peakVal = !isPlaceholder(mapped?.peakValue) ? mapped.peakValue : (!isPlaceholder(snap?.peak) ? snap.peak : '');
+                if (peakVal || !liveOnly) {
+                    blocks.push({
+                        id: 'b_lol_peak',
+                        type: 'peak',
+                        span: 3,
+                        source: (hasLive && !isPlaceholder(mapped?.peakValue)) ? apiSource : 'manual',
+                        label: _taT('bento.mod.peak', 'Zirve'),
+                        value: peakVal || '—'
+                    });
+                }
+
+                const wrVal = rawData?.solo?.winrate || rawData?.winrate || snap?.winrate || '';
+                if ((wrVal && wrVal !== '—') || !liveOnly) {
+                    const cleanWr = String(wrVal || '').replace(/%/g, '').trim();
+                    if (cleanWr) {
+                        blocks.push({
+                            id: 'b_lol_wr',
+                            type: 'stat',
+                            span: 3,
+                            source: (rawData?.solo?.winrate || rawData?.winrate) ? apiSource : 'manual',
+                            label: 'Winrate',
+                            value: `%${cleanWr}`
+                        });
+                    }
+                }
+
+                const flexTier = rawData?.flex?.tier || (!isPlaceholder(mapped?.flexTier) ? mapped.flexTier : '');
+                if (flexTier || !liveOnly) {
+                    blocks.push({
+                        id: 'b_lol_flex',
+                        type: 'rank',
+                        span: 3,
+                        source: rawData?.flex?.tier ? apiSource : 'manual',
+                        label: 'Flex 5v5',
+                        value: flexTier || '—',
+                        sub: rawData?.flex?.lp ? String(rawData.flex.lp) : '',
+                        meta: { queue: 'flex' }
+                    });
+                }
+
+                if (!liveOnly) {
+                    const champId = String(snap?.sampiyon || mapped?.sampiyonId || 'Morgana').trim();
+                    const skinNum = String(snap?.kostumNo ?? mapped?.kostumNo ?? 0).replace(/[^\d]/g, '') || '0';
+                    const role = String(snap?.rol || mapped?.rol || 'support').trim();
+                    const roleMap = { top: 'Top', jungle: 'Jungle', mid: 'Mid', adc: 'ADC', support: 'Support' };
+                    blocks.push({
+                        id: 'b_lol_champ',
+                        type: 'lol_champion',
+                        span: 6,
+                        source: 'manual',
+                        label: _taT('bento.mod.lol_champion', 'Vitrin Şampiyonu'),
+                        value: TrophiesManager.formatChampionName(champId),
+                        sub: roleMap[role.toLowerCase()] || role,
+                        meta: { champId, skinNum, role }
+                    });
+                }
+
+                return blocks;
             }
         },
 
@@ -562,11 +779,70 @@ ADAPTERS: {
                     stats: [
                         { label: _taT('ta.tft.stdStat', 'STANDART DERECELİ'), value: standardText, sub: standard?.winrate && standard.winrate !== '—' ? _taT('ta.lol.winSub', '%{wr} galibiyet').replace('{wr}', String(standard.winrate)) : 'TFT Ranked Solo' },
                         { label: _taT('ta.tft.doubleStat', 'İKİLİ (DOUBLE UP)'), value: doubleText, sub: doubleUp?.winrate && doubleUp.winrate !== '—' ? _taT('ta.lol.winSub', '%{wr} galibiyet').replace('{wr}', String(doubleUp.winrate)) : _taT('ta.tft.doubleSub', 'TFT 2v2 Modu') },
-                        { label: _taT('ta.lol.serverLabel', 'SUNUCU BÖLGESİ'), value: region, sub: _taT('ta.tft.riotOfficial', 'Riot Resmi') },
-                        { label: _taT('ta.tft.tactician', 'STRATEJİST'), value: parsed.name, sub: _taT('ta.lol.tagPrefix', 'Etiket: #{tag}').replace('{tag}', parsed.tag) }
+                        { label: _taT('ta.lol.serverLabel', 'SUNUCU BÖLGESİ'), value: region, sub: _taT('ta.tft.riotOfficial', 'Riot Resmi') }
                     ],
                     profileUrl: `https://lolchess.gg/profile/${region.toLowerCase().replace(/[0-9]/g, '') || 'tr'}/${encodeURIComponent(parsed.name)}-${encodeURIComponent(parsed.tag)}`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const isPlaceholder = (v) => !v || v === '—' || String(v).includes('Derecesiz') || String(v).includes('Unranked') || String(v).startsWith('#');
+                const hasLive = Boolean(rawData && (rawData.standard || rawData.doubleUp || rawData.tier));
+                const apiSource = hasLive ? 'api' : 'manual';
+                const blocks = [];
+
+                const stdTier = rawData?.standard?.tier || (!isPlaceholder(mapped?.heroValue) ? mapped.heroValue : (!isPlaceholder(snap?.aktif) ? snap.aktif : ''));
+                if (stdTier || !liveOnly) {
+                    blocks.push({
+                        id: 'b_tft_std',
+                        type: 'rank',
+                        span: 3,
+                        source: (rawData?.standard?.tier || (hasLive && !isPlaceholder(stdTier))) ? apiSource : 'manual',
+                        label: _taT('ta.tft.modeStd', 'Standart'),
+                        value: stdTier || '—',
+                        sub: rawData?.standard?.lp ? String(rawData.standard.lp) : '',
+                        meta: { queue: 'standard' }
+                    });
+                }
+
+                const peakVal = !isPlaceholder(mapped?.peakValue) ? mapped.peakValue : (!isPlaceholder(snap?.peak) ? snap.peak : '');
+                if (peakVal || !liveOnly) {
+                    blocks.push({
+                        id: 'b_tft_peak',
+                        type: 'peak',
+                        span: 3,
+                        source: (hasLive && !isPlaceholder(mapped?.peakValue)) ? apiSource : 'manual',
+                        label: _taT('bento.mod.peak', 'Zirve'),
+                        value: peakVal || '—'
+                    });
+                }
+
+                const dblTier = rawData?.doubleUp?.tier || '';
+                if (dblTier || !liveOnly) {
+                    blocks.push({
+                        id: 'b_tft_dbl',
+                        type: 'rank',
+                        span: 3,
+                        source: dblTier ? apiSource : 'manual',
+                        label: 'Double Up',
+                        value: dblTier || '—',
+                        sub: rawData?.doubleUp?.lp ? String(rawData.doubleUp.lp) : '',
+                        meta: { queue: 'double' }
+                    });
+                }
+
+                const wrVal = rawData?.standard?.winrate || rawData?.winrate || snap?.winrate || '';
+                if (wrVal && wrVal !== '—') {
+                    blocks.push({
+                        id: 'b_tft_wr',
+                        type: 'stat',
+                        span: 3,
+                        source: (rawData?.standard?.winrate || rawData?.winrate) ? apiSource : 'manual',
+                        label: 'Winrate',
+                        value: `%${String(wrVal).replace(/%/g, '').trim()}`
+                    });
+                }
+
+                return blocks;
             }
         },
 
@@ -616,6 +892,66 @@ ADAPTERS: {
                         ? `https://corehalla.com/stats/player/${encodeURIComponent(bhId)}`
                         : `https://corehalla.com/`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const isPlaceholder = (v) => !v || v === '—' || v === 'Belirtilmedi' || v === 'Not specified';
+                const hasLive = Boolean(rawData && (rawData.rating || rawData.peakRating || rawData.tier || rawData.wins));
+                const apiSource = hasLive ? 'api' : 'manual';
+                const blocks = [];
+
+                const curRank = !isPlaceholder(snap?.aktif) && snap?.manualAktif
+                    ? snap.aktif
+                    : (!isPlaceholder(mapped?.heroValue) ? mapped.heroValue : (!isPlaceholder(snap?.aktif) ? snap.aktif : ''));
+                if (curRank || !liveOnly) {
+                    blocks.push({
+                        id: 'b_bh_rank',
+                        type: 'rank',
+                        span: 3,
+                        source: (hasLive && !snap?.manualAktif) ? apiSource : 'manual',
+                        label: '1v1 ELO',
+                        value: curRank || '—',
+                        sub: rawData?.tier ? String(rawData.tier) : ''
+                    });
+                }
+
+                const peakVal = !isPlaceholder(snap?.peak) && snap?.manualPeak
+                    ? snap.peak
+                    : (!isPlaceholder(mapped?.peakValue) ? mapped.peakValue : (!isPlaceholder(snap?.peak) ? snap.peak : ''));
+                if (peakVal || !liveOnly) {
+                    blocks.push({
+                        id: 'b_bh_peak',
+                        type: 'peak',
+                        span: 3,
+                        source: (hasLive && !snap?.manualPeak) ? apiSource : 'manual',
+                        label: _taT('bento.mod.peak', 'Zirve'),
+                        value: peakVal || '—'
+                    });
+                }
+
+                if (rawData?.wins != null || !liveOnly) {
+                    blocks.push({
+                        id: 'b_bh_wins',
+                        type: 'stat',
+                        span: 3,
+                        source: rawData?.wins != null ? apiSource : 'manual',
+                        label: _taT('ta.chess.winsLabel', 'GALİBİYET'),
+                        value: rawData?.wins != null ? String(rawData.wins) : '—',
+                        sub: (rawData?.wins != null && rawData?.games) ? `%${Math.round((rawData.wins / rawData.games) * 100)} WR` : ''
+                    });
+                }
+
+                if (!liveOnly) {
+                    blocks.push({
+                        id: 'b_bh_main',
+                        type: 'main',
+                        span: 3,
+                        source: 'manual',
+                        label: 'Ana Legend',
+                        value: snap?.rol || '—'
+                    });
+                }
+
+                return blocks;
             }
         },
 
@@ -784,6 +1120,27 @@ ADAPTERS: {
             mapped.peakValue = mapped.heroValue;
         }
 
+        const isGamingItem = Boolean(this.gamingKatalogOgesiBul?.(tur));
+        const blocks = isGamingItem && typeof this.migrateLegacySnapToBlocks === 'function'
+            ? this.migrateLegacySnapToBlocks(tur, kullanici, mergedRaw, snap, mapped)
+            : [];
+        const trustLevel = isGamingItem && typeof this.deriveTrustLevel === 'function'
+            ? this.deriveTrustLevel(snap, blocks)
+            : (snap?.verified === true ? 'verified' : 'manual');
+        const verified = trustLevel === 'verified';
+
+        if (isGamingItem && blocks.length > 0 && typeof this.deriveSummaryFromBlocks === 'function') {
+            const summary = this.deriveSummaryFromBlocks(blocks, mapped.heroValue, mapped.peakValue);
+            if (summary.aktif && isPlaceholderVal(mapped.heroValue)) {
+                mapped.heroValue = summary.aktif;
+            } else if (summary.aktif && snap?.v === 2) {
+                mapped.heroValue = summary.aktif;
+            }
+            if (summary.peak && (isPlaceholderVal(mapped.peakValue) || snap?.v === 2)) {
+                mapped.peakValue = summary.peak;
+            }
+        }
+
         return {
             tur: meta.tur,
             baslik: meta.baslik,
@@ -792,6 +1149,11 @@ ADAPTERS: {
             accent: meta.accent || '#3b5bdb',
             faviconUrl: this.getFaviconUrl(meta.domain, 128),
             kullanici,
+            verified,
+            trustLevel,
+            useBento: isGamingItem,
+            blocks,
+            region: mapped.region || (snap?.region ? String(snap.region).toUpperCase() : ''),
             ...mapped
         };
     },
@@ -833,14 +1195,11 @@ ADAPTERS: {
         const norm = this.getNormalizedTrophyData(tur, kullanici, rawData, null);
         const isPlaceholderVal = (v) => !v || v === '—' || v === 'Profil Bağlı' || v === 'Profile Linked' || v === 'FACEIT' || v === 'CS2' || v === 'Ranked 1v1' || v === 'Belirtilmedi' || v === 'Not specified' || String(v).includes('Derecesiz') || String(v).includes('Unranked') || String(v).startsWith('#');
 
-        const isManualAllowed = (tur === 'brawlhalla');
-        const cleanManualAktif = isManualAllowed ? String(manualAktif || '').trim() : '';
-        const cleanManualPeak = isManualAllowed ? String(manualPeak || '').trim() : '';
+        const cleanManualAktif = String(manualAktif || '').trim();
+        const cleanManualPeak = String(manualPeak || '').trim();
 
         const aktif = cleanManualAktif || (!isPlaceholderVal(norm.heroValue) ? norm.heroValue : '');
-        const peak = isManualAllowed
-            ? cleanManualPeak
-            : (!isPlaceholderVal(norm.peakValue) ? norm.peakValue : aktif);
+        const peak = cleanManualPeak || (!isPlaceholderVal(norm.peakValue) ? norm.peakValue : aktif);
 
         const snap = { ts: Date.now() };
         if (aktif) snap.aktif = aktif;
@@ -852,6 +1211,12 @@ ADAPTERS: {
         if (rawData?.region) snap.region = String(rawData.region).toUpperCase();
         const compacted = this._compactRawSnapshot(rawData);
         if (compacted) snap.raw = compacted;
+        if (norm.useBento && Array.isArray(norm.blocks)) {
+            snap.v = 2;
+            snap.verification = rawData ? 'api' : 'manual';
+            if (rawData) snap.apiSyncedAt = Date.now();
+            snap.blocks = norm.blocks;
+        }
         return snap;
     }
 };

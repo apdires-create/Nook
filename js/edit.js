@@ -6,6 +6,7 @@ import { Appearance } from './edit/appearance.js';
 import { Global, Media } from './edit/global-media.js';
 import { Vitrin, BackViews } from './edit/vitrin-links.js';
 import { TrophiesView, TrophyPicker } from './edit/trophies-edit.js';
+import { BentoEditor } from './edit/bento-editor.js';
 import { TagPicker, TopsModal, MediaSearchModal, Sections } from './edit/pickers-modals.js';
 import { CompanionViews } from './edit/companion-views.js';
 
@@ -110,6 +111,7 @@ const EditManager = {
     BackViews,
     TrophiesView,
     TrophyPicker,
+    BentoEditor,
     TagPicker,
     TopsModal,
     MediaSearchModal,

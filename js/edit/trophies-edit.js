@@ -35,6 +35,16 @@ export const TrophiesView = {
         if (editToggleBtn) {
             editToggleBtn.onclick = (e) => {
                 e.stopPropagation();
+                const activeTur = AppState.activeTrophyDetail;
+                const isGaming = Boolean(activeTur && !this._isWidgetTur(activeTur) && EditManager.BentoEditor);
+                if (isGaming) {
+                    if (EditManager.BentoEditor.isOpenFor(activeTur)) {
+                        EditManager.BentoEditor.close(true);
+                    } else {
+                        EditManager.BentoEditor.open(activeTur, false);
+                    }
+                    return;
+                }
                 const isNowEditing = trophiesCompanion.classList.toggle('is-detail-editing');
                 editToggleBtn.classList.toggle('is-active', isNowEditing);
                 editToggleBtn.title = isNowEditing
@@ -44,10 +54,10 @@ export const TrophiesView = {
                         : ownerT('owner.trophy.editGame', 'Oyun Düzenle'));
                 RenderEngine.trophiesCiz(kartVerisi);
                 this.init();
-                if (isNowEditing && AppState.activeTrophyDetail) {
-                    const aktifler = this._aktifModListesiniAl(AppState.activeTrophyDetail);
-                    const mevcut = aktifler.find(x => x.tur === AppState.activeTrophyDetail);
-                    this.acTrophyFormu(AppState.activeTrophyDetail, mevcut ? mevcut.kullanici : '');
+                if (isNowEditing && activeTur) {
+                    const aktifler = this._aktifModListesiniAl(activeTur);
+                    const mevcut = aktifler.find(x => x.tur === activeTur);
+                    this.acTrophyFormu(activeTur, mevcut ? mevcut.kullanici : '');
                 }
             };
         }
@@ -99,6 +109,69 @@ export const TrophiesView = {
                 }
             };
         }
+    },
+
+    async saveGamingEntry(tur, temizKullanici, snap) {
+        if (!tur || !temizKullanici || typeof TrophiesManager === 'undefined') return false;
+        const meta = TrophiesManager.katalogOgesiBul(tur) || { baslik: tur };
+        const prevGaming = JSON.parse(JSON.stringify(kartVerisi.gaming || []));
+        const prevTrophies = Array.isArray(kartVerisi.trophies) ? JSON.parse(JSON.stringify(kartVerisi.trophies)) : kartVerisi.trophies;
+        const prevActiveDetail = AppState.activeTrophyDetail || null;
+
+        const mevcutListe = JSON.parse(JSON.stringify(TrophiesManager.aktifOyunlariAl(kartVerisi)));
+        const idx = mevcutListe.findIndex(x => x.tur === tur);
+        if (idx > -1) {
+            mevcutListe[idx].kullanici = temizKullanici;
+            mevcutListe[idx].snap = snap;
+        } else {
+            mevcutListe.push({ tur, kullanici: temizKullanici, snap });
+        }
+        kartVerisi.gaming = mevcutListe;
+
+        const hadMigratedTrophy = Array.isArray(kartVerisi.trophies) && kartVerisi.trophies.some(x => x && x.tur === tur);
+        if (hadMigratedTrophy) {
+            kartVerisi.trophies = kartVerisi.trophies.filter(x => x && x.tur !== tur);
+        }
+
+        const trophiesCompanion = document.getElementById('trophiesCompanionCard');
+        if (trophiesCompanion) trophiesCompanion.classList.remove('is-detail-editing');
+        AppState.activeTrophyDetail = tur;
+        RenderEngine.trophiesCiz(kartVerisi);
+
+        if (typeof supabaseClient !== 'undefined' && supabaseClient && kartVerisi?.auth_id) {
+            const updateField = { gaming: kartVerisi.gaming };
+            if (hadMigratedTrophy) updateField.trophies = kartVerisi.trophies;
+            try {
+                if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function') {
+                    await ProfileStore.save(updateField, { requireRow: false, syncCache: false });
+                } else {
+                    const { error } = await supabaseClient.from('profiles').update(updateField).eq('auth_id', kartVerisi.auth_id);
+                    if (error) throw error;
+                }
+                if (EditManager.state?.orijinalVeri) {
+                    EditManager.state.orijinalVeri.gaming = JSON.parse(JSON.stringify(kartVerisi.gaming || []));
+                    if (hadMigratedTrophy) {
+                        EditManager.state.orijinalVeri.trophies = JSON.parse(JSON.stringify(kartVerisi.trophies || []));
+                    }
+                }
+                if (typeof yerelOnbellekKaydet === 'function') yerelOnbellekKaydet(kartVerisi);
+            } catch (err) {
+                console.error('[saveGamingEntry] Veritabanı güncelleme hatası:', err);
+                kartVerisi.gaming = prevGaming;
+                kartVerisi.trophies = prevTrophies;
+                AppState.activeTrophyDetail = prevActiveDetail;
+                if (trophiesCompanion) trophiesCompanion.classList.add('is-detail-editing');
+                RenderEngine.trophiesCiz(kartVerisi);
+                const errMsg = err?.message || ownerT('owner.common.connectionError', 'Bağlantı hatası');
+                EditManager.Global.toastGoster(ownerT('owner.trophy.saveError', { name: meta.baslik, msg: errMsg }, `${meta.baslik} profili kaydedilemedi: ${errMsg}`), 'error');
+                return false;
+            }
+        } else {
+            EditManager.Global.degisiklikYapildi();
+        }
+
+        EditManager.Global.toastGoster(ownerT('owner.trophy.saved', { name: meta.baslik }, `${meta.baslik} profili güncellendi.`), 'success');
+        return true;
     },
 
     async trophyKaydet(tur, temizKullanici, manualAktif = '', manualPeak = '', preFetchedLive = null, kuyruk = '', region = '', extraSnap = {}) {
@@ -257,6 +330,10 @@ export const TrophiesView = {
 
     acTrophyFormu(tur, mevcutKullanici = '') {
         if (!tur || typeof TrophiesManager === 'undefined') return;
+        if (!this._isWidgetTur(tur) && typeof EditManager !== 'undefined' && EditManager.BentoEditor) {
+            EditManager.BentoEditor.open(tur, !mevcutKullanici);
+            return;
+        }
         const meta = TrophiesManager.katalogOgesiBul(tur);
         if (!meta) return;
 
@@ -291,6 +368,9 @@ export const TrophiesView = {
 
         const isManualAllowed = (tur === 'brawlhalla');
         const isRiotGame = (tur === 'lol' || tur === 'tft' || tur === 'valorant');
+        const hasStep2 = (tur === 'lol' || tur === 'valorant' || tur === 'cs2' || tur === 'faceit');
+        const isProgressiveNew = Boolean(!mevcutKullanici && hasStep2);
+        let currentStep = isProgressiveNew ? 1 : 2;
         const aktifler = this._aktifModListesiniAl(tur);
         const mevcutOge = aktifler.find(t => t.tur === tur) || null;
         const mevcutSnap = mevcutOge?.snap || {};
@@ -337,6 +417,8 @@ export const TrophiesView = {
 
         const formWrap = document.createElement('div');
         formWrap.className = 'mt-form-card';
+        formWrap.dataset.gameTur = tur;
+        formWrap.style.setProperty('--form-accent', meta.accent || '#3b5bdb');
         formWrap.innerHTML = `
             <div class="mt-form-header">
                 <div class="mt-form-icon-wrap">
@@ -347,6 +429,13 @@ export const TrophiesView = {
                     <div class="mt-form-title">${RenderEngine.escapeHtml(meta.baslik)}</div>
                     <div class="mt-form-subtitle">${RenderEngine.escapeHtml(meta.domain || ownerT('owner.trophy.defaultSubtitle', 'Profil Entegrasyonu'))}</div>
                 </div>
+                ${isProgressiveNew ? `
+                    <div class="mt-form-steps" aria-label="Form adımları">
+                        <span class="mt-step-pill is-active" data-step="1">${RenderEngine.escapeHtml(ownerT('owner.trophy.step1Account', '1. Hesap'))}</span>
+                        <span class="mt-step-sep" aria-hidden="true">›</span>
+                        <span class="mt-step-pill" data-step="2">${RenderEngine.escapeHtml(ownerT('owner.trophy.step2Showcase', '2. Vitrin'))}</span>
+                    </div>
+                ` : ''}
             </div>
 
             <div class="mt-form-field">
@@ -385,6 +474,7 @@ export const TrophiesView = {
 
             <div class="mt-status-box mt-lookup-status" style="display: none;"></div>
 
+            ${hasStep2 ? `<div class="mt-form-step-2" ${isProgressiveNew ? 'style="display: none;"' : ''}>` : ''}
             ${tur === 'lol' ? `
                 <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px;">
                     <div class="mt-form-field">
@@ -480,6 +570,7 @@ export const TrophiesView = {
                     </div>
                 </div>
             ` : ''}
+            ${hasStep2 ? `</div>` : ''}
 
             ${isManualAllowed ? `
                 <div class="mt-form-field">
@@ -490,11 +581,27 @@ export const TrophiesView = {
 
             <div class="mt-form-actions-bar">
                 <button type="button" class="mt-action-btn mt-btn-cancel mt-form-cancel">${RenderEngine.escapeHtml(ownerT('owner.common.cancel', 'İptal'))}</button>
-                <button type="button" class="mt-action-btn mt-btn-submit mt-form-save">${RenderEngine.escapeHtml(ownerT('owner.common.save', 'Kaydet'))}</button>
+                <button type="button" class="mt-action-btn mt-btn-submit mt-form-save">${RenderEngine.escapeHtml(isProgressiveNew ? ownerT('owner.trophy.verifyAndContinue', 'Doğrula ve Devam Et') : ownerT('owner.common.save', 'Kaydet'))}</button>
             </div>
         `;
 
         let sonSorgulananCanliVeri = null;
+
+        const unlockStep2 = () => {
+            if (currentStep === 2) return;
+            currentStep = 2;
+            const step2El = formWrap.querySelector('.mt-form-step-2');
+            if (step2El) step2El.style.display = 'flex';
+            const step1Pill = formWrap.querySelector('.mt-step-pill[data-step="1"]');
+            const step2Pill = formWrap.querySelector('.mt-step-pill[data-step="2"]');
+            if (step1Pill) {
+                step1Pill.classList.remove('is-active');
+                step1Pill.classList.add('is-done');
+            }
+            if (step2Pill) step2Pill.classList.add('is-active');
+            const saveBtnEl = formWrap.querySelector('.mt-form-save');
+            if (saveBtnEl) saveBtnEl.textContent = ownerT('owner.common.save', 'Kaydet');
+        };
 
         const lookupBtn = formWrap.querySelector('.mt-form-lookup');
         const statusEl = formWrap.querySelector('.mt-lookup-status');
@@ -584,6 +691,7 @@ export const TrophiesView = {
 
             if (live) {
                 sonSorgulananCanliVeri = live;
+                if (isProgressiveNew) unlockStep2();
                 const norm = TrophiesManager.getNormalizedTrophyData(tur, check.clean, live, null);
                 if (statusEl) {
                     statusEl.style.display = 'flex';
@@ -666,6 +774,30 @@ export const TrophiesView = {
             }
 
             const saveBtn = formWrap.querySelector('.mt-form-save');
+            if (isProgressiveNew && currentStep === 1) {
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = ownerT('owner.common.verifying', 'Doğrulanıyor...');
+                }
+                const live = await runLookup();
+                if (!live) {
+                    if (saveBtn) {
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = ownerT('owner.trophy.verifyAndContinue', 'Doğrula ve Devam Et');
+                    }
+                    if (isRiotGame) {
+                        const bUpper = (secilenBolge || 'TR').toUpperCase();
+                        EditManager.Global.toastGoster(ownerT('owner.trophy.verifyFailedRiot', { region: bUpper }, `Oyuncu ${bUpper} sunucusunda doğrulanamadı. Lütfen geçerli bir Riot ID girin.`), 'warning');
+                    } else if (tur === 'cs2' || tur === 'faceit') {
+                        EditManager.Global.toastGoster(ownerT('owner.trophy.verifyFailedFaceit', 'FACEIT oyuncusu bulunamadı. Vitrine eklemek için geçerli bir FACEIT nicki girmelisiniz.'), 'warning');
+                    } else {
+                        EditManager.Global.toastGoster(ownerT('owner.trophy.verifyFailedGeneric', { name: meta.baslik }, `${meta.baslik} hesabı doğrulanamadı. Vitrine eklemek için geçerli bir hesap belirtmelisiniz.`), 'warning');
+                    }
+                    return;
+                }
+                if (saveBtn) saveBtn.disabled = false;
+                return;
+            }
             const normExistingUser = String(mevcutKullanici || '').trim().toLowerCase();
             const normNewUser = String(check.clean || '').trim().toLowerCase();
             const isSameUser = Boolean(normExistingUser && normExistingUser === normNewUser);
@@ -935,9 +1067,9 @@ export const TrophiesView = {
         }
 
         const inp = formWrap.querySelector('.mt-user-input');
-        if (inp) {
-            inp.focus();
-            inp.addEventListener('keydown', (e) => {
+        const bindInputKeys = (el) => {
+            if (!el) return;
+            el.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     kaydetAction(e);
@@ -947,6 +1079,15 @@ export const TrophiesView = {
                     if (cancelBtn) cancelBtn.click();
                 }
             });
+        };
+        if (inp) {
+            inp.focus();
+            bindInputKeys(inp);
+        }
+        if (isRiotGame) {
+            if (riotNameInput) riotNameInput.focus();
+            bindInputKeys(riotNameInput);
+            bindInputKeys(riotTagInput);
         }
     },
 
@@ -1139,8 +1280,13 @@ export const TrophyPicker = {
 
                 if (trophyType && EditManager.TrophiesView) {
                     const mevcutOge = aktifler.find(t => t.tur === trophyType);
-                    const existingUser = mevcutOge ? mevcutOge.kullanici : '';
-                    EditManager.TrophiesView.acTrophyFormu(trophyType, existingUser);
+                    const isWidgetItem = Boolean(TrophiesManager.widgetKatalogOgesiBul?.(trophyType));
+                    if (!isWidgetItem && EditManager.BentoEditor) {
+                        EditManager.BentoEditor.open(trophyType, !mevcutOge);
+                    } else {
+                        const existingUser = mevcutOge ? mevcutOge.kullanici : '';
+                        EditManager.TrophiesView.acTrophyFormu(trophyType, existingUser);
+                    }
                 }
             };
         });

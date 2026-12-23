@@ -309,7 +309,7 @@ export function initPointerSortable(container, options) {
             if (targetItem.closest('.tag-add-pill, .tops-add-btn, .top-add-form')) return false;
 
             const now = Date.now();
-            if (axis !== 'y' && now - lastSwapTime < 110) return false;
+            if (axis !== 'y' && now - lastSwapTime < 150) return false;
 
             const box = targetItem.getBoundingClientRect();
             let insertAfter = false;

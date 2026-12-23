@@ -36,6 +36,8 @@ export const trophiesCatalogPart = {
             return `https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${baseTier}/smallicon.png`;
         }
 
+        if (tur !== 'lol' && tur !== 'tft') return '';
+
         let tierKey = '';
         if (clean.includes('iron') || clean.includes('demir')) tierKey = 'iron';
         else if (clean.includes('bronze') || clean.includes('bronz')) tierKey = 'bronze';
@@ -50,8 +52,145 @@ export const trophiesCatalogPart = {
 
         if (!tierKey) return '';
 
-        // Doğrudan CDN bağlantısı (boşluksuz vektörel mini crest SVG)
-        return `https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/${tierKey}.svg`;
+        // Orijinal detaylı LoL/TFT dereceli amblemi (CommunityDragon)
+        return `https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-${tierKey}.png`;
+    },
+
+    _valorantGameModesCache: null,
+
+    /**
+     * Valorant API üzerinden oyun modlarını ve resmi displayIcon görsellerini çeker (önbellekli)
+     */
+    async getValorantGameModes() {
+        if (this._valorantGameModesCache && this._valorantGameModesCache.length > 0) {
+            return this._valorantGameModesCache;
+        }
+        try {
+            const res = await fetch('https://valorant-api.com/v1/gamemodes');
+            if (res.ok) {
+                const json = await res.json();
+                if (json && Array.isArray(json.data)) {
+                    const list = json.data
+                        .filter(m => m && m.displayIcon)
+                        .map(m => ({
+                            uuid: m.uuid || '',
+                            name: String(m.displayName || '').toLowerCase(),
+                            assetPath: String(m.assetPath || '').toLowerCase(),
+                            icon: m.displayIcon
+                        }));
+                    if (list.length > 0) {
+                        this._valorantGameModesCache = list;
+                        return list;
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn('[TrophiesManager] Valorant gamemodes fetch failed:', e);
+        }
+        return [];
+    },
+
+    /**
+     * Oyun moduna göre resmi ikon URL'si döner (yoksa boş string -> SVG fallback)
+     */
+    getGameModeIconUrl(tur, modeStr) {
+        if (!modeStr) return '';
+        const normTur = String(tur || '').toLowerCase().trim();
+        const clean = String(modeStr).toLowerCase().trim();
+
+        if (normTur === 'lol') {
+            let key = '';
+            if (clean.includes('aram')) key = 'aram';
+            else if (clean.includes('arena')) key = 'cherry';
+            else if (clean.includes('sürü') || clean.includes('swarm')) key = 'strawberry';
+            else if (clean.includes('nexus')) key = 'nexusblitz';
+            else if (clean.includes('urf')) key = 'urf';
+            else if (clean.includes('one for all') || clean.includes('birimiz')) key = 'oneforall';
+            else if (clean.includes('spellbook') || clean.includes('ulti büyü')) key = 'ultbook';
+            else if (
+                clean.includes('sihirdar') || clean.includes('solo') || clean.includes('flex') ||
+                clean.includes('dereceli') || clean.includes('swiftplay') || clean.includes('hızlı')
+            ) key = 'classic_sru';
+            if (!key) return '';
+            return `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/content/src/leagueclient/gamemodeassets/${key}/img/game-select-icon-active.png`;
+        }
+
+        if (normTur === 'valorant') {
+            const list = this._valorantGameModesCache;
+            if (!Array.isArray(list) || list.length === 0) return '';
+            const findByPath = (substr) => list.find(m => m.assetPath.includes(substr))?.icon || '';
+            if (clean.includes('takımlı ölüm') || clean.includes('team deathmatch')) return findByPath('teamdeathmatch');
+            if (clean.includes('ölüm kalım') || clean.includes('deathmatch')) return findByPath('/deathmatch/');
+            if (clean.includes('spike')) return findByPath('quickbomb');
+            if (clean.includes('tam gaz') || clean.includes('swiftplay')) return findByPath('swiftplay');
+            if (clean.includes('tırmanış') || clean.includes('escalation') || clean.includes('kopya')) return findByPath('gungame');
+            if (clean.includes('rekabetçi') || clean.includes('competitive') || clean.includes('derecesiz') || clean.includes('unrated') || clean.includes('premier')) {
+                return findByPath('/bomb/');
+            }
+            return '';
+        }
+
+        if (normTur === 'cs2' || normTur === 'faceit') {
+            if (clean.includes('faceit')) return this.getFaviconUrl('faceit.com', 64);
+            return '';
+        }
+
+        if (normTur === 'tft') {
+            return 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/content/src/leagueclient/gamemodeassets/tft/img/game-select-icon-active.png';
+        }
+
+        return '';
+    },
+
+    /**
+     * Oyun modu ikonu yüklenemediğinde veya diğer oyunlarda kullanılacak tema uyumlu SVG ikon
+     */
+    getGameModeFallbackSvg(modeStr) {
+        const clean = String(modeStr || '').toLowerCase().trim();
+        const base = 'viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+        if (clean.includes('aram')) {
+            return `<svg ${base}><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"></path><circle cx="12" cy="12" r="2.2"></circle></svg>`;
+        }
+        if (clean.includes('arena')) {
+            return `<svg ${base}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>`;
+        }
+        if (clean.includes('urf') || clean.includes('swiftplay') || clean.includes('hızlı') || clean.includes('hyper roll') || clean.includes('hiper yenileme')) {
+            return `<svg ${base}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
+        }
+        if (clean.includes('solo') || clean.includes('flex') || clean.includes('dereceli') || clean.includes('ranked')) {
+            return `<svg ${base}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>`;
+        }
+        if (clean.includes('one for all') || clean.includes('birimiz') || clean.includes('double up') || clean.includes('muhteşem ikili')) {
+            return `<svg ${base}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`;
+        }
+        if (clean.includes('spellbook') || clean.includes('ulti büyü') || clean.includes('revival') || clean.includes('diriliş')) {
+            return `<svg ${base}><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"></path></svg>`;
+        }
+        if (clean.includes('sihirdar') || clean.includes('nexus')) {
+            return `<svg ${base}><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>`;
+        }
+        if (clean.includes('premier')) {
+            return `<svg ${base}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+        }
+        if (clean.includes('yoldaş') || clean.includes('wingman')) {
+            return `<svg ${base}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`;
+        }
+        if (clean.includes('ölüm') || clean.includes('deathmatch')) {
+            return `<svg ${base}><circle cx="12" cy="12" r="9"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg>`;
+        }
+        if (clean.includes('silah yarışı') || clean.includes('arms race') || clean.includes('escalation') || clean.includes('tırmanış')) {
+            return `<svg ${base}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>`;
+        }
+        if (clean.includes('rekabetçi') || clean.includes('competitive')) {
+            return `<svg ${base}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
+        }
+        if (clean.includes('basit') || clean.includes('casual') || clean.includes('derecesiz') || clean.includes('unrated')) {
+            return `<svg ${base}><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg>`;
+        }
+        if (clean.includes('spike')) {
+            return `<svg ${base}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
+        }
+        return `<svg ${base}><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 12h4M8 10v4"></path><circle cx="15" cy="11" r="1"></circle><circle cx="17.5" cy="13" r="1"></circle></svg>`;
     },
 
     /**
@@ -185,6 +324,106 @@ export const trophiesCatalogPart = {
     },
 
     // Valorant varsayılan ajan listesi (API çevrimdışı fallback + hızlı eşleştirme)
+    // Brawlhalla statik Legend (karakter + 2 silah) ve popüler harita listeleri
+    BRAWLHALLA_LEGENDS: [
+        { name: 'Ada', w1: 'Blasters', w2: 'Spear' },
+        { name: 'Arcadia', w1: 'Spear', w2: 'Greatsword' },
+        { name: 'Artemis', w1: 'Rocket Lance', w2: 'Scythe' },
+        { name: 'Asuri', w1: 'Katars', w2: 'Sword' },
+        { name: 'Azoth', w1: 'Bow', w2: 'Axe' },
+        { name: 'Barraxa', w1: 'Axe', w2: 'Blasters' },
+        { name: 'Bödvar', w1: 'Hammer', w2: 'Sword' },
+        { name: 'Brynn', w1: 'Axe', w2: 'Spear' },
+        { name: 'Caspian', w1: 'Gauntlets', w2: 'Katars' },
+        { name: 'Cassidy', w1: 'Blasters', w2: 'Hammer' },
+        { name: 'Cross', w1: 'Blasters', w2: 'Gauntlets' },
+        { name: 'Diana', w1: 'Bow', w2: 'Blasters' },
+        { name: 'Dusk', w1: 'Spear', w2: 'Orb' },
+        { name: 'Ember', w1: 'Bow', w2: 'Katars' },
+        { name: 'Ezio', w1: 'Sword', w2: 'Orb' },
+        { name: 'Fait', w1: 'Scythe', w2: 'Orb' },
+        { name: 'Gnash', w1: 'Hammer', w2: 'Spear' },
+        { name: 'Hattori', w1: 'Sword', w2: 'Spear' },
+        { name: 'Imugi', w1: 'Axe', w2: 'Greatsword' },
+        { name: 'Isaiah', w1: 'Cannon', w2: 'Blasters' },
+        { name: 'Jaeyun', w1: 'Sword', w2: 'Greatsword' },
+        { name: 'Jhala', w1: 'Axe', w2: 'Sword' },
+        { name: 'Jiro', w1: 'Sword', w2: 'Scythe' },
+        { name: 'Kaya', w1: 'Spear', w2: 'Bow' },
+        { name: 'King Zuva', w1: 'Hammer', w2: 'Battle Boots' },
+        { name: 'Koji', w1: 'Bow', w2: 'Sword' },
+        { name: 'Kor', w1: 'Gauntlets', w2: 'Hammer' },
+        { name: 'Lin Fei', w1: 'Katars', w2: 'Cannon' },
+        { name: 'Loki', w1: 'Katars', w2: 'Scythe' },
+        { name: 'Lord Vraxx', w1: 'Rocket Lance', w2: 'Blasters' },
+        { name: 'Lucien', w1: 'Katars', w2: 'Blasters' },
+        { name: 'Magyar', w1: 'Hammer', w2: 'Greatsword' },
+        { name: 'Mako', w1: 'Katars', w2: 'Greatsword' },
+        { name: 'Mirage', w1: 'Scythe', w2: 'Spear' },
+        { name: 'Mordex', w1: 'Scythe', w2: 'Gauntlets' },
+        { name: 'Munin', w1: 'Bow', w2: 'Scythe' },
+        { name: 'Nix', w1: 'Scythe', w2: 'Blasters' },
+        { name: 'Onyx', w1: 'Gauntlets', w2: 'Cannon' },
+        { name: 'Orion', w1: 'Rocket Lance', w2: 'Spear' },
+        { name: 'Petra', w1: 'Gauntlets', w2: 'Orb' },
+        { name: 'Priya', w1: 'Chakram', w2: 'Sword' },
+        { name: 'Queen Nai', w1: 'Spear', w2: 'Katars' },
+        { name: 'Ragnir', w1: 'Katars', w2: 'Axe' },
+        { name: 'Ransom', w1: 'Chakram', w2: 'Bow' },
+        { name: 'Rayman', w1: 'Gauntlets', w2: 'Axe' },
+        { name: 'Red Raptor', w1: 'Orb', w2: 'Battle Boots' },
+        { name: 'Reno', w1: 'Blasters', w2: 'Orb' },
+        { name: 'Roland', w1: 'Rocket Lance', w2: 'Sword' },
+        { name: 'Scarlet', w1: 'Hammer', w2: 'Rocket Lance' },
+        { name: 'Sentinel', w1: 'Hammer', w2: 'Katars' },
+        { name: 'Seven', w1: 'Spear', w2: 'Cannon' },
+        { name: 'Sidra', w1: 'Cannon', w2: 'Sword' },
+        { name: 'Teros', w1: 'Axe', w2: 'Hammer' },
+        { name: 'Tezca', w1: 'Gauntlets', w2: 'Battle Boots' },
+        { name: 'Thatch', w1: 'Sword', w2: 'Blasters' },
+        { name: 'Thea', w1: 'Battle Boots', w2: 'Rocket Lance' },
+        { name: 'Thor', w1: 'Hammer', w2: 'Orb' },
+        { name: 'Ulgrim', w1: 'Axe', w2: 'Rocket Lance' },
+        { name: 'Val', w1: 'Gauntlets', w2: 'Sword' },
+        { name: 'Vector', w1: 'Rocket Lance', w2: 'Bow' },
+        { name: 'Vivi', w1: 'Blasters', w2: 'Battle Boots' },
+        { name: 'Volkov', w1: 'Axe', w2: 'Scythe' },
+        { name: 'Wu Shang', w1: 'Gauntlets', w2: 'Spear' },
+        { name: 'Xull', w1: 'Cannon', w2: 'Axe' },
+        { name: 'Yumiko', w1: 'Bow', w2: 'Hammer' },
+        { name: 'Zariel', w1: 'Gauntlets', w2: 'Bow' }
+    ],
+
+    BRAWLHALLA_WEAPON_ICONS: {
+        'Hammer': '<path d="M5 6h10l2 2-2 2H5V6z"/><path d="M10 10v10"/>',
+        'Sword': '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>',
+        'Blasters': '<path d="M4 10h12l2 2-2 2H9l-1 5H5l1-5H4v-4z"/><path d="M18 11h3"/>',
+        'Rocket Lance': '<path d="M4 20l14-14"/><path d="M13 5l6 6"/><path d="M4 14l6 6"/>',
+        'Spear': '<path d="M4 20L19 5"/><path d="M15 4l5 1-1 5"/>',
+        'Katars': '<path d="M6 19l5-10 2 2-5 10"/><path d="M12 19l5-10 2 2-5 10"/>',
+        'Axe': '<path d="M12 4v16"/><path d="M12 5c4 0 7 2 7 5s-3 5-7 5"/>',
+        'Bow': '<path d="M7 4c6 4 6 12 0 16"/><path d="M7 4v16"/><path d="M4 12h15"/><path d="M16 9l3 3-3 3"/>',
+        'Gauntlets': '<path d="M7 11V7a2 2 0 0 1 4 0v2"/><path d="M11 9V6a2 2 0 0 1 4 0v3"/><path d="M7 11v5a4 4 0 0 0 8 0v-5"/><path d="M5 12h2"/>',
+        'Scythe': '<path d="M6 20L14 5"/><path d="M14 5c4 0 6 2 6 5-2-1-4-1.5-7-1"/>',
+        'Cannon': '<rect x="3" y="9" width="14" height="7" rx="3"/><path d="M17 11h4v3h-4"/><circle cx="7" cy="18" r="2"/>',
+        'Orb': '<circle cx="12" cy="12" r="7"/><path d="M5 12h14"/><path d="M12 5a10 10 0 0 1 0 14"/>',
+        'Greatsword': '<path d="M17 3l4 4-11 11-4-4L17 3z"/><path d="M5 15l4 4"/><path d="M3 21l3-3"/>',
+        'Battle Boots': '<path d="M8 5h5v8l6 2v4H6v-4l2-2V5z"/>',
+        'Chakram': '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'
+    },
+
+    getBrawlhallaWeaponIconSvg(weaponName) {
+        const path = this.BRAWLHALLA_WEAPON_ICONS?.[String(weaponName || '').trim()] || '';
+        if (!path) return '';
+        return `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bento-bh-weapon-svg" aria-hidden="true">${path}</svg>`;
+    },
+
+    getBrawlhallaLegendData(name) {
+        const clean = String(name || '').trim().toLowerCase();
+        if (!clean || !Array.isArray(this.BRAWLHALLA_LEGENDS)) return null;
+        return this.BRAWLHALLA_LEGENDS.find(l => l.name.toLowerCase() === clean) || null;
+    },
+
     VALORANT_AGENTS: [
         { uuid: 'add6443a-41bd-e414-f6ad-e58d267f4e95', name: 'Jett', colors: ['#90e0ef', '#48cae4', '#023e8a', '#03045e'] },
         { uuid: 'a3bfb853-43b2-7238-a4f1-ad90e9e46bcc', name: 'Reyna', colors: ['#e0aaff', '#9d4edd', '#5a189a', '#240046'] },
@@ -421,6 +660,25 @@ export const trophiesCatalogPart = {
             placeholder: 'Oyuncu#TR1',
             ornek: 'TenZ#0505',
             comingSoon: false,
+            apiSupported: true,
+            availableModules: ['rank', 'peak', 'val_agents', 'stat', 'mode', 'note'],
+            statPresets: ['Winrate', 'K/D', 'HS %', 'ACS', 'Oynama Süresi', 'Maç Sayısı'],
+            modePresets: [
+                'Rekabetçi (Competitive)',
+                'Derecesiz (Unrated)',
+                'Premier',
+                'Tam Gaz (Swiftplay)',
+                "Spike'a Hücum (Spike Rush)",
+                'Ölüm Kalım (Deathmatch)',
+                'Takımlı Ölüm Kalım (Team Deathmatch)',
+                'Kopya / Tırmanış (Escalation)',
+                'Özel Oyun (Custom)'
+            ],
+            defaultBlocks: [
+                { id: 'b_val_rank', type: 'rank', span: 3, label: 'Güncel Derece', value: '' },
+                { id: 'b_val_peak', type: 'peak', span: 3, label: 'Zirve', value: '' },
+                { id: 'b_val_agents', type: 'val_agents', span: 6, label: 'Vitrin Ajanları', value: '', meta: { agents: [] } }
+            ],
             tiers: [
                 'Radiant', 'Immortal 3', 'Immortal 2', 'Immortal 1',
                 'Ascendant 3', 'Ascendant 2', 'Ascendant 1',
@@ -444,6 +702,30 @@ export const trophiesCatalogPart = {
             placeholder: 'Sihirdar#TR1',
             ornek: 'Faker#KR1',
             comingSoon: false,
+            apiSupported: true,
+            availableModules: ['rank', 'peak', 'stat', 'lol_champion', 'mode', 'note'],
+            statPresets: ['Winrate', 'KDA', 'CS/dk', 'Oynama Süresi', 'Maç Sayısı'],
+            modePresets: [
+                'Dereceli Tek/Çift (Solo/Duo)',
+                'Dereceli Esnek (Flex 5v5)',
+                'Sihirdar Vadisi (Normal)',
+                'Hızlı Oyun (Swiftplay)',
+                'ARAM',
+                'Arena (2v2v2v2)',
+                'URF / ARURF',
+                'Birimiz Hepimiz İçin (One for All)',
+                'Nexus Blitz',
+                'Ulti Büyü Kitabı (Ultimate Spellbook)',
+                'Sürü (Swarm)',
+                'Özel Oyun (Custom)'
+            ],
+            defaultBlocks: [
+                { id: 'b_lol_solo', type: 'rank', span: 3, label: 'Solo / Duo', value: '', meta: { queue: 'solo' } },
+                { id: 'b_lol_peak', type: 'peak', span: 3, label: 'Zirve', value: '' },
+                { id: 'b_lol_wr', type: 'stat', span: 3, label: 'Winrate', value: '' },
+                { id: 'b_lol_flex', type: 'rank', span: 3, label: 'Flex 5v5', value: '', meta: { queue: 'flex' } },
+                { id: 'b_lol_champ', type: 'lol_champion', span: 6, label: 'Vitrin Şampiyonu', value: 'Morgana', sub: 'Support', meta: { champId: 'Morgana', skinNum: '0', role: 'support' } }
+            ],
             tiers: [
                 'Challenger', 'Grandmaster', 'Master',
                 'Diamond I', 'Diamond II', 'Diamond III', 'Diamond IV',
@@ -465,6 +747,27 @@ export const trophiesCatalogPart = {
             placeholder: 'oyuncu_nicki (Örn: m0NESY)',
             ornek: 'm0NESY',
             comingSoon: false,
+            apiSupported: true,
+            availableModules: ['rank', 'peak', 'cs2_weapon', 'stat', 'main', 'mode', 'note'],
+            statPresets: ['K/D', 'HS %', 'Winrate', 'ADR', 'Oynama Süresi', 'Maç Sayısı'],
+            modePresets: [
+                'FACEIT',
+                'Premier',
+                'Rekabetçi (Competitive)',
+                'Yoldaş (Wingman)',
+                'Basit Eğlence (Casual)',
+                'Ölüm Maçı (Deathmatch)',
+                'Silah Yarışı (Arms Race)',
+                'Özel / Topluluk Sunucusu'
+            ],
+            defaultBlocks: [
+                { id: 'b_cs2_faceit', type: 'rank', span: 3, label: 'FACEIT', value: '', meta: { queue: 'faceit' } },
+                { id: 'b_cs2_peak', type: 'peak', span: 3, label: 'Zirve', value: '' },
+                { id: 'b_cs2_kd', type: 'stat', span: 2, label: 'K/D', value: '' },
+                { id: 'b_cs2_hs', type: 'stat', span: 2, label: 'HS %', value: '' },
+                { id: 'b_cs2_wr', type: 'stat', span: 2, label: 'Winrate', value: '' },
+                { id: 'b_cs2_weapon', type: 'cs2_weapon', span: 6, label: 'Favori Silah', value: 'AK-47', meta: { weapon: 'AK-47', skin: '', playstyle: 'Agresif' } }
+            ],
             modes: [
                 { id: 'faceit', baslik: 'FACEIT' },
                 { id: 'premier', baslik: 'Premier' }
@@ -490,7 +793,25 @@ export const trophiesCatalogPart = {
             girdiEtiket: 'Riot ID (Oyuncu#Tag)',
             placeholder: 'Oyuncu#TR1',
             ornek: 'Dishsoap#NA1',
-            comingSoon: false,
+            comingSoon: true,
+            apiSupported: false,
+            availableModules: ['rank', 'peak', 'stat', 'main', 'mode', 'note'],
+            statPresets: ['Winrate', 'İlk 4 %', 'Ort. Sıra', 'Oynama Süresi', 'Maç Sayısı'],
+            modePresets: [
+                'Dereceli (Ranked)',
+                'Normal',
+                'Muhteşem İkili (Double Up)',
+                'Hiper Yenileme (Hyper Roll)',
+                "Tocker'ın Sınavı (Tocker's Trials)",
+                'Diriliş (Revival)',
+                'Özel Oyun (Custom)'
+            ],
+            defaultBlocks: [
+                { id: 'b_tft_std', type: 'rank', span: 3, label: 'Standart', value: '', meta: { queue: 'standard' } },
+                { id: 'b_tft_peak', type: 'peak', span: 3, label: 'Zirve', value: '' },
+                { id: 'b_tft_dbl', type: 'rank', span: 3, label: 'Double Up', value: '', meta: { queue: 'double' } },
+                { id: 'b_tft_wr', type: 'stat', span: 3, label: 'Winrate', value: '' }
+            ],
             tiers: [
                 'Challenger', 'Grandmaster', 'Master',
                 'Diamond', 'Emerald', 'Platinum', 'Gold', 'Silver', 'Bronze', 'Iron',
@@ -511,6 +832,16 @@ export const trophiesCatalogPart = {
             placeholder: 'Brawlhalla ID veya Steam64 ID',
             ornek: '76561198000000000',
             comingSoon: false,
+            apiSupported: true,
+            availableModules: ['rank', 'peak', 'stat', 'main', 'mode', 'note'],
+            statPresets: ['Galibiyet', 'Winrate', 'Oynama Süresi', 'Maç Sayısı', 'Sıralama'],
+            modePresets: ['1v1 Ranked', '2v2 Ranked', 'Experimental 1v1', 'Friendly 2v2', 'Strikeout', 'Free-For-All', 'Kung Foot'],
+            defaultBlocks: [
+                { id: 'b_bh_rank', type: 'rank', span: 3, label: '1v1 ELO', value: '' },
+                { id: 'b_bh_peak', type: 'peak', span: 3, label: 'Zirve', value: '' },
+                { id: 'b_bh_wins', type: 'stat', span: 3, label: 'Galibiyet', value: '' },
+                { id: 'b_bh_main', type: 'main', span: 3, label: 'Ana Legend', value: '' }
+            ],
             tiers: [
                 'Valhallan', 'Diamond (2000+ Elo)', 'Platinum (1680-1999)',
                 'Gold (1390-1679)', 'Silver (1100-1389)', 'Bronze', 'Tin'

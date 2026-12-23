@@ -814,6 +814,24 @@
     }
 }
 
+[data-theme="obsidian-minimal"] .bento-game-header,
+[data-theme="obsidian-minimal"] .bento-block {
+    border-radius: var(--radius-item);
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-row);
+}
+
+[data-theme="obsidian-minimal"] .bento-type-rank {
+    background: linear-gradient(135deg, color-mix(in oklch, var(--game-accent, var(--accent-color)) 12%, var(--surface-1)) 0%, var(--surface-1) 100%);
+    border-color: color-mix(in oklch, var(--game-accent, var(--accent-color)) 28%, var(--border-soft));
+}
+
+[data-theme="obsidian-minimal"] .bento-type-peak {
+    background: linear-gradient(135deg, var(--color-tier-gold-bg, rgba(245, 158, 11, 0.12)) 0%, var(--surface-1) 100%);
+    border-color: var(--color-tier-gold-border, rgba(245, 158, 11, 0.42));
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-theme="obsidian-minimal"] .card-front::before,
     [data-theme="obsidian-minimal"] .card-back::before,
