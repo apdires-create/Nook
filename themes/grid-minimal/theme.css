@@ -647,14 +647,23 @@
 [data-theme="grid-minimal"] .bento-game-header,
 [data-theme="grid-minimal"] .bento-block {
     border-radius: var(--radius-item);
-    background-color: var(--grid-plate-bg);
+    background-color: var(--bg-card-subtle);
     background-image: var(--grid-plate-pattern);
     border: 1px solid var(--border-soft);
     border-left: 3px solid color-mix(in oklch, var(--game-accent, var(--accent-color)) 58%, var(--border-highlight));
     box-shadow: var(--shadow-row);
 }
 
+[data-theme="grid-minimal"] .bento-type-rank {
+    background-image:
+        linear-gradient(135deg, color-mix(in oklch, var(--game-accent, var(--accent-color)) 12%, transparent) 0%, transparent 100%),
+        var(--grid-plate-pattern);
+}
+
 [data-theme="grid-minimal"] .bento-type-peak {
+    background-image:
+        linear-gradient(135deg, var(--color-tier-gold-bg, rgba(245, 158, 11, 0.14)) 0%, transparent 100%),
+        var(--grid-plate-pattern);
     border-left-color: var(--color-tier-gold, #f59f00);
 }
 

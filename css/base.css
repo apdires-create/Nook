@@ -1056,37 +1056,6 @@ html.is-profile-loading #landing-screen {
     box-shadow: 0 0 10px var(--accent-glow);
 }
 
-.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail :is(.companion-back-btn, .companion-edit-toggle-btn, .companion-action-btn.item-del-trigger-btn) {
-    background: rgba(12, 15, 22, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    color: #f8fafc;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-}
-
-.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-back-btn:hover {
-    background: rgba(12, 15, 22, 0.88);
-    border-color: rgba(255, 255, 255, 0.45);
-    color: #ffffff;
-}
-
-.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-edit-toggle-btn {
-    border-color: color-mix(in oklch, var(--accent-color) 60%, rgba(255, 255, 255, 0.35));
-}
-
-.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-edit-toggle-btn:hover {
-    background: color-mix(in oklch, var(--accent-color) 32%, rgba(12, 15, 22, 0.88));
-    border-color: var(--accent-color);
-    color: #ffffff;
-}
-
-.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-action-btn.item-del-trigger-btn:hover {
-    background: rgba(239, 68, 68, 0.32);
-    border-color: #ef4444;
-    color: #fecaca;
-}
-
 .companion-card.is-detail-editing .companion-edit-toggle-btn {
     background: var(--accent-color, #3b5bdb);
     border-color: var(--accent-color, #3b5bdb);
