@@ -367,6 +367,7 @@ export const TrophiesView = {
         if (existingForm) existingForm.remove();
 
         const isRiotGame = (tur === 'lol' || tur === 'tft' || tur === 'valorant');
+        const isManualAllowed = (tur === 'brawlhalla');
         const hasStep2 = (tur === 'lol' || tur === 'valorant' || tur === 'cs2' || tur === 'faceit');
         const isProgressiveNew = Boolean(!mevcutKullanici && hasStep2);
         let currentStep = isProgressiveNew ? 1 : 2;
