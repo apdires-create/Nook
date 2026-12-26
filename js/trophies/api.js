@@ -139,6 +139,140 @@ export const trophiesApiPart = {
         }
     },
 
+    _staleCheckedKeys: null,
+    _staleInflight: null,
+    _staleQueuePromise: null,
+    STALE_GAMING_TTL_MS: 24 * 60 * 60 * 1000,
+
+    _isStaleGamingSupported(tur) {
+        return new Set(['valorant', 'lol', 'cs2', 'faceit', 'tft', 'brawlhalla']).has(String(tur || '').toLowerCase().trim());
+    },
+
+    _isItemApiEnabled(item) {
+        const snap = item?.snap;
+        if (!snap || typeof snap !== 'object') return false;
+        const hasApiBlock = Array.isArray(snap.blocks) && snap.blocks.some(b => b && b.source === 'api');
+        if (snap.v === 2) {
+            return snap.verification === 'api' || hasApiBlock;
+        }
+        return snap.verification === 'api' || hasApiBlock || (Boolean(snap.raw) && !snap.manualAktif);
+    },
+
+    async refreshStaleGaming(kart, item) {
+        const username = String(kart?.kullanici_adi || '').trim();
+        const normTur = String(item?.tur || '').toLowerCase().trim();
+        if (!username || !normTur || !this._isStaleGamingSupported(normTur)) return false;
+        if (typeof supabaseClient === 'undefined' || !supabaseClient?.functions) return false;
+
+        if (!this._staleCheckedKeys) this._staleCheckedKeys = new Set();
+        if (!this._staleInflight) this._staleInflight = new Map();
+
+        const checkKey = `${username.toLowerCase()}:${normTur}`;
+        if (this._staleCheckedKeys.has(checkKey)) return false;
+        if (this._staleInflight.has(checkKey)) return await this._staleInflight.get(checkKey);
+
+        const prevQueue = this._staleQueuePromise || Promise.resolve();
+        const task = prevQueue.catch(() => {}).then(async () => {
+            if (this._staleCheckedKeys.has(checkKey)) return false;
+            try {
+                const { data, error } = await supabaseClient.functions.invoke('bright-task', {
+                    body: {
+                        action: 'refresh_stale_gaming',
+                        kullanici_adi: username,
+                        tur: normTur,
+                        lang: _apiLang()
+                    }
+                });
+                this._staleCheckedKeys.add(checkKey);
+                if (error || !data) return false;
+
+                // localStorage önbelleğinden sonra kart.gaming yeniden yüklendiyse güncel nesneyi bul
+                const liveTarget = (Array.isArray(kart?.gaming)
+                    ? kart.gaming.find(g => g && String(g.tur || '').toLowerCase() === normTur)
+                    : null) || item;
+
+                if (data.refreshed && data.sonuc) {
+                    if (data.snap && typeof data.snap === 'object') {
+                        liveTarget.snap = data.snap;
+                        if (item !== liveTarget) item.snap = data.snap;
+                    } else if (liveTarget.snap) {
+                        liveTarget.snap.apiSyncedAt = data.apiSyncedAt || Date.now();
+                    }
+                    if (!kart._canli_trophies) kart._canli_trophies = {};
+                    kart._canli_trophies[normTur] = data.sonuc;
+                    const region = String(liveTarget.snap?.region || '').toLowerCase().trim();
+                    const handle = liveTarget.kullanici || item.kullanici;
+                    const cacheKey = region ? `${handle}_${region}` : String(handle);
+                    this._setCache(normTur, cacheKey, data.sonuc);
+                    if (typeof window.yerelOnbellekKaydet === 'function') {
+                        window.yerelOnbellekKaydet(kart);
+                    }
+                    return true;
+                }
+
+                if (data.apiSyncedAt && liveTarget.snap && typeof liveTarget.snap === 'object') {
+                    liveTarget.snap.apiSyncedAt = data.apiSyncedAt;
+                }
+                return false;
+            } catch {
+                this._staleCheckedKeys.add(checkKey);
+                return false;
+            } finally {
+                this._staleInflight.delete(checkKey);
+            }
+        });
+
+        this._staleQueuePromise = task;
+        this._staleInflight.set(checkKey, task);
+        return await task;
+    },
+
+    async _syncItemIfNeeded(kart, item) {
+        if (!item || !item.tur || !item.kullanici) return false;
+        if (!kart._canli_trophies) kart._canli_trophies = {};
+        const normTur = String(item.tur).toLowerCase().trim();
+
+        const hasApiBlock = Array.isArray(item.snap?.blocks) && item.snap.blocks.some(b => b && b.source === 'api');
+        const isExplicitManualV2 = Boolean(
+            item.snap?.v === 2 &&
+            item.snap?.verification === 'manual' &&
+            !hasApiBlock
+        );
+        if (isExplicitManualV2) return false;
+
+        // Gaming kayıtları için 24 saatlik DB-temelli lazy yenileme
+        if (this._isStaleGamingSupported(normTur)) {
+            if (!this._isItemApiEnabled(item)) return false;
+            const lastSynced = Number(item.snap?.apiSyncedAt || item.snap?.ts || 0);
+            if (Number.isFinite(lastSynced) && lastSynced > 0 && (Date.now() - lastSynced) < this.STALE_GAMING_TTL_MS) {
+                return false;
+            }
+            return await this.refreshStaleGaming(kart, item);
+        }
+
+        // Açık API'li widget'lar için mevcut oturum içi canlı çekim
+        const region = item.snap?.region || '';
+        const hasLive = Boolean(kart._canli_trophies?.[item.tur]);
+        const hasCache = Boolean(this._getCache?.(item.tur, item.kullanici, region));
+        const flagKey = `_fetchingTrophy_${item.tur}_${item.kullanici}`;
+        if (hasLive || hasCache || window[flagKey]) return false;
+
+        window[flagKey] = true;
+        try {
+            const fetched = await this.canliVeriCek(item.tur, item.kullanici, false, region);
+            if (fetched) {
+                kart._canli_trophies[item.tur] = fetched;
+                if (item.tur === 'monkeytype') kart.canli_monkeytype = fetched;
+                return true;
+            }
+            return false;
+        } catch {
+            return false;
+        } finally {
+            delete window[flagKey];
+        }
+    },
+
     /**
      * Gaming ve Widget görsellerini ve canlı API verilerini arka planda önceden ısıtır
      */
@@ -155,32 +289,11 @@ export const trophiesApiPart = {
         const allItems = [...games, ...widgets];
 
         allItems.forEach(item => {
-            if (!item || !item.tur || !item.kullanici) return;
-            const isExplicitManualV2 = Boolean(
-                item.snap?.v === 2 &&
-                item.snap?.verification === 'manual' &&
-                (!Array.isArray(item.snap?.blocks) || !item.snap.blocks.some(b => b && b.source === 'api'))
-            );
-            if (isExplicitManualV2) return;
-            const region = item.snap?.region || '';
-            const hasLive = Boolean(kart._canli_trophies?.[item.tur]);
-            const hasCache = Boolean(this._getCache?.(item.tur, item.kullanici, region));
-            const flagKey = `_fetchingTrophy_${item.tur}_${item.kullanici}`;
-            if (hasLive || hasCache || window[flagKey]) return;
-
-            window[flagKey] = true;
-            this.canliVeriCek(item.tur, item.kullanici, false, region).then(fetched => {
-                delete window[flagKey];
-                if (fetched) {
-                    kart._canli_trophies[item.tur] = fetched;
-                    if (item.tur === 'monkeytype') kart.canli_monkeytype = fetched;
-                    if (AppState.activeTrophyDetail === item.tur) {
-                        window.RenderEngine?.trophiesCiz?.(kart);
-                    }
+            this._syncItemIfNeeded(kart, item).then(updated => {
+                if (updated && (AppState.activeTrophyDetail === item.tur || AppState.activeLeftWingMode === 'gaming' || AppState.activeLeftWingMode === 'widgets')) {
+                    window.RenderEngine?.trophiesCiz?.(kart);
                 }
-            }).catch(() => {
-                delete window[flagKey];
-            });
+            }).catch(() => {});
         });
     },
 
@@ -521,20 +634,12 @@ export const trophiesApiPart = {
         const tumAktifler = [...aktifOyunlar, ...aktifWidgetlar];
         if (tumAktifler.length === 0) return;
 
-        const sorgular = tumAktifler.map(async (item) => {
-            const region = item.snap?.region || '';
-            const raw = await this.canliVeriCek(item.tur, item.kullanici, false, region);
-            if (raw) {
-                kart._canli_trophies[item.tur] = raw;
-                if (item.tur === 'monkeytype') {
-                    kart.canli_monkeytype = raw;
-                }
-            }
-        });
+        const sonuclar = await Promise.allSettled(
+            tumAktifler.map((item) => this._syncItemIfNeeded(kart, item))
+        );
 
-        await Promise.allSettled(sorgular);
-
-        if (typeof RenderEngine !== 'undefined' && typeof RenderEngine.trophiesCiz === 'function') {
+        const anyUpdated = sonuclar.some(r => r.status === 'fulfilled' && r.value === true);
+        if (anyUpdated && typeof RenderEngine !== 'undefined' && typeof RenderEngine.trophiesCiz === 'function') {
             RenderEngine.trophiesCiz(kart);
         }
     }

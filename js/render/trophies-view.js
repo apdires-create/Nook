@@ -359,21 +359,14 @@ export const renderTrophiesViewPart = {
                     seciliOge?.snap?.verification === 'manual' &&
                     (!Array.isArray(seciliOge?.snap?.blocks) || !seciliOge.snap.blocks.some(b => b && b.source === 'api'))
                 );
-                if (!isBentoEdit && !isExplicitManualV2 && seciliOge?.kullanici && !rawLive && !window[`_fetchingTrophy_${activeTur}_${kullanici}`]) {
-                    window[`_fetchingTrophy_${activeTur}_${kullanici}`] = true;
-                    const savedRegion = seciliOge?.snap?.region || '';
-                    TrophiesManager.canliVeriCek(activeTur, kullanici, false, savedRegion).then(fetched => {
-                        delete window[`_fetchingTrophy_${activeTur}_${kullanici}`];
-                        if (fetched) {
-                            kart._canli_trophies[activeTur] = fetched;
-                            if (activeTur === 'monkeytype') kart.canli_monkeytype = fetched;
-                            if (AppState.activeTrophyDetail === activeTur) {
+                if (!isBentoEdit && !isExplicitManualV2 && seciliOge?.kullanici && !rawLive) {
+                    if (typeof TrophiesManager._syncItemIfNeeded === 'function') {
+                        TrophiesManager._syncItemIfNeeded(kart, seciliOge).then(updated => {
+                            if (updated && AppState.activeTrophyDetail === activeTur) {
                                 this.trophiesCiz(kart);
                             }
-                        }
-                    }).catch(() => {
-                        delete window[`_fetchingTrophy_${activeTur}_${kullanici}`];
-                    });
+                        }).catch(() => {});
+                    }
                 }
 
                 if (detailFooter) {

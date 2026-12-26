@@ -305,7 +305,7 @@ export const BentoEditor = {
                     d.blocks.some(b => b && b.source === 'api')
                 );
                 const isApiFresh = isApiConnected && (
-                    !d.apiSyncedAt || (Date.now() - Number(d.apiSyncedAt)) < (7 * 24 * 60 * 60 * 1000)
+                    !d.apiSyncedAt || (Date.now() - Number(d.apiSyncedAt)) < (24 * 60 * 60 * 1000)
                 );
                 const apiTooltip = isApiFresh
                     ? ownerT('owner.bento.apiConnected', 'API Bağlı')
