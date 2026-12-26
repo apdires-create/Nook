@@ -858,35 +858,42 @@ ADAPTERS: {
                 const isNumericId = /^\d+$/.test(clean);
 
                 // Gelen ham canlı verideki alanları normalize et (API veya Corehalla formatı)
-                const rawRating = d?.rating ?? d?.ratingValue ?? null;
-                const rawPeak = d?.peakRating ?? d?.peak_rating ?? d?.peak ?? null;
-                const rawTier = d?.tier ?? d?.tierName ?? null;
+                const games1v1 = Number(d?.games ?? 0) || 0;
+                const rawPeak = (games1v1 > 0 && d?.peakRating != null && Number(d.peakRating) > 0)
+                    ? Number(d.peakRating)
+                    : ((games1v1 > 0 && d?.peak_rating != null && Number(d.peak_rating) > 0) ? Number(d.peak_rating) : null);
+                const games2v2 = Number(d?.games2v2 ?? 0) || 0;
+                const rawPeak2v2 = (games2v2 > 0 && d?.peak2v2 != null && Number(d.peak2v2) > 0)
+                    ? Number(d.peak2v2)
+                    : null;
+                const rawTier = (rawPeak && d?.tier) ? d.tier : null;
                 const rawName = d?.name ?? d?.username ?? null;
-                const rawLevel = d?.level ?? null;
                 const rawWins = d?.wins ?? null;
-                const rawGames = d?.games ?? null;
                 const bhId = d?.brawlhalla_id ?? (isNumericId && !/^7656119\d{10}$/.test(clean) ? clean : null);
 
-                const ratingVal = rawRating
-                    ? `${rawRating} ELO`
-                    : (rawTier || (rawWins != null ? _taT('ta.bh.winsVal', '{n} Galibiyet').replace('{n}', String(rawWins)) : (rawLevel ? _taT('ta.bh.levelVal', 'Seviye {n}').replace('{n}', String(rawLevel)) : clean)));
-                const peakVal = rawPeak ? `${rawPeak} ELO` : _taT('ta.bh.unspecified', 'Belirtilmedi');
+                // Aktif Elo yerine yalnızca bu sezonun Peak'i; oynamadıysa Unranked
+                const season1v1Val = rawPeak ? `${rawPeak} ELO` : 'Unranked';
+                const season2v2Val = rawPeak2v2 ? `${rawPeak2v2} ELO` : 'Unranked';
+                const manualPeakHint = _taT('ta.bh.unspecified', 'Belirtilmedi');
 
                 const stats = [
-                    { label: _taT('ta.bh.activeTier', 'AKTİF KADEME'), value: rawTier || ratingVal, sub: rawRating ? _taT('ta.bh.solo1v1', '1v1 Solo Dereceli') : _taT('ta.bh.generalStats', 'Genel İstatistik') },
-                    { label: _taT('ta.lol.peakLabel', 'ZİRVE (PEAK)'), value: peakVal, sub: _taT('ta.bh.careerRecord', 'Kariyer Rekoru') },
+                    { label: '1V1 SEZON ZİRVE', value: season1v1Val, sub: rawTier || (rawPeak ? _taT('ta.bh.solo1v1', '1v1 Solo Dereceli') : 'Bu sezon oynanmadı') },
+                    { label: '2V2 SEZON ZİRVE', value: season2v2Val, sub: rawPeak2v2 ? 'En İyi 2v2 Takım' : 'Bu sezon oynanmadı' },
                     { label: _taT('ta.bh.playerId', 'OYUNCU KİMLİĞİ'), value: rawName || clean, sub: bhId ? `ID #${bhId}` : _taT('ta.bh.playerName', 'Oyuncu Adı') },
-                    { label: _taT('ta.bh.rankLabel', 'SIRALAMA'), value: d?.globalRank ? `#${d.globalRank}` : (d?.region ? `${d.region}` : (rawWins != null && rawGames ? `%${Math.round((rawWins / rawGames) * 100)} WR` : 'Corehalla')), sub: rawWins != null && rawGames ? _taT('trophies.winRate', 'Kazanma Oranı') : _taT('ta.bh.globalSub', 'Bölge / Küresel Sıralama') }
+                    { label: _taT('ta.bh.rankLabel', 'SIRALAMA'), value: d?.globalRank ? `#${d.globalRank}` : (d?.region ? `${d.region}` : (rawWins != null && games1v1 > 0 ? `%${Math.round((rawWins / games1v1) * 100)} WR` : 'Corehalla')), sub: rawWins != null && games1v1 > 0 ? _taT('trophies.winRate', 'Kazanma Oranı') : _taT('ta.bh.globalSub', 'Bölge / Küresel Sıralama') }
                 ];
 
+                const cleanHandle = rawName
+                    ? String(rawName).trim()
+                    : ((isNumericId && !/^7656119\d{10}$/.test(clean)) ? `ID #${clean}` : 'Brawlhalla');
                 return {
-                    handle: rawName ? `${rawName}${bhId ? ` (#${bhId})` : ''}` : (isNumericId ? `ID #${clean}` : clean),
-                    badge: rawTier ? String(rawTier).toUpperCase() : '1v1 RANKED',
-                    heroLabel: 'BRAWLHALLA 1V1',
-                    heroValue: ratingVal,
+                    handle: cleanHandle,
+                    badge: rawTier ? String(rawTier).toUpperCase() : (rawPeak ? '1V1 RANKED' : 'UNRANKED'),
+                    heroLabel: '1V1 SEZON ZİRVE',
+                    heroValue: season1v1Val,
                     peakLabel: _taT('ta.lol.peakLabel', 'ZİRVE (PEAK)'),
-                    peakValue: peakVal,
-                    summaryText: ratingVal,
+                    peakValue: manualPeakHint,
+                    summaryText: season1v1Val,
                     stats: stats,
                     profileUrl: bhId
                         ? `https://corehalla.com/stats/player/${encodeURIComponent(bhId)}`
@@ -895,61 +902,46 @@ ADAPTERS: {
             },
             toBlocks(mapped, rawData, snap, liveOnly = false) {
                 const isPlaceholder = (v) => !v || v === '—' || v === 'Belirtilmedi' || v === 'Not specified';
-                const hasLive = Boolean(rawData && (rawData.rating || rawData.peakRating || rawData.tier || rawData.wins));
+                const hasLive = Boolean(rawData && (rawData.brawlhalla_id || rawData.name || rawData.games != null || rawData.peakRating != null || rawData.peak2v2 != null));
                 const apiSource = hasLive ? 'api' : 'manual';
                 const blocks = [];
 
-                const curRank = !isPlaceholder(snap?.aktif) && snap?.manualAktif
-                    ? snap.aktif
-                    : (!isPlaceholder(mapped?.heroValue) ? mapped.heroValue : (!isPlaceholder(snap?.aktif) ? snap.aktif : ''));
-                if (curRank || !liveOnly) {
-                    blocks.push({
-                        id: 'b_bh_rank',
-                        type: 'rank',
-                        span: 3,
-                        source: (hasLive && !snap?.manualAktif) ? apiSource : 'manual',
-                        label: '1v1 ELO',
-                        value: curRank || '—',
-                        sub: rawData?.tier ? String(rawData.tier) : ''
-                    });
+                const games1v1 = Number(rawData?.games ?? 0) || 0;
+                if (liveOnly) {
+                    if (hasLive && rawData?.wins != null && Number(rawData.wins) >= 0) {
+                        blocks.push({
+                            id: 'b_bh_wins',
+                            type: 'stat',
+                            span: 3,
+                            source: apiSource,
+                            label: _taT('ta.chess.winsLabel', 'GALİBİYET'),
+                            value: String(rawData.wins),
+                            sub: games1v1 > 0 ? `%${Math.round((Number(rawData.wins) / games1v1) * 100)} WR` : ''
+                        });
+                    }
+                    return blocks;
                 }
 
-                const peakVal = !isPlaceholder(snap?.peak) && snap?.manualPeak
-                    ? snap.peak
-                    : (!isPlaceholder(mapped?.peakValue) ? mapped.peakValue : (!isPlaceholder(snap?.peak) ? snap.peak : ''));
-                if (peakVal || !liveOnly) {
-                    blocks.push({
-                        id: 'b_bh_peak',
-                        type: 'peak',
-                        span: 3,
-                        source: (hasLive && !snap?.manualPeak) ? apiSource : 'manual',
-                        label: _taT('bento.mod.peak', 'Zirve'),
-                        value: peakVal || '—'
-                    });
-                }
+                const season1v1Peak = (games1v1 > 0 && rawData?.peakRating) ? `${rawData.peakRating} ELO` : 'Unranked';
+                blocks.push({
+                    id: 'b_bh_rank',
+                    type: 'rank',
+                    span: 3,
+                    source: apiSource,
+                    label: '1v1 Sezon Zirve',
+                    value: hasLive ? season1v1Peak : 'Unranked',
+                    sub: (hasLive && games1v1 > 0 && rawData?.tier) ? String(rawData.tier) : ''
+                });
 
-                if (rawData?.wins != null || !liveOnly) {
-                    blocks.push({
-                        id: 'b_bh_wins',
-                        type: 'stat',
-                        span: 3,
-                        source: rawData?.wins != null ? apiSource : 'manual',
-                        label: _taT('ta.chess.winsLabel', 'GALİBİYET'),
-                        value: rawData?.wins != null ? String(rawData.wins) : '—',
-                        sub: (rawData?.wins != null && rawData?.games) ? `%${Math.round((rawData.wins / rawData.games) * 100)} WR` : ''
-                    });
-                }
-
-                if (!liveOnly) {
-                    blocks.push({
-                        id: 'b_bh_main',
-                        type: 'main',
-                        span: 3,
-                        source: 'manual',
-                        label: 'Ana Legend',
-                        value: snap?.rol || '—'
-                    });
-                }
+                const manualPeakVal = (snap?.manualPeak && !isPlaceholder(snap?.peak)) ? snap.peak : '';
+                blocks.push({
+                    id: 'b_bh_peak',
+                    type: 'peak',
+                    span: 3,
+                    source: 'manual',
+                    label: '1v1 Zirve',
+                    value: manualPeakVal || '—'
+                });
 
                 return blocks;
             }
@@ -1153,6 +1145,7 @@ ADAPTERS: {
             trustLevel,
             useBento: isGamingItem,
             blocks,
+            raw: mergedRaw,
             region: mapped.region || (snap?.region ? String(snap.region).toUpperCase() : ''),
             ...mapped
         };
@@ -1165,7 +1158,7 @@ ADAPTERS: {
             'rating', 'peakRating', 'elo', 'level', 'kd', 'hs', 'matches', 'nickname', 'country',
             'pp', 'globalRank', 'countryRank', 'peakRank', 'accuracy', 'playCount',
             'streak', 'maxStreak', 'xp', 'wpm', 'name', 'username', 'tag',
-            'brawlhalla_id', 'wins', 'games', 'followers', 'public_repos', 'stars',
+            'brawlhalla_id', 'wins', 'games', 'peak2v2', 'games2v2', 'wins2v2', 'teams2v2', 'followers', 'public_repos', 'stars',
             'solo', 'flex', 'standard', 'doubleUp', 'turbo',
             'rapid', 'blitz', 'bullet', 'chess_rapid', 'chess_blitz', 'chess_bullet',
             'perfs', 'personalBests'
@@ -1176,6 +1169,17 @@ ADAPTERS: {
             if (v === undefined || v === null) continue;
             if (typeof v !== 'object') {
                 compact[k] = typeof v === 'string' ? v.slice(0, 120) : v;
+            } else if (k === 'teams2v2' && Array.isArray(v)) {
+                const cleanTeams = v
+                    .filter(t => t && typeof t === 'object' && Number(t.peak_rating) > 0)
+                    .slice(0, 8)
+                    .map(t => ({
+                        partnerName: String(t.partnerName || '').slice(0, 40),
+                        peak_rating: Number(t.peak_rating) || 0,
+                        games: Number(t.games) || 0,
+                        wins: Number(t.wins) || 0
+                    }));
+                if (cleanTeams.length > 0) compact[k] = cleanTeams;
             } else if (!Array.isArray(v)) {
                 try {
                     const serialized = JSON.stringify(v);
@@ -1199,7 +1203,9 @@ ADAPTERS: {
         const cleanManualPeak = String(manualPeak || '').trim();
 
         const aktif = cleanManualAktif || (!isPlaceholderVal(norm.heroValue) ? norm.heroValue : '');
-        const peak = cleanManualPeak || (!isPlaceholderVal(norm.peakValue) ? norm.peakValue : aktif);
+        const peak = tur === 'brawlhalla'
+            ? cleanManualPeak
+            : (cleanManualPeak || (!isPlaceholderVal(norm.peakValue) ? norm.peakValue : aktif));
 
         const snap = { ts: Date.now() };
         if (aktif) snap.aktif = aktif;

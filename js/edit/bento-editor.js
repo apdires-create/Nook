@@ -18,6 +18,7 @@ export const BentoEditor = {
     activeBlockId: null,
     _apiStatus: null,
     _apiMenuOpen: false,
+    _idHelpOpen: false,
     _escHandler: null,
     _apiDocClickHandler: null,
     _spanDocClickHandler: null,
@@ -251,6 +252,16 @@ export const BentoEditor = {
                 ? `<div class="bento-api-status is-${_esc(this._apiStatus.kind)}">${_esc(this._apiStatus.text)}</div>`
                 : '';
 
+            const isBh = d.tur === 'brawlhalla';
+            const idHelpBtnHtml = isBh ? `
+                <button type="button" class="bento-id-help-btn${this._idHelpOpen ? ' is-open' : ''}" data-action="toggle-id-help" title="Steam ID nasıl bulunur?" aria-label="Steam ID nasıl bulunur?" aria-expanded="${this._idHelpOpen ? 'true' : 'false'}">?</button>
+            ` : '';
+            const idHelpBoxHtml = (isBh && this._idHelpOpen) ? `
+                <div class="bento-id-help-box" role="note">
+                    <strong>Steam ID nasıl bulunur?</strong> Steam'e gir → Sağ üstten kullanıcı adına tıkla → <em>Hesap Detayları</em> bölümüne git → Üst kısımdaki 17 haneli Steam ID'yi (<code>7656...</code>) kopyalayıp buraya yapıştır.
+                </div>
+            ` : '';
+
             const identityFieldsHtml = isRiot ? `
                 <div class="mt-riot-id-group bento-riot-group">
                     <input type="text" class="mt-form-input bento-riot-name" maxlength="32" autocomplete="off" spellcheck="false" placeholder="${_esc(ownerT('owner.trophy.riotNamePlaceholder', 'Oyuncu Adı'))}" value="${_esc(riotName)}">
@@ -261,7 +272,8 @@ export const BentoEditor = {
                     ${['tr', 'euw', 'eune', 'na', 'kr', 'br', 'lan', 'las', 'oce', 'jp', 'ru'].map(r => `<option value="${r}" ${d.region === r ? 'selected' : ''}>${r.toUpperCase()}</option>`).join('')}
                 </select>
             ` : `
-                <input type="text" class="mt-form-input bento-user-input" maxlength="42" autocomplete="off" spellcheck="false" placeholder="${_esc(meta.placeholder || ownerT('owner.trophy.defaultInputLabel', 'Oyuncu Kimliği'))}" value="${_esc(d.kullanici)}">
+                <input type="text" class="mt-form-input bento-user-input${isBh ? ' is-compact-id' : ''}" maxlength="42" autocomplete="off" spellcheck="false" placeholder="${_esc(meta.placeholder || ownerT('owner.trophy.defaultInputLabel', 'Oyuncu Kimliği'))}" value="${_esc(d.kullanici)}">
+                ${idHelpBtnHtml}
             `;
 
             if (d.step === 1) {
@@ -269,6 +281,7 @@ export const BentoEditor = {
                     <div class="bento-step1-card">
                         <p class="bento-step1-desc">${_esc(ownerT('owner.bento.step1Desc', 'Oyuncu kimliğini gir, istatistiklerini otomatik getirelim.'))}</p>
                         <div class="bento-identity-row">${identityFieldsHtml}</div>
+                        ${idHelpBoxHtml}
                         ${statusHtml}
                         <div class="bento-step1-actions">
                             <button type="button" class="mt-action-btn mt-btn-submit bento-step1-fetch" data-action="api-sync-step1">
@@ -320,6 +333,7 @@ export const BentoEditor = {
                             ${identityFieldsHtml}
                             ${apiInlineHtml}
                         </div>
+                        ${idHelpBoxHtml}
                         ${statusHtml}
                     </div>
                 `;
@@ -356,6 +370,15 @@ export const BentoEditor = {
             }
             if (userInp) {
                 userInp.addEventListener('input', () => this._readIdentityFromDom(idSlot));
+            }
+            const idHelpBtn = idSlot.querySelector('[data-action="toggle-id-help"]');
+            if (idHelpBtn) {
+                idHelpBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    this._readIdentityFromDom(idSlot);
+                    this._idHelpOpen = !this._idHelpOpen;
+                    this._refresh();
+                };
             }
 
             this._unbindApiMenuClose();
@@ -619,9 +642,10 @@ export const BentoEditor = {
         badge.textContent = `${d.blocks.length}/${TrophiesManager.MAX_BENTO_BLOCKS}`;
 
         const availableDefs = TrophiesManager.getAvailableModulesForGame(d.tur);
+        const hasRankOrPeak = availableDefs.some(def => def.type === 'rank' || def.type === 'peak');
         const metricTypes = new Set(['rank', 'peak', 'stat']);
-        const hasMetricsGroup = availableDefs.some(def => metricTypes.has(def.type));
-        const otherDefs = availableDefs.filter(def => !metricTypes.has(def.type));
+        const hasMetricsGroup = hasRankOrPeak && availableDefs.some(def => metricTypes.has(def.type));
+        const otherDefs = hasMetricsGroup ? availableDefs.filter(def => !metricTypes.has(def.type)) : availableDefs;
         const countByType = {};
         d.blocks.forEach(b => { countByType[b.type] = (countByType[b.type] || 0) + 1; });
         const limitReached = d.blocks.length >= TrophiesManager.MAX_BENTO_BLOCKS;
@@ -671,15 +695,22 @@ export const BentoEditor = {
                 const type = btn.dataset.addMod;
                 const def = TrophiesManager.getModuleDef(type);
                 if (!def || this.draft.blocks.length >= TrophiesManager.MAX_BENTO_BLOCKS) return;
+                const isBhStat = d.tur === 'brawlhalla' && type === 'stat';
+                const bhGames = Number(d.raw?.games ?? 0) || 0;
+                const bhWins = Number(d.raw?.wins ?? 0) || 0;
+                const bhWrVal = (isBhStat && bhGames > 0 && d.raw?.wins != null)
+                    ? `%${Math.round((bhWins / bhGames) * 100)}`
+                    : '';
                 const newBlock = {
                     id: TrophiesManager.createBlockId(type),
                     type,
                     span: def.defaultSpan || 3,
                     source: 'manual',
-                    label: TrophiesManager.getModuleLabel(type),
-                    value: '',
+                    label: isBhStat ? 'Winrate' : TrophiesManager.getModuleLabel(type),
+                    value: bhWrVal,
                     ...(type === 'lol_champion' ? { value: 'Morgana', sub: 'Support', meta: { champId: 'Morgana', skinNum: '0', role: 'support' } } : {}),
                     ...(type === 'val_agents' ? { meta: { agents: [] } } : {}),
+                    ...(type === 'bh_weapons' ? { meta: { agents: [] } } : {}),
                     ...(type === 'cs2_weapon' ? { value: 'AK-47', meta: { weapon: 'AK-47', skin: '', playstyle: 'Agresif' } } : {}),
                     ...(type === 'mode' && Array.isArray(meta?.modePresets) && meta.modePresets.length > 0 ? { value: meta.modePresets[0] } : {})
                 };
@@ -741,8 +772,9 @@ export const BentoEditor = {
         const apiCoveredTypes = new Set(isApiConnected ? apiMetrics.map(b => b.type) : []);
         const countByType = {};
         d.blocks.forEach(b => { countByType[b.type] = (countByType[b.type] || 0) + 1; });
+        const availableTypes = new Set(TrophiesManager.getAvailableModulesForGame(d.tur).map(def => def.type));
         const manualDefs = ['rank', 'peak', 'stat']
-            .filter(t => !apiCoveredTypes.has(t))
+            .filter(t => availableTypes.has(t) && !apiCoveredTypes.has(t))
             .map(t => TrophiesManager.getModuleDef(t))
             .filter(Boolean);
 
@@ -887,6 +919,28 @@ export const BentoEditor = {
                 </div>
             `;
         }
+        if (type === 'bh_weapons') {
+            const allWeapons = Object.keys(TrophiesManager.BRAWLHALLA_WEAPON_ICON_FILES || {});
+            const selected = Array.isArray(m.agents)
+                ? m.agents.map(w => String(w || '').trim()).filter(Boolean).slice(0, 3)
+                : [];
+            return `
+                <div class="mt-form-field">
+                    <label class="mt-field-label">Favori Silahlar <span class="bento-bh-tier-hint bento-bh-weapon-count">${selected.length}/3</span></label>
+                    <div class="bento-bh-weapon-picker">
+                        ${allWeapons.map(w => {
+                            const isActive = selected.includes(w);
+                            const iconUrl = TrophiesManager.getBrawlhallaWeaponIconUrl?.(w) || '';
+                            const svgFallback = TrophiesManager.getBrawlhallaWeaponIconSvg?.(w) || '';
+                            const iconHtml = iconUrl
+                                ? `<img src="${_esc(iconUrl)}" alt="${_esc(w)}" class="bento-bh-weapon-img" width="16" height="16" decoding="async" data-img-fallback="next-inline-flex"><span class="bento-bh-weapon-svg-fb" style="display:none;align-items:center;">${svgFallback}</span>`
+                                : svgFallback;
+                            return `<button type="button" class="bento-bh-weapon-pick${isActive ? ' is-selected' : ''}" data-weapon="${_esc(w)}" aria-pressed="${isActive ? 'true' : 'false'}">${iconHtml}<span>${_esc(w)}</span></button>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
         if (type === 'val_agents') {
             const ag = Array.isArray(m.agents) ? m.agents : [];
             const span = Number(block.span) || 6;
@@ -936,6 +990,94 @@ export const BentoEditor = {
                 </div>
             `;
         }
+        if (type === 'bh_solo') {
+            const legends = Array.isArray(TrophiesManager.BRAWLHALLA_LEGENDS) ? TrophiesManager.BRAWLHALLA_LEGENDS : [];
+            const myLegend = String(m.myLegend || '').trim();
+            const mySkin = String(m.mySkin || '').trim();
+            const peakVal = String(block.value || '').trim();
+            const previewTier = TrophiesManager.getBrawlhallaTierFromElo?.(peakVal) || '';
+            const renderLegendOpts = (selected) => `<option value="">—</option>` + legends.map(l =>
+                `<option value="${_esc(l.name)}" ${selected.toLowerCase() === l.name.toLowerCase() ? 'selected' : ''}>${_esc(l.name)}</option>`
+            ).join('');
+            return `
+                <div class="bento-inline-grid-2">
+                    <div class="mt-form-field">
+                        <label class="mt-field-label">Ana Legend</label>
+                        <select class="mt-form-input is-select bento-bh-solo-legend">${renderLegendOpts(myLegend)}</select>
+                    </div>
+                    <div class="mt-form-field">
+                        <label class="mt-field-label">Kostüm</label>
+                        <select class="mt-form-input is-select bento-bh-solo-skin">
+                            <option value="">Varsayılan</option>
+                            ${mySkin ? `<option value="${_esc(mySkin)}" data-url="${_esc(m.myImg || '')}" selected>${_esc(mySkin)}</option>` : ''}
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-form-field">
+                    <label class="mt-field-label">1v1 Peak ELO <span class="bento-bh-tier-hint">${previewTier ? `→ ${_esc(previewTier)}` : '(2000+ → Diamond)'}</span></label>
+                    <input type="text" class="mt-form-input bento-bh-solo-peak" maxlength="60" placeholder="Örn: 2009 veya Valhallan" value="${_esc(peakVal)}">
+                </div>
+            `;
+        }
+        if (type === 'bh_duo') {
+            const legends = Array.isArray(TrophiesManager.BRAWLHALLA_LEGENDS) ? TrophiesManager.BRAWLHALLA_LEGENDS : [];
+            const myLegend = String(m.myLegend || '').trim();
+            const mySkin = String(m.mySkin || '').trim();
+            const partnerName = String(m.partnerName || '').trim();
+            const partnerLegend = String(m.partnerLegend || '').trim();
+            const partnerSkin = String(m.partnerSkin || '').trim();
+            const duoPeak = String(m.duoPeak || block.value || '').trim();
+            const previewTier = TrophiesManager.getBrawlhallaTierFromElo?.(duoPeak) || '';
+            const teams2v2 = Array.isArray(this.draft?.raw?.teams2v2) ? this.draft.raw.teams2v2 : [];
+            const renderLegendOpts = (selected) => `<option value="">—</option>` + legends.map(l =>
+                `<option value="${_esc(l.name)}" ${selected.toLowerCase() === l.name.toLowerCase() ? 'selected' : ''}>${_esc(l.name)}</option>`
+            ).join('');
+            return `
+                ${teams2v2.length > 0 ? `
+                    <div class="mt-form-field">
+                        <label class="mt-field-label">Bu Sezonki 2v2 Takım Arkadaşların</label>
+                        <select class="mt-form-input is-select bento-bh-duo-team-pick">
+                            <option value="">Takım arkadaşı seç...</option>
+                            ${teams2v2.map(t => `<option value="${_esc(t.partnerName || '')}" data-peak="${_esc(String(t.peak_rating || ''))}" ${partnerName.toLowerCase() === String(t.partnerName || '').toLowerCase() ? 'selected' : ''}>${_esc(t.partnerName || 'Takım')} — ${_esc(String(t.peak_rating || ''))} ELO (${_esc(String(t.games || 0))} maç)</option>`).join('')}
+                        </select>
+                    </div>
+                ` : ''}
+                <div class="bento-inline-grid-2">
+                    <div class="mt-form-field">
+                        <label class="mt-field-label">Senin Legend'in</label>
+                        <select class="mt-form-input is-select bento-bh-duo-my-legend">${renderLegendOpts(myLegend)}</select>
+                    </div>
+                    <div class="mt-form-field">
+                        <label class="mt-field-label">Senin Kostümün</label>
+                        <select class="mt-form-input is-select bento-bh-duo-my-skin">
+                            <option value="">Varsayılan</option>
+                            ${mySkin ? `<option value="${_esc(mySkin)}" data-url="${_esc(m.myImg || '')}" selected>${_esc(mySkin)}</option>` : ''}
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-form-field">
+                    <label class="mt-field-label">Takım Arkadaşı Adı</label>
+                    <input type="text" class="mt-form-input bento-bh-duo-partner-name" maxlength="60" placeholder="Örn: Duo Nick" value="${_esc(partnerName)}">
+                </div>
+                <div class="bento-inline-grid-2">
+                    <div class="mt-form-field">
+                        <label class="mt-field-label">Arkadaşın Legend'i</label>
+                        <select class="mt-form-input is-select bento-bh-duo-partner-legend">${renderLegendOpts(partnerLegend)}</select>
+                    </div>
+                    <div class="mt-form-field">
+                        <label class="mt-field-label">Arkadaşın Kostümü</label>
+                        <select class="mt-form-input is-select bento-bh-duo-partner-skin">
+                            <option value="">Varsayılan</option>
+                            ${partnerSkin ? `<option value="${_esc(partnerSkin)}" data-url="${_esc(m.partnerImg || '')}" selected>${_esc(partnerSkin)}</option>` : ''}
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-form-field">
+                    <label class="mt-field-label">2v2 Peak ELO <span class="bento-bh-tier-hint">${previewTier ? `→ ${_esc(previewTier)}` : ''}</span></label>
+                    <input type="text" class="mt-form-input bento-bh-duo-peak" maxlength="60" placeholder="Örn: 2050 ELO veya Valhallan" value="${_esc(duoPeak)}">
+                </div>
+            `;
+        }
         if (type === 'main') {
             if (this.draft?.tur === 'brawlhalla' && Array.isArray(TrophiesManager.BRAWLHALLA_LEGENDS)) {
                 const curVal = String(block.value || '').trim();
@@ -975,6 +1117,8 @@ export const BentoEditor = {
             ? `<textarea class="mt-form-input bento-inp-value bento-note-textarea" rows="3" maxlength="180" placeholder="${_esc(ownerT('owner.bento.valuePh', 'Değer'))}">${_esc(block.value || '')}</textarea>`
             : `<input type="text" class="mt-form-input bento-inp-value" maxlength="${def.valueMaxLen || 80}" placeholder="${_esc(ownerT('owner.bento.valuePh', 'Değer'))}" value="${_esc(block.value || '')}">`;
 
+        const isBhPeak = this.draft?.tur === 'brawlhalla' && type === 'peak';
+        const bhTierPreview = isBhPeak ? (TrophiesManager.getBrawlhallaTierFromElo?.(block.value) || '') : '';
         return `
             ${def.supportsLabel ? `
                 <div class="mt-form-field">
@@ -984,7 +1128,7 @@ export const BentoEditor = {
                 </div>
             ` : ''}
             <div class="mt-form-field">
-                <label class="mt-field-label">${_esc(ownerT('owner.bento.valuePh', 'Değer'))}</label>
+                <label class="mt-field-label">${_esc(ownerT('owner.bento.valuePh', 'Değer'))}${isBhPeak ? ` <span class="bento-bh-tier-hint">${bhTierPreview ? `→ ${_esc(bhTierPreview)}` : '(2000+ → Diamond)'}</span>` : ''}</label>
                 ${valueField}
                 ${tiers.length > 0 ? `
                     <select class="mt-form-input is-select bento-tier-pick">
@@ -1003,19 +1147,179 @@ export const BentoEditor = {
         });
         body.querySelector('.bento-bh-legend')?.addEventListener('change', (e) => {
             const opt = e.target.selectedOptions?.[0];
-            block.value = e.target.value.slice(0, def.valueMaxLen || 80);
+            const legName = e.target.value.slice(0, def.valueMaxLen || 80);
+            block.value = legName;
             block.sub = (opt?.dataset?.weapons || '').slice(0, 60);
+            if (!block.meta || typeof block.meta !== 'object') block.meta = {};
+            block.meta.image = '';
+            if (legName && typeof TrophiesManager.fetchBrawlhallaLegendMedia === 'function') {
+                TrophiesManager.fetchBrawlhallaLegendMedia(legName).then((media) => {
+                    if (media?.portrait && block.value === legName) {
+                        block.meta.image = media.portrait;
+                    }
+                }).catch(() => {});
+            }
         });
+        const updateBhPeakHint = () => {
+            if (this.draft?.tur !== 'brawlhalla' || type !== 'peak') return;
+            const hint = body.querySelector('.bento-bh-tier-hint');
+            if (!hint) return;
+            const tier = TrophiesManager.getBrawlhallaTierFromElo?.(block.value) || '';
+            hint.textContent = tier ? `→ ${tier}` : '(2000+ → Diamond)';
+        };
         body.querySelector('.bento-inp-value')?.addEventListener('input', (e) => {
             block.value = e.target.value.slice(0, def.valueMaxLen || 80);
+            updateBhPeakHint();
         });
         body.querySelector('.bento-tier-pick')?.addEventListener('change', (e) => {
             if (!e.target.value) return;
             block.value = e.target.value;
             const valInp = body.querySelector('.bento-inp-value');
             if (valInp) valInp.value = e.target.value;
+            updateBhPeakHint();
             e.target.value = '';
         });
+
+        if (type === 'bh_solo') {
+            if (!block.meta || typeof block.meta !== 'object') block.meta = {};
+            const legSel = body.querySelector('.bento-bh-solo-legend');
+            const skinSel = body.querySelector('.bento-bh-solo-skin');
+            const peakInp = body.querySelector('.bento-bh-solo-peak');
+            const hint = body.querySelector('.bento-bh-tier-hint');
+
+            const loadSkins = async (legendName, currentSkin) => {
+                if (!legendName || !skinSel || !TrophiesManager.fetchBrawlhallaLegendMedia) return;
+                const media = await TrophiesManager.fetchBrawlhallaLegendMedia(legendName);
+                if (!currentSkin && media.portrait) block.meta.myImg = media.portrait;
+                const opts = [`<option value="" data-url="${_esc(media.portrait || '')}">Varsayılan</option>`];
+                for (const s of (media.skins || [])) {
+                    const sel = currentSkin && currentSkin.toLowerCase() === s.name.toLowerCase() ? 'selected' : '';
+                    opts.push(`<option value="${_esc(s.name)}" data-url="${_esc(s.url)}" ${sel}>${_esc(s.name)}</option>`);
+                }
+                skinSel.innerHTML = opts.join('');
+                const activeOpt = skinSel.selectedOptions?.[0];
+                if (activeOpt?.dataset?.url) block.meta.myImg = activeOpt.dataset.url;
+            };
+
+            if (legSel?.value) loadSkins(legSel.value, block.meta.mySkin || '');
+
+            legSel?.addEventListener('change', (e) => {
+                block.meta.myLegend = e.target.value.slice(0, 60);
+                block.meta.mySkin = '';
+                block.meta.myImg = '';
+                if (e.target.value) loadSkins(e.target.value, '');
+            });
+            skinSel?.addEventListener('change', (e) => {
+                const opt = e.target.selectedOptions?.[0];
+                block.meta.mySkin = e.target.value.slice(0, 60);
+                if (opt?.dataset?.url) block.meta.myImg = opt.dataset.url;
+            });
+            peakInp?.addEventListener('input', (e) => {
+                const v = e.target.value.slice(0, 60);
+                block.value = v;
+                if (hint) {
+                    const tier = TrophiesManager.getBrawlhallaTierFromElo?.(v) || '';
+                    hint.textContent = tier ? `→ ${tier}` : '(2000+ → Diamond)';
+                }
+            });
+        }
+
+        if (type === 'bh_duo') {
+            if (!block.meta || typeof block.meta !== 'object') block.meta = {};
+            const loadSideSkins = async (legendName, skinSel, imgKey, skinKey, currentSkin) => {
+                if (!legendName || !TrophiesManager.fetchBrawlhallaLegendMedia) return;
+                const media = await TrophiesManager.fetchBrawlhallaLegendMedia(legendName);
+                if (!currentSkin && media.portrait) {
+                    block.meta[imgKey] = media.portrait;
+                }
+                const opts = [`<option value="" data-url="${_esc(media.portrait || '')}">Varsayılan</option>`];
+                for (const s of (media.skins || [])) {
+                    const sel = currentSkin && currentSkin.toLowerCase() === s.name.toLowerCase() ? 'selected' : '';
+                    opts.push(`<option value="${_esc(s.name)}" data-url="${_esc(s.url)}" ${sel}>${_esc(s.name)}</option>`);
+                }
+                skinSel.innerHTML = opts.join('');
+                const activeOpt = skinSel.selectedOptions?.[0];
+                if (activeOpt?.dataset?.url) {
+                    block.meta[imgKey] = activeOpt.dataset.url;
+                } else if (!currentSkin) {
+                    block.meta[skinKey] = '';
+                }
+            };
+
+            const myLegSel = body.querySelector('.bento-bh-duo-my-legend');
+            const mySkinSel = body.querySelector('.bento-bh-duo-my-skin');
+            const pNameInp = body.querySelector('.bento-bh-duo-partner-name');
+            const pLegSel = body.querySelector('.bento-bh-duo-partner-legend');
+            const pSkinSel = body.querySelector('.bento-bh-duo-partner-skin');
+            const duoPeakInp = body.querySelector('.bento-bh-duo-peak');
+            const duoHint = body.querySelector('.bento-bh-tier-hint');
+            const teamPickSel = body.querySelector('.bento-bh-duo-team-pick');
+
+            teamPickSel?.addEventListener('change', (e) => {
+                const opt = e.target.selectedOptions?.[0];
+                const chosen = e.target.value.slice(0, 60);
+                if (!chosen) return;
+                block.meta.partnerName = chosen;
+                if (pNameInp) pNameInp.value = chosen;
+                const teamPeak = opt?.dataset?.peak;
+                if (teamPeak && (!block.meta.duoPeak || !String(block.meta.duoPeak).trim())) {
+                    const formatted = `${teamPeak} ELO`;
+                    block.meta.duoPeak = formatted;
+                    block.value = formatted;
+                    if (duoPeakInp) duoPeakInp.value = formatted;
+                    if (duoHint) {
+                        const tier = TrophiesManager.getBrawlhallaTierFromElo?.(formatted) || '';
+                        duoHint.textContent = tier ? `→ ${tier}` : '';
+                    }
+                }
+            });
+
+            if (myLegSel?.value && mySkinSel) {
+                loadSideSkins(myLegSel.value, mySkinSel, 'myImg', 'mySkin', block.meta.mySkin || '');
+            }
+            if (pLegSel?.value && pSkinSel) {
+                loadSideSkins(pLegSel.value, pSkinSel, 'partnerImg', 'partnerSkin', block.meta.partnerSkin || '');
+            }
+
+            myLegSel?.addEventListener('change', (e) => {
+                block.meta.myLegend = e.target.value.slice(0, 60);
+                block.meta.mySkin = '';
+                block.meta.myImg = '';
+                if (mySkinSel && e.target.value) {
+                    loadSideSkins(e.target.value, mySkinSel, 'myImg', 'mySkin', '');
+                }
+            });
+            mySkinSel?.addEventListener('change', (e) => {
+                const opt = e.target.selectedOptions?.[0];
+                block.meta.mySkin = e.target.value.slice(0, 60);
+                if (opt?.dataset?.url) block.meta.myImg = opt.dataset.url;
+            });
+            pNameInp?.addEventListener('input', (e) => {
+                block.meta.partnerName = e.target.value.slice(0, 60);
+            });
+            pLegSel?.addEventListener('change', (e) => {
+                block.meta.partnerLegend = e.target.value.slice(0, 60);
+                block.meta.partnerSkin = '';
+                block.meta.partnerImg = '';
+                if (pSkinSel && e.target.value) {
+                    loadSideSkins(e.target.value, pSkinSel, 'partnerImg', 'partnerSkin', '');
+                }
+            });
+            pSkinSel?.addEventListener('change', (e) => {
+                const opt = e.target.selectedOptions?.[0];
+                block.meta.partnerSkin = e.target.value.slice(0, 60);
+                if (opt?.dataset?.url) block.meta.partnerImg = opt.dataset.url;
+            });
+            duoPeakInp?.addEventListener('input', (e) => {
+                const v = e.target.value.slice(0, 60);
+                block.meta.duoPeak = v;
+                block.value = v;
+                if (duoHint) {
+                    const tier = TrophiesManager.getBrawlhallaTierFromElo?.(v) || '';
+                    duoHint.textContent = tier ? `→ ${tier}` : '';
+                }
+            });
+        }
         body.querySelectorAll('[data-fill-label]').forEach(chip => {
             chip.onclick = () => {
                 block.label = chip.dataset.fillLabel;
@@ -1063,6 +1367,42 @@ export const BentoEditor = {
             skinSel?.addEventListener('change', () => {
                 block.meta = { ...(block.meta || {}), skinNum: String(skinSel.value || '0') };
                 updateSkinPreview(champSel?.value || block.meta?.champId || 'Morgana', skinSel.value);
+            });
+        }
+
+        if (type === 'bh_weapons') {
+            if (!block.meta || typeof block.meta !== 'object') block.meta = {};
+            const current = new Set(
+                (Array.isArray(block.meta.agents) ? block.meta.agents : [])
+                    .map(w => String(w || '').trim())
+                    .filter(Boolean)
+                    .slice(0, 3)
+            );
+            const countEl = body.querySelector('.bento-bh-weapon-count');
+            const buttons = [...body.querySelectorAll('.bento-bh-weapon-pick')];
+            const syncUi = () => {
+                const arr = [...current];
+                block.meta.agents = arr;
+                block.value = arr.join(', ');
+                if (countEl) countEl.textContent = `${arr.length}/3`;
+                buttons.forEach(btn => {
+                    const active = current.has(btn.dataset.weapon);
+                    btn.classList.toggle('is-selected', active);
+                    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            };
+            buttons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const w = btn.dataset.weapon;
+                    if (!w) return;
+                    if (current.has(w)) {
+                        current.delete(w);
+                    } else if (current.size < 3) {
+                        current.add(w);
+                    }
+                    syncUi();
+                });
             });
         }
 

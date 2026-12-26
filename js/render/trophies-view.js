@@ -247,10 +247,11 @@ export const renderTrophiesViewPart = {
 
             // Oyun detayına özel atmosferik banner sınıfları
             if (trophiesCompanion) {
-                trophiesCompanion.classList.remove('is-lol-view', 'is-valorant-view', 'is-cs2-view');
+                trophiesCompanion.classList.remove('is-lol-view', 'is-valorant-view', 'is-cs2-view', 'is-brawlhalla-view');
                 if (activeTur === 'lol') trophiesCompanion.classList.add('is-lol-view');
                 else if (activeTur === 'valorant') trophiesCompanion.classList.add('is-valorant-view');
                 else if (activeTur === 'cs2' || activeTur === 'faceit') trophiesCompanion.classList.add('is-cs2-view');
+                else if (activeTur === 'brawlhalla') trophiesCompanion.classList.add('is-brawlhalla-view');
             }
 
             const seciliOge = aktifTrophyler.find(t => t.tur === activeTur) || null;
@@ -383,7 +384,8 @@ export const renderTrophiesViewPart = {
                         const fallbackHarf = (baseNorm.baslik || 'NK').substring(0, 2).toUpperCase();
                         const isLol = activeTur === 'lol';
                         const isVal = activeTur === 'valorant';
-                        const footerLabel = isLol ? 'OP.GG' : (isVal ? 'TRACKER.GG' : baseNorm.handle);
+                        const isBh = seciliOge?.tur === 'brawlhalla';
+                        const footerLabel = isLol ? 'OP.GG' : (isVal ? 'TRACKER.GG' : (isBh ? 'COREHALLA' : baseNorm.handle));
                         detailFooter.innerHTML = `
                             <a href="${this.escapeHtml(this.safeUrl(baseNorm.profileUrl))}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(_tr('trophies.viewProfileTitle', '{name} Profilini Gör').replace('{name}', baseNorm.baslik))}">
                                 <span class="companion-link-favicon-wrap">

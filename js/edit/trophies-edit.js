@@ -366,7 +366,6 @@ export const TrophiesView = {
         const existingForm = body.querySelector('.mt-form-card, .mt-form-wrap');
         if (existingForm) existingForm.remove();
 
-        const isManualAllowed = (tur === 'brawlhalla');
         const isRiotGame = (tur === 'lol' || tur === 'tft' || tur === 'valorant');
         const hasStep2 = (tur === 'lol' || tur === 'valorant' || tur === 'cs2' || tur === 'faceit');
         const isProgressiveNew = Boolean(!mevcutKullanici && hasStep2);
@@ -571,13 +570,6 @@ export const TrophiesView = {
                 </div>
             ` : ''}
             ${hasStep2 ? `</div>` : ''}
-
-            ${isManualAllowed ? `
-                <div class="mt-form-field">
-                    <label class="mt-field-label" style="color: #f59f00;">${RenderEngine.escapeHtml(ownerT('owner.trophy.manualPeakLabel', 'Kariyer Zirvesi (Peak ELO / Kademe)'))}</label>
-                    <input type="text" class="mt-form-input mt-peak-input" placeholder="${RenderEngine.escapeHtml(ownerT('owner.trophy.manualPeakPlaceholder', 'Örn: 2150 veya Diamond'))}" maxlength="24" value="${RenderEngine.escapeHtml(mevcutSnap.manualPeak ? (mevcutSnap.peak || '') : '')}">
-                </div>
-            ` : ''}
 
             <div class="mt-form-actions-bar">
                 <button type="button" class="mt-action-btn mt-btn-cancel mt-form-cancel">${RenderEngine.escapeHtml(ownerT('owner.common.cancel', 'İptal'))}</button>

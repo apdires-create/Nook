@@ -2,7 +2,10 @@ const _modT = (key, fallback = '') => (typeof window !== 'undefined' && typeof w
     ? window.I18n.t(key, fallback)
     : fallback;
 
-const MODULE_META_TEXT_KEYS = ['champId', 'role', 'weapon', 'skin', 'queue', 'playstyle'];
+const MODULE_META_TEXT_KEYS = [
+    'champId', 'role', 'weapon', 'skin', 'queue', 'playstyle',
+    'myLegend', 'mySkin', 'partnerName', 'partnerLegend', 'partnerSkin', 'duoPeak'
+];
 
 export const trophiesModulesPart = {
     MAX_BENTO_BLOCKS: 8,
@@ -161,6 +164,51 @@ export const trophiesModulesPart = {
             supportsLabel: false,
             onlyGames: ['cs2', 'faceit'],
             icon: 'target'
+        },
+        bh_duo: {
+            type: 'bh_duo',
+            labelKey: 'bento.mod.bh_duo',
+            defaultLabel: '2v2 Duo Vitrini',
+            descKey: 'bento.modDesc.bh_duo',
+            defaultDesc: 'Takım arkadaşı, Legend ve 2v2 Peak vitrini',
+            defaultSpan: 6,
+            allowedSpans: [6],
+            maxPerCard: 1,
+            valueMaxLen: 80,
+            supportsSub: false,
+            supportsLabel: false,
+            onlyGames: ['brawlhalla'],
+            icon: 'users'
+        },
+        bh_solo: {
+            type: 'bh_solo',
+            labelKey: 'bento.mod.bh_solo',
+            defaultLabel: '1v1 Vitrini',
+            descKey: 'bento.modDesc.bh_solo',
+            defaultDesc: 'Ana Legend, 1v1 Peak afişi ve sezonluk zirve vitrini',
+            defaultSpan: 6,
+            allowedSpans: [6],
+            maxPerCard: 1,
+            valueMaxLen: 80,
+            supportsSub: false,
+            supportsLabel: false,
+            onlyGames: ['brawlhalla'],
+            icon: 'shield'
+        },
+        bh_weapons: {
+            type: 'bh_weapons',
+            labelKey: 'bento.mod.bh_weapons',
+            defaultLabel: 'Favori Silahlar',
+            descKey: 'bento.modDesc.bh_weapons',
+            defaultDesc: 'En fazla 3 favori silah ikonu',
+            defaultSpan: 3,
+            allowedSpans: [2, 3, 4, 6],
+            maxPerCard: 1,
+            valueMaxLen: 80,
+            supportsSub: false,
+            supportsLabel: false,
+            onlyGames: ['brawlhalla'],
+            icon: 'target'
         }
     },
 
@@ -232,6 +280,14 @@ export const trophiesModulesPart = {
                 const safeImg = this.sanitizeHttpsUrl ? this.sanitizeHttpsUrl(String(m.image)) : '';
                 if (safeImg && safeImg.length <= 500) cleanMeta.image = safeImg;
             }
+            if (m.myImg !== undefined && m.myImg !== null && m.myImg !== '') {
+                const safeMyImg = this.sanitizeHttpsUrl ? this.sanitizeHttpsUrl(String(m.myImg)) : '';
+                if (safeMyImg && safeMyImg.length <= 500) cleanMeta.myImg = safeMyImg;
+            }
+            if (m.partnerImg !== undefined && m.partnerImg !== null && m.partnerImg !== '') {
+                const safePartnerImg = this.sanitizeHttpsUrl ? this.sanitizeHttpsUrl(String(m.partnerImg)) : '';
+                if (safePartnerImg && safePartnerImg.length <= 500) cleanMeta.partnerImg = safePartnerImg;
+            }
             if (m.rarityColor !== undefined && m.rarityColor !== null && m.rarityColor !== '') {
                 const safeColor = this.sanitizeHexColor ? this.sanitizeHexColor(String(m.rarityColor)) : '';
                 if (safeColor) cleanMeta.rarityColor = safeColor;
@@ -276,6 +332,20 @@ export const trophiesModulesPart = {
         }
         if (type === 'cs2_weapon') {
             return !String(block.meta?.weapon || '').trim() && !val;
+        }
+        if (type === 'bh_duo') {
+            const m = block.meta || {};
+            return !String(m.myLegend || '').trim() && !String(m.partnerLegend || '').trim() && !String(m.partnerName || '').trim() && !String(m.duoPeak || '').trim() && !val;
+        }
+        if (type === 'bh_solo') {
+            const m = block.meta || {};
+            return !String(m.myLegend || '').trim() && !val;
+        }
+        if (type === 'bh_weapons') {
+            const list = Array.isArray(block.meta?.agents)
+                ? block.meta.agents.filter(w => String(w || '').trim())
+                : [];
+            return list.length === 0 && !val;
         }
         return !val;
     },

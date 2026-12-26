@@ -11,12 +11,52 @@ export const trophiesCatalogPart = {
     },
 
     /**
-     * LoL / TFT / Valorant derecelerine göre resmi amblem / rozet URL'si döner
+     * LoL / TFT / Valorant / Brawlhalla derecelerine göre resmi amblem / afiş URL'si döner
      */
+    BRAWLHALLA_RANK_BANNERS: {
+        Valhallan: 'assets/images/brawlhalla/ranks/valhallan.png',
+        Diamond: 'assets/images/brawlhalla/ranks/diamond.png',
+        Platinum: 'assets/images/brawlhalla/ranks/platinum.png',
+        Gold: 'assets/images/brawlhalla/ranks/gold.png',
+        Silver: 'assets/images/brawlhalla/ranks/silver.png',
+        Bronze: 'assets/images/brawlhalla/ranks/bronze.png',
+        Tin: 'assets/images/brawlhalla/ranks/tin.png'
+    },
+
+    getBrawlhallaTierFromElo(value) {
+        if (!value) return '';
+        const str = String(value).trim();
+        const low = str.toLowerCase();
+        if (!low || low.includes('unranked') || low.includes('derecesiz') || low === '—' || low.includes('belirtilmedi') || low.includes('not specified')) return '';
+        if (low.includes('valhallan')) return 'Valhallan';
+        if (low.includes('diamond') || low.includes('elmas')) return 'Diamond';
+        if (low.includes('platinum') || low.includes('platin')) return 'Platinum';
+        if (low.includes('gold') || low.includes('altın')) return 'Gold';
+        if (low.includes('silver') || low.includes('gümüş')) return 'Silver';
+        if (low.includes('bronze') || low.includes('bronz')) return 'Bronze';
+        if (low.includes('tin') || low.includes('teneke')) return 'Tin';
+
+        const numMatch = str.replace(/[.,\s](?=\d{3}\b)/g, '').match(/\b(\d{3,4})\b/);
+        if (!numMatch) return '';
+        const elo = parseInt(numMatch[1], 10);
+        if (!Number.isFinite(elo) || elo <= 0) return '';
+        if (elo >= 2000) return 'Diamond';
+        if (elo >= 1680) return 'Platinum';
+        if (elo >= 1390) return 'Gold';
+        if (elo >= 1130) return 'Silver';
+        if (elo >= 910) return 'Bronze';
+        return 'Tin';
+    },
+
     getRankEmblemUrl(tur, tierStr) {
         if (!tierStr) return '';
         const clean = String(tierStr).toLowerCase().trim();
         if (clean.includes('unranked') || clean.includes('derecesiz')) return '';
+
+        if (tur === 'brawlhalla') {
+            const tier = this.getBrawlhallaTierFromElo(tierStr);
+            return tier ? (this.BRAWLHALLA_RANK_BANNERS[tier] || '') : '';
+        }
 
         if (tur === 'valorant') {
             const tierMatch = clean.match(/\b([1-3])\b/);
@@ -412,10 +452,140 @@ export const trophiesCatalogPart = {
         'Chakram': '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'
     },
 
+    BRAWLHALLA_WEAPON_ICON_FILES: {
+        'Hammer': 'hammer.png',
+        'Sword': 'sword.png',
+        'Blasters': 'blasters.png',
+        'Rocket Lance': 'rocket-lance.png',
+        'Spear': 'spear.png',
+        'Katars': 'katars.png',
+        'Axe': 'axe.png',
+        'Bow': 'bow.png',
+        'Gauntlets': 'gauntlets.png',
+        'Scythe': 'scythe.png',
+        'Cannon': 'cannon.png',
+        'Orb': 'orb.png',
+        'Greatsword': 'greatsword.png',
+        'Battle Boots': 'battle-boots.png',
+        'Chakram': 'chakram.png'
+    },
+
+    getBrawlhallaWeaponIconUrl(weaponName) {
+        const file = this.BRAWLHALLA_WEAPON_ICON_FILES?.[String(weaponName || '').trim()] || '';
+        return file ? `assets/images/brawlhalla/weapons/${file}` : '';
+    },
+
     getBrawlhallaWeaponIconSvg(weaponName) {
         const path = this.BRAWLHALLA_WEAPON_ICONS?.[String(weaponName || '').trim()] || '';
         if (!path) return '';
         return `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bento-bh-weapon-svg" aria-hidden="true">${path}</svg>`;
+    },
+
+    _bhMediaCache: {},
+
+    async fetchBrawlhallaLegendMedia(legendName) {
+        const clean = String(legendName || '').trim();
+        if (!clean) return { portrait: '', skins: [] };
+        const cacheKey = clean.toLowerCase();
+        if (this._bhMediaCache[cacheKey]) return this._bhMediaCache[cacheKey];
+
+        const storageKey = `nook_bh_media_v2_${cacheKey}`;
+        try {
+            const stored = localStorage.getItem(storageKey);
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                if (parsed && parsed.ts && (Date.now() - parsed.ts) < 7 * 24 * 3600 * 1000 && parsed.data) {
+                    this._bhMediaCache[cacheKey] = parsed.data;
+                    return parsed.data;
+                }
+            }
+        } catch {}
+
+        const result = { portrait: '', skins: [] };
+        const wikiTitle = clean.replace(/\s+/g, '_');
+        const allowedCdn = (u) => typeof u === 'string' && (
+            u.startsWith('https://static.wikia.nocookie.net/') ||
+            u.startsWith('https://brawlhalla.wiki.gg/')
+        );
+        const uiJunkRe = /(^coin_|^icon_|^eventicon_|^battlepass_|^epic_bg_|^color_|logo|avatar|sidekick|ko_|podium|banner|weapon|stance|stats|emote|sig_|^ani)/i;
+
+        const fetchFromWiki = async (apiBase) => {
+            // 1) Varsayılan portre
+            if (!result.portrait) {
+                try {
+                    const pUrl = `${apiBase}?action=query&titles=${encodeURIComponent(`File:${wikiTitle}.png|File:${wikiTitle}_Portrait.png`)}&prop=imageinfo&iiprop=url&format=json&origin=*`;
+                    const pRes = await fetch(pUrl);
+                    if (pRes.ok) {
+                        const pJson = await pRes.json();
+                        for (const p of Object.values(pJson?.query?.pages || {})) {
+                            const u = p?.imageinfo?.[0]?.url;
+                            if (allowedCdn(u)) {
+                                result.portrait = u;
+                                break;
+                            }
+                        }
+                    }
+                } catch {}
+            }
+
+            // 2) "List of Skins" bölümündeki gerçek kostüm dosyaları (renk varyantları YOK)
+            if (result.skins.length === 0) {
+                try {
+                    const secUrl = `${apiBase}?action=parse&page=${encodeURIComponent(wikiTitle)}&prop=sections&format=json&origin=*`;
+                    const secRes = await fetch(secUrl);
+                    if (!secRes.ok) return;
+                    const secJson = await secRes.json();
+                    const skinSec = (secJson?.parse?.sections || []).find(s => /list of skins/i.test(String(s?.line || '')));
+                    if (!skinSec?.index) return;
+
+                    const imgListUrl = `${apiBase}?action=parse&page=${encodeURIComponent(wikiTitle)}&section=${encodeURIComponent(skinSec.index)}&prop=images&format=json&origin=*`;
+                    const imgListRes = await fetch(imgListUrl);
+                    if (!imgListRes.ok) return;
+                    const imgListJson = await imgListRes.json();
+                    const files = (imgListJson?.parse?.images || [])
+                        .filter(f => /\.(png|webp)$/i.test(f) && !uiJunkRe.test(f));
+
+                    if (files.length === 0) return;
+
+                    const seen = new Set();
+                    for (let i = 0; i < files.length; i += 40) {
+                        const chunk = files.slice(i, i + 40);
+                        const titlesParam = chunk.map(f => `File:${f}`).join('|');
+                        const infoUrl = `${apiBase}?action=query&titles=${encodeURIComponent(titlesParam)}&prop=imageinfo&iiprop=url&format=json&origin=*`;
+                        const infoRes = await fetch(infoUrl);
+                        if (!infoRes.ok) continue;
+                        const infoJson = await infoRes.json();
+                        for (const p of Object.values(infoJson?.query?.pages || {})) {
+                            const title = String(p?.title || '').replace(/^File:/i, '');
+                            const u = p?.imageinfo?.[0]?.url;
+                            if (!allowedCdn(u) || !/\.(png|webp)$/i.test(title) || uiJunkRe.test(title)) continue;
+                            const base = title.replace(/\.(png|webp)$/i, '').replace(/_/g, ' ').trim();
+                            if (!base || seen.has(base.toLowerCase())) continue;
+                            if (base.toLowerCase() === clean.toLowerCase()) {
+                                if (!result.portrait) result.portrait = u;
+                                continue;
+                            }
+                            seen.add(base.toLowerCase());
+                            result.skins.push({ name: base.slice(0, 60), url: u });
+                        }
+                    }
+                } catch {}
+            }
+        };
+
+        // Önce Fandom (hızlı CDN), eksikse güncel brawlhalla.wiki.gg (Priya, King Zuva vb.)
+        await fetchFromWiki('https://brawlhalla.fandom.com/api.php');
+        if (!result.portrait || result.skins.length === 0) {
+            await fetchFromWiki('https://brawlhalla.wiki.gg/api.php');
+        }
+
+        if (result.portrait || result.skins.length > 0) {
+            this._bhMediaCache[cacheKey] = result;
+            try {
+                localStorage.setItem(storageKey, JSON.stringify({ ts: Date.now(), data: result }));
+            } catch {}
+        }
+        return result;
     },
 
     getBrawlhallaLegendData(name) {
@@ -822,7 +992,7 @@ export const trophiesCatalogPart = {
             id: 'brawlhalla',
             tur: 'brawlhalla',
             baslik: 'Brawlhalla',
-            alt: '1v1 Bireysel Elo, kariyer zirvesi (Peak) ve galibiyet istatistikleri',
+            alt: '1v1 & 2v2 Sezon Zirvesi, manuel kariyer Peak afişleri ve 2v2 Duo vitrini',
             domain: 'brawlhalla.com',
             accent: '#3bc9db',
             kategori: 'dovus',
@@ -833,18 +1003,13 @@ export const trophiesCatalogPart = {
             ornek: '76561198000000000',
             comingSoon: false,
             apiSupported: true,
-            availableModules: ['rank', 'peak', 'stat', 'main', 'mode', 'note'],
-            statPresets: ['Galibiyet', 'Winrate', 'Oynama Süresi', 'Maç Sayısı', 'Sıralama'],
-            modePresets: ['1v1 Ranked', '2v2 Ranked', 'Experimental 1v1', 'Friendly 2v2', 'Strikeout', 'Free-For-All', 'Kung Foot'],
+            availableModules: ['bh_solo', 'bh_duo', 'bh_weapons', 'stat', 'mode', 'note'],
+            statPresets: ['Winrate', 'Galibiyet', 'Oynama Süresi', 'Maç Sayısı', 'Sıralama'],
+            modePresets: ['1v1 Ranked', '2v2 Ranked', 'Experimental 1v1', 'Friendly 2v2', 'Strikeout', 'Morph', 'Free-For-All', 'Kung Foot'],
             defaultBlocks: [
-                { id: 'b_bh_rank', type: 'rank', span: 3, label: '1v1 ELO', value: '' },
-                { id: 'b_bh_peak', type: 'peak', span: 3, label: 'Zirve', value: '' },
-                { id: 'b_bh_wins', type: 'stat', span: 3, label: 'Galibiyet', value: '' },
-                { id: 'b_bh_main', type: 'main', span: 3, label: 'Ana Legend', value: '' }
-            ],
-            tiers: [
-                'Valhallan', 'Diamond (2000+ Elo)', 'Platinum (1680-1999)',
-                'Gold (1390-1679)', 'Silver (1100-1389)', 'Bronze', 'Tin'
+                { id: 'b_bh_duo', type: 'bh_duo', span: 6, label: '2v2 Duo Vitrini', value: '' },
+                { id: 'b_bh_solo', type: 'bh_solo', span: 6, label: '1v1 Vitrini', value: '' },
+                { id: 'b_bh_weapons', type: 'bh_weapons', span: 3, label: 'Favori Silahlar', value: '' }
             ]
         }
     ],

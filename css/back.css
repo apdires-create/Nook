@@ -2064,6 +2064,11 @@ body.is-owner .top-item-unit:active {
 .bento-block[data-span="3"] { grid-column: span 3; }
 .bento-block[data-span="2"] { grid-column: span 2; }
 
+/* Standart metrik / not / silah blokları satır yüksekliğini taşmadan korur */
+.bento-block:not(:is(.bento-type-lol_champion, .bento-type-val_agents, .bento-type-cs2_weapon, .bento-type-bh_duo, .bento-type-bh_solo, .bento-type-main)) {
+    max-height: clamp(68px, 12cqh, 88px);
+}
+
 .bento-block-content {
     flex: 1;
     display: flex;
@@ -2287,10 +2292,14 @@ body.is-owner .top-item-unit:active {
 .bento-note-text {
     margin: 0;
     font-size: clamp(11px, 2.7cqw, 13.5px);
-    line-height: 1.48;
+    line-height: 1.38;
     color: var(--text-secondary);
     white-space: pre-wrap;
     word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 /* Visual Blocks (LoL Champion, Valorant Agents, CS2 Weapon) */
@@ -2987,54 +2996,103 @@ body.is-owner .top-item-unit:active {
     border: 1px solid var(--color-tier-bronze-border);
 }
 
-/* Oyun Detay Atmosferik Bannerları (LoL / Valorant / CS2) */
-.trophies-companion-card.is-lol-view .companion-view-detail {
+/* Oyun Detay Atmosferik Bannerları (LoL / Valorant / CS2 / Brawlhalla) */
+.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail {
     --game-banner-fade-end: 29%;
+    --game-banner-brightness: 0.78;
+    --game-banner-blur: 0px;
+    --game-banner-saturate: 0.9;
+    --game-banner-scrim-top: rgba(9, 12, 20, 0.48);
+    --game-banner-scrim-mid: rgba(9, 12, 20, 0.26);
+    --game-banner-scrim-low: rgba(9, 12, 20, 0.22);
     position: relative;
-    background-image:
-        linear-gradient(180deg, rgba(9, 12, 20, 0.58) 0%, rgba(9, 12, 20, 0.28) 12%, rgba(9, 12, 20, 0.2) 20%, color-mix(in oklch, var(--bg-card) 65%, transparent) 25.5%, var(--bg-card) var(--game-banner-fade-end), var(--bg-card) 100%),
-        url('../assets/images/lol-banner.webp');
+    isolation: isolate;
+    overflow: hidden;
+    background-image: none;
+}
+
+:root[data-mode="light"] .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail {
+    --game-banner-blur: 0px;
+    --game-banner-brightness: 1;
+    --game-banner-saturate: 0.94;
+    --game-banner-scrim-top: rgba(255, 255, 255, 0.22);
+    --game-banner-scrim-mid: rgba(255, 255, 255, 0.14);
+    --game-banner-scrim-low: rgba(255, 255, 255, 0.26);
+}
+
+.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 32%;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--game-banner-url);
     background-position: top center;
-    background-size: 100% auto;
+    background-size: cover;
     background-repeat: no-repeat;
+    filter: blur(var(--game-banner-blur)) brightness(var(--game-banner-brightness)) saturate(var(--game-banner-saturate));
+    transform: scale(1.08);
+    transform-origin: top center;
+}
+
+.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        var(--game-banner-scrim-top) 0%,
+        var(--game-banner-scrim-mid) 12%,
+        var(--game-banner-scrim-low) 20%,
+        color-mix(in oklch, var(--bg-card) 72%, transparent) 25.5%,
+        var(--bg-card) var(--game-banner-fade-end),
+        var(--bg-card) 100%
+    );
+}
+
+.trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail > * {
+    position: relative;
+    z-index: 1;
+}
+
+.trophies-companion-card.is-lol-view .companion-view-detail {
+    --game-banner-url: url('../assets/images/lol-banner.webp');
 }
 
 .trophies-companion-card.is-valorant-view .companion-view-detail {
-    --game-banner-fade-end: 29%;
-    position: relative;
-    background-image:
-        linear-gradient(180deg, rgba(9, 12, 20, 0.58) 0%, rgba(9, 12, 20, 0.28) 12%, rgba(9, 12, 20, 0.2) 20%, color-mix(in oklch, var(--bg-card) 65%, transparent) 25.5%, var(--bg-card) var(--game-banner-fade-end), var(--bg-card) 100%),
-        url('../assets/images/valo-banner.webp');
-    background-position: top center;
-    background-size: 100% auto;
-    background-repeat: no-repeat;
+    --game-banner-url: url('../assets/images/valo-banner.webp');
 }
 
 .trophies-companion-card.is-cs2-view .companion-view-detail {
-    --game-banner-fade-end: 29%;
-    position: relative;
-    background-image:
-        linear-gradient(180deg, rgba(9, 12, 20, 0.58) 0%, rgba(9, 12, 20, 0.28) 12%, rgba(9, 12, 20, 0.2) 20%, color-mix(in oklch, var(--bg-card) 65%, transparent) 25.5%, var(--bg-card) var(--game-banner-fade-end), var(--bg-card) 100%),
-        url('../assets/images/cs-banner.webp');
-    background-position: top center;
-    background-size: 100% auto;
-    background-repeat: no-repeat;
+    --game-banner-url: url('../assets/images/cs-banner.webp');
+}
+
+.trophies-companion-card.is-brawlhalla-view .companion-view-detail {
+    --game-banner-url: url('../assets/images/brawlhalla-banner.webp');
+    --game-banner-brightness: 0.66;
+}
+
+:root[data-mode="light"] .trophies-companion-card.is-brawlhalla-view .companion-view-detail {
+    --game-banner-brightness: 0.94;
 }
 
 } /* end @layer components */
 
 @layer utilities {
-    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-header {
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail .companion-header {
         background: transparent;
         border-bottom: none;
     }
 
-    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-title {
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail .companion-title {
         color: #ffffff;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
 
-    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail :is(.companion-back-btn, .companion-edit-toggle-btn, .companion-action-btn.item-del-trigger-btn) {
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail :is(.companion-back-btn, .companion-edit-toggle-btn, .companion-action-btn.item-del-trigger-btn) {
         background: rgba(12, 15, 22, 0.72);
         border: 1px solid rgba(255, 255, 255, 0.28);
         color: #f8fafc;
@@ -3043,31 +3101,526 @@ body.is-owner .top-item-unit:active {
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     }
 
-    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-back-btn:hover {
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail .companion-back-btn:hover {
         background: rgba(12, 15, 22, 0.88);
         border-color: rgba(255, 255, 255, 0.45);
         color: #ffffff;
     }
 
-    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-edit-toggle-btn {
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail .companion-edit-toggle-btn {
         border-color: color-mix(in oklch, var(--accent-color) 60%, rgba(255, 255, 255, 0.35));
     }
 
-    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-edit-toggle-btn:hover {
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail .companion-edit-toggle-btn:hover {
         background: color-mix(in oklch, var(--accent-color) 32%, rgba(12, 15, 22, 0.88));
         border-color: var(--accent-color);
         color: #ffffff;
     }
 
-    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .companion-view-detail .companion-action-btn.item-del-trigger-btn:hover {
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .companion-view-detail .companion-action-btn.item-del-trigger-btn:hover {
         background: rgba(239, 68, 68, 0.32);
         border-color: #ef4444;
         color: #fecaca;
     }
 
-    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view) .bento-game-header {
+    .trophies-companion-card:is(.is-lol-view, .is-valorant-view, .is-cs2-view, .is-brawlhalla-view) .bento-game-header {
         background: var(--bg-card);
         border-color: color-mix(in oklch, var(--border-highlight) 55%, transparent);
     }
 }
 
+
+/* === Brawlhalla Rank Banner, Weapon Icons & 2v2 Duo Showcase === */
+.bento-emblem-wrap.is-bh-banner {
+    width: clamp(28px, 7.5cqw, 40px);
+    height: clamp(34px, 9cqw, 48px);
+}
+
+.bento-emblem-wrap.is-bh-banner .bento-emblem-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+.bento-bh-weapon-img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.bento-bh-tier-hint {
+    font-weight: 600;
+    font-size: 0.9em;
+    color: var(--accent-color);
+    margin-left: 4px;
+}
+
+/* === Brawlhalla Arena Showcase (bh_duo & bh_solo) === */
+.bento-block:is(.bento-type-bh_duo, .bento-type-bh_solo) {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+    background:
+        radial-gradient(60% 90% at 18% 85%, color-mix(in oklch, var(--accent-color) 16%, transparent) 0%, transparent 72%),
+        radial-gradient(60% 90% at 82% 85%, color-mix(in oklch, var(--accent-color) 14%, transparent) 0%, transparent 72%),
+        radial-gradient(45% 65% at 50% 42%, color-mix(in oklch, var(--accent-color) 10%, transparent) 0%, transparent 75%),
+        var(--bg-card-subtle);
+}
+
+.bento-block:is(.bento-type-bh_duo, .bento-type-bh_solo) .bento-block-content {
+    width: 100%;
+    height: 100%;
+}
+
+/* Ortak sahne sistemi: bh_duo ve bh_solo birebir aynı görsel dilde */
+.bento-bh-stage {
+    position: relative;
+    width: 100%;
+    min-height: clamp(134px, 21cqh, 170px);
+    padding: clamp(8px, 1.5cqh, 12px) clamp(10px, 2.5cqw, 18px) clamp(7px, 1.3cqh, 10px);
+    overflow: hidden;
+}
+
+.bento-bh-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(6px, 1.8cqw, 12px);
+}
+
+.bento-duo-side {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(2px, 0.6cqh, 5px);
+    min-width: 0;
+    height: 100%;
+    text-align: center;
+}
+
+.bento-duo-portrait-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(92px, 15.5cqh, 126px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.bento-duo-portrait-wrap::before {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72%;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45) 0%, transparent 72%);
+    pointer-events: none;
+}
+
+.bento-duo-portrait {
+    position: relative;
+    z-index: 1;
+    max-width: clamp(88px, 25cqw, 128px);
+    max-height: 100%;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+    transition: transform 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .bento-duo-side:hover .bento-duo-portrait {
+        transform: translateY(-2px) scale(1.03);
+    }
+}
+
+.bento-duo-monogram {
+    width: clamp(48px, 12cqw, 64px);
+    height: clamp(48px, 12cqw, 64px);
+    margin-bottom: clamp(12px, 2.4cqh, 20px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in oklch, var(--accent-color) 14%, transparent);
+    border: 1px dashed color-mix(in oklch, var(--accent-color) 38%, transparent);
+    font-size: clamp(13px, 3.2cqw, 16px);
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.bento-duo-meta {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    width: 100%;
+    padding-top: 2px;
+}
+
+.bento-duo-player {
+    font-size: clamp(11px, 2.7cqw, 13px);
+    font-weight: 750;
+    line-height: 1.2;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bento-duo-legend {
+    font-size: clamp(9.5px, 2.2cqw, 11px);
+    color: var(--accent-color);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bento-duo-center {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: 2px;
+    min-width: clamp(72px, 19cqw, 102px);
+    padding: 4px 2px;
+    text-align: center;
+}
+
+.bento-duo-banner {
+    width: clamp(54px, 14cqw, 72px);
+    height: clamp(64px, 16.5cqw, 86px);
+    object-fit: contain;
+    margin-bottom: 2px;
+    filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.58));
+}
+
+.bento-duo-peak-val {
+    font-size: clamp(15px, 3.8cqw, 20px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--text-primary);
+}
+
+.bento-duo-season {
+    margin-top: 2px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: clamp(8px, 1.8cqw, 9.5px);
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: color-mix(in oklch, var(--bg-card) 72%, transparent);
+    border: 1px solid color-mix(in oklch, var(--border-soft) 80%, transparent);
+    white-space: nowrap;
+}
+
+/* === Brawlhalla Ana Karakter (Main) Responsive Portrait & Weapons === */
+.bento-bh-main {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 2.2cqw, 12px);
+    width: 100%;
+    height: 100%;
+    min-height: clamp(54px, 11cqh, 74px);
+    position: relative;
+}
+
+.bento-bh-main-art {
+    width: clamp(44px, 12cqw, 62px);
+    height: clamp(44px, 12cqw, 62px);
+    flex-shrink: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: color-mix(in oklch, var(--bg-card-subtle) 85%, transparent);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bento-bh-main-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.bento-bh-main-art.is-empty {
+    font-size: clamp(12px, 3cqw, 15px);
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.bento-bh-main-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+}
+
+.bento-bh-main-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 6px;
+    min-width: 0;
+}
+
+.bento-bh-main-name {
+    font-size: clamp(12px, 3cqw, 15px);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bento-bh-main-weapons {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.bento-chip.is-weapon.is-icon-only {
+    padding: 3px;
+    min-width: 22px;
+    justify-content: center;
+}
+
+/* En küçük boyut (span: 2): Şampiyon görseli + altta gölgeli isim */
+.bento-bh-main[data-span="2"] {
+    padding: 0;
+    justify-content: center;
+    min-height: clamp(64px, 13cqh, 88px);
+}
+
+.bento-bh-main[data-span="2"] .bento-bh-main-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 10px;
+}
+
+.bento-bh-main[data-span="2"] .bento-bh-main-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.25) 45%, transparent 75%);
+    pointer-events: none;
+}
+
+.bento-bh-main[data-span="2"] .bento-bh-main-info {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 6px 6px 5px;
+    z-index: 2;
+    align-items: center;
+    text-align: center;
+}
+
+.bento-bh-main[data-span="2"] .bento-bh-main-row {
+    justify-content: center;
+}
+
+.bento-bh-main[data-span="2"] .bento-bh-main-name {
+    color: #ffffff;
+    font-size: clamp(10.5px, 2.5cqw, 12px);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* === Brawlhalla 1v1 Vitrini (bh_solo) — 2v2 Duo ile birebir aynı sahne === */
+.bento-bh-tag {
+    position: absolute;
+    top: clamp(7px, 1.3cqh, 10px);
+    left: clamp(10px, 2.5cqw, 14px);
+    z-index: 3;
+    pointer-events: none;
+    letter-spacing: 0.08em;
+    opacity: 0.82;
+}
+
+.bento-bh-solo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(36px, 14cqw, 88px);
+}
+
+.bento-duo-legend.is-solo-legend-title {
+    font-size: clamp(13px, 3.2cqw, 16px);
+    font-weight: 750;
+    letter-spacing: -0.01em;
+}
+
+.bento-duo-center.is-solo-stats {
+    gap: 2px;
+    min-width: 0;
+}
+
+/* === Brawlhalla Favori Silahlar (bh_weapons) === */
+.bento-bh-weapons-block {
+    justify-content: space-between;
+    gap: clamp(4px, 1cqh, 8px);
+}
+
+.bento-bh-weapons-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1.2cqw, 8px);
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.bento-bh-weapons-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 6px;
+    min-width: 0;
+    flex: 0 1 auto;
+    border-radius: 9px;
+    background: color-mix(in oklch, var(--bg-card-subtle) 85%, transparent);
+    border: 1px solid color-mix(in oklch, var(--border-soft) 85%, transparent);
+}
+
+.bento-bh-weapons-img {
+    width: clamp(16px, 4.2cqw, 22px);
+    height: clamp(16px, 4.2cqw, 22px);
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+}
+
+.bento-type-bh_weapons[data-span="2"] .bento-bh-weapons-row {
+    gap: 3px;
+}
+
+.bento-type-bh_weapons[data-span="2"] .bento-bh-weapons-item {
+    padding: 3px 4px;
+}
+
+.bento-type-bh_weapons[data-span="2"] .bento-bh-weapons-img {
+    width: clamp(14px, 3.8cqw, 18px);
+    height: clamp(14px, 3.8cqw, 18px);
+}
+
+.bento-bh-weapons-name {
+    font-size: clamp(10px, 2.3cqw, 11.5px);
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.bento-bh-weapon-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.bento-bh-weapon-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: color-mix(in oklch, var(--bg-card-subtle) 90%, transparent);
+    border: 1px solid var(--border-soft);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.bento-bh-weapon-pick:hover {
+    border-color: var(--border-highlight);
+    color: var(--text-primary);
+}
+
+.bento-bh-weapon-pick.is-selected {
+    border-color: var(--accent-color);
+    background: color-mix(in oklch, var(--accent-color) 18%, transparent);
+    color: var(--text-primary);
+}
+
+/* === Brawlhalla Steam ID Help (?) === */
+.bento-user-input.is-compact-id {
+    flex: 1;
+    min-width: 0;
+}
+
+.bento-id-help-btn {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card-subtle);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.bento-id-help-btn:hover,
+.bento-id-help-btn.is-open {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: color-mix(in oklch, var(--accent-color) 12%, transparent);
+}
+
+.bento-id-help-box {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in oklch, var(--accent-color) 35%, var(--border-soft));
+    background: color-mix(in oklch, var(--bg-card-subtle) 92%, transparent);
+    color: var(--text-secondary);
+    font-size: clamp(10.5px, 2.3cqw, 11.5px);
+    line-height: 1.45;
+    text-align: left;
+}
+
+.bento-id-help-box strong {
+    color: var(--text-primary);
+}
+
+.bento-id-help-box code {
+    color: var(--accent-color);
+    font-family: ui-monospace, monospace;
+}

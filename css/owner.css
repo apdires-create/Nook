@@ -2758,6 +2758,7 @@ body:not(.is-owner) .top-add-form {
     cursor: pointer;
     border-style: dashed;
     border-color: color-mix(in oklch, var(--game-accent, var(--accent-color)) 34%, var(--border-highlight));
+    max-height: none;
     overflow: visible;
 }
 

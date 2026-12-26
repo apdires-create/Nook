@@ -52,16 +52,19 @@ export const renderBentoBlocksPart = {
         const meta = block.meta || {};
 
         if (type === 'rank' || type === 'peak') {
-            const emblemUrl = (typeof TrophiesManager !== 'undefined' && val)
+            // Brawlhalla'da gerçek rank afişi YALNIZCA kullanıcının elle girdiği Peak bloklarında gösterilir.
+            const shouldShowEmblem = !(norm.tur === 'brawlhalla' && type === 'rank');
+            const emblemUrl = (shouldShowEmblem && typeof TrophiesManager !== 'undefined' && val)
                 ? TrophiesManager.getRankEmblemUrl?.(norm.tur, val)
                 : '';
             const isPeak = type === 'peak';
             const displayLabel = isPeak ? `★ ${label}` : label;
             const isLolEmblem = norm.tur === 'lol' || norm.tur === 'tft';
+            const isBhBanner = norm.tur === 'brawlhalla' && Boolean(emblemUrl);
             return `
                 <div class="bento-metric-layout is-rank-like ${emblemUrl ? 'has-emblem' : ''}">
                     ${emblemUrl ? `
-                        <div class="bento-emblem-wrap${isLolEmblem ? ' is-lol-emblem' : ''}">
+                        <div class="bento-emblem-wrap${isLolEmblem ? ' is-lol-emblem' : ''}${isBhBanner ? ' is-bh-banner' : ''}">
                             <img src="${this.escapeHtml(emblemUrl)}" alt="${this.escapeHtml(val)}" class="bento-emblem-img" decoding="async" data-img-fallback="hide">
                         </div>
                     ` : ''}
@@ -85,22 +88,68 @@ export const renderBentoBlocksPart = {
         }
 
         if (type === 'main') {
-            const bhLegend = (norm.tur === 'brawlhalla' && typeof TrophiesManager !== 'undefined' && typeof TrophiesManager.getBrawlhallaLegendData === 'function')
-                ? TrophiesManager.getBrawlhallaLegendData(val)
-                : null;
-            const renderBhWeaponChip = (w) => {
-                const icon = TrophiesManager.getBrawlhallaWeaponIconSvg?.(w) || '';
-                return `<span class="bento-chip is-weapon">${icon}<span>${this.escapeHtml(w)}</span></span>`;
-            };
-            const chipsHtml = bhLegend
-                ? `${renderBhWeaponChip(bhLegend.w1)}${renderBhWeaponChip(bhLegend.w2)}`
-                : (sub ? `<span class="bento-chip">${this.escapeHtml(sub)}</span>` : '');
+            if (norm.tur === 'brawlhalla') {
+                const bhLegend = (typeof TrophiesManager !== 'undefined' && typeof TrophiesManager.getBrawlhallaLegendData === 'function')
+                    ? TrophiesManager.getBrawlhallaLegendData(val)
+                    : null;
+                const legendName = bhLegend ? bhLegend.name : String(val || '').trim();
+                const span = Number(block.span) || 3;
+                const safeImg = (typeof TrophiesManager !== 'undefined' && TrophiesManager.sanitizeHttpsUrl)
+                    ? TrophiesManager.sanitizeHttpsUrl(meta.image || '')
+                    : '';
+                const cachedMedia = (legendName && typeof TrophiesManager !== 'undefined' && TrophiesManager._bhMediaCache)
+                    ? TrophiesManager._bhMediaCache[legendName.toLowerCase()]
+                    : null;
+                const portraitUrl = safeImg || cachedMedia?.portrait || '';
+
+                if (legendName && !portraitUrl && typeof TrophiesManager !== 'undefined' && typeof TrophiesManager.fetchBrawlhallaLegendMedia === 'function') {
+                    const fetchKey = `bh_leg_${legendName.toLowerCase()}`;
+                    if (!AppState[fetchKey]) {
+                        AppState[fetchKey] = true;
+                        TrophiesManager.fetchBrawlhallaLegendMedia(legendName).then((m) => {
+                            if (m?.portrait && AppState.activeTrophyDetail === 'brawlhalla' && typeof kartVerisi !== 'undefined' && kartVerisi) {
+                                this.trophiesCiz(kartVerisi);
+                            }
+                        }).catch(() => {});
+                    }
+                }
+
+                const renderBhWeaponChip = (w, showText = true) => {
+                    const iconUrl = TrophiesManager.getBrawlhallaWeaponIconUrl?.(w) || '';
+                    const svgFallback = TrophiesManager.getBrawlhallaWeaponIconSvg?.(w) || '';
+                    const iconHtml = iconUrl
+                        ? `<img src="${this.escapeHtml(iconUrl)}" alt="${this.escapeHtml(w)}" class="bento-bh-weapon-img" width="14" height="14" decoding="async" data-img-fallback="next-inline-flex"><span class="bento-bh-weapon-svg-fb" style="display:none;align-items:center;">${svgFallback}</span>`
+                        : svgFallback;
+                    return `<span class="bento-chip is-weapon${showText ? '' : ' is-icon-only'}" title="${this.escapeHtml(w)}">${iconHtml}${showText ? `<span>${this.escapeHtml(w)}</span>` : ''}</span>`;
+                };
+
+                const showWeaponChips = Boolean(bhLegend && span >= 3);
+                const showWeaponNames = span >= 4;
+                const weaponsHtml = showWeaponChips
+                    ? `<div class="bento-bh-main-weapons">${renderBhWeaponChip(bhLegend.w1, showWeaponNames)}${renderBhWeaponChip(bhLegend.w2, showWeaponNames)}</div>`
+                    : '';
+
+                return `
+                    <div class="bento-bh-main" data-span="${span}">
+                        ${portraitUrl
+                            ? `<div class="bento-bh-main-art"><img src="${this.escapeHtml(portraitUrl)}" alt="${this.escapeHtml(legendName)}" class="bento-bh-main-img" loading="eager" decoding="async" referrerpolicy="no-referrer" data-img-fallback="hide"></div>`
+                            : `<div class="bento-bh-main-art is-empty"><span>${this.escapeHtml((legendName || '?').slice(0, 2).toUpperCase())}</span></div>`}
+                        <div class="bento-bh-main-info">
+                            ${span >= 4 ? `<span class="bento-block-label">${this.escapeHtml(label)}</span>` : ''}
+                            <div class="bento-bh-main-row">
+                                <span class="bento-bh-main-name">${this.escapeHtml(legendName || '—')}</span>
+                                ${weaponsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
             return `
                 <div class="bento-metric-layout is-main">
                     <span class="bento-block-label">${this.escapeHtml(label)}</span>
                     <div class="bento-main-row">
                         <span class="bento-block-value is-text">${this.escapeHtml(val || '—')}</span>
-                        ${chipsHtml}
+                        ${sub ? `<span class="bento-chip">${this.escapeHtml(sub)}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -300,6 +349,130 @@ export const renderBentoBlocksPart = {
             `;
         }
 
+        if (type === 'bh_solo') {
+            const myName = String(norm.handle || '').split('(#')[0].trim() || _bbT('bento.duo.you', 'Sen');
+            const myLegend = String(meta.myLegend || '').trim();
+            const mySkin = String(meta.mySkin || '').trim();
+            const myImg = (typeof TrophiesManager !== 'undefined' && TrophiesManager.sanitizeHttpsUrl)
+                ? TrophiesManager.sanitizeHttpsUrl(meta.myImg || '')
+                : '';
+
+            const peakVal = String(val || '').trim();
+            const bannerUrl = (typeof TrophiesManager !== 'undefined' && peakVal)
+                ? TrophiesManager.getRankEmblemUrl?.('brawlhalla', peakVal)
+                : '';
+
+            const games1v1 = Number(norm.raw?.games ?? 0) || 0;
+            const seasonPeak = (games1v1 > 0 && Number(norm.raw?.peakRating) > 0) ? `${norm.raw.peakRating} ELO` : 'Unranked';
+
+            return `
+                <div class="bento-bh-stage bento-bh-solo">
+                    <span class="bento-block-label bento-bh-tag">1v1</span>
+                    <div class="bento-duo-side is-solo-hero">
+                        <div class="bento-duo-portrait-wrap">
+                            ${myImg
+                                ? `<img src="${this.escapeHtml(myImg)}" alt="${this.escapeHtml(myLegend || myName)}"${mySkin ? ` title="${this.escapeHtml(mySkin)}"` : ''} class="bento-duo-portrait" loading="eager" decoding="async" referrerpolicy="no-referrer" data-img-fallback="hide">`
+                                : `<span class="bento-duo-monogram">${this.escapeHtml((myLegend || myName || '?').slice(0, 2).toUpperCase())}</span>`}
+                        </div>
+                        <div class="bento-duo-meta">
+                            ${myLegend ? `<span class="bento-duo-legend is-solo-legend-title">${this.escapeHtml(myLegend)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="bento-duo-center is-solo-stats">
+                        ${bannerUrl ? `<img src="${this.escapeHtml(bannerUrl)}" alt="${this.escapeHtml(peakVal)}" class="bento-duo-banner" decoding="async" referrerpolicy="no-referrer" data-img-fallback="hide">` : ''}
+                        <span class="bento-duo-peak-val">${this.escapeHtml(peakVal || '—')}</span>
+                        <span class="bento-duo-season">${this.escapeHtml(`Sezon: ${seasonPeak}`)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (type === 'bh_duo') {
+            const myName = String(norm.handle || '').split('(#')[0].trim() || _bbT('bento.duo.you', 'Sen');
+            const myLegend = String(meta.myLegend || '').trim();
+            const mySkin = String(meta.mySkin || '').trim();
+            const myImg = (typeof TrophiesManager !== 'undefined' && TrophiesManager.sanitizeHttpsUrl)
+                ? TrophiesManager.sanitizeHttpsUrl(meta.myImg || '')
+                : '';
+
+            const partnerName = String(meta.partnerName || '').trim() || _bbT('bento.duo.partner', 'Duo');
+            const partnerLegend = String(meta.partnerLegend || '').trim();
+            const partnerSkin = String(meta.partnerSkin || '').trim();
+            const partnerImg = (typeof TrophiesManager !== 'undefined' && TrophiesManager.sanitizeHttpsUrl)
+                ? TrophiesManager.sanitizeHttpsUrl(meta.partnerImg || '')
+                : '';
+
+            const duoPeakVal = String(meta.duoPeak || val || '').trim();
+            const duoBannerUrl = (typeof TrophiesManager !== 'undefined' && duoPeakVal)
+                ? TrophiesManager.getRankEmblemUrl?.('brawlhalla', duoPeakVal)
+                : '';
+
+            // Sezonluk 2v2 bilgisini yalnızca gerçekten oynanmış bir takım verisi varsa göster ("Unranked" yazma).
+            let season2v2Text = '';
+            const teams = Array.isArray(norm.raw?.teams2v2) ? norm.raw.teams2v2 : [];
+            const partnerLow = partnerName.toLowerCase();
+            const matchedTeam = partnerLow
+                ? teams.find(t => String(t?.partnerName || '').toLowerCase() === partnerLow && Number(t?.peak_rating) > 0)
+                : null;
+            if (matchedTeam) {
+                season2v2Text = `Sezon: ${matchedTeam.peak_rating} ELO`;
+            } else if (norm.raw?.games2v2 > 0 && Number(norm.raw?.peak2v2) > 0) {
+                season2v2Text = `Sezon: ${norm.raw.peak2v2} ELO`;
+            }
+
+            const renderSide = (sideName, legend, skin, imgUrl, sideClass) => `
+                <div class="bento-duo-side ${sideClass}">
+                    <div class="bento-duo-portrait-wrap">
+                        ${imgUrl
+                            ? `<img src="${this.escapeHtml(imgUrl)}" alt="${this.escapeHtml(legend || sideName)}"${skin ? ` title="${this.escapeHtml(skin)}"` : ''} class="bento-duo-portrait" loading="eager" decoding="async" referrerpolicy="no-referrer" data-img-fallback="hide">`
+                            : `<span class="bento-duo-monogram">${this.escapeHtml((legend || sideName || '?').slice(0, 2).toUpperCase())}</span>`}
+                    </div>
+                    <div class="bento-duo-meta">
+                        <span class="bento-duo-player">${this.escapeHtml(sideName)}</span>
+                        ${legend ? `<span class="bento-duo-legend">${this.escapeHtml(legend)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+
+            return `
+                <div class="bento-bh-stage bento-bh-duo">
+                    <span class="bento-block-label bento-bh-tag">2v2</span>
+                    ${renderSide(myName, myLegend, mySkin, myImg, 'is-left')}
+                    <div class="bento-duo-center">
+                        ${duoBannerUrl ? `<img src="${this.escapeHtml(duoBannerUrl)}" alt="${this.escapeHtml(duoPeakVal)}" class="bento-duo-banner" decoding="async" referrerpolicy="no-referrer" data-img-fallback="hide">` : ''}
+                        <span class="bento-duo-peak-val">${this.escapeHtml(duoPeakVal || '—')}</span>
+                        ${season2v2Text ? `<span class="bento-duo-season">${this.escapeHtml(season2v2Text)}</span>` : ''}
+                    </div>
+                    ${renderSide(partnerName, partnerLegend, partnerSkin, partnerImg, 'is-right')}
+                </div>
+            `;
+        }
+
+        if (type === 'bh_weapons') {
+            const rawList = Array.isArray(meta.agents)
+                ? meta.agents.map(w => String(w || '').trim()).filter(Boolean).slice(0, 3)
+                : String(val || '').split(',').map(w => w.trim()).filter(Boolean).slice(0, 3);
+            const span = Number(block.span) || 3;
+            const showNames = span >= 4;
+            const itemsHtml = rawList.length > 0
+                ? rawList.map(w => {
+                    const iconUrl = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getBrawlhallaWeaponIconUrl?.(w)) || '';
+                    const svgFallback = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getBrawlhallaWeaponIconSvg?.(w)) || '';
+                    const iconHtml = iconUrl
+                        ? `<img src="${this.escapeHtml(iconUrl)}" alt="${this.escapeHtml(w)}" class="bento-bh-weapons-img" loading="eager" decoding="async" data-img-fallback="next-inline-flex"><span class="bento-bh-weapon-svg-fb" style="display:none;align-items:center;">${svgFallback}</span>`
+                        : svgFallback;
+                    return `<div class="bento-bh-weapons-item" title="${this.escapeHtml(w)}">${iconHtml}${showNames ? `<span class="bento-bh-weapons-name">${this.escapeHtml(w)}</span>` : ''}</div>`;
+                }).join('')
+                : `<span class="bento-block-value">—</span>`;
+
+            return `
+                <div class="bento-metric-layout bento-bh-weapons-block">
+                    <span class="bento-block-label">${this.escapeHtml(label || 'Favori Silahlar')}</span>
+                    <div class="bento-bh-weapons-row">${itemsHtml}</div>
+                </div>
+            `;
+        }
+
         return `
             <div class="bento-metric-layout">
                 <span class="bento-block-label">${this.escapeHtml(label)}</span>
@@ -348,7 +521,7 @@ export const renderBentoBlocksPart = {
                         `}
                     </div>
                     <div class="bento-header-handle-row">
-                        <span class="bento-header-handle" title="${this.escapeHtml(norm.handle)}">${this.escapeHtml(norm.handle || norm.baslik)}</span>
+                        <span class="bento-header-handle" title="${this.escapeHtml((norm.tur === 'brawlhalla' && /^7656119\d{10}$/.test(String(norm.handle || '').trim())) ? norm.baslik : norm.handle)}">${this.escapeHtml((norm.tur === 'brawlhalla' && /^7656119\d{10}$/.test(String(norm.handle || '').trim())) ? norm.baslik : (norm.handle || norm.baslik))}</span>
                         ${this.renderTrustBadge(trustLevel, true)}
                     </div>
                 </div>
