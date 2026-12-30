@@ -176,11 +176,60 @@ assert.equal(osuComp.find(b => b.meta?.slotId === 'osu_gear')?.meta?.extraRow, '
 assert.ok(osuComp.find(b => b.meta?.slotId === 'osu_best_play' && b.meta?.hidden !== '1'), 'osu.competitive Best Play başlangıçta açık olmalı');
 assert.equal(osuComp.find(b => b.meta?.slotId === 'osu_fav_map')?.meta?.hidden, '1', 'osu.competitive Favori Beatmap başlangıçta gizli olmalı');
 assert.ok(osuComp.filter(b => b.meta?.extraRow === '1' && b.meta?.hidden !== '1').length <= 3, 'osu.competitive görünür extraRow <= 3 olmalı');
+assert.equal(osuComp.find(b => b.meta?.slotId === 'osu_global_rank'), undefined, 'osu.competitive içinde ayrı osu_global_rank olmamalı');
+assert.equal(osuCasual.find(b => b.meta?.slotId === 'osu_global_rank'), undefined, 'osu.casual içinde ayrı osu_global_rank olmamalı');
 assert.ok(osuCasual.find(b => b.meta?.slotId === 'osu_fav_map' && b.meta?.hidden !== '1'), 'osu.casual Favori Beatmap başlangıçta açık olmalı');
 assert.equal(osuCasual.find(b => b.meta?.slotId === 'osu_best_play')?.meta?.hidden, '1', 'osu.casual Best Play başlangıçta gizli olmalı');
-assert.equal(osuCasual.find(b => b.meta?.slotId === 'osu_skin')?.span, 3, 'osu.casual osu_skin span=3 olmalı');
-assert.equal(osuCasual.find(b => b.meta?.slotId === 'osu_gear')?.span, 3, 'osu.casual osu_gear span=3 olmalı');
-assert.equal(osuCasual.find(b => b.meta?.slotId === 'osu_hours')?.meta?.extraRow, '1', 'osu.casual osu_hours extraRow içinde olmalı');
+assert.ok(osuCasual.find(b => b.meta?.slotId === 'osu_gear' && b.meta?.hidden !== '1'), 'osu.casual Ekipman başlangıçta açık olmalı');
+assert.ok(osuCasual.find(b => b.meta?.slotId === 'osu_mode' && b.meta?.hidden !== '1'), 'osu.casual Oyun Modu başlangıçta açık olmalı');
+assert.equal(osuCasual.find(b => b.meta?.slotId === 'osu_skin')?.meta?.hidden, '1', 'osu.casual Skin başlangıçta gizli olmalı');
+assert.equal(osuCasual.find(b => b.meta?.slotId === 'osu_hours')?.meta?.hidden, '1', 'osu.casual Oynama Süresi başlangıçta gizli olmalı');
+assert.equal(osuCasual.find(b => b.meta?.slotId === 'osu_rank')?.meta?.hidden, '1', 'osu.casual Toplam PP başlangıçta gizli olmalı');
+for (const sid of ['osu_skin', 'osu_gear', 'osu_hours', 'osu_rank', 'osu_mode']) {
+    const blk = osuCasual.find(b => b.meta?.slotId === sid);
+    assert.equal(blk?.meta?.extraRow, '1', `osu.casual ${sid} extraRow='1' olmalı`);
+    assert.equal(blk?.meta?.optional, '1', `osu.casual ${sid} optional='1' olmalı`);
+}
+assert.ok(osuCasual.filter(b => b.meta?.extraRow === '1' && b.meta?.hidden !== '1').length <= 3, 'osu.casual görünür extraRow <= 3 olmalı');
+
+// Regresyon: şablon geçişinde resetVisibility: true ile hedef şablonun kendi varsayılan görünürlüğü uygulanmalı
+const osuCompToCasual = TM.applyTemplateToBlocks('osu', 'casual', osuComp, { resetVisibility: true });
+assert.notEqual(osuCompToCasual.find(b => b.meta?.slotId === 'osu_fav_map')?.meta?.hidden, '1', 'comp->casual osu_fav_map açık olmalı');
+assert.equal(osuCompToCasual.find(b => b.meta?.slotId === 'osu_best_play')?.meta?.hidden, '1', 'comp->casual osu_best_play gizli kalmalı (çift beatmap açılmamalı)');
+assert.notEqual(osuCompToCasual.find(b => b.meta?.slotId === 'osu_gear')?.meta?.hidden, '1', 'comp->casual osu_gear açık olmalı');
+assert.notEqual(osuCompToCasual.find(b => b.meta?.slotId === 'osu_mode')?.meta?.hidden, '1', 'comp->casual osu_mode açık olmalı');
+for (const sid of ['osu_skin', 'osu_acc', 'osu_hours', 'osu_rank']) {
+    assert.equal(osuCompToCasual.find(b => b.meta?.slotId === sid)?.meta?.hidden, '1', `comp->casual ${sid} gizli olmalı`);
+}
+
+// Regresyon: casual -> competitive geçişinde osu_rank ve osu_hours extraRow sızıntısı olmamalı ve görünürlük sıfırlanmalı
+const osuCasualToComp = TM.applyTemplateToBlocks('osu', 'competitive', osuCasual, { resetVisibility: true });
+assert.equal(osuCasualToComp.find(b => b.meta?.slotId === 'osu_rank')?.meta?.extraRow, undefined, 'casual->competitive osu_rank extraRow temizlenmeli');
+assert.equal(osuCasualToComp.find(b => b.meta?.slotId === 'osu_hours')?.meta?.extraRow, undefined, 'casual->competitive osu_hours extraRow temizlenmeli');
+assert.notEqual(osuCasualToComp.find(b => b.meta?.slotId === 'osu_best_play')?.meta?.hidden, '1', 'casual->competitive osu_best_play açık olmalı');
+assert.equal(osuCasualToComp.find(b => b.meta?.slotId === 'osu_fav_map')?.meta?.hidden, '1', 'casual->competitive osu_fav_map gizli olmalı');
+assert.ok(osuCasualToComp.filter(b => b.meta?.extraRow === '1' && b.meta?.hidden !== '1').length <= 3, 'casual->competitive görünür extraRow <= 3 olmalı');
+
+// Boş optional blok ziyaretçi görünümünde gizlenmeli
+const osuCasualEmptySkinOpen = osuCasual.map(b => {
+    if (b.meta?.slotId === 'osu_skin') {
+        const nextMeta = { ...b.meta };
+        delete nextMeta.hidden;
+        return { ...b, value: '', meta: nextMeta };
+    }
+    return b;
+});
+if (typeof win.RenderEngine?.renderGamingBentoCard === 'function') {
+    const visitorHtml = win.RenderEngine.renderGamingBentoCard(
+        { tur: 'osu', baslik: 'osu!', handle: 'test', blocks: osuCasualEmptySkinOpen },
+        { isEditing: false, isTemplated: true }
+    );
+    assert.ok(!visitorHtml.includes('data-variant="osu_skin"'), 'Boş optional osu_skin ziyaretçi görünümünde gizlenmeli');
+} else {
+    const skinBlk = osuCasualEmptySkinOpen.find(b => b.meta?.slotId === 'osu_skin');
+    assert.equal(skinBlk?.meta?.optional, '1', 'osu_skin ziyaretçide boşken gizlenmesi için optional=1 olmalı');
+    assert.equal(TM.isBentoBlockEmpty(skinBlk), true, 'osu_skin boş olarak tespit edilmeli');
+}
 
 // osu! API sync: gizli API extraRow blokları zorla açılmamalı, PP içinde doğruluk tekrarı olmamalı
 const osuApiSample = TM.ADAPTERS.osu.toBlocks(null, {

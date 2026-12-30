@@ -967,7 +967,7 @@ export const renderBentoBlocksPart = {
         const activeHeroCount = heroBlocksList.length;
         const stretchHeroTypes = activeHeroCount >= 2
             ? new Set(['val_agents', 'lol_champion', 'bh_solo', 'bh_duo', 'osu_beatmap'])
-            : new Set(['val_agents', 'lol_champion', 'osu_beatmap']);
+            : new Set(['val_agents', 'lol_champion']);
         let gridRowsAttr = '';
         if (isTemplated && activeHeroCount > 0 && !isEditing) {
             const heroMin = activeHeroCount >= 2 ? 'var(--bento-row-hero-pair-sm)' : 'var(--bento-row-hero-sm)';

@@ -336,6 +336,10 @@
     max-height: clamp(176px, 31cqh, 232px);
 }
 
+.bento-card.is-templated:not(.is-editing)[data-hero-count="1"] .bento-block.bento-type-osu_beatmap {
+    height: clamp(176px, 31cqh, 232px);
+}
+
 .bento-card.is-templated:not(.is-editing) .bento-block.bento-type-cs2_weapon {
     height: auto;
     max-height: clamp(150px, 27cqh, 206px);

@@ -181,7 +181,6 @@ const DEFAULT_GAME_TEMPLATES = {
                 { slotId: 'osu_gear', type: 'main', span: 3, size: 'sm', variant: 'osu_gear', extraRow: '1', labelKey: 'bento.slot.osuGear', label: 'Ekipman', defaultValue: 'Tablet + KB', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_acc', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_acc', labelKey: 'bento.slot.osuAcc', label: 'Doğruluk', optionalExtra: true },
                 { slotId: 'osu_skin', type: 'main', span: 3, size: 'sm', variant: 'osu_skin', extraRow: '1', labelKey: 'bento.slot.osuSkin', label: 'Kullandığın Skin', optionalExtra: true },
-                { slotId: 'osu_global_rank', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_global_rank', labelKey: 'bento.slot.osuGlobalRank', label: 'Global Rank', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_country', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_country', labelKey: 'bento.slot.osuCountryRank', label: 'Ülke Sırası', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_grades', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_grades', labelKey: 'bento.slot.osuGrades', label: 'SS / S Sayısı', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_combo', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_combo', labelKey: 'bento.slot.osuMaxCombo', label: 'Max Kombo', optionalExtra: true, defaultHidden: true },
@@ -198,15 +197,15 @@ const DEFAULT_GAME_TEMPLATES = {
             slots: [
                 { slotId: 'osu_fav_map', type: 'osu_beatmap', span: 6, size: 'hero-lg', variant: 'fav_beatmap', metricKey: 'osu_fav_map', labelKey: 'bento.slot.osuFavMap', label: 'Favori Beatmap' },
                 { slotId: 'osu_best_play', type: 'osu_beatmap', span: 6, size: 'hero-pair-lg', variant: 'best_play', metricKey: 'osu_best_play', labelKey: 'bento.slot.osuBestPlay', label: 'Best Play', optionalHero: true, defaultHidden: true },
-                { slotId: 'osu_skin', type: 'main', span: 3, size: 'md', variant: 'osu_skin', labelKey: 'bento.slot.osuSkin', label: 'Kullandığın Skin' },
-                { slotId: 'osu_gear', type: 'main', span: 3, size: 'md', variant: 'osu_gear', labelKey: 'bento.slot.osuGear', label: 'Ekipman', defaultValue: 'Tablet + KB' },
-                { slotId: 'osu_hours', type: 'playtime', span: 3, size: 'sm', variant: 'dual', extraRow: '1', metricKey: 'osu_hours', labelKey: 'bento.slot.playtime', label: 'Oynama Süresi', optionalExtra: true },
+                { slotId: 'osu_gear', type: 'main', span: 3, size: 'sm', variant: 'osu_gear', extraRow: '1', labelKey: 'bento.slot.osuGear', label: 'Ekipman', defaultValue: 'Tablet + KB', optionalExtra: true },
                 { slotId: 'osu_mode', type: 'mode', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_mode', labelKey: 'bento.slot.osuMode', label: 'Oyun Modu', defaultValue: 'osu!standard', optionalExtra: true },
+                { slotId: 'osu_skin', type: 'main', span: 3, size: 'sm', variant: 'osu_skin', extraRow: '1', labelKey: 'bento.slot.osuSkin', label: 'Kullandığın Skin', optionalExtra: true, defaultHidden: true },
+                { slotId: 'osu_hours', type: 'playtime', span: 3, size: 'sm', variant: 'dual', extraRow: '1', metricKey: 'osu_hours', labelKey: 'bento.slot.playtime', label: 'Oynama Süresi', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_rank', type: 'rank', span: 3, size: 'sm', variant: 'dual', extraRow: '1', metricKey: 'osu_rank', labelKey: 'bento.slot.osuPp', label: 'Toplam PP', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_acc', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_acc', labelKey: 'bento.slot.osuAcc', label: 'Doğruluk', optionalExtra: true, defaultHidden: true },
-                { slotId: 'osu_global_rank', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_global_rank', labelKey: 'bento.slot.osuGlobalRank', label: 'Global Rank', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_country', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_country', labelKey: 'bento.slot.osuCountryRank', label: 'Ülke Sırası', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_grades', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_grades', labelKey: 'bento.slot.osuGrades', label: 'SS / S Sayısı', optionalExtra: true, defaultHidden: true },
+                { slotId: 'osu_combo', type: 'stat', span: 3, size: 'sm', extraRow: '1', metricKey: 'osu_combo', labelKey: 'bento.slot.osuMaxCombo', label: 'Max Kombo', optionalExtra: true, defaultHidden: true },
                 { slotId: 'osu_note', type: 'note', span: 6, size: 'sm', labelKey: 'bento.slot.note', label: 'Not', optionalExtra: true, defaultHidden: true }
             ]
         }
@@ -926,6 +925,7 @@ export const trophiesModulesPart = {
         const tpl = templates.find(t => t.id === templateId) || templates[0];
         const pool = Array.isArray(poolBlocks) ? poolBlocks.filter(Boolean) : [];
         const preserveSavedVisibility = Boolean(options.preserveSavedVisibility);
+        const resetVisibility = Boolean(options.resetVisibility);
         const peakFallback = pool.find(b => b.type === 'peak' && String(b.value || '').trim())
             || pool.find(b => b.type === 'rank' && b.meta?.peakValue)
             || (tur === 'osu' ? pool.find(b => b.type === 'metric' && b.meta?.variant === 'peak' && String(b.value || '').trim()) : null);
@@ -1000,6 +1000,7 @@ export const trophiesModulesPart = {
             }
             if (slot.queue) baseMeta.queue = slot.queue;
             if (slot.extraRow) baseMeta.extraRow = slot.extraRow;
+            else delete baseMeta.extraRow;
 
             const isApiAuto = Boolean(slot.apiAutoShow && found?.source === 'api' && String(found?.value || '').trim() && found.value !== '—');
             const isOptionalExtra = Boolean(slot.optionalExtra && !isApiAuto);
@@ -1010,7 +1011,10 @@ export const trophiesModulesPart = {
             if (isApiAuto) {
                 delete baseMeta.hidden;
             } else if (slot.optionalHero) {
-                if (preserveSavedVisibility && !pool.some(b => b.meta?.slotId === slot.slotId)) {
+                if (resetVisibility) {
+                    if (slot.defaultHidden) baseMeta.hidden = '1';
+                    else delete baseMeta.hidden;
+                } else if (preserveSavedVisibility && !pool.some(b => b.meta?.slotId === slot.slotId)) {
                     baseMeta.hidden = '1';
                 } else if (found?.meta?.hidden === '1') {
                     baseMeta.hidden = '1';
@@ -1023,7 +1027,10 @@ export const trophiesModulesPart = {
                 }
             } else if (isOptionalExtra) {
                 const hasSavedValue = Boolean(found && ((String(found.value || '').trim() && found.value !== '—') || String(found.meta?.link || '').trim()));
-                if (preserveSavedVisibility) {
+                if (resetVisibility) {
+                    if (slot.defaultHidden) baseMeta.hidden = '1';
+                    else delete baseMeta.hidden;
+                } else if (preserveSavedVisibility) {
                     if (found && found.meta?.hidden !== '1') delete baseMeta.hidden;
                     else baseMeta.hidden = '1';
                 } else if (found?.meta?.hidden === '1') {

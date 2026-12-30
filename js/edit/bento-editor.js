@@ -152,7 +152,7 @@ export const BentoEditor = {
         }
         d._blockStash = stash;
         d.template = templateId;
-        let nextBlocks = TrophiesManager.applyTemplateToBlocks(d.tur, templateId, stash);
+        let nextBlocks = TrophiesManager.applyTemplateToBlocks(d.tur, templateId, stash, { resetVisibility: true });
         const cachedRaw = d.raw || kartVerisi?._canli_trophies?.[d.tur] || (d.kullanici ? TrophiesManager._getCache?.(d.tur, d.kullanici, d.region || '') : null);
         if (cachedRaw) {
             nextBlocks = this._hydrateDraftFromRaw(nextBlocks, d.tur, d.kullanici, cachedRaw);
