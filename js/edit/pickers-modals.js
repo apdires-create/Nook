@@ -204,7 +204,11 @@ export const TagPicker = {
             ? RenderEngine.normalizeTagRows(tags, kartVerisi.front_data.tag_rows)
             : [tags.length, 0];
 
-        if (r1 < 3 && r2 === 0 && temizTag.length <= 12) {
+        const fitsSingleRow = (typeof RenderEngine !== 'undefined' && typeof RenderEngine.canFitTagsInSingleRow === 'function')
+            ? RenderEngine.canFitTagsInSingleRow([...tags, temizTag])
+            : (tags.length + 1 <= 2);
+
+        if (r2 === 0 && r1 < 4 && fitsSingleRow) {
             tags.push(temizTag);
             kartVerisi.front_data.tag_rows = [r1 + 1, 0];
         } else if (r1 <= r2 && r1 < 4) {
@@ -751,7 +755,7 @@ export const Sections = {
         },
         widgets: {
             baslik: 'Widgetlar',
-            alt: 'Monkeytype, Chess.com, Duolingo ve osu! istatistikleri.',
+            alt: 'Monkeytype, Chess.com, Lichess ve Duolingo istatistikleri.',
             icerik: 'eklediğin tüm widgetlar',
             renk: '#20c997',
             ikon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>'

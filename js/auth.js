@@ -1,8 +1,6 @@
 // #region 1: DURUM DEĞİŞKENLERİ VE HATA YÖNETİMİ
 function _authT(key, fallback = '') {
-    return (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
-        ? I18n.t(key, fallback)
-        : fallback;
+    return (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(key, fallback) : fallback;
 }
 
 let isLoginMode = true;

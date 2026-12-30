@@ -1,7 +1,7 @@
 import { AppState } from '../state.js';
 
 const _apiLang = () => (typeof I18n !== 'undefined' && typeof I18n.getLang === 'function') ? I18n.getLang() : 'tr';
-const _apiT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(key, fallback) : fallback;
+const _apiT = (key, fallback = '') => (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(key, fallback) : fallback;
 
 export const trophiesApiPart = {
     translateApiError(errorCode, fallback = '') {
@@ -33,9 +33,12 @@ export const trophiesApiPart = {
         };
 
         const snap = valItem.snap || {};
-        const valAgentsBlock = Array.isArray(snap.blocks) ? snap.blocks.find(b => b && b.type === 'val_agents') : null;
-        const selectedAgents = Array.isArray(valAgentsBlock?.meta?.agents) && valAgentsBlock.meta.agents.length > 0
-            ? valAgentsBlock.meta.agents.filter(Boolean)
+        const valAgentsBlocks = Array.isArray(snap.blocks)
+            ? snap.blocks.filter(b => b && b.type === 'val_agents' && b.meta?.hidden !== '1')
+            : [];
+        const blockAgents = valAgentsBlocks.flatMap(b => Array.isArray(b?.meta?.agents) ? b.meta.agents : []).filter(Boolean);
+        const selectedAgents = blockAgents.length > 0
+            ? [...new Set(blockAgents)]
             : [snap.ajan1, snap.ajan2, snap.ajan3].filter(Boolean);
 
         const doPreload = () => {
@@ -53,12 +56,15 @@ export const trophiesApiPart = {
             this.getValorantAgents().then(doPreload).catch(() => {});
         }
 
-        if (snap.aktif) {
-            preloadUrl(this.getRankEmblemUrl('valorant', snap.aktif));
-        }
-        if (snap.peak) {
-            preloadUrl(this.getRankEmblemUrl('valorant', snap.peak));
-        }
+        const blockRanks = Array.isArray(snap.blocks)
+            ? snap.blocks
+                .filter(b => b && (b.type === 'rank' || b.type === 'peak') && b.meta?.hidden !== '1')
+                .flatMap(b => [b.value, b.meta?.peakValue])
+                .filter(Boolean)
+            : [];
+        [snap.aktif, snap.peak, ...blockRanks].forEach(tier => {
+            if (tier) preloadUrl(this.getRankEmblemUrl('valorant', tier));
+        });
     },
 
     /**
@@ -82,7 +88,10 @@ export const trophiesApiPart = {
 
         const snap = lolItem.snap || {};
         const blockRanks = Array.isArray(snap.blocks)
-            ? snap.blocks.filter(b => b && (b.type === 'rank' || b.type === 'peak') && b.value).map(b => b.value)
+            ? snap.blocks
+                .filter(b => b && (b.type === 'rank' || b.type === 'peak') && b.meta?.hidden !== '1')
+                .flatMap(b => [b.value, b.meta?.peakValue])
+                .filter(Boolean)
             : [];
         [
             snap.aktif,
@@ -97,15 +106,26 @@ export const trophiesApiPart = {
             if (tier) preloadUrl(this.getRankEmblemUrl('lol', tier));
         });
 
-        const champBlock = Array.isArray(snap.blocks) ? snap.blocks.find(b => b && b.type === 'lol_champion') : null;
-        const champId = String(champBlock?.meta?.champId || snap.sampiyon || '').trim();
-        if (champId) {
-            const kostumNo = Number.isFinite(Number(champBlock?.meta?.skinNum ?? snap.kostumNo))
-                ? Number(champBlock?.meta?.skinNum ?? snap.kostumNo)
-                : 0;
-            const useSplash = Number(champBlock?.span) >= 4;
-            const folder = useSplash ? 'splash' : 'loading';
-            preloadUrl(`https://ddragon.leagueoflegends.com/cdn/img/champion/${folder}/${encodeURIComponent(champId)}_${kostumNo}.jpg`);
+        const champBlocks = Array.isArray(snap.blocks)
+            ? snap.blocks.filter(b => b && b.type === 'lol_champion' && b.meta?.hidden !== '1')
+            : [];
+        if (champBlocks.length > 0) {
+            champBlocks.forEach(champBlock => {
+                const champId = String(champBlock?.meta?.champId || champBlock?.value || '').trim();
+                if (!champId) return;
+                const kostumNo = Number.isFinite(Number(champBlock?.meta?.skinNum))
+                    ? Number(champBlock.meta.skinNum)
+                    : 0;
+                const useSplash = Number(champBlock?.span) >= 4;
+                const folder = useSplash ? 'splash' : 'loading';
+                preloadUrl(`https://ddragon.leagueoflegends.com/cdn/img/champion/${folder}/${encodeURIComponent(champId)}_${kostumNo}.jpg`);
+            });
+        } else {
+            const champId = String(snap.sampiyon || '').trim();
+            if (champId) {
+                const kostumNo = Number.isFinite(Number(snap.kostumNo)) ? Number(snap.kostumNo) : 0;
+                preloadUrl(`https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(champId)}_${kostumNo}.jpg`);
+            }
         }
     },
 
@@ -139,21 +159,107 @@ export const trophiesApiPart = {
         }
     },
 
+    preloadOsuAssets(gamingList) {
+        if (!Array.isArray(gamingList)) return;
+        const osuItem = gamingList.find(t => t && t.tur === 'osu');
+        if (!osuItem) return;
+
+        if (!this._preloadedUrls) this._preloadedUrls = new Set();
+        if (!this._loadedUrls) this._loadedUrls = new Set();
+        const preloadUrl = (url) => {
+            if (!url || this._preloadedUrls.has(url)) return;
+            this._preloadedUrls.add(url);
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = () => { this._loadedUrls.add(url); };
+            img.src = url;
+        };
+
+        const blocks = Array.isArray(osuItem.snap?.blocks) ? osuItem.snap.blocks : [];
+        blocks
+            .filter(b => b && b.type === 'osu_beatmap' && b.meta?.hidden !== '1' && b.meta?.beatmapsetId)
+            .forEach(b => {
+                const url = this.getOsuBeatmapCoverUrl?.(b.meta.beatmapsetId) || '';
+                if (url) preloadUrl(url);
+            });
+    },
+
+    async searchOsuBeatmaps({ source = 'search', q = '', userId = '', playmode = '' } = {}) {
+        if (typeof supabaseClient === 'undefined' || !supabaseClient?.functions) {
+            return { items: [], apiUnavailable: true };
+        }
+        try {
+            const { data, error } = await supabaseClient.functions.invoke('bright-task', {
+                body: {
+                    action: 'osu_beatmap_search',
+                    source,
+                    q: String(q || '').trim().slice(0, 80),
+                    userId: String(userId || '').replace(/[^\d]/g, '').slice(0, 12),
+                    playmode: String(playmode || '').trim().toLowerCase(),
+                    lang: _apiLang()
+                }
+            });
+            if (error || !data) return { items: [], apiUnavailable: Boolean(error) };
+            return {
+                items: Array.isArray(data.items) ? data.items : [],
+                apiUnavailable: Boolean(data.apiUnavailable)
+            };
+        } catch {
+            return { items: [], apiUnavailable: true };
+        }
+    },
+
+    async fetchOsuBeatmapScore(beatmapId, userId, playmode = 'osu') {
+        const cleanMapId = String(beatmapId || '').replace(/[^\d]/g, '').slice(0, 12);
+        const cleanUserId = String(userId || '').replace(/[^\d]/g, '').slice(0, 12);
+        if (!cleanMapId || !cleanUserId || typeof supabaseClient === 'undefined' || !supabaseClient?.functions) {
+            return null;
+        }
+        try {
+            const { data, error } = await supabaseClient.functions.invoke('bright-task', {
+                body: {
+                    action: 'osu_beatmap_score',
+                    beatmapId: cleanMapId,
+                    userId: cleanUserId,
+                    playmode: String(playmode || 'osu').trim().toLowerCase(),
+                    lang: _apiLang()
+                }
+            });
+            if (error || !data?.score) return null;
+            return data.score;
+        } catch {
+            return null;
+        }
+    },
+
     _staleCheckedKeys: null,
     _staleInflight: null,
     _staleQueuePromise: null,
     STALE_GAMING_TTL_MS: 24 * 60 * 60 * 1000,
 
     _isStaleGamingSupported(tur) {
-        return new Set(['valorant', 'lol', 'cs2', 'faceit', 'tft', 'brawlhalla']).has(String(tur || '').toLowerCase().trim());
+        return new Set(['valorant', 'lol', 'cs2', 'faceit', 'tft', 'brawlhalla', 'osu']).has(String(tur || '').toLowerCase().trim());
+    },
+
+    _isStaleWidgetSupported(tur) {
+        return new Set(['monkeytype', 'chess', 'lichess', 'duolingo']).has(String(tur || '').toLowerCase().trim());
+    },
+
+    _isStaleRefreshSupported(tur) {
+        return this._isStaleGamingSupported(tur) || this._isStaleWidgetSupported(tur);
     },
 
     _isItemApiEnabled(item) {
         const snap = item?.snap;
-        if (!snap || typeof snap !== 'object') return false;
+        if (!snap || typeof snap !== 'object') {
+            return this._isStaleWidgetSupported(item?.tur);
+        }
         const hasApiBlock = Array.isArray(snap.blocks) && snap.blocks.some(b => b && b.source === 'api');
         if (snap.v === 2) {
             return snap.verification === 'api' || hasApiBlock;
+        }
+        if (this._isStaleWidgetSupported(item?.tur)) {
+            return snap.verification !== 'manual' && !snap.manualAktif;
         }
         return snap.verification === 'api' || hasApiBlock || (Boolean(snap.raw) && !snap.manualAktif);
     },
@@ -161,7 +267,7 @@ export const trophiesApiPart = {
     async refreshStaleGaming(kart, item) {
         const username = String(kart?.kullanici_adi || '').trim();
         const normTur = String(item?.tur || '').toLowerCase().trim();
-        if (!username || !normTur || !this._isStaleGamingSupported(normTur)) return false;
+        if (!username || !normTur || !this._isStaleRefreshSupported(normTur)) return false;
         if (typeof supabaseClient === 'undefined' || !supabaseClient?.functions) return false;
 
         if (!this._staleCheckedKeys) this._staleCheckedKeys = new Set();
@@ -170,6 +276,9 @@ export const trophiesApiPart = {
         const checkKey = `${username.toLowerCase()}:${normTur}`;
         if (this._staleCheckedKeys.has(checkKey)) return false;
         if (this._staleInflight.has(checkKey)) return await this._staleInflight.get(checkKey);
+
+        const isWidget = this._isStaleWidgetSupported(normTur);
+        const targetListKey = isWidget ? 'widgets' : 'gaming';
 
         const prevQueue = this._staleQueuePromise || Promise.resolve();
         const task = prevQueue.catch(() => {}).then(async () => {
@@ -186,9 +295,10 @@ export const trophiesApiPart = {
                 this._staleCheckedKeys.add(checkKey);
                 if (error || !data) return false;
 
-                // localStorage önbelleğinden sonra kart.gaming yeniden yüklendiyse güncel nesneyi bul
-                const liveTarget = (Array.isArray(kart?.gaming)
-                    ? kart.gaming.find(g => g && String(g.tur || '').toLowerCase() === normTur)
+                // localStorage önbelleğinden sonra kart.gaming/widgets yeniden yüklendiyse güncel nesneyi bul
+                const liveList = kart?.[targetListKey];
+                const liveTarget = (Array.isArray(liveList)
+                    ? liveList.find(g => g && String(g.tur || '').toLowerCase() === normTur)
                     : null) || item;
 
                 if (data.refreshed && data.sonuc) {
@@ -200,9 +310,10 @@ export const trophiesApiPart = {
                     }
                     if (!kart._canli_trophies) kart._canli_trophies = {};
                     kart._canli_trophies[normTur] = data.sonuc;
+                    if (normTur === 'monkeytype') kart.canli_monkeytype = data.sonuc;
                     const region = String(liveTarget.snap?.region || '').toLowerCase().trim();
-                    const handle = liveTarget.kullanici || item.kullanici;
-                    const cacheKey = region ? `${handle}_${region}` : String(handle);
+                    const handle = String(liveTarget.kullanici || liveTarget.ayarlar?.kullanici || item.kullanici || item.ayarlar?.kullanici || '').trim();
+                    const cacheKey = region ? `${handle}_${region}` : handle;
                     this._setCache(normTur, cacheKey, data.sonuc);
                     if (typeof window.yerelOnbellekKaydet === 'function') {
                         window.yerelOnbellekKaydet(kart);
@@ -228,7 +339,8 @@ export const trophiesApiPart = {
     },
 
     async _syncItemIfNeeded(kart, item) {
-        if (!item || !item.tur || !item.kullanici) return false;
+        const handle = String(item?.kullanici || item?.ayarlar?.kullanici || '').trim();
+        if (!item || !item.tur || !handle) return false;
         if (!kart._canli_trophies) kart._canli_trophies = {};
         const normTur = String(item.tur).toLowerCase().trim();
 
@@ -240,8 +352,8 @@ export const trophiesApiPart = {
         );
         if (isExplicitManualV2) return false;
 
-        // Gaming kayıtları için 24 saatlik DB-temelli lazy yenileme
-        if (this._isStaleGamingSupported(normTur)) {
+        // Gaming ve desteklenen Widget kayıtları için 24 saatlik DB-temelli lazy yenileme
+        if (this._isStaleRefreshSupported(normTur)) {
             if (!this._isItemApiEnabled(item)) return false;
             const lastSynced = Number(item.snap?.apiSyncedAt || item.snap?.ts || 0);
             if (Number.isFinite(lastSynced) && lastSynced > 0 && (Date.now() - lastSynced) < this.STALE_GAMING_TTL_MS) {
@@ -250,16 +362,16 @@ export const trophiesApiPart = {
             return await this.refreshStaleGaming(kart, item);
         }
 
-        // Açık API'li widget'lar için mevcut oturum içi canlı çekim
+        // Desteklenmeyen diğer açık API türleri için mevcut oturum içi canlı çekim
         const region = item.snap?.region || '';
         const hasLive = Boolean(kart._canli_trophies?.[item.tur]);
-        const hasCache = Boolean(this._getCache?.(item.tur, item.kullanici, region));
-        const flagKey = `_fetchingTrophy_${item.tur}_${item.kullanici}`;
+        const hasCache = Boolean(this._getCache?.(item.tur, handle, region));
+        const flagKey = `_fetchingTrophy_${item.tur}_${handle}`;
         if (hasLive || hasCache || window[flagKey]) return false;
 
         window[flagKey] = true;
         try {
-            const fetched = await this.canliVeriCek(item.tur, item.kullanici, false, region);
+            const fetched = await this.canliVeriCek(item.tur, handle, false, region);
             if (fetched) {
                 kart._canli_trophies[item.tur] = fetched;
                 if (item.tur === 'monkeytype') kart.canli_monkeytype = fetched;
@@ -283,6 +395,7 @@ export const trophiesApiPart = {
         this.preloadValorantAssets(kart.gaming);
         this.preloadLoLAssets(kart.gaming);
         this.preloadCS2Assets(kart.gaming);
+        this.preloadOsuAssets(kart.gaming);
 
         const games = this.aktifOyunlariAl?.(kart) || [];
         const widgets = this.aktifWidgetlariAl?.(kart) || [];
@@ -574,8 +687,8 @@ export const trophiesApiPart = {
             if (cached) return cached;
         }
 
-        // 1. Öncelik: Yalnızca sunucu API anahtarı / OAuth gerektiren türlerde 'bright-task' Edge Function
-        const EDGE_SUPPORTED = new Set(['valorant', 'lol', 'cs2', 'faceit', 'tft', 'brawlhalla', 'osu']);
+        // 1. Öncelik: Edge Function ('bright-task') destekli türler (hata halinde istemci adaptörü yedek olur)
+        const EDGE_SUPPORTED = new Set(['valorant', 'lol', 'cs2', 'faceit', 'tft', 'brawlhalla', 'osu', 'monkeytype', 'chess', 'lichess', 'duolingo']);
         if (EDGE_SUPPORTED.has(normTur) && typeof supabaseClient !== 'undefined' && supabaseClient?.functions) {
             try {
                 const { data, error } = await supabaseClient.functions.invoke('bright-task', {

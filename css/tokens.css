@@ -259,6 +259,21 @@
     --companion-row-drag-border: dashed 1px var(--accent-color);
     --companion-row-drag-shadow: 0 0 12px var(--accent-glow);
 
+    /* Bento Kart & Sabit Slot Yükseklik Tokenları (5:7 Kart Sıfır-Scroll Bütçesi) */
+    --bento-card-gap: clamp(7px, 1.5cqh, 11px);
+    --bento-gap-y: clamp(6px, 1.35cqh, 10px);
+    --bento-gap-x: clamp(6px, 1.7cqw, 10px);
+    --bento-slot-pad-y: clamp(7px, 1.5cqh, 11px);
+    --bento-slot-pad-x: clamp(8px, 2.2cqw, 13px);
+    --bento-row-sm: clamp(50px, 9.6cqh, 68px);
+    --bento-row-md: clamp(60px, 11.6cqh, 82px);
+    --bento-row-hero-xl: clamp(172px, 33cqh, 256px);
+    --bento-row-hero-lg: clamp(146px, 27.5cqh, 214px);
+    --bento-row-hero-sm: clamp(120px, 22cqh, 172px);
+    --bento-row-hero-pair-lg: clamp(106px, 19.6cqh, 156px);
+    --bento-row-hero-pair-md: clamp(92px, 16.6cqh, 132px);
+    --bento-row-hero-pair-sm: clamp(76px, 13.6cqh, 110px);
+
 }
 /* #endregion */
 

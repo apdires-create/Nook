@@ -1,8 +1,6 @@
 import { AppState } from '../state.js';
 
-const _vitrinT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
-    ? I18n.t(key, fallback)
-    : fallback;
+const _vitrinT = (key, fallback = '') => (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(key, fallback) : fallback;
 
 export const renderVitrinPart = {
     vitrinCiz(data) {
@@ -164,6 +162,22 @@ export const renderVitrinPart = {
         window.addEventListener('scroll', hideTooltip, { passive: true, capture: true });
     },
 
+    estimateTagRowWidthCqw(tags) {
+        if (!Array.isArray(tags) || tags.length === 0) return 0;
+        const gaps = Math.max(0, tags.length - 1) * 1.5;
+        const pills = tags.reduce((sum, t) => {
+            const len = String(t || '').trim().length;
+            return sum + 4.8 + len * 1.95;
+        }, 0);
+        return pills + gaps;
+    },
+
+    canFitTagsInSingleRow(tags, maxWidthCqw = 83) {
+        if (!Array.isArray(tags) || tags.length <= 2) return true;
+        if (tags.length > 4) return false;
+        return this.estimateTagRowWidthCqw(tags) <= maxWidthCqw;
+    },
+
     normalizeTagRows(tags, rawRows) {
         const total = Array.isArray(tags) ? tags.length : 0;
         if (total === 0) return [0, 0];
@@ -177,14 +191,15 @@ export const renderVitrinPart = {
             }
         }
 
-        // Varsayılan dengeli bölünme: toplam karakter ağırlığına göre 1. ve 2. satıra paylaştır
+        // Tek satıra sığan etiketleri ikinci satıra taşıma; sığmıyorsa dengeli böl
         if (total <= 2) {
-            const sumLen = tags.reduce((acc, t) => acc + String(t).trim().length, 0);
-            return sumLen > 24 ? [1, 1] : [total, 0];
+            return [total, 0];
+        }
+        if (this.canFitTagsInSingleRow(tags)) {
+            return [total, 0];
         }
         if (total === 3) {
-            const sumLen = tags.reduce((acc, t) => acc + String(t).trim().length, 0);
-            return sumLen <= 22 ? [3, 0] : [2, 1];
+            return [2, 1];
         }
         const half = Math.ceil(total / 2);
         return [Math.min(4, half), Math.max(0, total - Math.min(4, half))];

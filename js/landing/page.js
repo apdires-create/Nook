@@ -532,6 +532,7 @@ export function landingEkraniniBaslat() {
         const applyBackdropProgress = (p) => {
             landingScreen.style.setProperty('--landing-scroll-p', p.toFixed(4));
             landingScreen.classList.toggle('is-scrolled', p > 0.02);
+            landingScreen.classList.toggle('is-ocean-dimmed', p >= 0.92);
         };
 
         const tickBackdrop = () => {
@@ -754,5 +755,36 @@ export function landingEkraniniBaslat() {
             } catch {}
         });
     });
+
+    // Footer Discord topluluk tanıtım pop-up'ı
+    const discordTrigger = document.getElementById('landing-discord-trigger');
+    const discordModal = document.getElementById('landing-discord-modal');
+    const discordClose = document.getElementById('landing-discord-close');
+    const discordJoin = document.getElementById('landing-discord-join');
+    if (discordJoin && typeof NookShared !== 'undefined' && NookShared.DISCORD_INVITE_URL) {
+        discordJoin.href = NookShared.DISCORD_INVITE_URL;
+    }
+    if (discordTrigger && discordModal) {
+        const closeDiscordModal = () => {
+            if (discordModal.hidden) return;
+            discordModal.hidden = true;
+            discordTrigger.focus?.();
+        };
+        const openDiscordModal = () => {
+            discordModal.hidden = false;
+            landingAudio.playSfx('tab');
+            (discordJoin || discordClose)?.focus?.();
+        };
+        discordTrigger.addEventListener('click', openDiscordModal);
+        discordClose?.addEventListener('click', closeDiscordModal);
+        discordModal.addEventListener('click', (e) => {
+            if (e.target === discordModal) closeDiscordModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !discordModal.hidden) {
+                closeDiscordModal();
+            }
+        });
+    }
 
 }

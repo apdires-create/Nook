@@ -180,13 +180,54 @@ function replaceBlock(html, markerName, replacement) {
     return html.replace(rx, replacement);
 }
 
+function loadChangelog() {
+    const changelogPath = path.join(ROOT, 'changelog.json');
+    if (!fs.existsSync(changelogPath)) {
+        throw new Error('Missing changelog.json in project root');
+    }
+    const raw = JSON.parse(fs.readFileSync(changelogPath, 'utf8'));
+    const version = typeof raw.version === 'string' ? raw.version.trim() : '';
+    const schemaVersion = raw.schemaVersion;
+    const date = typeof raw.date === 'string' ? raw.date.trim() : '';
+
+    if (!version) throw new Error('changelog.json: version boş olamaz');
+    if (!Number.isInteger(schemaVersion) || schemaVersion < 1) {
+        throw new Error('changelog.json: schemaVersion pozitif bir tam sayı olmalı');
+    }
+    if (!date) throw new Error('changelog.json: date boş olamaz');
+    if (!raw.title?.tr || !raw.title?.en) {
+        throw new Error('changelog.json: title.tr ve title.en zorunludur');
+    }
+    if (!Array.isArray(raw.notes?.tr) || !Array.isArray(raw.notes?.en)) {
+        throw new Error('changelog.json: notes.tr ve notes.en dizi olmalıdır');
+    }
+
+    return {
+        version,
+        schemaVersion,
+        major: Boolean(raw.major),
+        date,
+        title: { tr: String(raw.title.tr), en: String(raw.title.en) },
+        summary: {
+            tr: typeof raw.summary?.tr === 'string' ? raw.summary.tr.trim() : '',
+            en: typeof raw.summary?.en === 'string' ? raw.summary.en.trim() : ''
+        },
+        notes: {
+            tr: raw.notes.tr.map(String),
+            en: raw.notes.en.map(String)
+        }
+    };
+}
+
 async function main() {
     fs.rmSync(DIST, { recursive: true, force: true });
     fs.mkdirSync(BUNDLES_DIR, { recursive: true });
 
+    const changelog = loadChangelog();
+
     // 1. Rota CSS Paketleri
     const landingCssFiles = ['css/tokens.css', 'css/base.css', 'css/landing.css', 'css/modal.css', 'css/auth.css'];
-    const profileCssFiles = ['css/tokens.css', 'css/base.css', 'css/front.css', 'css/back.css', 'css/modal.css', 'css/auth.css', 'css/onboarding.css'];
+    const profileCssFiles = ['css/tokens.css', 'css/base.css', 'css/front.css', 'css/back.css', 'css/bento.css', 'css/modal.css', 'css/auth.css', 'css/onboarding.css'];
     const ownerCssFiles = ['css/owner.css'];
 
     const [landingCss, profileCss, ownerCss] = await Promise.all([
@@ -199,7 +240,7 @@ async function main() {
     const themes = await buildThemes();
 
     // 3. JS Paketleri
-    const coreFiles = ['js/config.js', 'js/i18n.js', 'js/shared.js', 'js/theme.js', 'js/auth.js', 'js/market.js'];
+    const coreFiles = ['js/config.js', 'js/i18n.js', 'js/shared.js', 'js/theme.js', 'js/auth.js', 'js/market.js', 'js/updater.js'];
     const landingSourceFiles = ['js/landing.js', ...walkFiles('js/landing', '.js')];
     const profileSourceFiles = [
         'js/entries/profile.js',
@@ -224,6 +265,20 @@ async function main() {
         buildEsbuildJs('404-redirect', 'js/404-redirect.js', { format: 'iife', rawSourceFiles: ['js/404-redirect.js'] })
     ]);
 
+    const buildIdInput = [
+        changelog.version,
+        String(changelog.schemaVersion),
+        landingCss.fileName,
+        profileCss.fileName,
+        ownerCss.fileName,
+        coreJs.fileName,
+        landingJs.fileName,
+        profileJs.fileName,
+        ownerJs.fileName,
+        redirect404Js.fileName
+    ].join('|');
+    const buildId = sha256Short(Buffer.from(buildIdInput, 'utf8'));
+
     const [bootJs, mainJs] = await Promise.all([
         buildEsbuildJs('boot', 'js/boot.js', {
             format: 'iife',
@@ -240,7 +295,10 @@ async function main() {
                 __NOOK_LANDING_JS__: JSON.stringify(`./${landingJs.fileName}`),
                 __NOOK_PROFILE_JS__: JSON.stringify(`./${profileJs.fileName}`),
                 __NOOK_OWNER_JS__: JSON.stringify(`./${ownerJs.fileName}`),
-                __NOOK_OWNER_CSS__: JSON.stringify(`bundles/${ownerCss.fileName}`)
+                __NOOK_OWNER_CSS__: JSON.stringify(`bundles/${ownerCss.fileName}`),
+                __NOOK_APP_VERSION__: JSON.stringify(changelog.version),
+                __NOOK_SCHEMA_VERSION__: JSON.stringify(changelog.schemaVersion),
+                __NOOK_BUILD_ID__: JSON.stringify(buildId)
             }
         })
     ]);
@@ -338,8 +396,25 @@ async function main() {
         }
     };
 
+    const generatedAt = new Date().toISOString();
+    const versionInfo = {
+        version: changelog.version,
+        schemaVersion: changelog.schemaVersion,
+        major: changelog.major,
+        buildId,
+        generatedAt,
+        date: changelog.date,
+        title: changelog.title,
+        summary: changelog.summary,
+        notes: changelog.notes
+    };
+    fs.writeFileSync(path.join(DIST, 'version.json'), JSON.stringify(versionInfo, null, 2), 'utf8');
+
     const manifest = {
-        generatedAt: new Date().toISOString(),
+        version: changelog.version,
+        schemaVersion: changelog.schemaVersion,
+        buildId,
+        generatedAt,
         bundles: {
             landingCss,
             profileCss,
@@ -357,7 +432,7 @@ async function main() {
     };
 
     fs.writeFileSync(path.join(DIST, 'bundle-manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
-    console.log('Build tamamlandı -> dist/ (manifest: dist/bundle-manifest.json)');
+    console.log(`Build tamamlandı -> dist/ (v${changelog.version} #${buildId}, manifest: dist/bundle-manifest.json)`);
 }
 
 main().catch((err) => {

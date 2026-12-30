@@ -8,6 +8,16 @@ const BUNDLE_PATHS = {
     ownerCss: typeof __NOOK_OWNER_CSS__ !== 'undefined' ? __NOOK_OWNER_CSS__ : 'css/owner.css'
 };
 
+const NOOK_BUILD = {
+    version: typeof __NOOK_APP_VERSION__ !== 'undefined' ? __NOOK_APP_VERSION__ : 'dev',
+    schemaVersion: typeof __NOOK_SCHEMA_VERSION__ !== 'undefined' ? __NOOK_SCHEMA_VERSION__ : 0,
+    buildId: typeof __NOOK_BUILD_ID__ !== 'undefined' ? __NOOK_BUILD_ID__ : 'dev'
+};
+
+if (typeof window !== 'undefined') {
+    window.NOOK_BUILD = NOOK_BUILD;
+}
+
 const initApp = async () => {
     const syncPageHiddenState = () => {
         document.documentElement.classList.toggle('is-page-hidden', document.hidden);
@@ -18,6 +28,11 @@ const initApp = async () => {
     // 0. Çoklu dil (TR / EN) yöneticisini başlat
     if (typeof I18n !== 'undefined' && typeof I18n.init === 'function') {
         I18n.init();
+    }
+
+    // 0.5: Sürüm kontrolü ve güvenli önbellek şema temizliği
+    if (typeof NookUpdater !== 'undefined' && typeof NookUpdater.init === 'function') {
+        NookUpdater.init(NOOK_BUILD);
     }
 
     // 1. Auth modalını tüm sayfalarda ve kurtarma akışlarında global olarak hazırla
@@ -44,6 +59,18 @@ const initApp = async () => {
     // SENARYO A: URL PARAMETRESİ YOKSA -> LANDING PAGE
     // ========================================================
     if (!KULLANICI_ADI) {
+        const isMeRedirect = (typeof urlParams !== 'undefined' ? urlParams : new URLSearchParams(window.location.search)).get('me') === '1';
+        if (isMeRedirect) {
+            await authPromise;
+            if (typeof aktifKullaniciAdi !== 'undefined' && aktifKullaniciAdi) {
+                const targetUrl = (typeof buildProfileUrl === 'function')
+                    ? buildProfileUrl(aktifKullaniciAdi)
+                    : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
+                window.location.replace(targetUrl);
+                return;
+            }
+        }
+
         document.title = 'Nook';
         document.documentElement.classList.remove('is-profile-loading');
         if (profileStage) profileStage.style.display = 'none';
@@ -172,6 +199,17 @@ const initApp = async () => {
 
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
+        // 3.3: Onboarding durumunu perde kalkmadan senkronize et (açılışta pop'lama olmasın)
+        if (typeof Onboarding !== 'undefined') {
+            Onboarding.init(typeof kartVerisi !== 'undefined' ? kartVerisi?.onboarding : null);
+            if (typeof Onboarding.evaluateAffordances === 'function') {
+                Onboarding.evaluateAffordances({ deferMotions: true });
+            }
+            if (typeof Onboarding.refreshChecklist === 'function') {
+                Onboarding.refreshChecklist();
+            }
+        }
+
         // FOUC önleyici perde sınıfını kaldır ve yükleme perdesini aç
         document.documentElement.classList.remove('is-profile-loading');
 
@@ -184,7 +222,6 @@ const initApp = async () => {
         }
 
         if (typeof Onboarding !== 'undefined') {
-            Onboarding.init(typeof kartVerisi !== 'undefined' ? kartVerisi?.onboarding : null);
             setTimeout(() => {
                 Onboarding.startSessionUX();
             }, 500);

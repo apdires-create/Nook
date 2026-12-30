@@ -3,9 +3,7 @@
  * Her zaman o an aktif olarak görüntülenen profilin bağlantısını paylaşır.
  */
 
-const _shareT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
-    ? I18n.t(key, fallback)
-    : fallback;
+const _shareT = (key, fallback = '') => (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(key, fallback) : fallback;
 
 const ShareManager = {
     QR_LIB_URL: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',

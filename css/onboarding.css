@@ -549,15 +549,52 @@ body.is-theme-previewing .nook-checklist {
 
 .nook-checklist-done-banner {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 6px 8px;
+    padding: 8px 10px;
     border-radius: 10px;
     background: var(--accent-surface);
     color: var(--accent-ink, var(--text-primary));
     font-size: 0.78rem;
     font-weight: 700;
+    text-align: center;
+}
+
+.nook-checklist-done-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nook-checklist-community {
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.71rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-secondary);
+}
+
+.nook-checklist-discord-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent-color);
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.nook-checklist-discord-link:hover {
+    opacity: 0.85;
+    text-decoration: underline;
 }
 
 .nook-checklist-done-banner[hidden] {

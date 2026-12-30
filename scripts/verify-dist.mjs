@@ -57,6 +57,7 @@ async function main() {
     for (const rel of [
         'dist/index.html',
         'dist/404.html',
+        'dist/version.json',
         'dist/CNAME',
         'dist/.nojekyll',
         'dist/favicon.svg',
@@ -122,8 +123,18 @@ async function main() {
         assert.equal(profileCode.includes(forbidden), false, `Profile bundle beklenmeyen sembol içeriyor: ${forbidden}`);
     }
 
+    const versionInfo = JSON.parse(fs.readFileSync(path.join(DIST, 'version.json'), 'utf8'));
+    assert.equal(typeof versionInfo.version, 'string', 'dist/version.json version string olmalı');
+    assert.ok(versionInfo.version.length > 0, 'dist/version.json version boş olamaz');
+    assert.equal(Number.isInteger(versionInfo.schemaVersion) && versionInfo.schemaVersion >= 1, true, 'dist/version.json schemaVersion pozitif tam sayı olmalı');
+    assert.equal(versionInfo.buildId, manifest.buildId, 'dist/version.json buildId ile bundle-manifest.json eşleşmiyor');
+    assert.equal(versionInfo.version, manifest.version, 'dist/version.json version ile bundle-manifest.json eşleşmiyor');
+    assert.equal(typeof versionInfo.major, 'boolean', 'dist/version.json major boolean olmalı');
+    assert.ok(versionInfo.title?.tr && versionInfo.title?.en, 'dist/version.json title.tr/en eksik');
+    assert.equal(Array.isArray(versionInfo.notes?.tr) && Array.isArray(versionInfo.notes?.en), true, 'dist/version.json notes.tr/en dizi olmalı');
+
     const mainCode = fs.readFileSync(path.join(DIST, 'bundles', mainJs.fileName), 'utf8');
-    for (const expectedRef of [landingJs.fileName, profileJs.fileName, ownerJs.fileName, ownerCss.fileName]) {
+    for (const expectedRef of [landingJs.fileName, profileJs.fileName, ownerJs.fileName, ownerCss.fileName, manifest.buildId, manifest.version]) {
         assert.ok(mainCode.includes(expectedRef), `main bundle içinde eksik referans: ${expectedRef}`);
     }
 

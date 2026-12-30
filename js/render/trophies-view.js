@@ -79,7 +79,7 @@ export const renderTrophiesViewPart = {
         const tekilIsim = isWidgetsMode ? _tr('wing.widget', 'Widget') : _tr('wing.game', 'Oyun');
         const ekleButonMetni = isWidgetsMode ? _tr('wing.addWidget', 'Widget Ekle') : _tr('wing.addGame', 'Oyun Ekle');
         const bosAciklamaSahip = isWidgetsMode
-            ? _tr('wing.emptyOwnerWidgets', 'Monkeytype, Chess.com, Duolingo ve osu! istatistiklerini ve serilerini profilinde sergile.')
+            ? _tr('wing.emptyOwnerWidgets', 'Monkeytype, Chess.com, Lichess ve Duolingo istatistiklerini ve serilerini profilinde sergile.')
             : _tr('wing.emptyOwnerGames', 'Rekabetçi oyun derecelerini, aktif ve zirve (peak) elolarını profilinde sergile.');
         const bosBaslikZiyaretci = isWidgetsMode
             ? _tr('wing.emptyVisitorWidgetsTitle', 'Henüz Widget Eklenmemiş')
@@ -247,11 +247,12 @@ export const renderTrophiesViewPart = {
 
             // Oyun detayına özel atmosferik banner sınıfları
             if (trophiesCompanion) {
-                trophiesCompanion.classList.remove('is-lol-view', 'is-valorant-view', 'is-cs2-view', 'is-brawlhalla-view');
+                trophiesCompanion.classList.remove('is-lol-view', 'is-valorant-view', 'is-cs2-view', 'is-brawlhalla-view', 'is-osu-view');
                 if (activeTur === 'lol') trophiesCompanion.classList.add('is-lol-view');
                 else if (activeTur === 'valorant') trophiesCompanion.classList.add('is-valorant-view');
                 else if (activeTur === 'cs2' || activeTur === 'faceit') trophiesCompanion.classList.add('is-cs2-view');
                 else if (activeTur === 'brawlhalla') trophiesCompanion.classList.add('is-brawlhalla-view');
+                else if (activeTur === 'osu') trophiesCompanion.classList.add('is-osu-view');
             }
 
             const seciliOge = aktifTrophyler.find(t => t.tur === activeTur) || null;
@@ -283,9 +284,11 @@ export const renderTrophiesViewPart = {
                     AppState.manualTrophyMaster = true;
                     if (trophiesCompanion) trophiesCompanion.classList.remove('is-detail-editing');
                     if (typeof EditManager !== 'undefined' && EditManager.BentoEditor?.draft) {
+                        EditManager.BentoEditor.closeModal(false);
+                        EditManager.BentoEditor._unbindApiMenuClose?.();
+                        EditManager.BentoEditor._unbindEditorKeydown?.();
                         EditManager.BentoEditor.draft = null;
                         EditManager.BentoEditor.activeBlockId = null;
-                        EditManager.BentoEditor.drawerOpen = false;
                         EditManager.BentoEditor._apiStatus = null;
                     }
                     if (typeof Router !== 'undefined' && typeof Router.popNavState === 'function') {
@@ -304,6 +307,7 @@ export const renderTrophiesViewPart = {
                 if (detailBody) {
                     const nextHtml = this.renderTrophyRootLayout(renderNorm, {
                         isEditing: isBentoEdit,
+                        isTemplated: isBentoEdit ? Boolean(EditManager.BentoEditor.draft?.isTemplated) : undefined,
                         setupStep: isBentoEdit ? (EditManager.BentoEditor.draft?.step || 2) : 2,
                         activeBlockId: isBentoEdit ? EditManager.BentoEditor.activeBlockId : null
                     });
@@ -312,43 +316,10 @@ export const renderTrophiesViewPart = {
                         detailBody._lastTrophyHtml = isBentoEdit ? '' : nextHtml;
 
                         if (isBentoEdit) {
+                            detailBody._bentoLoadToken = (detailBody._bentoLoadToken || 0) + 1;
                             EditManager.BentoEditor.bindDom(detailBody);
                         } else {
-                            // Mod Switcher Buton Dinleyicileri (Solo/Flex, Rapid/Blitz vb.)
-                            detailBody.querySelectorAll('.trophy-mode-pill').forEach(pill => {
-                                pill.onclick = (e) => {
-                                    e.stopPropagation();
-                                    const targetMode = pill.dataset.modeId;
-                                    if (!targetMode || !seciliOge) return;
-                                    if (!seciliOge.snap) seciliOge.snap = {};
-                                    seciliOge.snap.kuyruk = targetMode;
-                                    const updatedNorm = TrophiesManager.getNormalizedTrophyData(activeTur, kullanici, rawLive, seciliOge.snap);
-                                    if (updatedNorm && updatedNorm.heroValue && !updatedNorm.heroValue.includes('Derecesiz') && !updatedNorm.heroValue.includes('Unranked') && updatedNorm.heroValue !== '—') {
-                                        seciliOge.snap.aktif = updatedNorm.heroValue;
-                                        if (updatedNorm.heroSub) seciliOge.snap.aktifAlt = updatedNorm.heroSub;
-                                    }
-                                    if (isUserOwner && typeof EditManager !== 'undefined') {
-                                        const isWidget = (typeof EditManager.Trophies?._isWidgetTur === 'function')
-                                            ? EditManager.Trophies._isWidgetTur(activeTur)
-                                            : (activeTur === 'monkeytype' || activeTur === 'chess' || activeTur === 'duolingo' || activeTur === 'osu' || activeTur === 'lichess');
-                                        if (EditManager.state?.orijinalVeri) {
-                                            if (isWidget) {
-                                                EditManager.state.orijinalVeri.widgets = JSON.parse(JSON.stringify(kart.widgets || []));
-                                            } else {
-                                                EditManager.state.orijinalVeri.gaming = JSON.parse(JSON.stringify(kart.gaming || []));
-                                            }
-                                        }
-                                        if (typeof ProfileStore !== 'undefined' && typeof ProfileStore.save === 'function' && kart?.auth_id) {
-                                            const updatePayload = isWidget ? { widgets: kart.widgets } : { gaming: kart.gaming };
-                                            ProfileStore.save(updatePayload, { authId: kart.auth_id, requireRow: false, syncCache: false }).catch(() => {});
-                                        } else if (typeof supabaseClient !== 'undefined' && supabaseClient && kart?.auth_id) {
-                                            const updatePayload = isWidget ? { widgets: kart.widgets } : { gaming: kart.gaming };
-                                            supabaseClient.from('profiles').update(updatePayload).eq('auth_id', kart.auth_id).then(() => {}).catch(() => {});
-                                        }
-                                    }
-                                    this.trophiesCiz(kart);
-                                };
-                            });
+                            this._applyBentoReveal(detailBody);
                         }
                     }
                 }
@@ -378,7 +349,8 @@ export const renderTrophiesViewPart = {
                         const isLol = activeTur === 'lol';
                         const isVal = activeTur === 'valorant';
                         const isBh = seciliOge?.tur === 'brawlhalla';
-                        const footerLabel = isLol ? 'OP.GG' : (isVal ? 'TRACKER.GG' : (isBh ? 'COREHALLA' : baseNorm.handle));
+                        const isOsu = activeTur === 'osu';
+                        const footerLabel = isLol ? 'OP.GG' : (isVal ? 'TRACKER.GG' : (isBh ? 'COREHALLA' : (isOsu ? 'OSU!' : baseNorm.handle)));
                         detailFooter.innerHTML = `
                             <a href="${this.escapeHtml(this.safeUrl(baseNorm.profileUrl))}" target="_blank" rel="noopener noreferrer" class="companion-footer-link" title="${this.escapeHtml(_tr('trophies.viewProfileTitle', '{name} Profilini Gör').replace('{name}', baseNorm.baslik))}">
                                 <span class="companion-link-favicon-wrap">
@@ -423,83 +395,87 @@ export const renderTrophiesViewPart = {
     },
 
     /**
-     * Tüm Gaming oyunlarını Modüler Bento ile, Widget'ları klasik 4 katmanlı Root Layout ile çizer.
+     * Gaming ve Widget Bento kartlarının parça parça yüklenmesi yerine
+     * tüm görseller hazır olduğunda (veya kısa güvenlik zaman aşımında) tek seferde açılmasını sağlar.
      */
-    renderTrophyRootLayout(norm, options = {}) {
-        if (!norm) return '';
-        if (norm.useBento && typeof this.renderGamingBentoCard === 'function') {
-            return this.renderGamingBentoCard(norm, options);
+    _applyBentoReveal(detailBody) {
+        if (!detailBody) return;
+        if (!detailBody._dualRankBound) {
+            detailBody._dualRankBound = true;
+            const toggleDual = (el) => {
+                if (!el || detailBody.querySelector('.bento-card.is-editing')) return;
+                const flipped = el.classList.toggle('is-dual-flipped');
+                el.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+            };
+            detailBody.addEventListener('click', (e) => {
+                if (e.target.closest('a[href]')) return;
+                const dualEl = e.target.closest('.bento-block:is(.has-dual-rank, .has-dual-mode, .has-dual-gear, .has-dual-playtime)');
+                if (dualEl) toggleDual(dualEl);
+            });
+            detailBody.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                if (e.target.closest('a[href]')) return;
+                const dualEl = e.target.closest('.bento-block:is(.has-dual-rank, .has-dual-mode, .has-dual-gear, .has-dual-playtime)');
+                if (dualEl) {
+                    e.preventDefault();
+                    toggleDual(dualEl);
+                }
+            });
         }
-        const _tr = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
-        const fallbackHarf = (norm.baslik || 'NK').substring(0, 2).toUpperCase();
-        const stats = Array.isArray(norm.stats)
-            ? norm.stats.filter(s => s && (s.label || s.value !== undefined)).slice(0, 4)
-            : [];
+        const card = detailBody.querySelector('.bento-card');
+        if (!card) return;
 
-        const statsHtml = stats.map(s => `
-            <div class="trophy-stat-box">
-                <span class="trophy-stat-label">${this.escapeHtml(s.label || '')}</span>
-                <span class="trophy-stat-val">${this.escapeHtml(s.value ?? '—')}</span>
-                <span class="trophy-stat-sub">${this.escapeHtml(s.sub || '')}</span>
-            </div>
-        `).join('');
+        const token = (detailBody._bentoLoadToken || 0) + 1;
+        detailBody._bentoLoadToken = token;
 
-        return `
-            <div class="trophy-root-card" style="--trophy-accent: ${this.escapeHtml(norm.accent || '#3b5bdb')};" data-trophy-tur="${this.escapeHtml(norm.tur)}" data-username="${this.escapeHtml(norm.kullanici)}">
-                <!-- 1. KATMAN: Kimlik Başlığı -->
-                <div class="trophy-identity-bar">
-                    <div class="trophy-id-left">
-                        <div class="trophy-id-favicon-box">
-                            <img src="${this.escapeHtml(norm.faviconUrl)}" alt="${this.escapeHtml(norm.baslik)}" class="trophy-id-favicon-img" loading="lazy" data-img-fallback="next-inline-flex">
-                            <span class="trophy-id-fallback" style="display: none;">${this.escapeHtml(fallbackHarf)}</span>
-                        </div>
-                        <div class="trophy-id-texts">
-                            <div class="trophy-id-handle" title="${this.escapeHtml(norm.handle)}">${this.escapeHtml(norm.handle)}${this.renderVerifyBadge(norm, true)}</div>
-                            <div class="trophy-id-platform">${this.escapeHtml(norm.baslik)} • ${this.escapeHtml(norm.domain)}</div>
-                        </div>
-                    </div>
-                    ${Array.isArray(norm.modes) && norm.modes.length > 1 ? `
-                        <div class="trophy-mode-switcher" data-trophy-tur="${this.escapeHtml(norm.tur)}">
-                            ${norm.modes.map(m => `
-                                <button type="button" class="trophy-mode-pill ${norm.activeMode === m.id ? 'is-active' : ''}" data-mode-id="${this.escapeHtml(m.id)}" title="${this.escapeHtml(_tr('trophies.modeTitle', '{label} Modu').replace('{label}', m.label))}">
-                                    ${this.escapeHtml(m.label)}
-                                </button>
-                            `).join('')}
-                        </div>
-                    ` : `
-                        <span class="trophy-id-badge">${this.escapeHtml(norm.badge || _tr('trophies.badgeActive', 'AKTİF'))}</span>
-                    `}
-                </div>
+        const pendingImgs = Array.from(card.querySelectorAll('img')).filter(img => {
+            if (!img.getAttribute('src')) return false;
+            if (img.getAttribute('loading') === 'lazy') return false;
+            return !img.complete;
+        });
 
-                <!-- 2. KATMAN: Hero Derece & Altın Zirve (Peak) Rozeti -->
-                <div class="trophy-hero-banner">
-                    <div class="trophy-hero-main">
-                        <span class="trophy-hero-label">${this.escapeHtml(norm.heroLabel || _tr('trophies.heroRankLabel', 'GÜNCEL DERECE'))}</span>
-                        <span class="trophy-hero-value" title="${this.escapeHtml(norm.heroValue || '—')}">${this.escapeHtml(norm.heroValue || '—')}</span>
-                    </div>
-                    <div class="trophy-peak-box" title="${this.escapeHtml(norm.peakLabel || _tr('trophies.peakLabel', 'ZİRVE'))}: ${this.escapeHtml(norm.peakValue || '—')}">
-                        <span class="trophy-peak-label">★ ${this.escapeHtml(norm.peakLabel || _tr('trophies.peakLabel', 'ZİRVE'))}</span>
-                        <span class="trophy-peak-value">${this.escapeHtml(norm.peakValue || '—')}</span>
-                    </div>
-                </div>
+        if (pendingImgs.length === 0) {
+            card.classList.remove('is-bento-loading');
+            card.classList.add('is-bento-ready');
+            return;
+        }
 
-                ${stats.length > 0 ? `
-                <!-- 3. KATMAN: Esnek İstatistik Izgarası -->
-                <div class="trophy-stats-grid" data-stat-count="${stats.length}">
-                    ${statsHtml}
-                </div>
-                ` : ''}
-            </div>
-        `;
+        card.classList.remove('is-bento-ready');
+        card.classList.add('is-bento-loading');
+
+        let revealed = false;
+        let timerId = null;
+        const reveal = () => {
+            if (revealed || detailBody._bentoLoadToken !== token) return;
+            revealed = true;
+            if (timerId) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+            card.classList.remove('is-bento-loading');
+            card.classList.add('is-bento-ready');
+        };
+
+        timerId = setTimeout(reveal, 1200);
+
+        const waitList = pendingImgs.map(img => new Promise(resolve => {
+            const done = () => {
+                img.removeEventListener('load', done);
+                img.removeEventListener('error', done);
+                resolve();
+            };
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+        }));
+
+        Promise.all(waitList).then(reveal);
     },
 
-    monkeytypeGuncelle(data) {
-        if (!data) return;
-        if (typeof kartVerisi !== 'undefined') {
-            if (!kartVerisi._canli_trophies) kartVerisi._canli_trophies = {};
-            kartVerisi._canli_trophies.monkeytype = data;
-            kartVerisi.canli_monkeytype = data;
-            this.trophiesCiz(kartVerisi);
-        }
+    /**
+     * Tüm Gaming oyunlarını ve Widget'ları ortak Modüler Bento kartı ile çizer.
+     */
+    renderTrophyRootLayout(norm, options = {}) {
+        if (!norm || typeof this.renderGamingBentoCard !== 'function') return '';
+        return this.renderGamingBentoCard(norm, options);
     }
 };

@@ -1,8 +1,6 @@
 import { AppState } from '../state.js';
 
-const _taT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
-    ? I18n.t(key, fallback)
-    : fallback;
+const _taT = (key, fallback = '') => (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(key, fallback) : fallback;
 const _taLocale = () => (typeof I18n !== 'undefined' && I18n.getLang?.() === 'en') ? 'en-US' : 'tr-TR';
 
 export const trophiesAdaptersPart = {
@@ -115,6 +113,72 @@ ADAPTERS: {
                     ],
                     profileUrl: `https://monkeytype.com/profile/${encodeURIComponent(kullanici)}`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const pb = rawData?.personalBests || {};
+                const getBest = (mode, amount) => {
+                    const item = Array.isArray(pb?.[mode]?.[amount]) ? pb[mode][amount][0] : null;
+                    if (!item || !item.wpm) return null;
+                    return { wpm: Math.round(item.wpm), acc: item.acc ? Math.round(item.acc) : null };
+                };
+                const t15 = getBest('time', '15');
+                const t30 = getBest('time', '30');
+                const t60 = getBest('time', '60');
+                const w10 = getBest('words', '10');
+                const w25 = getBest('words', '25');
+                const w50 = getBest('words', '50');
+                const allWpms = [t15?.wpm, t30?.wpm, t60?.wpm, w10?.wpm, w25?.wpm, w50?.wpm].filter(Boolean);
+                const peakWpm = allWpms.length ? Math.max(...allWpms) : null;
+                const streak = Number(rawData?.streak) || 0;
+                const maxStreak = Number(rawData?.maxStreak) || streak;
+                const tests = rawData?.typingStats?.completedTests;
+                const hasLive = Boolean(peakWpm || streak || tests !== undefined);
+                const apiSource = hasLive ? 'api' : 'manual';
+                const blocks = [];
+
+                const accSub = (obj) => (obj?.acc ? _taT('ta.mt.accOnly', '%{acc} doğruluk').replace('{acc}', String(obj.acc)) : '');
+                if (t15) {
+                    blocks.push({ id: 'b_mt_t15', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.15s', '15 SANİYE'), value: `${t15.wpm} WPM`, sub: accSub(t15), meta: { variant: 'emblem', icon: 'keyboard', metricKey: 'time_15' } });
+                } else if (!liveOnly && t30) {
+                    blocks.push({ id: 'b_mt_t30', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.30s', '30 SANİYE'), value: `${t30.wpm} WPM`, sub: accSub(t30), meta: { variant: 'emblem', icon: 'keyboard', metricKey: 'time_30' } });
+                } else if (!liveOnly && snap?.aktif && snap.aktif !== '—') {
+                    blocks.push({ id: 'b_mt_t15', type: 'metric', span: 3, source: 'manual', label: _taT('ta.mt.15s', '15 SANİYE'), value: snap.aktif, sub: snap.aktifAlt || '', meta: { variant: 'emblem', icon: 'keyboard', metricKey: 'time_15' } });
+                }
+
+                if (peakWpm) {
+                    blocks.push({ id: 'b_mt_peak', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.peakLabel', 'PEAK WPM'), value: `${peakWpm} WPM`, meta: { variant: 'peak', icon: 'star', metricKey: 'peak_wpm' } });
+                } else if (!liveOnly && snap?.peak && snap.peak !== '—') {
+                    blocks.push({ id: 'b_mt_peak', type: 'metric', span: 3, source: 'manual', label: _taT('ta.mt.peakLabel', 'PEAK WPM'), value: snap.peak, meta: { variant: 'peak', icon: 'star', metricKey: 'peak_wpm' } });
+                }
+
+                if (liveOnly) {
+                    if (t30) blocks.push({ id: 'b_mt_t30', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.30s', '30 SANİYE'), value: `${t30.wpm} WPM`, sub: accSub(t30), meta: { variant: 'default', icon: 'bolt', metricKey: 'time_30' } });
+                    if (t60) blocks.push({ id: 'b_mt_t60', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.60s', '60 SANİYE'), value: `${t60.wpm} WPM`, sub: accSub(t60), meta: { variant: 'default', icon: 'clock', metricKey: 'time_60' } });
+                    if (streak > 0) {
+                        blocks.push({ id: 'b_mt_streak', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.activeStreakLabel', 'AKTİF SERİ'), value: _taT('ta.mt.daysUnit', '{n} Gün').replace('{n}', String(streak)), sub: maxStreak ? _taT('ta.mt.maxStreakSub', 'Rekor: {max} gün').replace('{max}', String(maxStreak)) : '', meta: { variant: 'default', icon: 'flame', metricKey: 'streak' } });
+                    }
+                    if (w10) blocks.push({ id: 'b_mt_w10', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.10w', '10 KELİME'), value: `${w10.wpm} WPM`, sub: accSub(w10), meta: { variant: 'default', metricKey: 'words_10' } });
+                    if (w25) blocks.push({ id: 'b_mt_w25', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.25w', '25 KELİME'), value: `${w25.wpm} WPM`, sub: accSub(w25), meta: { variant: 'default', metricKey: 'words_25' } });
+                    if (w50) blocks.push({ id: 'b_mt_w50', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.50w', '50 KELİME'), value: `${w50.wpm} WPM`, sub: accSub(w50), meta: { variant: 'default', metricKey: 'words_50' } });
+                    if (tests !== undefined) blocks.push({ id: 'b_mt_tests', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.testsLabel', 'BİTEN TEST'), value: Number(tests).toLocaleString(_taLocale()), meta: { variant: 'default', icon: 'bar', metricKey: 'tests' } });
+                } else {
+                    if (t60) {
+                        blocks.push({ id: 'b_mt_t60', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.60s', '60 SANİYE'), value: `${t60.wpm} WPM`, sub: accSub(t60), meta: { variant: 'default', icon: 'clock', metricKey: 'time_60' } });
+                    } else if (t30 && !blocks.some(b => b.id === 'b_mt_t30')) {
+                        blocks.push({ id: 'b_mt_t30', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.30s', '30 SANİYE'), value: `${t30.wpm} WPM`, sub: accSub(t30), meta: { variant: 'default', icon: 'bolt', metricKey: 'time_30' } });
+                    }
+                    if (streak > 0) {
+                        blocks.push({ id: 'b_mt_streak', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.activeStreakLabel', 'AKTİF SERİ'), value: _taT('ta.mt.daysUnit', '{n} Gün').replace('{n}', String(streak)), sub: maxStreak ? _taT('ta.mt.maxStreakSub', 'Rekor: {max} gün').replace('{max}', String(maxStreak)) : '', meta: { variant: 'default', icon: 'flame', metricKey: 'streak' } });
+                    } else if (tests !== undefined) {
+                        blocks.push({ id: 'b_mt_tests', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.testsLabel', 'BİTEN TEST'), value: Number(tests).toLocaleString(_taLocale()), meta: { variant: 'default', icon: 'bar', metricKey: 'tests' } });
+                    } else if (t30 && !blocks.some(b => b.id === 'b_mt_t30')) {
+                        blocks.push({ id: 'b_mt_t30', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.30s', '30 SANİYE'), value: `${t30.wpm} WPM`, sub: accSub(t30), meta: { variant: 'default', icon: 'bolt', metricKey: 'time_30' } });
+                    } else if (w25) {
+                        blocks.push({ id: 'b_mt_w25', type: 'metric', span: 3, source: apiSource, label: _taT('ta.mt.25w', '25 KELİME'), value: `${w25.wpm} WPM`, sub: accSub(w25), meta: { variant: 'default', metricKey: 'words_25' } });
+                    }
+                }
+
+                return blocks;
             }
         },
 
@@ -191,6 +255,63 @@ ADAPTERS: {
                     ],
                     profileUrl: `https://www.chess.com/member/${encodeURIComponent(kullanici)}`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const rapid = rawData?.chess_rapid?.last?.rating || null;
+                const rapidPeak = rawData?.chess_rapid?.best?.rating || null;
+                const blitz = rawData?.chess_blitz?.last?.rating || null;
+                const blitzPeak = rawData?.chess_blitz?.best?.rating || null;
+                const bullet = rawData?.chess_bullet?.last?.rating || null;
+                const bulletPeak = rawData?.chess_bullet?.best?.rating || null;
+                const puzzlePeak = rawData?.tactics?.highest?.rating || null;
+                const peaks = [rapidPeak, blitzPeak, bulletPeak, rapid, blitz, bullet].filter(Boolean);
+                const maxPeak = peaks.length ? Math.max(...peaks) : null;
+                const w = (rawData?.chess_rapid?.record?.win || 0) + (rawData?.chess_blitz?.record?.win || 0) + (rawData?.chess_bullet?.record?.win || 0);
+                const l = (rawData?.chess_rapid?.record?.loss || 0) + (rawData?.chess_blitz?.record?.loss || 0) + (rawData?.chess_bullet?.record?.loss || 0);
+                const dr = (rawData?.chess_rapid?.record?.draw || 0) + (rawData?.chess_blitz?.record?.draw || 0) + (rawData?.chess_bullet?.record?.draw || 0);
+                const totalGames = w + l + dr;
+                const winRate = totalGames > 0 ? Math.round((w / totalGames) * 100) : null;
+                const hasLive = Boolean(rapid || blitz || bullet || puzzlePeak || totalGames > 0);
+                const apiSource = hasLive ? 'api' : 'manual';
+                const blocks = [];
+
+                if (rapid) {
+                    blocks.push({ id: 'b_chess_rapid', type: 'metric', span: 3, source: apiSource, label: 'RAPID', value: `${rapid} ELO`, sub: rapidPeak ? `Peak: ${rapidPeak}` : '', meta: { variant: 'emblem', icon: 'chess', metricKey: 'rapid' } });
+                } else if (!liveOnly && snap?.aktif && snap.aktif !== '—') {
+                    blocks.push({ id: 'b_chess_rapid', type: 'metric', span: 3, source: 'manual', label: 'RAPID', value: snap.aktif, meta: { variant: 'emblem', icon: 'chess', metricKey: 'rapid' } });
+                }
+
+                if (maxPeak) {
+                    blocks.push({ id: 'b_chess_peak', type: 'metric', span: 3, source: apiSource, label: _taT('ta.chess.careerPeak', 'KARİYER ZİRVESİ'), value: `${maxPeak} ELO`, meta: { variant: 'peak', icon: 'star', metricKey: 'peak' } });
+                } else if (!liveOnly && snap?.peak && snap.peak !== '—') {
+                    blocks.push({ id: 'b_chess_peak', type: 'metric', span: 3, source: 'manual', label: _taT('ta.chess.careerPeak', 'KARİYER ZİRVESİ'), value: snap.peak, meta: { variant: 'peak', icon: 'star', metricKey: 'peak' } });
+                }
+
+                if (liveOnly) {
+                    if (blitz) blocks.push({ id: 'b_chess_blitz', type: 'metric', span: 3, source: apiSource, label: 'BLITZ', value: `${blitz} ELO`, sub: blitzPeak ? `Peak: ${blitzPeak}` : '', meta: { variant: 'default', icon: 'bolt', metricKey: 'blitz' } });
+                    if (bullet) blocks.push({ id: 'b_chess_bullet', type: 'metric', span: 3, source: apiSource, label: 'BULLET', value: `${bullet} ELO`, sub: bulletPeak ? `Peak: ${bulletPeak}` : '', meta: { variant: 'default', icon: 'bolt', metricKey: 'bullet' } });
+                    if (totalGames > 0) {
+                        blocks.push({ id: 'b_chess_wins', type: 'metric', span: 3, source: apiSource, label: _taT('ta.chess.winsLabel', 'GALİBİYET'), value: w.toLocaleString(_taLocale()), sub: winRate !== null ? `%${winRate} WR` : '', meta: { variant: 'default', icon: 'trophy', metricKey: 'wins' } });
+                    }
+                    if (puzzlePeak) {
+                        blocks.push({ id: 'b_chess_puzzle', type: 'metric', span: 3, source: apiSource, label: 'PUZZLE', value: String(puzzlePeak), meta: { variant: 'default', icon: 'target', metricKey: 'puzzle' } });
+                    }
+                    if (rawData?.fide) {
+                        blocks.push({ id: 'b_chess_fide', type: 'metric', span: 3, source: apiSource, label: 'FIDE', value: String(rawData.fide), meta: { variant: 'default', icon: 'trophy', metricKey: 'fide' } });
+                    }
+                } else {
+                    if (blitz) {
+                        blocks.push({ id: 'b_chess_blitz', type: 'metric', span: 3, source: apiSource, label: 'BLITZ', value: `${blitz} ELO`, sub: blitzPeak ? `Peak: ${blitzPeak}` : '', meta: { variant: 'default', icon: 'bolt', metricKey: 'blitz' } });
+                    } else if (bullet) {
+                        blocks.push({ id: 'b_chess_bullet', type: 'metric', span: 3, source: apiSource, label: 'BULLET', value: `${bullet} ELO`, sub: bulletPeak ? `Peak: ${bulletPeak}` : '', meta: { variant: 'default', icon: 'bolt', metricKey: 'bullet' } });
+                    }
+                    if (totalGames > 0) {
+                        blocks.push({ id: 'b_chess_wins', type: 'metric', span: 3, source: apiSource, label: _taT('ta.chess.winsLabel', 'GALİBİYET'), value: w.toLocaleString(_taLocale()), sub: winRate !== null ? `%${winRate} WR` : '', meta: { variant: 'default', icon: 'trophy', metricKey: 'wins' } });
+                    } else if (puzzlePeak) {
+                        blocks.push({ id: 'b_chess_puzzle', type: 'metric', span: 3, source: apiSource, label: 'PUZZLE', value: String(puzzlePeak), meta: { variant: 'default', icon: 'target', metricKey: 'puzzle' } });
+                    }
+                }
+                return blocks;
             }
         },
 
@@ -258,6 +379,55 @@ ADAPTERS: {
                     ],
                     profileUrl: `https://lichess.org/@/${encodeURIComponent(d?.username || clean)}`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const perfs = rawData?.perfs || {};
+                const rapid = perfs.rapid?.rating || null;
+                const blitz = perfs.blitz?.rating || null;
+                const bullet = perfs.bullet?.rating || null;
+                const puzzle = perfs.puzzle?.rating || null;
+                const ratings = [rapid, blitz, bullet].filter(Boolean);
+                const maxRating = ratings.length ? Math.max(...ratings) : null;
+                const hasLive = Boolean(rapid || blitz || bullet || puzzle);
+                const apiSource = hasLive ? 'api' : 'manual';
+                const blocks = [];
+
+                const liMatches = (n) => (n ? _taT('ta.lichess.matchesSub', '{n} maç').replace('{n}', String(n)) : '');
+                if (rapid) {
+                    blocks.push({ id: 'b_li_rapid', type: 'metric', span: 3, source: apiSource, label: 'RAPID', value: `${rapid} ELO`, sub: liMatches(perfs.rapid?.games), meta: { variant: 'emblem', icon: 'chess', metricKey: 'rapid' } });
+                } else if (!liveOnly && snap?.aktif && snap.aktif !== '—') {
+                    blocks.push({ id: 'b_li_rapid', type: 'metric', span: 3, source: 'manual', label: 'RAPID', value: snap.aktif, meta: { variant: 'emblem', icon: 'chess', metricKey: 'rapid' } });
+                }
+
+                if (maxRating) {
+                    blocks.push({ id: 'b_li_peak', type: 'metric', span: 3, source: apiSource, label: _taT('ta.lichess.highest', 'EN YÜKSEK'), value: `${maxRating} ELO`, meta: { variant: 'peak', icon: 'star', metricKey: 'peak' } });
+                } else if (!liveOnly && snap?.peak && snap.peak !== '—') {
+                    blocks.push({ id: 'b_li_peak', type: 'metric', span: 3, source: 'manual', label: _taT('ta.lichess.highest', 'EN YÜKSEK'), value: snap.peak, meta: { variant: 'peak', icon: 'star', metricKey: 'peak' } });
+                }
+
+                if (liveOnly) {
+                    if (blitz) blocks.push({ id: 'b_li_blitz', type: 'metric', span: 3, source: apiSource, label: 'BLITZ', value: `${blitz} ELO`, sub: liMatches(perfs.blitz?.games), meta: { variant: 'default', icon: 'bolt', metricKey: 'blitz' } });
+                    if (bullet) blocks.push({ id: 'b_li_bullet', type: 'metric', span: 3, source: apiSource, label: 'BULLET', value: `${bullet} ELO`, sub: liMatches(perfs.bullet?.games), meta: { variant: 'default', icon: 'bolt', metricKey: 'bullet' } });
+                    if (puzzle) blocks.push({ id: 'b_li_puzzle', type: 'metric', span: 3, source: apiSource, label: 'PUZZLE', value: String(puzzle), meta: { variant: 'default', icon: 'target', metricKey: 'puzzle' } });
+                    if (rawData?.count?.all > 0) {
+                        blocks.push({ id: 'b_li_games', type: 'metric', span: 3, source: apiSource, label: _taT('ta.lichess.totalGames', 'TOPLAM MAÇ'), value: Number(rawData.count.all).toLocaleString(_taLocale()), meta: { variant: 'default', icon: 'bar', metricKey: 'total_games' } });
+                    }
+                    if (rawData?.title) {
+                        blocks.push({ id: 'b_li_title', type: 'metric', span: 3, source: apiSource, label: _taT('ta.lichess.titleLabel', 'ÜNVAN'), value: String(rawData.title), meta: { variant: 'default', icon: 'trophy', metricKey: 'title' } });
+                    }
+                } else {
+                    if (blitz) {
+                        blocks.push({ id: 'b_li_blitz', type: 'metric', span: 3, source: apiSource, label: 'BLITZ', value: `${blitz} ELO`, sub: liMatches(perfs.blitz?.games), meta: { variant: 'default', icon: 'bolt', metricKey: 'blitz' } });
+                    } else if (bullet) {
+                        blocks.push({ id: 'b_li_bullet', type: 'metric', span: 3, source: apiSource, label: 'BULLET', value: `${bullet} ELO`, sub: liMatches(perfs.bullet?.games), meta: { variant: 'default', icon: 'bolt', metricKey: 'bullet' } });
+                    }
+                    if (puzzle) {
+                        blocks.push({ id: 'b_li_puzzle', type: 'metric', span: 3, source: apiSource, label: 'PUZZLE', value: String(puzzle), meta: { variant: 'default', icon: 'target', metricKey: 'puzzle' } });
+                    } else if (bullet && !blocks.some(b => b.id === 'b_li_bullet')) {
+                        blocks.push({ id: 'b_li_bullet', type: 'metric', span: 3, source: apiSource, label: 'BULLET', value: `${bullet} ELO`, sub: liMatches(perfs.bullet?.games), meta: { variant: 'default', icon: 'bolt', metricKey: 'bullet' } });
+                    }
+                }
+                return blocks;
             }
         },
 
@@ -603,7 +773,6 @@ ADAPTERS: {
 
                 // DDragon dikey kart görseli (Loading Screen Art)
                 const champLoadingUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(sampiyonId)}_${kostumNo}.jpg`;
-                const champSplashUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(sampiyonId)}_${kostumNo}.jpg`;
 
                 // Rank amblemi
                 const rankEmblemUrl = TrophiesManager.getRankEmblemUrl('lol', displayRank);
@@ -632,11 +801,9 @@ ADAPTERS: {
                     sampiyonId,
                     kostumNo,
                     champLoadingUrl,
-                    champSplashUrl,
                     rankEmblemUrl,
                     rol,
                     rolEtiket,
-                    rolIconSvg: TrophiesManager.getRoleIconSvg(rol),
                     soloTier: solo?.tier || (secilen === 'solo' ? displayRank : 'Silver I'),
                     flexTier: flex?.tier || (secilen === 'flex' ? displayRank : 'Silver II'),
                     modes: [
@@ -877,8 +1044,8 @@ ADAPTERS: {
                 const manualPeakHint = _taT('ta.bh.unspecified', 'Belirtilmedi');
 
                 const stats = [
-                    { label: '1V1 SEZON ZİRVE', value: season1v1Val, sub: rawTier || (rawPeak ? _taT('ta.bh.solo1v1', '1v1 Solo Dereceli') : 'Bu sezon oynanmadı') },
-                    { label: '2V2 SEZON ZİRVE', value: season2v2Val, sub: rawPeak2v2 ? 'En İyi 2v2 Takım' : 'Bu sezon oynanmadı' },
+                    { label: _taT('ta.bh.season1v1', '1v1 Sezon Zirve').toUpperCase(), value: season1v1Val, sub: rawTier || (rawPeak ? _taT('ta.bh.solo1v1', '1v1 Solo Dereceli') : _taT('ta.bh.notPlayed', 'Bu sezon oynanmadı')) },
+                    { label: _taT('ta.bh.season2v2', '2v2 Sezon Zirve').toUpperCase(), value: season2v2Val, sub: rawPeak2v2 ? _taT('ta.bh.best2v2', 'En İyi 2v2 Takım') : _taT('ta.bh.notPlayed', 'Bu sezon oynanmadı') },
                     { label: _taT('ta.bh.playerId', 'OYUNCU KİMLİĞİ'), value: rawName || clean, sub: bhId ? `ID #${bhId}` : _taT('ta.bh.playerName', 'Oyuncu Adı') },
                     { label: _taT('ta.bh.rankLabel', 'SIRALAMA'), value: d?.globalRank ? `#${d.globalRank}` : (d?.region ? `${d.region}` : (rawWins != null && games1v1 > 0 ? `%${Math.round((rawWins / games1v1) * 100)} WR` : 'Corehalla')), sub: rawWins != null && games1v1 > 0 ? _taT('trophies.winRate', 'Kazanma Oranı') : _taT('ta.bh.globalSub', 'Bölge / Küresel Sıralama') }
                 ];
@@ -889,7 +1056,7 @@ ADAPTERS: {
                 return {
                     handle: cleanHandle,
                     badge: rawTier ? String(rawTier).toUpperCase() : (rawPeak ? '1V1 RANKED' : 'UNRANKED'),
-                    heroLabel: '1V1 SEZON ZİRVE',
+                    heroLabel: _taT('ta.bh.season1v1', '1v1 Sezon Zirve').toUpperCase(),
                     heroValue: season1v1Val,
                     peakLabel: _taT('ta.lol.peakLabel', 'ZİRVE (PEAK)'),
                     peakValue: manualPeakHint,
@@ -928,7 +1095,7 @@ ADAPTERS: {
                     type: 'rank',
                     span: 3,
                     source: apiSource,
-                    label: '1v1 Sezon Zirve',
+                    label: _taT('ta.bh.season1v1', '1v1 Sezon Zirve'),
                     value: hasLive ? season1v1Peak : 'Unranked',
                     sub: (hasLive && games1v1 > 0 && rawData?.tier) ? String(rawData.tier) : ''
                 });
@@ -992,6 +1159,33 @@ ADAPTERS: {
                     ],
                     profileUrl: `https://www.duolingo.com/profile/${encodeURIComponent(clean)}`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const hasLive = Boolean(rawData && (rawData.streak != null || rawData.totalXp != null || rawData.topLang));
+                const apiSource = hasLive ? 'api' : 'manual';
+                const loc = _taLocale();
+                const blocks = [];
+
+                if (rawData?.streak != null) {
+                    const streakVal = _taT('ta.duo.streakVal', '{n} Gün').replace('{n}', String(rawData.streak)).replace(/\s*🔥\s*/g, '').trim();
+                    blocks.push({ id: 'b_duo_streak', type: 'metric', span: 3, source: apiSource, label: _taT('ta.duo.dailyStreak', 'GÜNLÜK SERİ'), value: streakVal, sub: rawData.topLang || '', meta: { variant: 'emblem', icon: 'flame', metricKey: 'streak' } });
+                } else if (!liveOnly && snap?.aktif && snap.aktif !== '—') {
+                    blocks.push({ id: 'b_duo_streak', type: 'metric', span: 3, source: 'manual', label: _taT('ta.duo.dailyStreak', 'GÜNLÜK SERİ'), value: String(snap.aktif).replace(/\s*🔥\s*/g, '').trim(), meta: { variant: 'emblem', icon: 'flame', metricKey: 'streak' } });
+                }
+
+                if (rawData?.totalXp != null) {
+                    blocks.push({ id: 'b_duo_xp', type: 'metric', span: 3, source: apiSource, label: _taT('ta.duo.totalXp', 'TOPLAM XP'), value: `${Number(rawData.totalXp).toLocaleString(loc)} XP`, meta: { variant: 'peak', icon: 'star', metricKey: 'total_xp' } });
+                } else if (!liveOnly && snap?.peak && snap.peak !== '—') {
+                    blocks.push({ id: 'b_duo_xp', type: 'metric', span: 3, source: 'manual', label: _taT('ta.duo.totalXp', 'TOPLAM XP'), value: snap.peak, meta: { variant: 'peak', icon: 'star', metricKey: 'total_xp' } });
+                }
+
+                if (rawData?.topLang) {
+                    blocks.push({ id: 'b_duo_lang', type: 'metric', span: 3, source: apiSource, label: _taT('ta.duo.mainCourse', 'ANA DİL KURSU'), value: String(rawData.topLang), sub: rawData.topLangXp ? `${Number(rawData.topLangXp).toLocaleString(loc)} XP` : '', meta: { variant: 'default', icon: 'globe', metricKey: 'top_lang' } });
+                }
+                if (rawData?.coursesCount) {
+                    blocks.push({ id: 'b_duo_courses', type: 'metric', span: 3, source: apiSource, label: _taT('ta.duo.courseCount', 'KURS SAYISI'), value: _taT('ta.duo.langUnit', '{n} Dil').replace('{n}', String(rawData.coursesCount)), meta: { variant: 'default', icon: 'book', metricKey: 'courses' } });
+                }
+                return blocks;
             }
         },
 
@@ -1003,18 +1197,28 @@ ADAPTERS: {
             map(d, kullanici) {
                 const clean = String(kullanici || '').trim().replace(/^@/, '');
                 const loc = _taLocale();
+                const playmode = d?.playmode || d?.secilenKuyruk || 'osu';
+                const modeLabel = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getOsuPlaymodeLabel)
+                    ? TrophiesManager.getOsuPlaymodeLabel(playmode)
+                    : 'osu!standard';
+                const modeShort = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getOsuPlaymodeShort)
+                    ? TrophiesManager.getOsuPlaymodeShort(playmode)
+                    : 'STD';
                 const ppStr = d?.pp ? `${Number(d.pp).toLocaleString(loc)} PP` : '—';
                 const rankStr = d?.globalRank ? `#${Number(d.globalRank).toLocaleString(loc)}` : ppStr;
                 const peakStr = d?.peakRank ? `#${Number(d.peakRank).toLocaleString(loc)}` : rankStr;
+                const country = d?.country ? String(d.country).toUpperCase() : '';
+                const regionBadge = country ? `${country} · ${modeShort}` : modeShort;
                 return {
                     handle: `@${d?.username || clean}`,
-                    badge: 'OSU! STD',
+                    badge: modeLabel.toUpperCase(),
+                    region: regionBadge,
                     heroLabel: _taT('ta.osu.heroLabel', 'PERFORMANS / RANK'),
                     heroValue: ppStr !== '—' ? ppStr : rankStr,
                     heroSub: d?.globalRank ? `Global ${rankStr}` : _taT('ta.osu.rhythmAim', 'Ritim & Aim'),
                     peakLabel: _taT('ta.osu.peakRank', 'ZİRVE SIRALAMA'),
                     peakValue: peakStr,
-                    peakSub: d?.countryRank ? `${d.country || _taT('ta.osu.countryFallback', 'Ülke')} #${Number(d.countryRank).toLocaleString(loc)}` : _taT('ta.osu.careerPeak', 'Kariyer Zirvesi'),
+                    peakSub: d?.peakDate ? String(d.peakDate).slice(0, 7) : (d?.countryRank ? `${country || _taT('ta.osu.countryFallback', 'Ülke')} #${Number(d.countryRank).toLocaleString(loc)}` : _taT('ta.osu.careerPeak', 'Kariyer Zirvesi')),
                     summaryText: ppStr !== '—' ? ppStr : `@${clean}`,
                     stats: [
                         { label: _taT('ta.osu.ppLabel', 'PERFORMANS (PP)'), value: ppStr, sub: _taT('ta.osu.totalPp', 'Toplam PP') },
@@ -1024,6 +1228,189 @@ ADAPTERS: {
                     ],
                     profileUrl: `https://osu.ppy.sh/users/${encodeURIComponent(clean)}`
                 };
+            },
+            toBlocks(mapped, rawData, snap, liveOnly = false) {
+                const loc = _taLocale();
+                const isEn = loc === 'en-US';
+                const hasLive = Boolean(rawData && (rawData.pp != null || rawData.globalRank != null || rawData.peakRank != null || rawData.accuracy || rawData.bestPlay));
+                const apiSource = hasLive ? 'api' : 'manual';
+                const playmode = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getOsuPlaymodeId)
+                    ? TrophiesManager.getOsuPlaymodeId(rawData?.playmode || snap?.kuyruk || 'osu')
+                    : 'osu';
+                const modeLabel = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getOsuPlaymodeLabel)
+                    ? TrophiesManager.getOsuPlaymodeLabel(playmode)
+                    : 'osu!standard';
+                const country = rawData?.country ? String(rawData.country).toUpperCase() : '';
+                const blocks = [];
+
+                const ppText = rawData?.pp != null
+                    ? `${Number(Math.round(Number(rawData.pp))).toLocaleString(loc)} PP`
+                    : (!liveOnly && snap?.aktif && snap.aktif !== '—' ? snap.aktif : '');
+                if (ppText || !liveOnly) {
+                    const gSub = rawData?.globalRank ? `Global #${Number(rawData.globalRank).toLocaleString(loc)}` : '';
+                    blocks.push({
+                        id: 'b_osu_rank',
+                        type: 'rank',
+                        span: 3,
+                        source: rawData?.pp != null ? apiSource : 'manual',
+                        label: _taT('bento.slot.osuPp', 'Toplam PP'),
+                        value: ppText,
+                        ...(gSub ? { sub: gSub } : {}),
+                        meta: { variant: 'dual', metricKey: 'osu_rank' }
+                    });
+                }
+
+                const peakVal = rawData?.peakRank
+                    ? `#${Number(rawData.peakRank).toLocaleString(loc)}`
+                    : (!liveOnly && snap?.peak && snap.peak !== '—' ? snap.peak : '');
+                if (peakVal) {
+                    const pDate = rawData?.peakDate ? String(rawData.peakDate).slice(0, 7) : '';
+                    blocks.push({
+                        id: 'b_osu_peak',
+                        type: 'peak',
+                        span: 3,
+                        source: rawData?.peakRank ? apiSource : 'manual',
+                        label: _taT('ta.osu.peakRank', 'Zirve Sıralama'),
+                        value: peakVal,
+                        ...(pDate ? { sub: pDate } : {})
+                    });
+                }
+
+                const hrsVal = (rawData?.playTime && Number(rawData.playTime) > 0)
+                    ? `${Math.round(Number(rawData.playTime) / 3600).toLocaleString(loc)}${isEn ? 'h' : 's'}`
+                    : '';
+                const playsVal = rawData?.playCount != null ? Number(rawData.playCount).toLocaleString(loc) : '';
+                if (hrsVal || playsVal) {
+                    blocks.push({
+                        id: 'b_osu_hours',
+                        type: 'playtime',
+                        span: 3,
+                        source: apiSource,
+                        label: hrsVal ? _taT('bento.slot.playtime', 'Oynama Süresi') : _taT('bento.slot.osuPlayCount', 'Oyun Sayısı'),
+                        value: hrsVal || playsVal,
+                        meta: {
+                            variant: 'dual',
+                            metricKey: 'osu_hours',
+                            ...(hrsVal && playsVal ? {
+                                peakValue: playsVal,
+                                peakLabel: _taT('bento.slot.osuPlayCount', 'Oyun Sayısı')
+                            } : {})
+                        }
+                    });
+                }
+
+                if (rawData?.accuracy && rawData.accuracy !== '—') {
+                    blocks.push({
+                        id: 'b_osu_acc',
+                        type: 'stat',
+                        span: 3,
+                        source: apiSource,
+                        label: _taT('bento.slot.osuAcc', 'Doğruluk'),
+                        value: String(rawData.accuracy),
+                        meta: { metricKey: 'osu_acc' }
+                    });
+                }
+                if (rawData?.globalRank) {
+                    const cSub = rawData.countryRank ? `${country ? `${country} ` : ''}#${Number(rawData.countryRank).toLocaleString(loc)}` : '';
+                    blocks.push({
+                        id: 'b_osu_global_rank',
+                        type: 'stat',
+                        span: 3,
+                        source: apiSource,
+                        label: _taT('bento.slot.osuGlobalRank', 'Global Rank'),
+                        value: `#${Number(rawData.globalRank).toLocaleString(loc)}`,
+                        ...(cSub ? { sub: cSub } : {}),
+                        meta: { metricKey: 'osu_global_rank' }
+                    });
+                }
+                if (rawData?.countryRank) {
+                    blocks.push({
+                        id: 'b_osu_country',
+                        type: 'stat',
+                        span: 3,
+                        source: apiSource,
+                        label: _taT('bento.slot.osuCountryRank', 'Ülke Sırası'),
+                        value: `#${Number(rawData.countryRank).toLocaleString(loc)}`,
+                        ...(country ? { sub: country } : {}),
+                        meta: { metricKey: 'osu_country' }
+                    });
+                }
+                if (rawData?.gradeCounts && typeof rawData.gradeCounts === 'object') {
+                    const gc = rawData.gradeCounts;
+                    const ssTotal = (Number(gc.ssh) || 0) + (Number(gc.ss) || 0);
+                    const sTotal = (Number(gc.sh) || 0) + (Number(gc.s) || 0);
+                    if (ssTotal > 0 || sTotal > 0) {
+                        blocks.push({
+                            id: 'b_osu_grades',
+                            type: 'stat',
+                            span: 3,
+                            source: apiSource,
+                            label: _taT('bento.slot.osuGrades', 'SS / S Sayısı'),
+                            value: `SS ${ssTotal} · S ${sTotal}`,
+                            meta: { metricKey: 'osu_grades' }
+                        });
+                    }
+                }
+                if (rawData?.maxCombo && Number(rawData.maxCombo) > 0) {
+                    blocks.push({
+                        id: 'b_osu_combo',
+                        type: 'stat',
+                        span: 3,
+                        source: apiSource,
+                        label: _taT('bento.slot.osuMaxCombo', 'Max Kombo'),
+                        value: `${Number(rawData.maxCombo).toLocaleString(loc)}x`,
+                        meta: { metricKey: 'osu_combo' }
+                    });
+                }
+                if (rawData?.playmode) {
+                    blocks.push({
+                        id: 'b_osu_mode',
+                        type: 'mode',
+                        span: 3,
+                        source: apiSource,
+                        label: _taT('bento.slot.osuMode', 'Oyun Modu'),
+                        value: modeLabel,
+                        meta: { metricKey: 'osu_mode' }
+                    });
+                }
+                if (rawData?.bestPlay && typeof rawData.bestPlay === 'object' && rawData.bestPlay.title) {
+                    const bp = rawData.bestPlay;
+                    const bpSub = [bp.artist, bp.version].filter(Boolean).join(' · ');
+                    blocks.push({
+                        id: 'b_osu_best_play',
+                        type: 'osu_beatmap',
+                        span: 6,
+                        source: apiSource,
+                        label: _taT('bento.slot.osuBestPlay', 'Best Play'),
+                        value: String(bp.title).slice(0, 80),
+                        ...(bpSub ? { sub: bpSub.slice(0, 60) } : {}),
+                        meta: {
+                            variant: 'best_play',
+                            metricKey: 'osu_best_play',
+                            playmode: bp.playmode || playmode,
+                            ...(bp.beatmapsetId ? { beatmapsetId: String(bp.beatmapsetId) } : {}),
+                            ...(bp.beatmapId ? { beatmapId: String(bp.beatmapId) } : {}),
+                            ...(bp.stars ? { stars: String(bp.stars) } : {}),
+                            ...(bp.bpm ? { bpm: String(bp.bpm) } : {}),
+                            ...(bp.pp ? { pp: String(bp.pp) } : {}),
+                            ...(bp.acc ? { acc: String(bp.acc) } : {}),
+                            ...(bp.grade ? { grade: String(bp.grade) } : {}),
+                            ...(bp.combo ? { combo: String(bp.combo) } : {}),
+                            ...(Array.isArray(bp.mods) && bp.mods.length > 0 ? { items: bp.mods.slice(0, 4) } : {})
+                        }
+                    });
+                } else if (!liveOnly) {
+                    blocks.push({
+                        id: 'b_osu_best_play',
+                        type: 'osu_beatmap',
+                        span: 6,
+                        source: 'manual',
+                        label: _taT('bento.slot.osuBestPlay', 'Best Play'),
+                        value: '',
+                        meta: { variant: 'best_play', metricKey: 'osu_best_play' }
+                    });
+                }
+                return blocks;
             }
         }
     },
@@ -1112,16 +1499,16 @@ ADAPTERS: {
             mapped.peakValue = mapped.heroValue;
         }
 
-        const isGamingItem = Boolean(this.gamingKatalogOgesiBul?.(tur));
-        const blocks = isGamingItem && typeof this.migrateLegacySnapToBlocks === 'function'
+        const useBento = Boolean(this.katalogOgesiBul?.(tur) || this.gamingKatalogOgesiBul?.(tur));
+        const blocks = useBento && typeof this.migrateLegacySnapToBlocks === 'function'
             ? this.migrateLegacySnapToBlocks(tur, kullanici, mergedRaw, snap, mapped)
             : [];
-        const trustLevel = isGamingItem && typeof this.deriveTrustLevel === 'function'
+        const trustLevel = useBento && typeof this.deriveTrustLevel === 'function'
             ? this.deriveTrustLevel(snap, blocks)
             : (snap?.verified === true ? 'verified' : 'manual');
         const verified = trustLevel === 'verified';
 
-        if (isGamingItem && blocks.length > 0 && typeof this.deriveSummaryFromBlocks === 'function') {
+        if (useBento && blocks.length > 0 && typeof this.deriveSummaryFromBlocks === 'function') {
             const summary = this.deriveSummaryFromBlocks(blocks, mapped.heroValue, mapped.peakValue);
             if (summary.aktif && isPlaceholderVal(mapped.heroValue)) {
                 mapped.heroValue = summary.aktif;
@@ -1143,7 +1530,7 @@ ADAPTERS: {
             kullanici,
             verified,
             trustLevel,
-            useBento: isGamingItem,
+            useBento,
             blocks,
             raw: mergedRaw,
             region: mapped.region || (snap?.region ? String(snap.region).toUpperCase() : ''),
@@ -1157,11 +1544,12 @@ ADAPTERS: {
             'tier', 'lp', 'rr', 'winrate', 'activeQueue', 'region', 'peak', 'peakTier',
             'rating', 'peakRating', 'elo', 'level', 'kd', 'hs', 'matches', 'nickname', 'country',
             'pp', 'globalRank', 'countryRank', 'peakRank', 'accuracy', 'playCount',
+            'userId', 'playmode', 'playTime', 'maxCombo', 'peakDate', 'gradeCounts', 'bestPlay',
             'streak', 'maxStreak', 'xp', 'wpm', 'name', 'username', 'tag',
             'brawlhalla_id', 'wins', 'games', 'peak2v2', 'games2v2', 'wins2v2', 'teams2v2', 'followers', 'public_repos', 'stars',
             'solo', 'flex', 'standard', 'doubleUp', 'turbo',
             'rapid', 'blitz', 'bullet', 'chess_rapid', 'chess_blitz', 'chess_bullet',
-            'perfs', 'personalBests'
+            'perfs', 'personalBests', 'typingStats', 'totalXp', 'topLang', 'topLangXp', 'coursesCount', 'tactics', 'count'
         ];
         const compact = {};
         for (const k of KEEP_KEYS) {

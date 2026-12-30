@@ -381,12 +381,41 @@
                         <a href="/privacy" data-i18n="landing.footer.privacy">Gizlilik Politikası</a> · <a href="/terms" data-i18n="landing.footer.terms">Kullanım Koşulları</a> · <a href="/@apdi" target="_blank" rel="noopener noreferrer" id="footer-example-btn" data-i18n="landing.footer.example">Örnek Profil</a>
                     </p>
                     <p class="alfa-footer-email"><span data-i18n="landing.footer.contact">İletişim:</span> <a href="mailto:nook.notify@gmail.com">nook.notify@gmail.com</a><button type="button" class="copy-email-btn" data-copy-email="nook.notify@gmail.com" aria-label="E-postayı kopyala" title="E-postayı kopyala" data-i18n-aria="landing.footer.copyEmail" data-i18n-title="landing.footer.copyEmail"><svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button></p>
+                    <p class="alfa-footer-community">
+                        <span data-i18n="landing.footer.communityPrefix">Topluluk:</span>
+                        <button type="button" class="alfa-footer-discord-btn" id="landing-discord-trigger" aria-haspopup="dialog" aria-controls="landing-discord-modal">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.07.07 0 0 0-.08-.04A19.7 19.7 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+                            <span data-i18n="landing.footer.communityLink">Nook Discord</span>
+                        </button>
+                    </p>
                 </div>
                 <div class="alfa-footer-col">
                     <h3 data-i18n="landing.footer.disclaimerTitle">Yasal Uyarı</h3>
                     <p class="alfa-footer-note">Nook isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
                 </div>
             </footer>
+
+            <!-- Minimal Discord Topluluk Tanıtım Pop-up'ı -->
+            <div class="landing-discord-modal" id="landing-discord-modal" role="dialog" aria-modal="true" aria-labelledby="landing-discord-title" data-i18n-aria="landing.discord.aria" hidden>
+                <div class="landing-discord-dialog">
+                    <div class="landing-discord-head">
+                        <div class="landing-discord-brand">
+                            <span class="landing-discord-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.07.07 0 0 0-.08-.04A19.7 19.7 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+                            </span>
+                            <h3 id="landing-discord-title" data-i18n="landing.discord.title">Nook Topluluğu</h3>
+                        </div>
+                        <button type="button" class="landing-discord-close" id="landing-discord-close" aria-label="Kapat" data-i18n-aria="common.close">&times;</button>
+                    </div>
+                    <p class="landing-discord-desc" data-i18n="landing.discord.desc">Nook ile ilgili geri bildirimlerini verebileceğin, ayrıca kurmakta olduğum topluluğun bir parçası olabileceğin bir Discord sunucumuz var. Yeni insanlarla tanışıp güzel sohbetler edebileceğin bir topluluk kurmayı hedefliyorum. Katılmak istersen her zaman bir yerin var.</p>
+                    <div class="landing-discord-actions">
+                        <a class="landing-discord-cta" id="landing-discord-join" href="https://discord.gg/sQajEU4yZt" target="_blank" rel="noopener noreferrer">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.07.07 0 0 0-.08-.04A19.7 19.7 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+                            <span data-i18n="landing.discord.cta">Discord'a Katıl</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -1261,6 +1290,7 @@
     <script src="js/theme.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/market.js" defer></script>
+    <script src="js/updater.js" defer></script>
     <script type="module" src="js/main.js"></script>
     <!-- /BUILD:SCRIPTS -->
 </body>

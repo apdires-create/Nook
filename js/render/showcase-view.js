@@ -1,8 +1,6 @@
 import { AppState } from '../state.js';
 
-const _scT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
-    ? I18n.t(key, fallback)
-    : fallback;
+const _scT = (key, fallback = '') => (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(key, fallback) : fallback;
 
 export const renderShowcaseViewPart = {
     companionCiz(topsData) {

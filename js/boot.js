@@ -134,7 +134,7 @@
             : ['css/tokens.css', 'css/base.css', 'css/landing.css', 'css/modal.css', 'css/auth.css'];
         var profileCssList = typeof __NOOK_PROFILE_CSS__ !== 'undefined'
             ? __NOOK_PROFILE_CSS__
-            : ['css/tokens.css', 'css/base.css', 'css/front.css', 'css/back.css', 'css/modal.css', 'css/auth.css', 'css/onboarding.css'];
+            : ['css/tokens.css', 'css/base.css', 'css/front.css', 'css/back.css', 'css/bento.css', 'css/modal.css', 'css/auth.css', 'css/onboarding.css'];
 
         var escapeAttr = function (val) {
             return String(val).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

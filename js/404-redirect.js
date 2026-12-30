@@ -6,6 +6,12 @@
         var subMatch = path.match(/^(\/Nook)(?:\/|$)/i);
         var base = subMatch ? subMatch[1] + '/' : '/';
         var cleanPath = path.replace(/^\/Nook\/?/i, '/');
+        if (/^\/me\/?$/i.test(cleanPath)) {
+            var meParams = new URLSearchParams(window.location.search);
+            meParams.set('me', '1');
+            window.location.replace(base + '?' + meParams.toString() + window.location.hash);
+            return;
+        }
         var match = cleanPath.match(/^\/@([a-zA-Z0-9_]{3,20})(?:\/.*)?$/);
         if (match) {
             var params = new URLSearchParams(window.location.search);

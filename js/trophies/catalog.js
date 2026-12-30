@@ -230,6 +230,18 @@ export const trophiesCatalogPart = {
         if (clean.includes('spike')) {
             return `<svg ${base}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
         }
+        if (clean.includes('taiko')) {
+            return `<svg ${base}><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="3" x2="12" y2="21"></line><circle cx="8" cy="12" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="16" cy="12" r="1.4" fill="currentColor" stroke="none"></circle></svg>`;
+        }
+        if (clean.includes('catch') || clean.includes('fruits')) {
+            return `<svg ${base}><circle cx="12" cy="7" r="2.6"></circle><path d="M5 14a7 7 0 0 0 14 0"></path><line x1="4" y1="14" x2="20" y2="14"></line></svg>`;
+        }
+        if (clean.includes('mania')) {
+            return `<svg ${base}><rect x="4" y="6" width="3" height="12" rx="1"></rect><rect x="8.8" y="9" width="3" height="9" rx="1"></rect><rect x="13.6" y="4" width="3" height="14" rx="1"></rect><rect x="18.4" y="10" width="2.4" height="8" rx="1"></rect></svg>`;
+        }
+        if (clean.includes('osu')) {
+            return `<svg ${base}><circle cx="12" cy="12" r="9.2"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle></svg>`;
+        }
         return `<svg ${base}><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 12h4M8 10v4"></path><circle cx="15" cy="11" r="1"></circle><circle cx="17.5" cy="13" r="1"></circle></svg>`;
     },
 
@@ -737,8 +749,108 @@ export const trophiesCatalogPart = {
         };
     },
 
-    // CS2 Vitrin Seçenekleri (Oyun Tarzı Tagleri & Silah API)
+    // CS2 Vitrin Seçenekleri (Oyun Tarzı Tagleri, Haritalar & Silah API)
     CS2_PLAYSTYLES: ['Agresif', 'Taktisyen', 'AWP Player', 'Clutch', 'MVP', 'Entry', 'Lurker', 'Support'],
+    CS2_MAPS: ['Mirage', 'Dust II', 'Inferno', 'Nuke', 'Ancient', 'Anubis', 'Vertigo', 'Train', 'Overpass'],
+    VALORANT_ROLES: ['Düellocu', 'Kontrol Uzmanı', 'Öncü', 'Gözcü', 'Flex'],
+    LOL_ROLES: ['Top', 'Jungle', 'Mid', 'ADC', 'Support', 'Fill'],
+
+    OSU_MODS: ['HD', 'DT', 'NC', 'HR', 'FL', 'EZ', 'SD', 'PF', 'HT', 'SO', 'NF'],
+    OSU_PLAYMODES: [
+        { id: 'osu', label: 'osu!standard', short: 'STD' },
+        { id: 'taiko', label: 'osu!taiko', short: 'TAIKO' },
+        { id: 'fruits', label: 'osu!catch', short: 'CTB' },
+        { id: 'mania', label: 'osu!mania', short: 'MANIA' }
+    ],
+    OSU_GEAR_PRESETS: [
+        'Tablet + KB',
+        'Mouse + KB',
+        'Grafik Tablet',
+        'Tablet',
+        'Mouse'
+    ],
+
+    getOsuGearPresets() {
+        const isEn = typeof window !== 'undefined' && window.I18n?.getLang?.() === 'en';
+        if (isEn) {
+            return [
+                'Tablet + KB',
+                'Mouse + KB',
+                'Graphics Tablet',
+                'Tablet',
+                'Mouse'
+            ];
+        }
+        return [...this.OSU_GEAR_PRESETS];
+    },
+
+    getOsuPlaymodeLabel(modeId) {
+        const key = String(modeId || '').toLowerCase().trim();
+        const found = this.OSU_PLAYMODES.find(m => m.id === key || m.label.toLowerCase() === key);
+        return found ? found.label : 'osu!standard';
+    },
+
+    getOsuPlaymodeShort(modeId) {
+        const key = String(modeId || '').toLowerCase().trim();
+        const found = this.OSU_PLAYMODES.find(m => m.id === key || m.label.toLowerCase() === key);
+        return found ? found.short : 'STD';
+    },
+
+    getOsuPlaymodeId(labelOrId) {
+        const key = String(labelOrId || '').toLowerCase().trim();
+        if (key === 'taiko' || key.includes('taiko')) return 'taiko';
+        if (key === 'fruits' || key.includes('catch') || key === 'ctb') return 'fruits';
+        if (key === 'mania' || key.includes('mania')) return 'mania';
+        return 'osu';
+    },
+
+    getOsuBeatmapCoverUrl(beatmapsetId) {
+        const clean = String(beatmapsetId || '').replace(/[^\d]/g, '').slice(0, 12);
+        return clean ? `https://assets.ppy.sh/beatmaps/${clean}/covers/card@2x.jpg` : '';
+    },
+
+    getOsuBeatmapCoverFallbackUrl(beatmapsetId) {
+        const clean = String(beatmapsetId || '').replace(/[^\d]/g, '').slice(0, 12);
+        return clean ? `https://assets.ppy.sh/beatmaps/${clean}/covers/cover.jpg` : '';
+    },
+
+    getOsuBeatmapUrl(beatmapsetId, beatmapId = '', playmode = 'osu') {
+        const setId = String(beatmapsetId || '').replace(/[^\d]/g, '').slice(0, 12);
+        if (!setId) return '';
+        const mapId = String(beatmapId || '').replace(/[^\d]/g, '').slice(0, 12);
+        const safeMode = this.getOsuPlaymodeId(playmode);
+        return mapId
+            ? `https://osu.ppy.sh/beatmapsets/${setId}#${safeMode}/${mapId}`
+            : `https://osu.ppy.sh/beatmapsets/${setId}`;
+    },
+
+    parseOsuBeatmapUrl(rawUrl) {
+        const str = String(rawUrl || '').trim();
+        if (!str) return null;
+        const setMatch = str.match(/osu\.ppy\.sh\/beatmapsets\/(\d{1,12})(?:#(osu|taiko|fruits|mania)\/(\d{1,12}))?/i);
+        if (setMatch) {
+            return {
+                beatmapsetId: setMatch[1],
+                playmode: setMatch[2] ? setMatch[2].toLowerCase() : 'osu',
+                beatmapId: setMatch[3] || ''
+            };
+        }
+        const bMatch = str.match(/osu\.ppy\.sh\/b\/(\d{1,12})/i);
+        if (bMatch) {
+            return { beatmapsetId: '', playmode: 'osu', beatmapId: bMatch[1] };
+        }
+        return null;
+    },
+
+    formatDomainBadge(rawUrl) {
+        const safe = this.sanitizeHttpsUrl(rawUrl);
+        if (!safe) return '';
+        try {
+            return new URL(safe).hostname.replace(/^www\./i, '');
+        } catch {
+            return '';
+        }
+    },
 
     CS2_WEAPONS: [
         { name: 'AK-47', image: 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/images/econ/weapons/base_weapons/weapon_ak47.png' },
@@ -834,15 +946,15 @@ export const trophiesCatalogPart = {
             availableModules: ['rank', 'peak', 'val_agents', 'stat', 'mode', 'note'],
             statPresets: ['Winrate', 'K/D', 'HS %', 'ACS', 'Oynama Süresi', 'Maç Sayısı'],
             modePresets: [
-                'Rekabetçi (Competitive)',
-                'Derecesiz (Unrated)',
+                'Rekabetçi',
+                'Derecesiz',
                 'Premier',
-                'Tam Gaz (Swiftplay)',
-                "Spike'a Hücum (Spike Rush)",
-                'Ölüm Kalım (Deathmatch)',
-                'Takımlı Ölüm Kalım (Team Deathmatch)',
-                'Kopya / Tırmanış (Escalation)',
-                'Özel Oyun (Custom)'
+                'Tam Gaz',
+                "Spike'a Hücum",
+                'Ölüm Kalım',
+                'Takımlı Ölüm Kalım',
+                'Tırmanış',
+                'Özel Oyun'
             ],
             defaultBlocks: [
                 { id: 'b_val_rank', type: 'rank', span: 3, label: 'Güncel Derece', value: '' },
@@ -876,18 +988,18 @@ export const trophiesCatalogPart = {
             availableModules: ['rank', 'peak', 'stat', 'lol_champion', 'mode', 'note'],
             statPresets: ['Winrate', 'KDA', 'CS/dk', 'Oynama Süresi', 'Maç Sayısı'],
             modePresets: [
-                'Dereceli Tek/Çift (Solo/Duo)',
-                'Dereceli Esnek (Flex 5v5)',
-                'Sihirdar Vadisi (Normal)',
-                'Hızlı Oyun (Swiftplay)',
+                'Solo/Duo',
+                'Flex 5v5',
+                'Sihirdar Vadisi',
+                'Hızlı Oyun',
                 'ARAM',
-                'Arena (2v2v2v2)',
+                'Arena',
                 'URF / ARURF',
-                'Birimiz Hepimiz İçin (One for All)',
+                'Birimiz Hepimiz İçin',
                 'Nexus Blitz',
-                'Ulti Büyü Kitabı (Ultimate Spellbook)',
-                'Sürü (Swarm)',
-                'Özel Oyun (Custom)'
+                'Ulti Büyü Kitabı',
+                'Sürü',
+                'Özel Oyun'
             ],
             defaultBlocks: [
                 { id: 'b_lol_solo', type: 'rank', span: 3, label: 'Solo / Duo', value: '', meta: { queue: 'solo' } },
@@ -923,12 +1035,12 @@ export const trophiesCatalogPart = {
             modePresets: [
                 'FACEIT',
                 'Premier',
-                'Rekabetçi (Competitive)',
-                'Yoldaş (Wingman)',
-                'Basit Eğlence (Casual)',
-                'Ölüm Maçı (Deathmatch)',
-                'Silah Yarışı (Arms Race)',
-                'Özel / Topluluk Sunucusu'
+                'Rekabetçi',
+                'Yoldaş',
+                'Basit Eğlence',
+                'Ölüm Maçı',
+                'Silah Yarışı',
+                'Topluluk Sunucusu'
             ],
             defaultBlocks: [
                 { id: 'b_cs2_faceit', type: 'rank', span: 3, label: 'FACEIT', value: '', meta: { queue: 'faceit' } },
@@ -968,13 +1080,13 @@ export const trophiesCatalogPart = {
             availableModules: ['rank', 'peak', 'stat', 'main', 'mode', 'note'],
             statPresets: ['Winrate', 'İlk 4 %', 'Ort. Sıra', 'Oynama Süresi', 'Maç Sayısı'],
             modePresets: [
-                'Dereceli (Ranked)',
+                'Dereceli',
                 'Normal',
-                'Muhteşem İkili (Double Up)',
-                'Hiper Yenileme (Hyper Roll)',
-                "Tocker'ın Sınavı (Tocker's Trials)",
-                'Diriliş (Revival)',
-                'Özel Oyun (Custom)'
+                'Muhteşem İkili',
+                'Hiper Yenileme',
+                "Tocker'ın Sınavı",
+                'Diriliş',
+                'Özel Oyun'
             ],
             defaultBlocks: [
                 { id: 'b_tft_std', type: 'rank', span: 3, label: 'Standart', value: '', meta: { queue: 'standard' } },
@@ -1011,10 +1123,39 @@ export const trophiesCatalogPart = {
                 { id: 'b_bh_solo', type: 'bh_solo', span: 6, label: '1v1 Vitrini', value: '' },
                 { id: 'b_bh_weapons', type: 'bh_weapons', span: 3, label: 'Favori Silahlar', value: '' }
             ]
+        },
+        {
+            id: 'osu',
+            tur: 'osu',
+            baslik: 'osu!',
+            alt: 'Global sıralama, Performans Puanı (PP) ve doğruluk oranı',
+            domain: 'osu.ppy.sh',
+            accent: '#ff66aa',
+            kategori: 'ritim',
+            kategoriBaslik: 'Ritim & Yetenek',
+            girdiTipi: 'username',
+            girdiEtiket: 'osu! Kullanıcı Adı veya ID',
+            placeholder: 'oyuncu_adi',
+            ornek: 'mrekk',
+            apiSupported: true,
+            availableModules: ['rank', 'peak', 'osu_beatmap', 'stat', 'main', 'mode', 'playtime', 'note'],
+            statPresets: ['Toplam PP', 'Oyun Sayısı', 'Doğruluk', 'Ülke Sırası', 'SS/S Sayıları', 'Max Kombo'],
+            modePresets: ['osu!standard', 'osu!taiko', 'osu!catch', 'osu!mania'],
+            defaultBlocks: [
+                { type: 'rank', span: 3, label: 'Global Rank', value: '', meta: { variant: 'dual', metricKey: 'osu_rank' } },
+                { type: 'stat', span: 3, label: 'Toplam PP', value: '', meta: { metricKey: 'osu_pp' } },
+                { type: 'osu_beatmap', span: 6, label: 'Best Play', value: '', meta: { variant: 'best_play', metricKey: 'osu_best_play' } }
+            ],
+            comingSoon: false,
+            tiers: [
+                'Top 100 Global', '3 Digit (#100 - #999)', '4 Digit (#1K - #9.9K)',
+                '5 Digit (#10K - #99K)', '6 Digit', '15.000+ PP', '10.000+ PP',
+                '7.500+ PP', '5.000+ PP', '3.000+ PP'
+            ]
         }
     ],
 
-    // 3. Adımda kurulan Widgets kanadı kataloğu (Monkeytype, Chess.com, Duolingo, osu!)
+    // 3. Adımda kurulan Widgets kanadı kataloğu (Monkeytype, Chess.com, Lichess, Duolingo)
     widgetCatalog: [
         {
             id: 'monkeytype',
@@ -1029,6 +1170,14 @@ export const trophiesCatalogPart = {
             girdiEtiket: 'Monkeytype Kullanıcı Adı',
             placeholder: 'kullanıcı_adı',
             ornek: 'miodec',
+            apiSupported: true,
+            availableModules: ['metric', 'chips', 'note'],
+            defaultBlocks: [
+                { type: 'metric', span: 3, label: '15 Saniye', value: '', meta: { variant: 'emblem', icon: 'keyboard', metricKey: 'time_15' } },
+                { type: 'metric', span: 3, label: 'Peak WPM', value: '', meta: { variant: 'peak', icon: 'star', metricKey: 'peak_wpm' } },
+                { type: 'metric', span: 3, label: '60 Saniye', value: '', meta: { variant: 'default', icon: 'clock', metricKey: 'time_60' } },
+                { type: 'metric', span: 3, label: 'Aktif Seri', value: '', meta: { variant: 'default', icon: 'flame', metricKey: 'streak' } }
+            ],
             comingSoon: false
         },
         {
@@ -1044,6 +1193,14 @@ export const trophiesCatalogPart = {
             girdiEtiket: 'Chess.com Kullanıcı Adı',
             placeholder: 'kullanıcı_adı',
             ornek: 'hikaru',
+            apiSupported: true,
+            availableModules: ['metric', 'chips', 'note'],
+            defaultBlocks: [
+                { type: 'metric', span: 3, label: 'Rapid', value: '', meta: { variant: 'emblem', icon: 'chess', metricKey: 'rapid' } },
+                { type: 'metric', span: 3, label: 'Zirve', value: '', meta: { variant: 'peak', icon: 'star', metricKey: 'peak' } },
+                { type: 'metric', span: 3, label: 'Blitz', value: '', meta: { variant: 'default', icon: 'bolt', metricKey: 'blitz' } },
+                { type: 'metric', span: 3, label: 'Galibiyet', value: '', meta: { variant: 'default', icon: 'trophy', metricKey: 'wins' } }
+            ],
             comingSoon: false
         },
         {
@@ -1052,13 +1209,21 @@ export const trophiesCatalogPart = {
             baslik: 'Lichess',
             alt: 'Açık kaynak satranç: Rapid, Blitz, Bullet ve Puzzle canlı eloları',
             domain: 'lichess.org',
-            accent: '#ffffff',
+            accent: '#94a3b8',
             kategori: 'strateji',
             kategoriBaslik: 'Strateji & Zeka',
             girdiTipi: 'username',
             girdiEtiket: 'Lichess Kullanıcı Adı',
             placeholder: 'kullanıcı_adı',
             ornek: 'magnuscarlsen',
+            apiSupported: true,
+            availableModules: ['metric', 'chips', 'note'],
+            defaultBlocks: [
+                { type: 'metric', span: 3, label: 'Rapid', value: '', meta: { variant: 'emblem', icon: 'chess', metricKey: 'rapid' } },
+                { type: 'metric', span: 3, label: 'En Yüksek', value: '', meta: { variant: 'peak', icon: 'star', metricKey: 'peak' } },
+                { type: 'metric', span: 3, label: 'Blitz', value: '', meta: { variant: 'default', icon: 'bolt', metricKey: 'blitz' } },
+                { type: 'metric', span: 3, label: 'Puzzle', value: '', meta: { variant: 'default', icon: 'target', metricKey: 'puzzle' } }
+            ],
             comingSoon: false
         },
         {
@@ -1074,31 +1239,19 @@ export const trophiesCatalogPart = {
             girdiEtiket: 'Duolingo Kullanıcı Adı',
             placeholder: 'kullanıcı_adı',
             ornek: 'duofan',
+            apiSupported: true,
+            availableModules: ['metric', 'chips', 'note'],
+            defaultBlocks: [
+                { type: 'metric', span: 3, label: 'Günlük Seri', value: '', meta: { variant: 'emblem', icon: 'flame', metricKey: 'streak' } },
+                { type: 'metric', span: 3, label: 'Toplam XP', value: '', meta: { variant: 'peak', icon: 'star', metricKey: 'total_xp' } },
+                { type: 'metric', span: 3, label: 'Ana Dil Kursu', value: '', meta: { variant: 'default', icon: 'globe', metricKey: 'top_lang' } },
+                { type: 'metric', span: 3, label: 'Kurs Sayısı', value: '', meta: { variant: 'default', icon: 'book', metricKey: 'courses' } }
+            ],
             comingSoon: false,
             tiers: [
                 '1000+ Gün Seri 🔥', '730+ Gün Seri (2 Yıl)', '365+ Gün Seri (1 Yıl)',
                 '200+ Gün Seri', '100+ Gün Seri', '50+ Gün Seri', '30+ Gün Seri',
                 'Elmas Lig (Diamond)', 'Obsidyen Lig', 'İnci Lig'
-            ]
-        },
-        {
-            id: 'osu',
-            tur: 'osu',
-            baslik: 'osu!',
-            alt: 'Global sıralama, Performans Puanı (PP) ve doğruluk oranı',
-            domain: 'osu.ppy.sh',
-            accent: '#ff66aa',
-            kategori: 'ritim',
-            kategoriBaslik: 'Ritim & Yetenek',
-            girdiTipi: 'username',
-            girdiEtiket: 'osu! Kullanıcı Adı veya ID',
-            placeholder: 'oyuncu_adi',
-            ornek: 'mrekk',
-            comingSoon: false,
-            tiers: [
-                'Top 100 Global', '3 Digit (#100 - #999)', '4 Digit (#1K - #9.9K)',
-                '5 Digit (#10K - #99K)', '6 Digit', '15.000+ PP', '10.000+ PP',
-                '7.500+ PP', '5.000+ PP', '3.000+ PP'
             ]
         }
     ],
@@ -1252,7 +1405,7 @@ export const trophiesCatalogPart = {
     },
 
     /**
-     * Kart verisindeki aktif Widgets (Monkeytype, Chess.com, Duolingo, osu!) öğelerini döndürür.
+     * Kart verisindeki aktif Widgets (Monkeytype, Chess.com, Lichess, Duolingo) öğelerini döndürür.
      * @returns {Array<{tur: string, kullanici: string, snap?: object}>}
      */
     aktifWidgetlariAl(kart) {

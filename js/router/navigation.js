@@ -30,6 +30,9 @@ export const Router = {
         if (targetKind === 'wing') {
             const wingIdx = this._navStack.lastIndexOf('wing');
             popCount = (wingIdx !== -1) ? (this._navStack.length - wingIdx) : this._navStack.length;
+        } else if (targetKind === 'trophy-detail') {
+            const idx = this._navStack.lastIndexOf('trophy-detail');
+            if (idx !== -1) popCount = this._navStack.length - idx;
         } else if (targetKind) {
             if (this._navStack[this._navStack.length - 1] === targetKind) {
                 popCount = 1;
@@ -43,18 +46,19 @@ export const Router = {
         this._historyDepth = this._navStack.length;
 
         if (!this._handlingPopstate && typeof history !== 'undefined' && typeof history.go === 'function') {
-            this._ignoringPopstateCount += popCount;
+            // history.go(-popCount) tarayıcıda popCount değil yalnızca 1 popstate olayı tetikler
+            this._ignoringPopstateCount += 1;
             try {
                 history.go(-popCount);
             } catch (_) {
-                this._ignoringPopstateCount = Math.max(0, this._ignoringPopstateCount - popCount);
+                this._ignoringPopstateCount = Math.max(0, this._ignoringPopstateCount - 1);
             }
         }
     },
 
     _closeTopOpenModal() {
         const activeModals = Array.from(document.querySelectorAll(
-            '.image-cropper-modal.is-open, .tops-search-modal.is-open, .tops-setup-modal.is-open, .tag-picker-modal.is-open, .trophy-picker-modal.is-open, .block-delete-modal.is-open, .auth-modal.is-open'
+            '.image-cropper-modal.is-open, .tops-search-modal.is-open, .tops-setup-modal.is-open, .tag-picker-modal.is-open, .trophy-picker-modal.is-open, .bento-modal.is-open, .block-delete-modal.is-open, .auth-modal.is-open'
         ));
         if (activeModals.length === 0) return false;
 
@@ -69,6 +73,9 @@ export const Router = {
             else topModal.classList.remove('is-open');
         } else if (topModal.id === 'trophy-picker-modal') {
             if (window.EditManager?.TrophyPicker) window.EditManager.TrophyPicker.kapat();
+            else topModal.classList.remove('is-open');
+        } else if (topModal.id === 'bento-editor-modal') {
+            if (window.EditManager?.BentoEditor) window.EditManager.BentoEditor.closeModal(true);
             else topModal.classList.remove('is-open');
         } else if (topModal.id === 'tops-search-modal') {
             if (window.EditManager?.MediaSearchModal) window.EditManager.MediaSearchModal.kapat();
@@ -115,6 +122,10 @@ export const Router = {
         }
 
         if (stage.classList.contains('is-trophies-active') && AppState.activeTrophyDetail) {
+            if (window.EditManager?.BentoEditor?.isOpenFor?.(AppState.activeTrophyDetail)) {
+                window.EditManager.BentoEditor.close(true);
+                return true;
+            }
             AppState.activeTrophyDetail = null;
             AppState.manualTrophyMaster = true;
             const trophiesCompanion = document.getElementById('trophiesCompanionCard');
@@ -380,7 +391,7 @@ export const Router = {
                 const activeEl = document.activeElement;
                 if (activeEl && activeEl.matches('input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]')) return;
 
-                if (document.querySelector('.image-cropper-modal.is-open, .tops-search-modal.is-open, .tops-setup-modal.is-open, .tag-picker-modal.is-open, .trophy-picker-modal.is-open, .block-delete-modal.is-open, .auth-modal.is-open')) {
+                if (document.querySelector('.image-cropper-modal.is-open, .tops-search-modal.is-open, .tops-setup-modal.is-open, .tag-picker-modal.is-open, .trophy-picker-modal.is-open, .bento-modal.is-open, .block-delete-modal.is-open, .auth-modal.is-open')) {
                     return;
                 }
 

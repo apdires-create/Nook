@@ -47,6 +47,7 @@ if (typeof window !== 'undefined' && (!window.NOOK_THEME_REGISTRY || typeof wind
 }
 
 const NookShared = {
+    DISCORD_INVITE_URL: 'https://discord.gg/sQajEU4yZt',
     THEME_REGISTRY: DEFAULT_THEME_REGISTRY,
     _imgDelegationBound: false,
 
@@ -58,6 +59,16 @@ const NookShared = {
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
+    },
+
+    t(key, fallback = '') {
+        if (typeof I18n !== 'undefined' && typeof I18n.t === 'function') {
+            return I18n.t(key, fallback);
+        }
+        if (typeof window !== 'undefined' && typeof window.I18n?.t === 'function') {
+            return window.I18n.t(key, fallback);
+        }
+        return fallback;
     },
 
     getContrastColor(hexColor) {

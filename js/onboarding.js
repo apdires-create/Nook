@@ -148,6 +148,10 @@ const Onboarding = {
         window.addEventListener('nook:langchange', () => {
             if (this._isEffectiveOwner() && typeof this.refreshChecklist === 'function') {
                 this.refreshChecklist();
+                const checklistEl = document.getElementById('nookOnboardingChecklist');
+                if (checklistEl && typeof I18n !== 'undefined' && typeof I18n.applyDom === 'function') {
+                    I18n.applyDom(checklistEl);
+                }
             }
         });
     },
@@ -555,7 +559,8 @@ const Onboarding = {
         this._stopThemeMorph();
     },
 
-    evaluateAffordances() {
+    evaluateAffordances({ deferMotions = false } = {}) {
+        if (!this._initialized) return;
         this._clearAllAffordanceVisuals();
 
         if (!this._isEffectiveOwner()) return;
@@ -569,11 +574,19 @@ const Onboarding = {
         // Masaüstü: "+ Yeni Kart Ekle" token butonu & boş durumda + dönme hareketi
         if (addBtn && !addBtn.hidden) {
             if (this.hasToken(this.TOKENS.DESKTOP_ADD_CARD_SEEN)) {
-                addBtn.classList.add('is-expanded', 'has-affordance-nudge');
+                addBtn.classList.add('is-expanded');
+                if (!deferMotions) {
+                    addBtn.classList.add('has-affordance-nudge');
+                }
             }
-            if (aktifAlanSayisi === 0) {
+            if (aktifAlanSayisi === 0 && !deferMotions) {
                 addBtn.classList.add('has-empty-plus-spin');
             }
+        }
+
+        if (deferMotions) {
+            this.refreshChecklist();
+            return;
         }
 
         // Üst Bar Tema Butonu: henüz hiç açılmadıysa 4 tema stili arasında geçiş yap
@@ -618,7 +631,7 @@ const Onboarding = {
             ? SectionManager.aktifAlanlariAl(kart).length > 0
             : false;
 
-        const _ot = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
+        const _ot = (k, fb = '') => (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(k, fb) : fb;
         return [
             { id: 'avatar', label: _ot('onboarding.step.avatar', 'Profil fotoğrafı ekle'), done: hasAvatar },
             { id: 'banner', label: _ot('onboarding.step.banner', 'Kapak görseli ekle'), done: hasBanner },
@@ -703,7 +716,8 @@ const Onboarding = {
     _ensureChecklistDom() {
         let root = document.getElementById('nookOnboardingChecklist');
         if (!root) {
-            const _ot = (k, fb) => (typeof I18n !== 'undefined' && typeof I18n.t === 'function') ? I18n.t(k, fb) : fb;
+            const _ot = (k, fb = '') => (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(k, fb) : fb;
+            const discordUrl = (typeof NookShared !== 'undefined' && NookShared.DISCORD_INVITE_URL) ? NookShared.DISCORD_INVITE_URL : 'https://discord.gg/sQajEU4yZt';
             root = document.createElement('aside');
             root.id = 'nookOnboardingChecklist';
             root.className = 'nook-checklist';
@@ -734,18 +748,44 @@ const Onboarding = {
                     </div>
                     <ul class="nook-checklist-list" id="nookChecklistList"></ul>
                     <div class="nook-checklist-done-banner" id="nookChecklistDoneBanner" hidden>
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                        <span data-i18n="onboarding.done">${_ot('onboarding.done', 'Profilin hazır!')}</span>
+                        <div class="nook-checklist-done-head">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span data-i18n="onboarding.done">${_ot('onboarding.done', 'Profilin hazır!')}</span>
+                        </div>
+                        <div class="nook-checklist-community">
+                            <span data-i18n="onboarding.communityPrompt">${_ot('onboarding.communityPrompt', 'Ufak bir topluluğumuz var, katılmak istersen:')}</span>
+                            <a class="nook-checklist-discord-link" id="nookChecklistDiscordLink" href="${discordUrl}" target="_blank" rel="noopener noreferrer">
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.07.07 0 0 0-.08-.04A19.7 19.7 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+                                <span data-i18n="onboarding.communityJoin">${_ot('onboarding.communityJoin', 'Discord')}</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             `;
             document.body.appendChild(root);
 
             root.addEventListener('click', (e) => e.stopPropagation());
+            root.addEventListener('mouseenter', () => {
+                this._checklistHovered = true;
+                if (this._checklistCompleteTimer) {
+                    clearTimeout(this._checklistCompleteTimer);
+                    this._checklistCompleteTimer = null;
+                }
+            });
+            root.addEventListener('mouseleave', () => {
+                this._checklistHovered = false;
+                if (root.classList.contains('is-completed') && !root.hidden && !this._checklistCompleteTimer) {
+                    this._checklistCompleteTimer = setTimeout(() => {
+                        this._checklistCompleteTimer = null;
+                        this.dismissChecklist();
+                    }, 4000);
+                }
+            });
 
             const pill = root.querySelector('#nookChecklistPill');
             const collapseBtn = root.querySelector('#nookChecklistCollapseBtn');
             const closeBtn = root.querySelector('#nookChecklistCloseBtn');
+            const discordLink = root.querySelector('#nookChecklistDiscordLink');
 
             if (pill) {
                 pill.addEventListener('click', (e) => {
@@ -764,6 +804,11 @@ const Onboarding = {
             if (closeBtn) {
                 closeBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
+                    this.dismissChecklist();
+                });
+            }
+            if (discordLink) {
+                discordLink.addEventListener('click', () => {
                     this.dismissChecklist();
                 });
             }
@@ -883,11 +928,11 @@ const Onboarding = {
         if (doneBanner) doneBanner.hidden = !allDone;
 
         if (allDone) {
-            if (!this._checklistCompleteTimer) {
+            if (!this._checklistCompleteTimer && !this._checklistHovered) {
                 this._checklistCompleteTimer = setTimeout(() => {
                     this._checklistCompleteTimer = null;
                     this.dismissChecklist();
-                }, 2600);
+                }, 7500);
             }
         } else if (this._checklistCompleteTimer) {
             clearTimeout(this._checklistCompleteTimer);
@@ -1016,7 +1061,7 @@ const Onboarding = {
         if (!btn || document.hidden) return;
 
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const styles = ['obsidian', 'paper', 'grid', 'default'];
+        const styles = ['default', 'obsidian', 'paper', 'grid'];
 
         btn.classList.add('has-theme-morph');
         if (reducedMotion) {

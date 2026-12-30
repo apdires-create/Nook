@@ -3,9 +3,7 @@
  * THEME_SPEC.md 4. Adım — Güvenlik ve Rol Kısıtlamaları Entegre
  */
 
-const _mktT = (key, fallback = '') => (typeof I18n !== 'undefined' && typeof I18n.t === 'function')
-    ? I18n.t(key, fallback)
-    : fallback;
+const _mktT = (key, fallback = '') => (typeof NookShared !== 'undefined' && typeof NookShared.t === 'function') ? NookShared.t(key, fallback) : fallback;
 
 const ThemeMarket = {
     getLocalizedThemeMeta(theme) {
