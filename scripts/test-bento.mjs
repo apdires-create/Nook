@@ -479,7 +479,7 @@ win.yerelOnbellekKaydet = origCacheSave;
 delete globalThis.supabaseClient;
 
 const btDir = path.join(ROOT, 'supabase/functions/bright-task');
-const btFiles = ['index.ts', 'core.ts', 'bento.ts', 'handlers/search.ts', 'handlers/gaming.ts', 'handlers/osu.ts', 'handlers/cs2.ts'];
+const btFiles = ['index.ts', 'core.ts', 'bento.ts', 'handlers/search.ts', 'handlers/gaming.ts', 'handlers/osu.ts', 'handlers/cs2.ts', 'handlers/stats.ts'];
 const btSrc = btFiles.map((f) => fs.readFileSync(path.join(btDir, f), 'utf8')).join('\n');
 assert.ok(btSrc.includes("const STALE_ALLOWED_WIDGETS = new Set(['monkeytype', 'chess', 'lichess', 'duolingo'])"), 'bright-task STALE_ALLOWED_WIDGETS eksik');
 for (const marker of ["if (tur === 'monkeytype')", "if (tur === 'chess')", "if (tur === 'lichess')", "if (tur === 'duolingo')"]) {

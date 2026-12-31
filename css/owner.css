@@ -830,7 +830,7 @@ textarea.inline-form-input {
 .nook-autosave-indicator {
     position: fixed;
     left: max(18px, env(safe-area-inset-left, 18px));
-    bottom: max(18px, env(safe-area-inset-bottom, 18px));
+    bottom: calc(max(18px, env(safe-area-inset-bottom, 18px)) + 48px);
     z-index: var(--z-edit-bar, 1050);
     display: inline-flex;
     align-items: center;

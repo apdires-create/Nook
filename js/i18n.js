@@ -183,6 +183,14 @@ const I18N_DICT = {
         'profile.error.homeTitle': 'Ana Sayfaya Dön',
         'profile.error.rateLimit': 'Çok hızlı arama yapıyorsunuz. Lütfen birkaç saniye bekleyin.',
 
+        // Profile Visitor Stats
+        'profile.stats.viewsLabel': 'Ziyaretçi',
+        'profile.stats.viewsTitle': 'Ziyaretçi Sayısı',
+        'profile.stats.showToVisitors': 'Ziyaretçilere göster',
+        'profile.stats.privateHint': 'Şu an sadece sen görüyorsun',
+        'profile.stats.publicHint': 'Ziyaretçiler de görebilir',
+        'profile.stats.saveError': 'Ayar kaydedilemedi.',
+
         // Profile Card Front / Back
         'profile.card.flipTitle': 'Kartı Çevir',
         'profile.card.flipLabel': 'Çevir',
@@ -931,6 +939,14 @@ const I18N_DICT = {
         'profile.error.homeHint': 'Click the Nook logo to return to the homepage',
         'profile.error.homeTitle': 'Return to Homepage',
         'profile.error.rateLimit': 'You are searching too quickly. Please wait a few seconds.',
+
+        // Profile Visitor Stats
+        'profile.stats.viewsLabel': 'Views',
+        'profile.stats.viewsTitle': 'Profile Views',
+        'profile.stats.showToVisitors': 'Show to visitors',
+        'profile.stats.privateHint': 'Only visible to you',
+        'profile.stats.publicHint': 'Visible to visitors',
+        'profile.stats.saveError': 'Could not save setting.',
 
         // Profile Card Front / Back
         'profile.card.flipTitle': 'Flip Card',

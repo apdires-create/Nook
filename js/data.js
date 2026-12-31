@@ -110,6 +110,8 @@ async function tumVerileriCek() {
             )
         );
         kartVerisi.auth_id = isOwnResolved ? ownAuthId : null;
+        kartVerisi.id = profil.id ?? null;
+        kartVerisi.show_views = Boolean(profil.show_views);
         kartVerisi.kullanici_adi = profil.kullanici_adi;
         kartVerisi.front_data = guvenliObje(profil.front_data);
         if (typeof kartVerisi.front_data.unvan === 'string' && kartVerisi.front_data.unvan.trim() === 'Nook Üyesi') {
@@ -230,6 +232,11 @@ async function tumVerileriCek() {
         // Canlı Widget / Trophies Skorlarını Asenkron Sorgula (Non-blocking)
         if (typeof TrophiesManager !== 'undefined' && typeof TrophiesManager.tumCanliVerileriYukle === 'function') {
             TrophiesManager.tumCanliVerileriYukle(kartVerisi);
+        }
+
+        // Sayfa Sol Alt Ziyaretçi Sayısı (Non-blocking)
+        if (typeof VisitorStats !== 'undefined' && typeof VisitorStats.initForProfile === 'function') {
+            VisitorStats.initForProfile(kartVerisi, isOwner);
         }
 
         return true;

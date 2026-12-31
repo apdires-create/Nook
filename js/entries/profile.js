@@ -9,3 +9,4 @@ import '../router.js';
 import '../spotlight.js';
 import '../onboarding.js';
 import '../share.js';
+import '../visitor-stats.js';

@@ -1,15 +1,15 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "schemaVersion": 1,
-  "major": true,
-  "date": "2026-12-30",
+  "major": false,
+  "date": "2026-12-31",
   "title": {
-    "tr": "Güncelleme!",
-    "en": "Update!"
+    "tr": "Ziyaretçi Sayısı",
+    "en": "Profile Views"
   },
   "summary": {
-    "tr": "Yeni sürümde osu!'nun yeri değişti ve içeriği baştan yenilendi; widget'ların görünümü de daha ferah bir hale getirildi. Artık widget'lar da oyunlar gibi siz dokunmadan günlük olarak otomatik güncelleniyor. Oyun şablonları yenilendiği için kartlarını kendi zevkine göre daha rahat düzenleyebilirsin.\n\nBunun yanında editördeki kesilmeler, birkaç arayüz hatası ve yükleme sırasındaki tuhaf beklemeler giderildi; aydınlık temalarda da okunabilirlik iyileştirildi.\n\nNook Discord sunucumuz da açıldı — geri bildirim bırakmak ya da diğer profillere göz atmak istersen aşağıdan katılabilirsin.",
-    "en": "In this update, osu! moved to its new home with a refreshed layout, and widgets got a cleaner look. Widgets now update automatically once a day just like games, and game templates are easier to personalize than before.\n\nWe also fixed clipping and a few UI glitches in the editor, smoothed out awkward loading delays, and improved readability on light themes.\n\nOur Nook Discord server is open too — feel free to drop by below to share feedback or check out other profiles."
+    "tr": "Profil sayfalarının sol altına sade bir ziyaretçi sayısı rozeti eklendi. Varsayılan olarak sadece sana görünür; rozetin üzerine gelip \"Ziyaretçilere göster\" anahtarıyla dilediğin zaman herkese açabilirsin.",
+    "en": "Added a minimal profile view counter to the bottom-left corner of profile pages. It is private to you by default — hover over the badge and toggle \"Show to visitors\" whenever you want to make it public."
   },
   "notes": {
     "tr": [],

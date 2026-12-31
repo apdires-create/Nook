@@ -2319,3 +2319,189 @@ body.is-theme-previewing .audio-invite-bar {
         }
     }
 } /* end @layer utilities */
+
+/* ==========================================================================
+   SAYFA SOL ALT ZİYARETÇİ SAYISI ROZETİ & SAHİP HOVER POPOVER
+   ========================================================================== */
+.nook-visitor-wrap {
+    position: fixed;
+    left: max(18px, env(safe-area-inset-left, 18px));
+    bottom: max(18px, env(safe-area-inset-bottom, 18px));
+    z-index: calc(var(--z-nav, 1000) - 10);
+    font-family: var(--font-sans, inherit);
+}
+
+.nook-visitor-wrap[hidden],
+body.is-landing .nook-visitor-wrap,
+body.is-theme-previewing .nook-visitor-wrap {
+    display: none !important;
+}
+
+.nook-visitor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid var(--border-highlight);
+    background: color-mix(in oklch, var(--bg-card) 86%, transparent);
+    color: var(--text-secondary);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-elevated);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.24s var(--ease-spring);
+}
+
+.nook-visitor-wrap.is-readonly .nook-visitor-pill {
+    cursor: default;
+}
+
+.nook-visitor-pill.is-private {
+    opacity: 0.68;
+    border-style: dashed;
+}
+
+.nook-visitor-wrap.is-owner-mode .nook-visitor-pill:hover,
+.nook-visitor-wrap.is-open .nook-visitor-pill {
+    opacity: 1;
+    color: var(--text-primary);
+    border-color: var(--accent-color);
+    transform: translateY(-1px);
+}
+
+.nook-visitor-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.85;
+}
+
+.nook-visitor-popover {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 10px);
+    width: 232px;
+    padding: 12px 13px;
+    border-radius: 14px;
+    border: 1px solid var(--border-highlight);
+    background: color-mix(in oklch, var(--bg-card) 94%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-elevated);
+    color: var(--text-primary);
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+    transform-origin: bottom left;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nook-visitor-wrap.is-open .nook-visitor-popover {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.nook-visitor-pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.nook-visitor-pop-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-tertiary, var(--text-secondary));
+}
+
+.nook-visitor-pop-total {
+    font-size: 0.92rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.nook-visitor-pop-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.nook-visitor-pop-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.nook-visitor-switch {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--border-highlight);
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--text-secondary) 22%, transparent);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.nook-visitor-switch:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.nook-visitor-switch.is-on {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.nook-visitor-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nook-visitor-switch.is-on .nook-visitor-switch-thumb {
+    transform: translateX(14px);
+}
+
+.nook-visitor-pop-hint {
+    margin: 8px 0 0;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    color: var(--text-tertiary, var(--text-secondary));
+}
+
+@media (max-width: 640px) {
+    .nook-visitor-wrap {
+        left: max(14px, env(safe-area-inset-left, 14px));
+        bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    }
+    .nook-visitor-pill {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 0.74rem;
+    }
+}
