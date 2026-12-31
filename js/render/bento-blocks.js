@@ -478,10 +478,10 @@ export const renderBentoBlocksPart = {
             if (activeModes.length > 0) {
                 const swapIcon = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l4 4-4 4"></path><path d="M20 7H4"></path><path d="M8 21l-4-4 4-4"></path><path d="M4 17h16"></path></svg>`;
                 return `
-                    <div class="bento-dual-rank is-mode-dual" title="${this.escapeHtml(_bbT('bento.modeFlipHint', 'Favori / sevilen oyun modları arasında geç'))}">
+                    <div class="bento-dual-rank is-mode-dual" title="${this.escapeHtml(_bbT('bento.modeFlipHint', 'Favori / oyun modları arasında geç'))}">
                         ${primaryModeHtml}
                         <div class="bento-metric-layout is-active-modes bento-dual-layer is-secondary">
-                            <span class="bento-block-label">${this.escapeHtml(_bbT('bento.activeModes', 'Sevilen Modlar'))}</span>
+                            <span class="bento-block-label">${this.escapeHtml(_bbT('bento.activeModes', 'Oyun Modları'))}</span>
                             <div class="bento-active-modes-row">${activeModes.map(m => `<span class="bento-chip">${this.escapeHtml(m)}</span>`).join('')}</div>
                         </div>
                         <span class="bento-dual-badge" aria-hidden="true">${swapIcon}</span>
@@ -648,8 +648,7 @@ export const renderBentoBlocksPart = {
             const setId = String(meta.beatmapsetId || '').replace(/[^\d]/g, '').slice(0, 12);
             const mapId = String(meta.beatmapId || '').replace(/[^\d]/g, '').slice(0, 12);
             const playmode = String(meta.playmode || 'osu').toLowerCase();
-            const isBestPlay = String(meta.variant || '').toLowerCase() === 'best_play';
-            const kickerLabel = label || (isBestPlay ? 'Best Play' : _bbT('bento.slot.osuFavMap', 'Favori Beatmap'));
+            const kickerLabel = _bbT('bento.slot.osuBestPlay', label || 'Beatmap Vitrini');
             const coverUrl = (setId && typeof TrophiesManager !== 'undefined' && TrophiesManager.getOsuBeatmapCoverUrl)
                 ? TrophiesManager.getOsuBeatmapCoverUrl(setId)
                 : '';

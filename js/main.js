@@ -85,6 +85,7 @@ const initApp = async () => {
             console.warn('[Main] Landing modülü yüklenemedi:', err);
         }
 
+        window.__nookAuthResolved = false;
         if (typeof landingEkraniniBaslat === 'function') {
             landingEkraniniBaslat();
         }
@@ -96,6 +97,7 @@ const initApp = async () => {
         }
 
         await authPromise;
+        window.__nookAuthResolved = true;
         if (typeof window.landingOturumMenusuGuncelle === 'function') {
             window.landingOturumMenusuGuncelle();
         }

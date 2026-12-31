@@ -757,7 +757,7 @@ export const trophiesCatalogPart = {
 
     OSU_MODS: ['HD', 'DT', 'NC', 'HR', 'FL', 'EZ', 'SD', 'PF', 'HT', 'SO', 'NF'],
     OSU_PLAYMODES: [
-        { id: 'osu', label: 'osu!standard', short: 'STD' },
+        { id: 'osu', label: 'osu!', short: 'STD' },
         { id: 'taiko', label: 'osu!taiko', short: 'TAIKO' },
         { id: 'fruits', label: 'osu!catch', short: 'CTB' },
         { id: 'mania', label: 'osu!mania', short: 'MANIA' }
@@ -787,7 +787,7 @@ export const trophiesCatalogPart = {
     getOsuPlaymodeLabel(modeId) {
         const key = String(modeId || '').toLowerCase().trim();
         const found = this.OSU_PLAYMODES.find(m => m.id === key || m.label.toLowerCase() === key);
-        return found ? found.label : 'osu!standard';
+        return found ? found.label : 'osu!';
     },
 
     getOsuPlaymodeShort(modeId) {
@@ -1140,11 +1140,11 @@ export const trophiesCatalogPart = {
             apiSupported: true,
             availableModules: ['rank', 'peak', 'osu_beatmap', 'stat', 'main', 'mode', 'playtime', 'note'],
             statPresets: ['Toplam PP', 'Oyun Sayısı', 'Doğruluk', 'Ülke Sırası', 'SS/S Sayıları', 'Max Kombo'],
-            modePresets: ['osu!standard', 'osu!taiko', 'osu!catch', 'osu!mania'],
+            modePresets: ['osu!', 'osu!taiko', 'osu!catch', 'osu!mania'],
             defaultBlocks: [
                 { type: 'rank', span: 3, label: 'Global Rank', value: '', meta: { variant: 'dual', metricKey: 'osu_rank' } },
                 { type: 'stat', span: 3, label: 'Toplam PP', value: '', meta: { metricKey: 'osu_pp' } },
-                { type: 'osu_beatmap', span: 6, label: 'Best Play', value: '', meta: { variant: 'best_play', metricKey: 'osu_best_play' } }
+                { type: 'osu_beatmap', span: 6, label: 'Beatmap Vitrini', value: '', meta: { variant: 'best_play', metricKey: 'osu_best_play' } }
             ],
             comingSoon: false,
             tiers: [

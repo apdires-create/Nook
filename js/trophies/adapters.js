@@ -1200,7 +1200,7 @@ ADAPTERS: {
                 const playmode = d?.playmode || d?.secilenKuyruk || 'osu';
                 const modeLabel = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getOsuPlaymodeLabel)
                     ? TrophiesManager.getOsuPlaymodeLabel(playmode)
-                    : 'osu!standard';
+                    : 'osu!';
                 const modeShort = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getOsuPlaymodeShort)
                     ? TrophiesManager.getOsuPlaymodeShort(playmode)
                     : 'STD';
@@ -1239,7 +1239,7 @@ ADAPTERS: {
                     : 'osu';
                 const modeLabel = (typeof TrophiesManager !== 'undefined' && TrophiesManager.getOsuPlaymodeLabel)
                     ? TrophiesManager.getOsuPlaymodeLabel(playmode)
-                    : 'osu!standard';
+                    : 'osu!';
                 const country = rawData?.country ? String(rawData.country).toUpperCase() : '';
                 const blocks = [];
 
@@ -1381,7 +1381,7 @@ ADAPTERS: {
                         type: 'osu_beatmap',
                         span: 6,
                         source: apiSource,
-                        label: _taT('bento.slot.osuBestPlay', 'Best Play'),
+                        label: _taT('bento.slot.osuBestPlay', 'Beatmap Vitrini'),
                         value: String(bp.title).slice(0, 80),
                         ...(bpSub ? { sub: bpSub.slice(0, 60) } : {}),
                         meta: {
@@ -1405,7 +1405,7 @@ ADAPTERS: {
                         type: 'osu_beatmap',
                         span: 6,
                         source: 'manual',
-                        label: _taT('bento.slot.osuBestPlay', 'Best Play'),
+                        label: _taT('bento.slot.osuBestPlay', 'Beatmap Vitrini'),
                         value: '',
                         meta: { variant: 'best_play', metricKey: 'osu_best_play' }
                     });

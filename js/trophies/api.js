@@ -193,19 +193,20 @@ export const trophiesApiPart = {
                 body: {
                     action: 'osu_beatmap_search',
                     source,
-                    q: String(q || '').trim().slice(0, 80),
+                    q: String(q || '').trim().slice(0, 200),
                     userId: String(userId || '').replace(/[^\d]/g, '').slice(0, 12),
                     playmode: String(playmode || '').trim().toLowerCase(),
                     lang: _apiLang()
                 }
             });
-            if (error || !data) return { items: [], apiUnavailable: Boolean(error) };
+            if (error || !data) return { items: [], targetBeatmapId: '', apiUnavailable: Boolean(error) };
             return {
                 items: Array.isArray(data.items) ? data.items : [],
+                targetBeatmapId: data.targetBeatmapId ? String(data.targetBeatmapId) : '',
                 apiUnavailable: Boolean(data.apiUnavailable)
             };
         } catch {
-            return { items: [], apiUnavailable: true };
+            return { items: [], targetBeatmapId: '', apiUnavailable: true };
         }
     },
 

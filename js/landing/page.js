@@ -465,7 +465,11 @@ export function landingEkraniniBaslat() {
     // 4. Oturum Açıksa Navbar Kullanıcı Menüsü (Idempotent)
     function guncelleNavbarOturumMenusu() {
         if (typeof aktifKullaniciOturumu !== 'undefined' && aktifKullaniciOturumu && typeof aktifKullaniciAdi !== 'undefined' && aktifKullaniciAdi) {
-            if (heroLoginBtn) heroLoginBtn.style.display = 'none';
+            if (heroLoginBtn) {
+                heroLoginBtn.classList.remove('is-auth-checking');
+                heroLoginBtn.removeAttribute('aria-busy');
+                heroLoginBtn.style.display = 'none';
+            }
             if (navUserMenu) navUserMenu.style.display = 'block';
             if (navUserName) navUserName.textContent = `@${aktifKullaniciAdi}`;
             if (navGoProfile) navGoProfile.href = (typeof buildProfileUrl === 'function') ? buildProfileUrl(aktifKullaniciAdi) : `?user=${encodeURIComponent(aktifKullaniciAdi)}`;
@@ -488,6 +492,15 @@ export function landingEkraniniBaslat() {
                         await sistemdenCikisYap();
                     }
                 });
+            }
+        } else if (heroLoginBtn) {
+            if (window.__nookAuthResolved !== true) {
+                heroLoginBtn.classList.add('is-auth-checking');
+                heroLoginBtn.setAttribute('aria-busy', 'true');
+            } else {
+                heroLoginBtn.classList.remove('is-auth-checking');
+                heroLoginBtn.removeAttribute('aria-busy');
+                heroLoginBtn.style.display = '';
             }
         }
     }

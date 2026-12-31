@@ -146,7 +146,15 @@ export const BentoEditor = {
         const stash = Array.isArray(d._blockStash) ? [...d._blockStash] : [];
         for (const blk of (d.blocks || [])) {
             const copy = JSON.parse(JSON.stringify(blk));
-            const sIdx = stash.findIndex(x => (copy.meta?.slotId && x.meta?.slotId === copy.meta.slotId) || (x.type === copy.type && String(x.meta?.queue || '') === String(copy.meta?.queue || '') && (copy.type !== 'stat' || String(x.label || '') === String(copy.label || ''))));
+            const sIdx = stash.findIndex(x => {
+                if (copy.meta?.slotId || x.meta?.slotId) {
+                    return Boolean(copy.meta?.slotId && x.meta?.slotId === copy.meta.slotId);
+                }
+                return x.type === copy.type
+                    && String(x.meta?.queue || '') === String(copy.meta?.queue || '')
+                    && String(x.meta?.variant || '') === String(copy.meta?.variant || '')
+                    && (copy.type !== 'stat' || String(x.label || '') === String(copy.label || ''));
+            });
             if (sIdx > -1) stash[sIdx] = copy;
             else stash.push(copy);
         }
@@ -428,12 +436,12 @@ export const BentoEditor = {
                         ${statusHtml}
                         <div class="bento-step1-actions">
                             <button type="button" class="mt-action-btn mt-btn-submit bento-step1-fetch" data-action="api-sync-step1">
-                                ${_esc(ownerT('owner.bento.fetchWithApi', 'API ile Getir'))}
+                                ${_esc(ownerT('owner.bento.fetchWithApi', 'Kullanıcı Sorgula'))}
                             </button>
                             <div class="bento-step1-sub-actions">
                                 ${cs2Shortcuts}
                                 <button type="button" class="bento-manual-link-btn" data-action="skip-to-manual">
-                                    ${_esc(ownerT('owner.bento.manualContinue', 'API olmadan manuel doldur →'))}
+                                    ${_esc(ownerT('owner.bento.manualContinue', 'Manuel olarak doldur →'))}
                                 </button>
                                 <button type="button" class="bento-manual-link-btn is-muted" data-action="bento-cancel">
                                     ${_esc(ownerT('owner.common.cancel', 'İptal'))}
@@ -452,20 +460,20 @@ export const BentoEditor = {
                     !d.apiSyncedAt || (Date.now() - Number(d.apiSyncedAt)) < (24 * 60 * 60 * 1000)
                 );
                 const apiTooltip = isApiFresh
-                    ? ownerT('owner.bento.apiConnected', 'API Bağlı')
+                    ? ownerT('owner.bento.apiConnected', 'Veriler Bağlı')
                     : (isApiConnected
-                        ? ownerT('owner.bento.apiStaleTitle', 'API Güncel Değil')
-                        : ownerT('owner.bento.apiDisconnectedTitle', 'API Bağlı Değil'));
+                        ? ownerT('owner.bento.apiStaleTitle', 'Güncelleme Gerekli')
+                        : ownerT('owner.bento.apiDisconnectedTitle', 'Bağlı Değil'));
                 const showApiBtn = meta.apiSupported && !isCs2NoApiTpl;
                 const apiInlineHtml = showApiBtn ? `
                     <div class="bento-api-wrap">
                         <button type="button" class="bento-api-inline-btn ${isApiFresh ? 'is-online' : 'is-offline'}" data-action="api-inline-trigger" title="${_esc(apiTooltip)}" aria-label="${_esc(apiTooltip)}" aria-expanded="${isApiConnected && this._apiMenuOpen ? 'true' : 'false'}">
                             <span class="bento-api-status-dot ${isApiFresh ? 'is-online' : 'is-offline'}" aria-hidden="true"></span>
-                            <span>${_esc(ownerT('owner.bento.apiShort', 'API'))}</span>
+                            <span>${_esc(ownerT('owner.bento.apiShort', 'Verileri Güncelle'))}</span>
                         </button>
                         ${(isApiConnected && this._apiMenuOpen) ? `
                             <div class="bento-api-popover" role="menu">
-                                <button type="button" class="bento-api-popover-item" role="menuitem" data-action="api-sync">${_esc(ownerT('owner.bento.apiRefreshShort', 'Yenile'))}</button>
+                                <button type="button" class="bento-api-popover-item" role="menuitem" data-action="api-sync">${_esc(ownerT('owner.bento.apiRefreshShort', 'Verileri Güncelle'))}</button>
                                 <button type="button" class="bento-api-popover-item is-danger" role="menuitem" data-action="api-disconnect">${_esc(ownerT('owner.bento.apiDisconnect', 'Bağlantıyı Kapat'))}</button>
                             </div>
                         ` : ''}
@@ -806,7 +814,10 @@ export const BentoEditor = {
             const activeExtraRowCount = extraRowBlocks.filter(b => b.meta?.hidden !== '1').length;
             const hasNoteActive = Boolean(noteBlock && noteBlock.meta?.hidden !== '1' && String(noteBlock.value || '').trim());
             const activeOptionalCount = activeExtraRowCount + (hasNoteActive ? 1 : 0);
-            const maxSecondarySummary = noteBlock ? 4 : 3;
+            const maxExtras = typeof TrophiesManager.getMaxExtraRowBlocks === 'function'
+                ? TrophiesManager.getMaxExtraRowBlocks(d.tur)
+                : (d.tur === 'osu' ? 6 : 3);
+            const maxSecondarySummary = noteBlock ? (maxExtras + 1) : maxExtras;
             const showExtrasTrigger = d.isTemplated && (extraRowBlocks.length > 0 || Boolean(noteBlock));
 
             footerSlot.innerHTML = `

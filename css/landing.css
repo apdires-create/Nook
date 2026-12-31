@@ -521,6 +521,7 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
 }
 
 .landing-nav-login-btn {
+    position: relative;
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: rgb(var(--landing-white-rgb));
@@ -537,6 +538,29 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
 .landing-nav-login-btn:hover {
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.35);
+}
+
+#hero-login-btn.is-auth-checking {
+    color: transparent;
+    pointer-events: none;
+}
+
+#hero-login-btn.is-auth-checking::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    border-top-color: rgb(var(--landing-white-rgb));
+    border-radius: 50%;
+    animation: landingAuthSpin 0.7s linear infinite;
+}
+
+@keyframes landingAuthSpin {
+    to { transform: rotate(360deg); }
 }
 
 .landing-nav-user-menu {

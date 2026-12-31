@@ -62,7 +62,7 @@ globalThis.NookShared = vm.runInContext('NookShared', sandbox);
 
 // Test 1: NookShared.t & TR/EN parity
 assert.equal(typeof globalThis.NookShared.t, 'function', 'NookShared.t eksik');
-assert.equal(globalThis.NookShared.t('bento.activeModes'), 'Sevilen Modlar', 'bento.activeModes Sevilen Modlar olmalı');
+assert.equal(globalThis.NookShared.t('bento.activeModes'), 'Oyun Modları', 'bento.activeModes Oyun Modları olmalı');
 
 for (const file of ['js/i18n.js', 'js/edit/i18n-owner.js']) {
     const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -285,6 +285,79 @@ const osuSynced = TM.syncApiBlocksIntoExisting(osuCasualWithFav, [
 ], { appendMissing: false });
 assert.equal(osuSynced.find(b => b.meta?.slotId === 'osu_fav_map')?.value, 'My Fav Map', 'API sync osu_fav_map bloğunu ezmemeli');
 assert.equal(osuSynced.find(b => b.meta?.slotId === 'osu_best_play')?.meta?.hidden, '1', 'casual şablonda kapalı osu_best_play otomatik açılmamalı');
+const osuCompManualBest = osuComp.map(b => b.meta?.slotId === 'osu_best_play'
+    ? { ...b, source: 'manual', value: 'My Custom Pick', meta: { ...b.meta, beatmapsetId: '12345' } }
+    : b);
+const osuCompManualSynced = TM.syncApiBlocksIntoExisting(osuCompManualBest, [
+    { id: 'b_osu_best_play', type: 'osu_beatmap', span: 6, source: 'api', label: 'Beatmap Vitrini', value: 'API Best', meta: { variant: 'best_play', metricKey: 'osu_best_play', beatmapsetId: '77', pp: '650 PP' } }
+], { appendMissing: false });
+assert.equal(osuCompManualSynced.find(b => b.meta?.slotId === 'osu_best_play')?.value, 'My Custom Pick', 'Elle seçilmiş osu_beatmap vitrini API sync ile ezilmemeli');
+
+// osu! şablon geçişinde (competitive ↔ casual) dolu beatmap verisi kaybolmamalı ve iki slota kopyalanmamalı
+const fullBestPlay = {
+    beatmapsetId: '298807',
+    beatmapId: '670705',
+    playmode: 'osu',
+    stars: '7.57',
+    bpm: '222',
+    pp: '850 PP',
+    acc: '%99.12',
+    combo: '2385x',
+    grade: 'SH',
+    items: ['HD', 'HR']
+};
+const osuCompWithBest = osuComp.map(b => b.meta?.slotId === 'osu_best_play'
+    ? { ...b, value: 'Freedom Dive', sub: 'xi · FOUR DIMENSIONS', meta: { ...b.meta, ...fullBestPlay } }
+    : b);
+const osuBeatmapCompToCasual = TM.applyTemplateToBlocks('osu', 'casual', osuCompWithBest, { resetVisibility: true });
+const movedBest = osuBeatmapCompToCasual.find(b => b.meta?.slotId === 'osu_best_play');
+const emptyFav = osuBeatmapCompToCasual.find(b => b.meta?.slotId === 'osu_fav_map');
+assert.notEqual(movedBest?.meta?.hidden, '1', 'competitive -> casual geçişinde dolu osu_best_play görünür kalmalı');
+assert.equal(emptyFav?.meta?.hidden, '1', 'competitive -> casual geçişinde boş osu_fav_map gizlenmeli');
+assert.equal(movedBest?.value, 'Freedom Dive', 'osu_best_play value korunmalı');
+assert.equal(movedBest?.sub, 'xi · FOUR DIMENSIONS', 'osu_best_play sub korunmalı');
+for (const [k, v] of Object.entries(fullBestPlay)) {
+    assert.deepEqual(movedBest?.meta?.[k], v, `osu_best_play meta.${k} korunmalı`);
+}
+assert.notEqual(emptyFav?.meta?.beatmapsetId, fullBestPlay.beatmapsetId, 'osu_best_play verisi boş osu_fav_map slotuna kopyalanmamalı');
+
+const fullFavMap = {
+    beatmapsetId: '101101',
+    beatmapId: '202202',
+    playmode: 'osu',
+    stars: '6.42',
+    bpm: '180',
+    pp: '420 PP',
+    acc: '%98.50',
+    combo: '1200x',
+    grade: 'S',
+    items: ['DT']
+};
+const osuCasualWithFullFav = osuCasual.map(b => b.meta?.slotId === 'osu_fav_map'
+    ? { ...b, value: 'Yume Chizu', sub: 'MIMI · Insane', meta: { ...b.meta, ...fullFavMap } }
+    : b);
+const osuBeatmapCasualToComp = TM.applyTemplateToBlocks('osu', 'competitive', osuCasualWithFullFav, { resetVisibility: true });
+const movedFav = osuBeatmapCasualToComp.find(b => b.meta?.slotId === 'osu_fav_map');
+const emptyBest = osuBeatmapCasualToComp.find(b => b.meta?.slotId === 'osu_best_play');
+assert.notEqual(movedFav?.meta?.hidden, '1', 'casual -> competitive geçişinde dolu osu_fav_map görünür kalmalı');
+assert.equal(emptyBest?.meta?.hidden, '1', 'casual -> competitive geçişinde boş osu_best_play gizlenmeli');
+assert.equal(movedFav?.value, 'Yume Chizu', 'osu_fav_map value korunmalı');
+assert.equal(movedFav?.sub, 'MIMI · Insane', 'osu_fav_map sub korunmalı');
+for (const [k, v] of Object.entries(fullFavMap)) {
+    assert.deepEqual(movedFav?.meta?.[k], v, `osu_fav_map meta.${k} korunmalı`);
+}
+assert.notEqual(emptyBest?.meta?.beatmapsetId, fullFavMap.beatmapsetId, 'osu_fav_map verisi boş osu_best_play slotuna kopyalanmamalı');
+
+const osuBothFilled = osuCompWithBest.map(b => b.meta?.slotId === 'osu_fav_map'
+    ? { ...b, value: 'Yume Chizu', sub: 'MIMI · Insane', meta: { ...b.meta, ...fullFavMap, hidden: undefined } }
+    : b);
+const osuBothToCasual = TM.applyTemplateToBlocks('osu', 'casual', osuBothFilled, { resetVisibility: true });
+const bothBest = osuBothToCasual.find(b => b.meta?.slotId === 'osu_best_play');
+const bothFav = osuBothToCasual.find(b => b.meta?.slotId === 'osu_fav_map');
+assert.notEqual(bothBest?.meta?.hidden, '1', 'İki beatmap doluyken osu_best_play görünür kalmalı');
+assert.notEqual(bothFav?.meta?.hidden, '1', 'İki beatmap doluyken osu_fav_map görünür kalmalı');
+assert.equal(bothBest?.meta?.beatmapsetId, fullBestPlay.beatmapsetId, 'İki beatmap doluyken osu_best_play korunmalı');
+assert.equal(bothFav?.meta?.beatmapsetId, fullFavMap.beatmapsetId, 'İki beatmap doluyken osu_fav_map korunmalı');
 
 assert.equal(typeof win.EditManager.BentoEditor.openExtrasModal, 'function', 'BentoEditor.openExtrasModal eksik');
 assert.equal(typeof win.EditManager.BentoEditor.openAddModuleModal, 'function', 'BentoEditor.openAddModuleModal eksik');
@@ -324,7 +397,7 @@ assert.ok(!bentoEditorSrc.includes('cs2-start-casual'), 'cs2-start-casual butonu
 console.log('PASS 5: osu! şablonları, sanitize/sync izolasyonu, bento-modals, CSS ve CS2 extraRow varsayılanları');
 
 // Test 6: Son SQL migration <-> supabase/schema.sql birebir senkronizasyon
-const mig = fs.readFileSync(path.join(ROOT, 'supabase/migrations/20261230_osu_bento_template.sql'), 'utf8').replace(/\r\n/g, '\n');
+const mig = fs.readFileSync(path.join(ROOT, 'supabase/migrations/20261230_osu_bento_limit_12.sql'), 'utf8').replace(/\r\n/g, '\n');
 const sch = fs.readFileSync(path.join(ROOT, 'supabase/schema.sql'), 'utf8').replace(/\r\n/g, '\n');
 const startMarker = 'CREATE OR REPLACE FUNCTION public.profil_verisini_dogrula()';
 const endMarker = 'REVOKE ALL ON FUNCTION public.profil_verisini_dogrula() FROM PUBLIC, anon, authenticated;';

@@ -2612,6 +2612,125 @@
     cursor: pointer;
 }
 
+.bento-osu-lookup-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.bento-osu-lookup-toggle {
+    align-self: flex-start;
+    appearance: none;
+    border: 1px dashed var(--border-soft);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.bento-osu-lookup-toggle:hover,
+.bento-osu-lookup-toggle[aria-expanded="true"] {
+    color: var(--text-primary);
+    border-color: color-mix(in oklch, var(--game-accent, #ff66aa) 55%, var(--border-soft));
+    background: color-mix(in oklch, var(--game-accent, #ff66aa) 8%, var(--surface-2));
+}
+
+.bento-osu-lookup-panel {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+}
+
+.bento-osu-lookup-panel[hidden] {
+    display: none;
+}
+
+.bento-osu-lookup-panel .bento-osu-lookup-inp {
+    flex: 1;
+    min-width: 0;
+}
+
+.bento-osu-selected-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+}
+
+.bento-osu-selected-preview.is-empty {
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 0.74rem;
+    padding: 14px 10px;
+}
+
+.bento-osu-selected-thumb {
+    width: 68px;
+    height: 44px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.bento-osu-selected-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.bento-osu-selected-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bento-osu-selected-sub {
+    font-size: 0.71rem;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bento-osu-selected-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 3px;
+}
+
+.bento-osu-selected-chip {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-soft);
+    color: var(--text-primary);
+}
+
+.bento-osu-selected-chip.is-grade {
+    color: var(--game-accent, #ff66aa);
+    border-color: color-mix(in oklch, var(--game-accent, #ff66aa) 45%, var(--border-soft));
+}
+
 .bento-osu-diff-head {
     font-size: 0.74rem;
     font-weight: 700;

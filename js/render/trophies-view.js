@@ -312,14 +312,18 @@ export const renderTrophiesViewPart = {
                         activeBlockId: isBentoEdit ? EditManager.BentoEditor.activeBlockId : null
                     });
                     if (isBentoEdit || detailBody._lastTrophyHtml !== nextHtml) {
+                        const isSameRevealedTur = !isBentoEdit
+                            && detailBody._revealedTrophyTur === activeTur
+                            && Boolean(detailBody.querySelector('.bento-card.is-bento-ready'));
                         detailBody.innerHTML = nextHtml;
                         detailBody._lastTrophyHtml = isBentoEdit ? '' : nextHtml;
 
                         if (isBentoEdit) {
                             detailBody._bentoLoadToken = (detailBody._bentoLoadToken || 0) + 1;
+                            detailBody._revealedTrophyTur = '';
                             EditManager.BentoEditor.bindDom(detailBody);
                         } else {
-                            this._applyBentoReveal(detailBody);
+                            this._applyBentoReveal(detailBody, { activeTur, keepVisible: isSameRevealedTur });
                         }
                     }
                 }
@@ -371,6 +375,7 @@ export const renderTrophiesViewPart = {
             } else {
                 if (detailBody) {
                     detailBody._lastTrophyHtml = '';
+                    detailBody._revealedTrophyTur = '';
                     detailBody.innerHTML = `<p class="placeholder-text" style="text-align: center; color: var(--text-tertiary); padding: 3cqh 0;">${this.escapeHtml(_tr('trophies.notConnected', 'Henüz {name} hesabı bağlanmamış.').replace('{name}', meta.baslik))}</p>`;
                 }
                 if (detailFooter) {
@@ -398,8 +403,10 @@ export const renderTrophiesViewPart = {
      * Gaming ve Widget Bento kartlarının parça parça yüklenmesi yerine
      * tüm görseller hazır olduğunda (veya kısa güvenlik zaman aşımında) tek seferde açılmasını sağlar.
      */
-    _applyBentoReveal(detailBody) {
+    _applyBentoReveal(detailBody, options = {}) {
         if (!detailBody) return;
+        const activeTur = options.activeTur || '';
+        const keepVisible = Boolean(options.keepVisible);
         if (!detailBody._dualRankBound) {
             detailBody._dualRankBound = true;
             const toggleDual = (el) => {
@@ -428,6 +435,13 @@ export const renderTrophiesViewPart = {
         const token = (detailBody._bentoLoadToken || 0) + 1;
         detailBody._bentoLoadToken = token;
 
+        if (keepVisible) {
+            card.classList.remove('is-bento-loading');
+            card.classList.add('is-bento-ready');
+            detailBody._revealedTrophyTur = activeTur;
+            return;
+        }
+
         const pendingImgs = Array.from(card.querySelectorAll('img')).filter(img => {
             if (!img.getAttribute('src')) return false;
             if (img.getAttribute('loading') === 'lazy') return false;
@@ -437,6 +451,7 @@ export const renderTrophiesViewPart = {
         if (pendingImgs.length === 0) {
             card.classList.remove('is-bento-loading');
             card.classList.add('is-bento-ready');
+            detailBody._revealedTrophyTur = activeTur;
             return;
         }
 
@@ -454,9 +469,10 @@ export const renderTrophiesViewPart = {
             }
             card.classList.remove('is-bento-loading');
             card.classList.add('is-bento-ready');
+            detailBody._revealedTrophyTur = activeTur;
         };
 
-        timerId = setTimeout(reveal, 1200);
+        timerId = setTimeout(reveal, 600);
 
         const waitList = pendingImgs.map(img => new Promise(resolve => {
             const done = () => {

@@ -162,13 +162,16 @@ export const bentoModalsPart = {
         const extraBlocks = d.blocks.filter(b => b && b.meta?.extraRow === '1');
         const noteBlock = d.blocks.find(b => b && b.type === 'note') || null;
 
+        const maxExtras = typeof TrophiesManager.getMaxExtraRowBlocks === 'function'
+            ? TrophiesManager.getMaxExtraRowBlocks(d.tur)
+            : (d.tur === 'osu' ? 6 : 3);
         const getActiveExtrasCount = () => extraBlocks.filter(b => b.meta?.hidden !== '1').length;
 
         modal.querySelector('#bentoModalTitle').textContent = ownerT('owner.bento.extrasModalTitle', 'İkincil Satır & Not');
         const badge = modal.querySelector('#bentoModalBadge');
         badge.style.display = extraBlocks.length > 0 ? 'inline-flex' : 'none';
         badge.className = 'bento-modal-badge';
-        badge.textContent = `${getActiveExtrasCount()}/3`;
+        badge.textContent = `${getActiveExtrasCount()}/${maxExtras}`;
 
         const getPreviewValue = (blk) => {
             const val = String(blk.value || '').trim();
@@ -181,15 +184,17 @@ export const bentoModalsPart = {
         };
 
         const activeCountNow = getActiveExtrasCount();
+        const rowSectionTpl = ownerT('owner.bento.extrasRowSectionDyn', 'İkincil Satır Öğeleri (maks. {n})').replace('{n}', String(maxExtras));
+        const autoShortLbl = ownerT('owner.bento.autoShort', 'Oto');
         const extraRowsHtml = extraBlocks.length > 0 ? `
             <div class="bento-metric-section">
-                <div class="bento-metric-section-label">${_esc(ownerT('owner.bento.extrasRowSection', 'İkincil Satır Öğeleri (maks. 3)'))}</div>
+                <div class="bento-metric-section-label">${_esc(rowSectionTpl)}</div>
                 <div class="bento-extras-rows">
                     ${extraBlocks.map(blk => {
                         const isApi = blk.source === 'api';
                         const canToggle = !isApi || blk.meta?.optional === '1';
                         const isActive = blk.meta?.hidden !== '1';
-                        const disabledToggle = !isActive && activeCountNow >= 3;
+                        const disabledToggle = !isActive && activeCountNow >= maxExtras;
                         const lbl = blk.label || TrophiesManager.getModuleLabel(blk.type);
                         const preview = getPreviewValue(blk);
                         return `
@@ -197,10 +202,10 @@ export const bentoModalsPart = {
                                 ${canToggle ? `
                                     <button type="button" class="bento-extra-toggle-btn${isActive ? ' is-on' : ''}" data-extra-toggle="${_esc(blk.id)}" aria-pressed="${isActive ? 'true' : 'false'}" ${disabledToggle ? 'disabled' : ''} title="${_esc(lbl)}">${isActive ? '✓' : '+'}</button>
                                 ` : `
-                                    <span class="bento-extra-api-badge" title="${_esc(ownerT('owner.bento.apiConnected', 'API Bağlı'))}">API</span>
+                                    <span class="bento-extra-api-badge" title="${_esc(ownerT('owner.bento.apiConnected', 'Veriler Bağlı'))}">${_esc(autoShortLbl)}</span>
                                 `}
                                 <div class="bento-extra-row-main is-compact">
-                                    <span class="bento-extra-row-label">${_esc(lbl)}${(isApi && canToggle) ? ` <span class="bento-extra-api-pill">API</span>` : ''}</span>
+                                    <span class="bento-extra-row-label">${_esc(lbl)}${(isApi && canToggle) ? ` <span class="bento-extra-api-pill">${_esc(autoShortLbl)}</span>` : ''}</span>
                                     ${preview ? `<span class="bento-extra-preview-val">${_esc(preview)}</span>` : ''}
                                 </div>
                             </div>
@@ -250,7 +255,7 @@ export const bentoModalsPart = {
 
         const syncExtraStates = () => {
             const count = getActiveExtrasCount();
-            badge.textContent = `${count}/3`;
+            badge.textContent = `${count}/${maxExtras}`;
             body.querySelectorAll('[data-extra-toggle]').forEach(btn => {
                 const blk = extraBlocks.find(b => b.id === btn.dataset.extraToggle);
                 if (!blk) return;
@@ -258,7 +263,7 @@ export const bentoModalsPart = {
                 btn.classList.toggle('is-on', isOn);
                 btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
                 btn.textContent = isOn ? '✓' : '+';
-                btn.disabled = !isOn && count >= 3;
+                btn.disabled = !isOn && count >= maxExtras;
                 const rowEl = btn.closest('.bento-extra-editor-row');
                 if (rowEl) rowEl.classList.toggle('is-active', isOn);
             });
@@ -275,7 +280,7 @@ export const bentoModalsPart = {
                 if (isOn) {
                     blk.meta.hidden = '1';
                 } else {
-                    if (getActiveExtrasCount() >= 3) return;
+                    if (getActiveExtrasCount() >= maxExtras) return;
                     delete blk.meta.hidden;
                     if (!blk.value) {
                         const v = blk.meta?.variant || '';
@@ -595,21 +600,14 @@ export const bentoModalsPart = {
         }
         if (type === 'osu_beatmap') {
             const hasUserId = Boolean(this.draft?.raw?.userId);
-            const curMods = Array.isArray(m.items) ? m.items.map(x => String(x || '').toUpperCase()).filter(Boolean) : [];
-            const gradeOpts = ['', 'SSH', 'SS', 'SH', 'S', 'A', 'B', 'C', 'D'];
-            const curGrade = String(m.grade || '').toUpperCase();
-            const mapUrlVal = (m.beatmapsetId && typeof TrophiesManager.getOsuBeatmapUrl === 'function')
-                ? TrophiesManager.getOsuBeatmapUrl(m.beatmapsetId, m.beatmapId || '', m.playmode || this.draft?.kuyruk || 'osu')
-                : '';
-            const previewCover = m.beatmapsetId ? (TrophiesManager.getOsuBeatmapCoverUrl?.(m.beatmapsetId) || '') : '';
-            const allMods = Array.isArray(TrophiesManager.OSU_MODS) ? TrophiesManager.OSU_MODS : ['HD', 'DT', 'NC', 'HR', 'FL', 'EZ', 'SD', 'PF', 'HT', 'SO', 'NF'];
             return `
                 <div class="bento-osu-search-section">
                     <div class="bento-osu-search-tabs" role="tablist">
                         <button type="button" role="tab" aria-selected="true" class="bento-osu-tab is-active" data-osu-tab="search">${_esc(ownerT('owner.bento.osuTabSearch', 'Ara'))}</button>
                         ${hasUserId ? `
+                            <button type="button" role="tab" aria-selected="false" class="bento-osu-tab" data-osu-tab="recent">${_esc(ownerT('owner.bento.osuTabRecent', 'Son Oynananlar'))}</button>
                             <button type="button" role="tab" aria-selected="false" class="bento-osu-tab" data-osu-tab="favourite">${_esc(ownerT('owner.bento.osuTabFav', 'Favorilerim'))}</button>
-                            <button type="button" role="tab" aria-selected="false" class="bento-osu-tab" data-osu-tab="most_played">${_esc(ownerT('owner.bento.osuTabMost', 'En Çok Oynanan'))}</button>
+                            <button type="button" role="tab" aria-selected="false" class="bento-osu-tab" data-osu-tab="best">${_esc(ownerT('owner.bento.osuTabBest', 'Top Haritalar'))}</button>
                         ` : ''}
                     </div>
                     <div class="bento-osu-search-bar">
@@ -619,64 +617,16 @@ export const bentoModalsPart = {
                     <div class="bento-osu-search-status" id="bentoOsuSearchStatus"></div>
                     <div class="bento-osu-search-results" id="bentoOsuSearchResults"></div>
                 </div>
-                <div class="mt-form-field">
-                    <label class="mt-field-label">${_esc(ownerT('owner.bento.osuUrlLabel', 'Beatmap Linki (Otomatik Kapak)'))}</label>
-                    <div class="bento-osu-url-row">
-                        <input type="url" class="mt-form-input bento-osu-url-parse" maxlength="200" placeholder="https://osu.ppy.sh/beatmapsets/..." value="${_esc(mapUrlVal)}">
-                        ${previewCover ? `<img class="bento-osu-url-thumb" src="${_esc(previewCover)}" alt="" data-img-fallback="hide">` : `<img class="bento-osu-url-thumb" src="" alt="" style="display:none;" data-img-fallback="hide">`}
+                <div class="bento-osu-lookup-wrap">
+                    <button type="button" class="bento-osu-lookup-toggle" data-osu-lookup-toggle aria-expanded="false">
+                        + ${_esc(ownerT('owner.bento.osuLookupToggle', 'Link veya ID ile ekle'))}
+                    </button>
+                    <div class="bento-osu-lookup-panel" id="bentoOsuLookupPanel" hidden>
+                        <input type="text" class="mt-form-input bento-osu-lookup-inp" maxlength="200" placeholder="${_esc(ownerT('owner.bento.osuLookupPh', 'osu.ppy.sh/... veya Beatmap / Set ID'))}">
+                        <button type="button" class="mt-action-btn mt-btn-submit bento-osu-search-btn bento-osu-lookup-btn">${_esc(ownerT('owner.bento.osuLookupBtn', 'Getir'))}</button>
                     </div>
                 </div>
-                <div class="bento-inline-grid-2">
-                    <div class="mt-form-field">
-                        <label class="mt-field-label">${_esc(ownerT('owner.bento.osuTitleLabel', 'Şarkı Adı'))}</label>
-                        <input type="text" class="mt-form-input bento-osu-title-inp" maxlength="80" placeholder="Freedom Dive" value="${_esc(block.value || '')}">
-                    </div>
-                    <div class="mt-form-field">
-                        <label class="mt-field-label">${_esc(ownerT('owner.bento.osuSubLabel', 'Sanatçı · Zorluk'))}</label>
-                        <input type="text" class="mt-form-input bento-osu-sub-inp" maxlength="60" placeholder="xi · FOUR DIMENSIONS" value="${_esc(block.sub || '')}">
-                    </div>
-                </div>
-                <div class="bento-inline-grid-2">
-                    <div class="mt-form-field">
-                        <label class="mt-field-label">${_esc(ownerT('owner.bento.osuStarsLabel', 'Yıldız (★)'))}</label>
-                        <input type="text" class="mt-form-input bento-osu-stars-inp" maxlength="12" placeholder="7.57" value="${_esc(m.stars || '')}">
-                    </div>
-                    <div class="mt-form-field">
-                        <label class="mt-field-label">BPM</label>
-                        <input type="text" class="mt-form-input bento-osu-bpm-inp" maxlength="12" placeholder="222" value="${_esc(m.bpm || '')}">
-                    </div>
-                </div>
-                <div class="bento-inline-grid-2">
-                    <div class="mt-form-field">
-                        <label class="mt-field-label">PP</label>
-                        <input type="text" class="mt-form-input bento-osu-pp-inp" maxlength="20" placeholder="850 PP" value="${_esc(m.pp || '')}">
-                    </div>
-                    <div class="mt-form-field">
-                        <label class="mt-field-label">${_esc(ownerT('owner.bento.osuAccLabel', 'Doğruluk (%)'))}</label>
-                        <input type="text" class="mt-form-input bento-osu-acc-inp" maxlength="20" placeholder="%99.12" value="${_esc(m.acc || '')}">
-                    </div>
-                </div>
-                <div class="bento-inline-grid-2">
-                    <div class="mt-form-field">
-                        <label class="mt-field-label">${_esc(ownerT('owner.bento.osuComboLabel', 'Kombo'))}</label>
-                        <input type="text" class="mt-form-input bento-osu-combo-inp" maxlength="20" placeholder="2385x" value="${_esc(m.combo || '')}">
-                    </div>
-                    <div class="mt-form-field">
-                        <label class="mt-field-label">Grade</label>
-                        <select class="mt-form-input is-select bento-osu-grade-sel">
-                            ${gradeOpts.map(g => `<option value="${_esc(g)}" ${curGrade === g ? 'selected' : ''}>${g || '—'}</option>`).join('')}
-                        </select>
-                    </div>
-                </div>
-                <div class="mt-form-field">
-                    <label class="mt-field-label">${_esc(ownerT('owner.bento.osuModsLabel', 'Skor Modları (maks. 4)'))} <span class="bento-bh-tier-hint bento-osu-mods-count">${curMods.length}/4</span></label>
-                    <div class="bento-osu-mods-picker">
-                        ${allMods.map(md => {
-                            const on = curMods.includes(md);
-                            return `<button type="button" class="bento-bh-weapon-pick${on ? ' is-selected' : ''}" data-osu-mod="${_esc(md)}" aria-pressed="${on ? 'true' : 'false'}">${_esc(md)}</button>`;
-                        }).join('')}
-                    </div>
-                </div>
+                <div id="bentoOsuSelectedPreview"></div>
             `;
         }
         if (type === 'main') {
@@ -782,7 +732,7 @@ export const bentoModalsPart = {
                     </select>
                 </div>
                 <div class="mt-form-field">
-                    <label class="mt-field-label">${_esc(ownerT('owner.bento.activeModesLabel', 'Sevilen Modlar (maks. 3)'))} <span class="bento-bh-tier-hint bento-active-modes-count">${selectedActive.length}/3</span></label>
+                    <label class="mt-field-label">${_esc(ownerT('owner.bento.activeModesLabel', 'Oyun Modları (maks. 3)'))} <span class="bento-bh-tier-hint bento-active-modes-count">${selectedActive.length}/3</span></label>
                     <div class="bento-active-modes-picker">
                         ${meta.modePresets.map(mp => {
                             const isAct = selectedActive.includes(mp);
@@ -1344,79 +1294,94 @@ export const bentoModalsPart = {
             const searchBtn = body.querySelector('.bento-osu-search-btn');
             const statusEl = body.querySelector('#bentoOsuSearchStatus');
             const resultsEl = body.querySelector('#bentoOsuSearchResults');
-            const urlInp = body.querySelector('.bento-osu-url-parse');
-            const urlThumb = body.querySelector('.bento-osu-url-thumb');
-            const titleInp = body.querySelector('.bento-osu-title-inp');
-            const subInp = body.querySelector('.bento-osu-sub-inp');
-            const starsInp = body.querySelector('.bento-osu-stars-inp');
-            const bpmInp = body.querySelector('.bento-osu-bpm-inp');
-            const ppInp = body.querySelector('.bento-osu-pp-inp');
-            const accInp = body.querySelector('.bento-osu-acc-inp');
-            const comboInp = body.querySelector('.bento-osu-combo-inp');
-            const gradeSel = body.querySelector('.bento-osu-grade-sel');
-            const modCountEl = body.querySelector('.bento-osu-mods-count');
-            const modBtns = [...body.querySelectorAll('[data-osu-mod]')];
-            const modSet = new Set((Array.isArray(block.meta.items) ? block.meta.items : []).map(x => String(x || '').toUpperCase()).filter(Boolean).slice(0, 4));
+            const lookupToggle = body.querySelector('[data-osu-lookup-toggle]');
+            const lookupPanel = body.querySelector('#bentoOsuLookupPanel');
+            const lookupInp = body.querySelector('.bento-osu-lookup-inp');
+            const lookupBtn = body.querySelector('.bento-osu-lookup-btn');
+            const previewEl = body.querySelector('#bentoOsuSelectedPreview');
             let activeTab = 'search';
 
-            const syncModsUi = () => {
-                block.meta.items = [...modSet];
-                if (modCountEl) modCountEl.textContent = `${modSet.size}/4`;
-                modBtns.forEach(b => {
-                    const on = modSet.has(b.dataset.osuMod);
-                    b.classList.toggle('is-selected', on);
-                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-                });
+            const renderSelectedPreview = () => {
+                if (!previewEl) return;
+                const m = block.meta || {};
+                const hasMap = Boolean(m.beatmapsetId || block.value);
+                if (!hasMap) {
+                    previewEl.innerHTML = `<div class="bento-osu-selected-preview is-empty">${_esc(ownerT('owner.bento.osuNoMapSelected', 'Henüz beatmap seçilmedi.'))}</div>`;
+                    return;
+                }
+                const cov = m.beatmapsetId ? (TrophiesManager.getOsuBeatmapCoverUrl?.(m.beatmapsetId) || '') : '';
+                const chips = [];
+                if (m.stars) chips.push(`<span class="bento-osu-selected-chip">★ ${_esc(m.stars)}</span>`);
+                if (m.bpm) chips.push(`<span class="bento-osu-selected-chip">${_esc(m.bpm)} BPM</span>`);
+                if (m.grade) chips.push(`<span class="bento-osu-selected-chip is-grade">${_esc(m.grade)}</span>`);
+                if (m.pp) chips.push(`<span class="bento-osu-selected-chip">${_esc(m.pp)}</span>`);
+                if (m.acc) chips.push(`<span class="bento-osu-selected-chip">${_esc(m.acc)}</span>`);
+                if (m.combo) chips.push(`<span class="bento-osu-selected-chip">${_esc(m.combo)}</span>`);
+                if (Array.isArray(m.items) && m.items.length > 0) {
+                    chips.push(`<span class="bento-osu-selected-chip">+${_esc(m.items.join(''))}</span>`);
+                }
+                previewEl.innerHTML = `
+                    <div class="bento-osu-selected-preview">
+                        ${cov ? `<img src="${_esc(cov)}" alt="" class="bento-osu-selected-thumb" data-img-fallback="hide">` : ''}
+                        <div class="bento-osu-selected-meta">
+                            <span class="bento-osu-selected-title">${_esc(block.value || '—')}</span>
+                            ${block.sub ? `<span class="bento-osu-selected-sub">${_esc(block.sub)}</span>` : ''}
+                            ${chips.length > 0 ? `<div class="bento-osu-selected-chips">${chips.join('')}</div>` : ''}
+                        </div>
+                    </div>
+                `;
             };
-            modBtns.forEach(b => {
-                b.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    const md = b.dataset.osuMod;
-                    if (!md) return;
-                    if (modSet.has(md)) modSet.delete(md);
-                    else if (modSet.size < 4) modSet.add(md);
-                    block.source = 'manual';
-                    syncModsUi();
-                });
-            });
 
-            const updateThumb = (setId) => {
-                if (!urlThumb) return;
-                const url = setId ? (TrophiesManager.getOsuBeatmapCoverUrl?.(setId) || '') : '';
-                if (url) {
-                    urlThumb.src = url;
-                    urlThumb.style.display = 'block';
+            const applyChosenBeatmap = async (setItem, chosen) => {
+                if (!setItem || !chosen) return;
+                block.source = 'manual';
+                block.value = String(setItem.title || '').slice(0, 80);
+                block.sub = [setItem.artist, chosen.version].filter(Boolean).join(' · ').slice(0, 60);
+                block.meta = {
+                    ...block.meta,
+                    beatmapsetId: setItem.beatmapsetId,
+                    beatmapId: chosen.beatmapId,
+                    playmode: chosen.mode || 'osu',
+                    ...(chosen.stars ? { stars: String(chosen.stars) } : {}),
+                    ...(chosen.bpm ? { bpm: String(chosen.bpm) } : {})
+                };
+                delete block.meta.pp;
+                delete block.meta.acc;
+                delete block.meta.grade;
+                delete block.meta.combo;
+                delete block.meta.items;
+                renderSelectedPreview();
+
+                const userId = this.draft?.raw?.userId || '';
+                const fallbackScore = setItem.score || null;
+                const applyScore = (sc) => {
+                    if (!sc) return false;
+                    if (sc.pp) block.meta.pp = String(sc.pp).slice(0, 60);
+                    if (sc.acc) block.meta.acc = String(sc.acc).slice(0, 60);
+                    if (sc.grade) block.meta.grade = String(sc.grade).slice(0, 60);
+                    if (sc.combo) block.meta.combo = String(sc.combo).slice(0, 60);
+                    if (Array.isArray(sc.mods) && sc.mods.length > 0) {
+                        block.meta.items = sc.mods.map(md => String(md || '').toUpperCase()).filter(Boolean).slice(0, 4);
+                    }
+                    return true;
+                };
+
+                if (userId && statusEl) {
+                    statusEl.textContent = ownerT('owner.bento.osuCheckingScore', 'Skor kontrol ediliyor...');
+                    const liveScore = await TrophiesManager.fetchOsuBeatmapScore?.(chosen.beatmapId, userId, chosen.mode || 'osu');
+                    if (!body.isConnected) return;
+                    if (applyScore(liveScore || fallbackScore)) {
+                        statusEl.textContent = ownerT('owner.bento.osuScoreLoaded', '✓ Skorun otomatik dolduruldu.');
+                    } else {
+                        statusEl.textContent = ownerT('owner.bento.osuNoScore', 'Bu zorlukta kayıtlı skor bulunamadı; temiz harita vitrini olarak eklendi.');
+                    }
                 } else {
-                    urlThumb.style.display = 'none';
+                    if (fallbackScore) applyScore(fallbackScore);
+                    if (statusEl) statusEl.textContent = ownerT('owner.bento.osuMapSelected', '✓ Harita seçildi.');
                 }
+                renderSelectedPreview();
+                if (resultsEl) resultsEl.innerHTML = '';
             };
-
-            const markManualMeta = (key, value) => {
-                block.source = 'manual';
-                const clean = String(value || '').trim().slice(0, 60);
-                if (clean) block.meta[key] = clean;
-                else delete block.meta[key];
-            };
-
-            urlInp?.addEventListener('input', () => {
-                const parsed = TrophiesManager.parseOsuBeatmapUrl?.(urlInp.value);
-                block.source = 'manual';
-                if (!parsed) return;
-                if (parsed.beatmapsetId) {
-                    block.meta.beatmapsetId = parsed.beatmapsetId;
-                    updateThumb(parsed.beatmapsetId);
-                }
-                if (parsed.beatmapId) block.meta.beatmapId = parsed.beatmapId;
-                if (parsed.playmode) block.meta.playmode = parsed.playmode;
-            });
-            titleInp?.addEventListener('input', () => { block.source = 'manual'; block.value = titleInp.value.slice(0, 80); });
-            subInp?.addEventListener('input', () => { block.source = 'manual'; block.sub = subInp.value.slice(0, 60); });
-            starsInp?.addEventListener('input', () => markManualMeta('stars', starsInp.value));
-            bpmInp?.addEventListener('input', () => markManualMeta('bpm', bpmInp.value));
-            ppInp?.addEventListener('input', () => markManualMeta('pp', ppInp.value));
-            accInp?.addEventListener('input', () => markManualMeta('acc', accInp.value));
-            comboInp?.addEventListener('input', () => markManualMeta('combo', comboInp.value));
-            gradeSel?.addEventListener('change', () => markManualMeta('grade', gradeSel.value));
 
             const renderDifficultyStep = (setItem) => {
                 if (!resultsEl) return;
@@ -1435,75 +1400,25 @@ export const bentoModalsPart = {
                     </div>
                 `;
                 resultsEl.querySelector('.bento-osu-back-sets')?.addEventListener('click', () => {
-                    if (activeTab === 'search') runSearch('search');
-                    else runSearch(activeTab);
+                    runSearch(activeTab);
                 });
                 resultsEl.querySelectorAll('[data-pick-diff]').forEach(dBtn => {
-                    dBtn.addEventListener('click', async () => {
+                    dBtn.addEventListener('click', () => {
                         const chosen = bms.find(x => x.beatmapId === dBtn.dataset.pickDiff);
-                        if (!chosen) return;
-                        block.source = 'manual';
-                        block.value = String(setItem.title || '').slice(0, 80);
-                        block.sub = [setItem.artist, chosen.version].filter(Boolean).join(' · ').slice(0, 60);
-                        block.meta = {
-                            ...block.meta,
-                            beatmapsetId: setItem.beatmapsetId,
-                            beatmapId: chosen.beatmapId,
-                            playmode: chosen.mode || 'osu',
-                            ...(chosen.stars ? { stars: String(chosen.stars) } : {}),
-                            ...(chosen.bpm ? { bpm: String(chosen.bpm) } : {})
-                        };
-                        if (titleInp) titleInp.value = block.value;
-                        if (subInp) subInp.value = block.sub;
-                        if (starsInp) starsInp.value = chosen.stars || '';
-                        if (bpmInp) bpmInp.value = chosen.bpm || '';
-                        if (urlInp) urlInp.value = TrophiesManager.getOsuBeatmapUrl?.(setItem.beatmapsetId, chosen.beatmapId, chosen.mode || 'osu') || '';
-                        updateThumb(setItem.beatmapsetId);
-
-                        const userId = this.draft?.raw?.userId || '';
-                        if (userId && statusEl) {
-                            statusEl.textContent = ownerT('owner.bento.osuCheckingScore', 'Skor kontrol ediliyor...');
-                            const score = await TrophiesManager.fetchOsuBeatmapScore?.(chosen.beatmapId, userId, chosen.mode || 'osu');
-                            if (!body.isConnected) return;
-                            if (score) {
-                                block.meta.pp = score.pp || '';
-                                block.meta.acc = score.acc || '';
-                                block.meta.grade = score.grade || '';
-                                block.meta.combo = score.combo || '';
-                                modSet.clear();
-                                (Array.isArray(score.mods) ? score.mods : []).slice(0, 4).forEach(md => modSet.add(String(md).toUpperCase()));
-                                syncModsUi();
-                                if (ppInp) ppInp.value = block.meta.pp;
-                                if (accInp) accInp.value = block.meta.acc;
-                                if (comboInp) comboInp.value = block.meta.combo;
-                                if (gradeSel) gradeSel.value = block.meta.grade;
-                                statusEl.textContent = ownerT('owner.bento.osuScoreLoaded', '✓ Skorun otomatik dolduruldu.');
-                            } else {
-                                delete block.meta.pp;
-                                delete block.meta.acc;
-                                delete block.meta.grade;
-                                delete block.meta.combo;
-                                modSet.clear();
-                                syncModsUi();
-                                if (ppInp) ppInp.value = '';
-                                if (accInp) accInp.value = '';
-                                if (comboInp) comboInp.value = '';
-                                if (gradeSel) gradeSel.value = '';
-                                statusEl.textContent = ownerT('owner.bento.osuNoScore', 'Bu zorlukta kayıtlı skor bulunamadı; temiz harita vitrini olarak eklendi.');
-                            }
-                        } else if (statusEl) {
-                            statusEl.textContent = ownerT('owner.bento.osuMapSelected', '✓ Harita seçildi.');
-                        }
-                        resultsEl.innerHTML = '';
+                        if (chosen) applyChosenBeatmap(setItem, chosen);
                     });
                 });
             };
 
-            const runSearch = async (source) => {
+            const runSearch = async (source, overrideQuery = null) => {
                 if (!resultsEl || !statusEl) return;
-                const q = qInp?.value.trim() || '';
+                const q = overrideQuery !== null ? String(overrideQuery).trim() : (qInp?.value.trim() || '');
                 if (source === 'search' && !q) {
                     statusEl.textContent = ownerT('owner.bento.osuEnterQuery', 'Aramak için şarkı veya sanatçı yaz.');
+                    return;
+                }
+                if (source === 'lookup' && !q) {
+                    statusEl.textContent = ownerT('owner.bento.osuEnterLookup', 'Beatmap linki veya ID gir.');
                     return;
                 }
                 statusEl.textContent = ownerT('owner.bento.osuSearching', 'Haritalar aranıyor...');
@@ -1516,7 +1431,7 @@ export const bentoModalsPart = {
                 });
                 if (!body.isConnected) return;
                 if (resp?.apiUnavailable) {
-                    statusEl.textContent = ownerT('owner.bento.osuApiUnavailable', 'osu! arama servisi şu an kapalı; aşağıdan link veya isimle manuel ekleyebilirsin.');
+                    statusEl.textContent = ownerT('owner.bento.osuApiUnavailable', 'osu! arama servisi şu an kapalı; lütfen biraz sonra tekrar dene.');
                     return;
                 }
                 const items = Array.isArray(resp?.items) ? resp.items : [];
@@ -1524,23 +1439,50 @@ export const bentoModalsPart = {
                     statusEl.textContent = ownerT('owner.bento.osuNoResults', 'Eşleşen beatmap bulunamadı.');
                     return;
                 }
-                statusEl.textContent = ownerT('owner.bento.osuPickSetHint', 'Zorluk seçmek için bir haritaya tıkla.');
-                resultsEl.innerHTML = items.map(it => {
+                if (source === 'lookup') {
+                    const first = items[0];
+                    const bms = Array.isArray(first.beatmaps) ? first.beatmaps : [];
+                    const targetBm = resp?.targetBeatmapId
+                        ? bms.find(x => x.beatmapId === resp.targetBeatmapId)
+                        : (bms.length === 1 ? bms[0] : null);
+                    if (targetBm) {
+                        await applyChosenBeatmap(first, targetBm);
+                        return;
+                    }
+                    renderDifficultyStep(first);
+                    statusEl.textContent = ownerT('owner.bento.osuPickDiffHint', 'Bir zorluk seç.');
+                    return;
+                }
+                const isDirectScoreList = source === 'recent' || source === 'best';
+                statusEl.textContent = isDirectScoreList
+                    ? ownerT('owner.bento.osuPickScoreHint', 'Seçmek için bir haritaya tıkla.')
+                    : ownerT('owner.bento.osuPickSetHint', 'Zorluk seçmek için bir haritaya tıkla.');
+                resultsEl.innerHTML = items.map((it, idx) => {
                     const cov = TrophiesManager.getOsuBeatmapCoverUrl?.(it.beatmapsetId) || '';
+                    const firstBm = Array.isArray(it.beatmaps) ? it.beatmaps[0] : null;
+                    const metaLine = isDirectScoreList && firstBm
+                        ? [it.artist, firstBm.version, it.score?.pp || '', it.score?.grade || ''].filter(Boolean).join(' · ')
+                        : `${it.artist} · ${String(it.beatmaps?.length || 0)} diff`;
                     return `
-                        <button type="button" class="bento-osu-set-item" data-pick-set="${_esc(it.beatmapsetId)}">
+                        <button type="button" class="bento-osu-set-item" data-pick-set-idx="${idx}">
                             ${cov ? `<img src="${_esc(cov)}" alt="" class="bento-osu-set-thumb" loading="lazy" data-img-fallback="hide">` : ''}
                             <span class="bento-osu-set-meta">
                                 <span class="bento-osu-set-title">${_esc(it.title)}</span>
-                                <span class="bento-osu-set-sub">${_esc(it.artist)} · ${_esc(String(it.beatmaps?.length || 0))} diff</span>
+                                <span class="bento-osu-set-sub">${_esc(metaLine)}</span>
                             </span>
                         </button>
                     `;
                 }).join('');
-                resultsEl.querySelectorAll('[data-pick-set]').forEach(sBtn => {
+                resultsEl.querySelectorAll('[data-pick-set-idx]').forEach(sBtn => {
                     sBtn.addEventListener('click', () => {
-                        const found = items.find(x => x.beatmapsetId === sBtn.dataset.pickSet);
-                        if (found) renderDifficultyStep(found);
+                        const found = items[Number(sBtn.dataset.pickSetIdx)];
+                        if (!found) return;
+                        const bms = Array.isArray(found.beatmaps) ? found.beatmaps : [];
+                        if (isDirectScoreList && bms.length === 1) {
+                            applyChosenBeatmap(found, bms[0]);
+                        } else {
+                            renderDifficultyStep(found);
+                        }
                     });
                 });
             };
@@ -1573,6 +1515,27 @@ export const bentoModalsPart = {
                     runSearch('search');
                 }
             });
+            lookupToggle?.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (!lookupPanel) return;
+                const willOpen = lookupPanel.hidden;
+                lookupPanel.hidden = !willOpen;
+                lookupToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                if (willOpen) lookupInp?.focus();
+            });
+            lookupBtn?.addEventListener('click', (e) => {
+                e.preventDefault();
+                runSearch('lookup', lookupInp?.value || '');
+            });
+            lookupInp?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    runSearch('lookup', lookupInp?.value || '');
+                }
+            });
+
+            renderSelectedPreview();
         }
 
         if (type === 'cs2_weapon') {
