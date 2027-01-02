@@ -405,8 +405,11 @@ html.is-profile-loading #landing-screen {
 }
 
 .app-loading-screen.is-hidden .app-loading-brand,
-.app-loading-screen.is-hidden .app-loading-bar-inner {
+.app-loading-screen.is-hidden .app-loading-bar-inner,
+.app-loading-screen.is-revealed .app-loading-brand,
+.app-loading-screen.is-revealed .app-loading-bar-inner {
     animation: none;
+    will-change: auto;
 }
 
 .app-loading-user-wrap {
@@ -516,9 +519,7 @@ html.is-profile-loading #landing-screen {
 /* #region 5: SHOWCASE WING (TOPS COMPANION CARD) SAHNE MİMARİSİ */
 .stage {
     perspective: 1200px;
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-                padding 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-                gap 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* 1. MASAÜSTÜ DUAL STAGE (Yan Yana Çift Kart) */
@@ -631,7 +632,6 @@ html.is-profile-loading #landing-screen {
         display: flex;
         align-items: center;
         justify-content: center;
-        perspective: 1200px;
         overflow: hidden;
         padding-top: var(--mobile-stage-pt);
         padding-bottom: var(--mobile-stage-pb);
@@ -819,23 +819,6 @@ html.is-profile-loading #landing-screen {
     .companion-card.is-closing {
         animation: companionCard3DExit 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
         pointer-events: none;
-    }
-}
-
-/* Masaüstü: Profil kartının arkasından katı ve tok bir şekilde süzülerek çıkış */
-@keyframes companionCard3DEnter {
-    0% {
-        opacity: 0;
-        transform: translate3d(var(--companion-enter-x, -48px), 0, -20px) scale(0.96);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
-    }
-    35% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-        box-shadow: var(--card-shadow);
     }
 }
 
@@ -1567,6 +1550,11 @@ body.is-owner .companion-row-del-btn {
     transition: none;
 }
 
+.nook-audio-dock.is-corner .audio-invite-cover,
+.nook-audio-dock.is-corner .audio-invite-eq i {
+    animation: none;
+}
+
 .audio-invite-main {
     flex: 1;
     min-width: 0;
@@ -2289,6 +2277,7 @@ body.is-theme-previewing .audio-invite-bar {
         cursor: grabbing !important;
         user-select: none !important;
         -webkit-user-select: none !important;
+        touch-action: none !important;
     }
 
     html.is-page-hidden *,
@@ -2492,6 +2481,21 @@ body.is-theme-previewing .nook-visitor-wrap {
     font-size: 0.7rem;
     line-height: 1.35;
     color: var(--text-tertiary, var(--text-secondary));
+}
+
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    .audio-dock-popover {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: color-mix(in oklch, var(--bg-card) 98%, #000000);
+    }
+
+    .nook-visitor-pill,
+    .nook-visitor-popover {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: color-mix(in oklch, var(--bg-card) 96%, #000000);
+    }
 }
 
 @media (max-width: 640px) {

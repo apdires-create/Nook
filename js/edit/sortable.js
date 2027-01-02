@@ -94,6 +94,9 @@ function createPointerSortableCore(rootEl, config) {
         draggedItem.classList.add('is-dragging', 'is-drag-placeholder');
         draggedItem.style.pointerEvents = 'none';
         document.body.classList.add('is-pointer-dragging');
+        if (typeof window !== 'undefined' && window.TouchGestureManager?.cancelActiveGesture) {
+            window.TouchGestureManager.cancelActiveGesture({ snapBack: false });
+        }
         if (typeof onDragStart === 'function') onDragStart(draggedItem);
     };
 

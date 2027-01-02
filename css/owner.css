@@ -100,10 +100,10 @@ body.is-owner .avatar-box:hover .image-edit-overlay {
 
     @media (prefers-reduced-motion: no-preference) {
         body.is-owner .banner-box.is-default-media .image-edit-overlay {
-            animation: nookMobileMediaPeek 8.4s ease-in-out 1.4s infinite;
+            animation: nookMobileMediaPeek 8.4s ease-in-out 1.4s 3;
         }
         body.is-owner .avatar-box.is-default-media .image-edit-overlay {
-            animation: nookMobileMediaPeek 8.4s ease-in-out 3.8s infinite;
+            animation: nookMobileMediaPeek 8.4s ease-in-out 3.8s 3;
         }
     }
 }
@@ -3504,6 +3504,27 @@ body.is-pointer-dragging .bento-block {
     font-size: 0.68rem;
     line-height: 1.38;
     color: var(--text-tertiary);
+}
+
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    .nook-autosave-indicator .autosave-spinner-wrap,
+    .nook-autosave-indicator .autosave-error-btn,
+    .nook-undo-toast,
+    .companion-card.is-detail-editing .top-item-card .item-delete-btn,
+    .bento-modal-backdrop {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .nook-autosave-indicator .autosave-spinner-wrap,
+    .nook-undo-toast {
+        background: color-mix(in oklch, var(--bg-card) 96%, #000000);
+    }
+
+    .cropper-container .cropper-modal {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
 }
 
 

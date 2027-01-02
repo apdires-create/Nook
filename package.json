@@ -4,7 +4,7 @@
   "type": "module",
   "version": "1.0.0",
   "scripts": {
-    "dev": "live-server --port=5500 --ignore=dist,.git",
+    "dev": "node scripts/dev-server.mjs",
     "build": "node scripts/build.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
     "test:bento": "node scripts/test-bento.mjs",

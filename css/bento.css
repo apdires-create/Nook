@@ -49,6 +49,7 @@
 .bento-card {
     --game-accent: var(--accent-color);
     position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     gap: var(--bento-card-gap);
@@ -57,42 +58,80 @@
     padding-bottom: clamp(4px, 1cqh, 10px);
 }
 
-.bento-card.is-bento-loading > * {
+.bento-card.is-bento-loading {
+    clip-path: inset(0 round var(--radius-item, 12px));
+}
+
+.bento-card.is-bento-loading > *,
+.bento-card.is-bento-entering > * {
     opacity: 0;
+    transform: translate3d(0, 4px, 0);
+}
+
+.bento-card.is-bento-loading > * {
     pointer-events: none;
 }
 
+.bento-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-item, 12px);
+    background: var(--surface-1);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 0.22s ease;
+}
+
 .bento-card.is-bento-loading::after {
+    opacity: 1;
+}
+
+.bento-card.is-bento-loading::before {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: var(--radius-item, 12px);
     background: linear-gradient(
         110deg,
-        var(--surface-1) 25%,
-        var(--surface-2) 50%,
-        var(--surface-1) 75%
+        transparent 20%,
+        color-mix(in oklch, var(--text-primary) 8%, transparent) 50%,
+        transparent 80%
     );
-    background-size: 200% 100%;
-    animation: bentoCardShimmer 1.2s ease-in-out infinite;
+    transform: translate3d(-100%, 0, 0);
+    animation: bentoCardShimmer 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     pointer-events: none;
+    z-index: 5;
 }
 
 .bento-card.is-bento-ready > * {
     opacity: 1;
-    transition: opacity 0.24s ease;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.22s var(--ease-smooth), transform 0.22s var(--ease-smooth);
+}
+
+.bento-card img.bento-img-pending {
+    opacity: 0;
+}
+
+.bento-card img.bento-img-pending.is-loaded {
+    opacity: 1;
+    transition: opacity 0.2s ease;
 }
 
 @keyframes bentoCardShimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% { transform: translate3d(-100%, 0, 0); }
+    100% { transform: translate3d(100%, 0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .bento-card.is-bento-loading::after {
+    .bento-card.is-bento-loading::before {
         animation: none;
     }
-    .bento-card.is-bento-ready > * {
+    .bento-card::after,
+    .bento-card.is-bento-ready > *,
+    .bento-card img.bento-img-pending.is-loaded {
         transition: none;
     }
 }
@@ -1181,7 +1220,7 @@
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
 
-/* Mobil GPU Optimizasyonu: Kart içi backdrop-filter ve sürekli conic-gradient animasyonunu devre dışı bırak */
+/* Mobil GPU Optimizasyonu: Kart içi backdrop-filter, drop-shadow ve sürekli conic-gradient animasyonunu devre dışı bırak */
 @media (max-width: 899px), (hover: none) and (pointer: coarse) {
     .top-item-card.is-hero::before {
         animation: none;
@@ -1194,6 +1233,17 @@
     .trophy-cs2-user-capsule {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
+    }
+
+    .bento-val-portrait,
+    .bento-val-hero-portrait,
+    .bento-weapon-img,
+    .bento-emblem-wrap.is-bh-banner .bento-emblem-img,
+    .bento-bh-weapon-img,
+    .bento-bh-tier-hint,
+    .bento-duo-banner,
+    .bento-bh-weapons-img {
+        filter: none;
     }
 }
 

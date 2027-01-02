@@ -1300,4 +1300,16 @@ body.is-owner .top-item-unit:active {
 }
 /* #endregion */
 
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    .nook-action-btn,
+    .music-platform-popover {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .music-platform-popover {
+        background: var(--bg-card);
+    }
+}
+
 } /* end @layer components */

@@ -323,26 +323,50 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
     let deckDwellTimer = null;
     let renderSwapTimer = null;
     let discoverTouchPaused = false;
-    let tabRemainingMs = 0;
-    let tabTimerStartedAt = 0;
+    let mobileScrollRaf = null;
     const DESKTOP_TAB_DURATION_MS = 4500;
     let desktopTabWaitingAtCap = false;
     const MOBILE_DECK_DURATION_MS = 5200;
-    const MOBILE_RELEASE_RESUME_MS = 1100;
+    const MOBILE_RELEASE_RESUME_MS = 1500;
     const isDiscoverMobile = () => (mobileMq ? mobileMq.matches : window.innerWidth <= 900);
 
-    const syncMobileDeckLayout = () => {
+    const syncMobileDeckCentered = () => {
         const stageEl = discoverStage?.querySelector('.discover-deck-stage');
-        if (!stageEl || !isDiscoverMobile()) return false;
-        const overflowX = Math.max(0, stageEl.scrollWidth - stageEl.clientWidth);
-        if (overflowX > 4) {
-            stageEl.style.setProperty('--deck-glide-x', `-${Math.round(overflowX)}px`);
+        if (!stageEl) return;
+        if (!isDiscoverMobile()) {
             stageEl.classList.remove('is-centered');
-            return true;
+            return;
         }
-        stageEl.style.setProperty('--deck-glide-x', '0px');
-        stageEl.classList.add('is-centered');
-        return false;
+        stageEl.classList.toggle('is-centered', stageEl.scrollWidth <= stageEl.clientWidth + 4);
+    };
+
+    const setActiveMobileDot = (activeIdx) => {
+        if (!discoverStage) return;
+        discoverStage.querySelectorAll('.discover-deck-dot').forEach((dot, idx) => {
+            const isActive = idx === activeIdx;
+            dot.classList.toggle('is-active', isActive);
+            dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+        });
+    };
+
+    const updateMobileDots = () => {
+        const stageEl = discoverStage?.querySelector('.discover-deck-stage');
+        if (!stageEl || !isDiscoverMobile()) return;
+        const cards = [...stageEl.querySelectorAll('.deck-card')];
+        if (!cards.length) return;
+        const stageRect = stageEl.getBoundingClientRect();
+        const centerX = stageRect.left + stageRect.width / 2;
+        let closestIdx = 0;
+        let minDiff = Infinity;
+        cards.forEach((card, idx) => {
+            const r = card.getBoundingClientRect();
+            const diff = Math.abs((r.left + r.width / 2) - centerX);
+            if (diff < minDiff) {
+                minDiff = diff;
+                closestIdx = idx;
+            }
+        });
+        setActiveMobileDot(closestIdx);
     };
 
     const syncTabProgressBar = (durationMs, active, reset = true) => {
@@ -376,23 +400,23 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
             clearTimeout(deckDwellTimer);
             deckDwellTimer = null;
         }
-        const stageEl = discoverStage?.querySelector('.discover-deck-stage');
-        if (stageEl) {
-            stageEl.classList.remove('is-gliding', 'is-held');
+        if (mobileScrollRaf) {
+            cancelAnimationFrame(mobileScrollRaf);
+            mobileScrollRaf = null;
         }
     };
 
-    const scheduleMobileTabAdvance = (durationMs) => {
+    const scheduleMobileTabAdvance = (durationMs = MOBILE_DECK_DURATION_MS) => {
         if (deckDwellTimer) {
             clearTimeout(deckDwellTimer);
             deckDwellTimer = null;
         }
-        tabRemainingMs = durationMs;
-        tabTimerStartedAt = Date.now();
-        syncTabProgressBar(durationMs, true);
+        if (document.hidden || !discoverSectionVisible || discoverTouchPaused) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        syncTabProgressBar(durationMs, true, true);
         deckDwellTimer = window.setTimeout(() => {
             deckDwellTimer = null;
-            if (!document.hidden && discoverSectionVisible && !discoverPointerInside && !discoverTouchPaused) {
+            if (!document.hidden && discoverSectionVisible && !discoverTouchPaused && isDiscoverMobile()) {
                 advanceDiscoverTab();
             }
         }, durationMs);
@@ -400,15 +424,10 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
 
     const startDiscoverMobileFlow = () => {
         stopDiscoverDeckMotion();
-        if (document.hidden || !discoverSectionVisible || discoverPointerInside || discoverTouchPaused) return;
+        syncMobileDeckCentered();
+        updateMobileDots();
+        if (document.hidden || !discoverSectionVisible || discoverTouchPaused) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const stageEl = discoverStage?.querySelector('.discover-deck-stage');
-        if (!stageEl) return;
-
-        const needsGlide = syncMobileDeckLayout();
-        if (needsGlide) {
-            stageEl.classList.add('is-gliding');
-        }
         scheduleMobileTabAdvance(MOBILE_DECK_DURATION_MS);
     };
 
@@ -421,6 +440,7 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
         const decks = getCurrentDecks();
         discoverActiveKey = decks[key] ? key : 'card';
         const deck = decks[discoverActiveKey];
+        const dotsAria = isEnglishLang() ? 'Card preview order' : 'Kart önizleme sırası';
 
         const commitRender = () => {
             discoverStage.innerHTML = `
@@ -436,9 +456,38 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
                     `;
                     }).join('')}
                 </div>
+                <div class="discover-deck-dots" role="tablist" aria-label="${dotsAria}">
+                    ${deck.map((_, idx) => `<button type="button" class="discover-deck-dot${idx === 0 ? ' is-active' : ''}" data-deck-dot="${idx}" aria-label="${idx + 1} / ${deck.length}" aria-current="${idx === 0 ? 'true' : 'false'}"></button>`).join('')}
+                </div>
             `;
             applyDeckPositions(0);
-            syncMobileDeckLayout();
+            const stageEl = discoverStage.querySelector('.discover-deck-stage');
+            if (stageEl) {
+                stageEl.scrollLeft = 0;
+                stageEl.addEventListener('scroll', () => {
+                    if (!isDiscoverMobile()) return;
+                    if (!mobileScrollRaf) {
+                        mobileScrollRaf = requestAnimationFrame(() => {
+                            mobileScrollRaf = null;
+                            updateMobileDots();
+                        });
+                    }
+                    if (deckDwellTimer) {
+                        clearTimeout(deckDwellTimer);
+                        deckDwellTimer = null;
+                    }
+                    if (tabResumeTimer) clearTimeout(tabResumeTimer);
+                    tabResumeTimer = window.setTimeout(() => {
+                        tabResumeTimer = null;
+                        if (!document.hidden && discoverSectionVisible && !discoverTouchPaused && isDiscoverMobile()) {
+                            scheduleMobileTabAdvance(MOBILE_DECK_DURATION_MS);
+                        }
+                    }, MOBILE_RELEASE_RESUME_MS);
+                }, { passive: true });
+            }
+            syncMobileDeckCentered();
+            setActiveMobileDot(0);
+
             discoverStage.querySelectorAll('.deck-card').forEach((cardEl, idx) => {
                 cardEl.addEventListener('mouseenter', () => {
                     if (isDiscoverMobile()) return;
@@ -447,6 +496,21 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
                     }
                 });
             });
+
+            discoverStage.querySelectorAll('.discover-deck-dot').forEach((dotBtn) => {
+                dotBtn.addEventListener('click', () => {
+                    const targetIdx = Number(dotBtn.dataset.deckDot);
+                    const targetCard = discoverStage.querySelector(`.deck-card[data-deck-idx="${targetIdx}"]`);
+                    if (targetCard && typeof targetCard.scrollIntoView === 'function') {
+                        targetCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    }
+                    setActiveMobileDot(targetIdx);
+                    if (isDiscoverMobile()) {
+                        scheduleMobileTabAdvance(MOBILE_DECK_DURATION_MS);
+                    }
+                });
+            });
+
             if (instant) {
                 discoverStage.classList.remove('is-updating');
                 if (typeof onRendered === 'function') onRendered();
@@ -536,7 +600,7 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
         if (document.hidden || !discoverSectionVisible || discoverTouchPaused) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (isDiscoverMobile()) {
-            if (!discoverPointerInside) startDiscoverMobileFlow();
+            startDiscoverMobileFlow();
             return;
         }
         scheduleDesktopTabNext(DESKTOP_TAB_DURATION_MS);
@@ -569,21 +633,16 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
         const isInsideDeckCard = (el) => Boolean(el && el.closest && el.closest('.deck-card'));
 
         discoverStage.addEventListener('mouseover', (e) => {
+            if (isDiscoverMobile()) return;
             if (!isInsideDeckCard(e.target) || discoverPointerInside) return;
             discoverPointerInside = true;
-            if (isDiscoverMobile()) {
-                stopDiscoverTabCycle();
-            }
         });
 
         discoverStage.addEventListener('mouseout', (e) => {
+            if (isDiscoverMobile()) return;
             if (!isInsideDeckCard(e.target) || isInsideDeckCard(e.relatedTarget)) return;
             if (!discoverPointerInside) return;
             discoverPointerInside = false;
-            if (isDiscoverMobile()) {
-                startDiscoverTabCycle();
-                return;
-            }
             if (desktopTabWaitingAtCap) {
                 desktopTabWaitingAtCap = false;
                 if (discoverTabsWrap) {
@@ -601,6 +660,7 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
         });
 
         discoverStage.addEventListener('touchstart', () => {
+            if (!isDiscoverMobile()) return;
             discoverTouchPaused = true;
             if (tabResumeTimer) {
                 clearTimeout(tabResumeTimer);
@@ -609,13 +669,8 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
             if (deckDwellTimer) {
                 clearTimeout(deckDwellTimer);
                 deckDwellTimer = null;
-                tabRemainingMs = Math.max(
-                    MOBILE_RELEASE_RESUME_MS,
-                    tabRemainingMs - (Date.now() - tabTimerStartedAt)
-                );
             }
-            const stageEl = discoverStage.querySelector('.discover-deck-stage');
-            if (stageEl) stageEl.classList.add('is-held');
+            syncTabProgressBar(MOBILE_DECK_DURATION_MS, false);
         }, { passive: true });
 
         const handleStageTouchRelease = () => {
@@ -624,10 +679,8 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
             if (tabResumeTimer) clearTimeout(tabResumeTimer);
             tabResumeTimer = window.setTimeout(() => {
                 tabResumeTimer = null;
-                if (document.hidden || !discoverSectionVisible || discoverPointerInside || discoverTouchPaused) return;
-                const stageEl = discoverStage.querySelector('.discover-deck-stage');
-                if (stageEl) stageEl.classList.remove('is-held');
-                scheduleMobileTabAdvance(Math.max(MOBILE_RELEASE_RESUME_MS, tabRemainingMs));
+                if (document.hidden || !discoverSectionVisible || discoverTouchPaused) return;
+                scheduleMobileTabAdvance(MOBILE_DECK_DURATION_MS);
             }, MOBILE_RELEASE_RESUME_MS);
         };
 
@@ -650,7 +703,8 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
         });
 
         const handleViewportChange = () => {
-            syncMobileDeckLayout();
+            syncMobileDeckCentered();
+            updateMobileDots();
             if (discoverSectionVisible) {
                 startDiscoverTabCycle();
             }
@@ -659,7 +713,8 @@ export function initDiscoverShowcase({ landingScreen, mobileMq } = {}) {
             mobileMq.addEventListener('change', handleViewportChange);
         }
         window.addEventListener('resize', () => {
-            syncMobileDeckLayout();
+            syncMobileDeckCentered();
+            updateMobileDots();
         }, { passive: true });
         window.addEventListener('nook:langchange', () => {
             const savedFocus = activeDeckFocusIdx;

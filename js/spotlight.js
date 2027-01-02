@@ -29,6 +29,10 @@ const SpotlightEngine = {
 
     _initialized: false,
 
+    _isPointerFineDesktop() {
+        return window.innerWidth >= 900 && (!window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    },
+
     invalidateMetrics() {
         this._metricsDirty = true;
     },
@@ -77,7 +81,7 @@ const SpotlightEngine = {
             this._resizeObserver = new ResizeObserver(() => {
                 this.invalidateMetrics();
                 if (this.isRunning) return;
-                if (window.innerWidth >= 900 && !document.hidden) {
+                if (this._isPointerFineDesktop() && !document.hidden) {
                     this.wake();
                 }
             });
@@ -107,7 +111,7 @@ const SpotlightEngine = {
 
         // 1. Fare hareketini ve küresel koordinatları dinle
         window.addEventListener('mousemove', (e) => {
-            if (window.innerWidth < 900) return;
+            if (!this._isPointerFineDesktop()) return;
             this.mouseInWindow = true;
             this.clientMouseX = e.clientX;
             this.clientMouseY = e.clientY;
@@ -154,7 +158,7 @@ const SpotlightEngine = {
 
         window.addEventListener('resize', () => {
             this.invalidateMetrics();
-            if (window.innerWidth < 900) {
+            if (!this._isPointerFineDesktop()) {
                 this.isRunning = false;
                 if (this.rafId) {
                     cancelAnimationFrame(this.rafId);
@@ -176,13 +180,13 @@ const SpotlightEngine = {
         }, { passive: true });
 
         // 5. Başlangıçta döngüyü uyandır
-        if (window.innerWidth >= 900) {
+        if (this._isPointerFineDesktop()) {
             this.wake();
         }
     },
 
     wake() {
-        if (this.isRunning || window.innerWidth < 900 || !this.cardContainer || document.hidden) return;
+        if (this.isRunning || !this._isPointerFineDesktop() || !this.cardContainer || document.hidden) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const activeTheme = document.documentElement.getAttribute('data-theme') || 'default';
         if (activeTheme === 'default') return;
@@ -334,7 +338,7 @@ const SpotlightEngine = {
         }
 
         const stage = this._stageEl || document.getElementById('profileStage');
-        if (window.innerWidth < 900 || !this.cardContainer || !stage || stage.style.display === 'none') {
+        if (!this._isPointerFineDesktop() || !this.cardContainer || !stage || stage.style.display === 'none') {
             this.isRunning = false;
             return;
         }

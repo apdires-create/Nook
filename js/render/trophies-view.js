@@ -313,10 +313,13 @@ export const renderTrophiesViewPart = {
                     });
                     if (isBentoEdit || detailBody._lastTrophyHtml !== nextHtml) {
                         const isSameRevealedTur = !isBentoEdit
-                            && detailBody._revealedTrophyTur === activeTur
-                            && Boolean(detailBody.querySelector('.bento-card.is-bento-ready'));
+                            && (
+                                (detailBody._revealedTrophyTur === activeTur && Boolean(detailBody.querySelector('.bento-card.is-bento-ready')))
+                                || (detailBody._activeTrophyTur === activeTur && Boolean(detailBody.querySelector('.bento-card.is-bento-loading')))
+                            );
                         detailBody.innerHTML = nextHtml;
                         detailBody._lastTrophyHtml = isBentoEdit ? '' : nextHtml;
+                        detailBody._activeTrophyTur = isBentoEdit ? '' : activeTur;
 
                         if (isBentoEdit) {
                             detailBody._bentoLoadToken = (detailBody._bentoLoadToken || 0) + 1;
@@ -436,7 +439,7 @@ export const renderTrophiesViewPart = {
         detailBody._bentoLoadToken = token;
 
         if (keepVisible) {
-            card.classList.remove('is-bento-loading');
+            card.classList.remove('is-bento-loading', 'is-bento-entering');
             card.classList.add('is-bento-ready');
             detailBody._revealedTrophyTur = activeTur;
             return;
@@ -449,42 +452,71 @@ export const renderTrophiesViewPart = {
         });
 
         if (pendingImgs.length === 0) {
-            card.classList.remove('is-bento-loading');
-            card.classList.add('is-bento-ready');
-            detailBody._revealedTrophyTur = activeTur;
+            card.classList.remove('is-bento-loading', 'is-bento-ready');
+            card.classList.add('is-bento-entering');
+            requestAnimationFrame(() => {
+                if (detailBody._bentoLoadToken !== token) return;
+                card.classList.remove('is-bento-entering');
+                card.classList.add('is-bento-ready');
+                detailBody._revealedTrophyTur = activeTur;
+            });
             return;
         }
 
-        card.classList.remove('is-bento-ready');
+        card.classList.remove('is-bento-ready', 'is-bento-entering');
         card.classList.add('is-bento-loading');
 
         let revealed = false;
         let timerId = null;
-        const reveal = () => {
+        const reveal = (timedOut = false) => {
             if (revealed || detailBody._bentoLoadToken !== token) return;
             revealed = true;
             if (timerId) {
                 clearTimeout(timerId);
                 timerId = null;
             }
-            card.classList.remove('is-bento-loading');
-            card.classList.add('is-bento-ready');
-            detailBody._revealedTrophyTur = activeTur;
+            if (timedOut) {
+                pendingImgs.forEach(img => {
+                    if (!img.complete) {
+                        img.classList.add('bento-img-pending');
+                        const markLoaded = () => {
+                            img.classList.add('is-loaded');
+                        };
+                        img.addEventListener('load', markLoaded, { once: true });
+                        img.addEventListener('error', markLoaded, { once: true });
+                    }
+                });
+            }
+            requestAnimationFrame(() => {
+                if (detailBody._bentoLoadToken !== token) return;
+                card.classList.remove('is-bento-loading');
+                card.classList.add('is-bento-ready');
+                detailBody._revealedTrophyTur = activeTur;
+            });
         };
 
-        timerId = setTimeout(reveal, 600);
+        timerId = setTimeout(() => reveal(true), 850);
 
         const waitList = pendingImgs.map(img => new Promise(resolve => {
-            const done = () => {
-                img.removeEventListener('load', done);
-                img.removeEventListener('error', done);
+            const onError = () => {
+                img.removeEventListener('load', onLoad);
+                img.removeEventListener('error', onError);
                 resolve();
             };
-            img.addEventListener('load', done, { once: true });
-            img.addEventListener('error', done, { once: true });
+            const onLoad = () => {
+                img.removeEventListener('load', onLoad);
+                img.removeEventListener('error', onError);
+                if (typeof img.decode === 'function') {
+                    img.decode().catch(() => {}).then(resolve);
+                } else {
+                    resolve();
+                }
+            };
+            img.addEventListener('load', onLoad, { once: true });
+            img.addEventListener('error', onError, { once: true });
         }));
 
-        Promise.all(waitList).then(reveal);
+        Promise.all(waitList).then(() => reveal(false));
     },
 
     /**

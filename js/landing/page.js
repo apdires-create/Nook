@@ -290,7 +290,7 @@ export function landingEkraniniBaslat() {
                 if (typeof authHataTemizle === 'function') authHataTemizle();
                 forgotForm.style.display = 'none';
                 mainForm.style.display = 'flex';
-                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(loginBasliklari);
+                if (mainTitle) mainTitle.textContent = rastgeleBaslikSec(getAuthHeadings('login'));
                 if (typeof turnstileWidgetiHazirla === 'function') {
                     requestAnimationFrame(() => turnstileWidgetiHazirla(turnstileId));
                 }
@@ -567,9 +567,14 @@ export function landingEkraniniBaslat() {
             const end = vh * 0.78;
             const raw = (landingScreen.scrollTop - start) / Math.max(1, end - start);
             targetP = Math.max(0, Math.min(1, raw));
-            if (reducedMotion) {
-                currentP = targetP;
-                applyBackdropProgress(currentP);
+            if (reducedMotion || (mobileMq && mobileMq.matches)) {
+                if (!scrollRaf) {
+                    scrollRaf = requestAnimationFrame(() => {
+                        scrollRaf = null;
+                        currentP = targetP;
+                        applyBackdropProgress(currentP);
+                    });
+                }
                 return;
             }
             if (!scrollRaf) {
@@ -581,14 +586,22 @@ export function landingEkraniniBaslat() {
         updateScrollTarget();
     }
 
+    const getSectionLabel = (id) => {
+        if (id === 'kesfet') return tr('landing.nav.discover', 'Keşfet');
+        if (id === 'temalar') return tr('landing.nav.themes', 'Temalar');
+        if (id === 'hakkinda') return tr('landing.nav.start', 'Başla');
+        return '';
+    };
+
+    const syncMobileSectionLabel = (id) => {
+        if (!mobileSectionLabel) return;
+        const label = getSectionLabel(id);
+        mobileSectionLabel.textContent = label;
+        mobileSectionLabel.classList.toggle('is-visible', Boolean(label));
+    };
+
     if ('IntersectionObserver' in window && landingScreen) {
         const observedIds = ['hero', 'kesfet', 'temalar', 'hakkinda'];
-        const SECTION_NAMES = {
-            hero: '',
-            kesfet: 'Keşfet',
-            temalar: 'Temalar',
-            hakkinda: 'Başla'
-        };
         const spyObserver = new IntersectionObserver((entries) => {
             let bestEntry = null;
             entries.forEach((entry) => {
@@ -600,16 +613,16 @@ export function landingEkraniniBaslat() {
             const id = bestEntry.target.id;
             activeSectionId = id;
             navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.section === id));
-            if (mobileSectionLabel) {
-                const label = SECTION_NAMES[id] || '';
-                mobileSectionLabel.textContent = label;
-                mobileSectionLabel.classList.toggle('is-visible', Boolean(label));
-            }
-        }, { root: landingScreen, threshold: [0.45, 0.65] });
+            syncMobileSectionLabel(id);
+        }, { root: landingScreen, rootMargin: '-20% 0px -45% 0px', threshold: [0, 0.15, 0.35] });
 
         observedIds.forEach((id) => {
             const el = document.getElementById(id);
             if (el) spyObserver.observe(el);
+        });
+
+        window.addEventListener('nook:langchange', () => {
+            syncMobileSectionLabel(activeSectionId);
         });
 
         const revealObserver = new IntersectionObserver((entries) => {
@@ -655,7 +668,6 @@ export function landingEkraniniBaslat() {
         window.NookProfileCard.renderCard(studioCard, studioState, false);
     };
 
-    const studioList = document.getElementById('landing-theme-list');
     if (studioCard) {
         renderThemeStudio();
         studioThemeBtns.forEach((btn) => {
@@ -664,54 +676,8 @@ export function landingEkraniniBaslat() {
                 studioThemeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
                 renderThemeStudio();
                 landingAudio.playSfx('tab');
-                if (studioList && (mobileMq ? mobileMq.matches : window.innerWidth <= 900)) {
-                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-                }
             });
         });
-        if (studioList) {
-            let themeScrollRaf = null;
-            const syncThemeFromScroll = () => {
-                themeScrollRaf = null;
-                const isMobile = mobileMq ? mobileMq.matches : window.innerWidth <= 900;
-                if (!isMobile) {
-                    studioCard.style.removeProperty('--studio-tilt');
-                    studioCard.style.removeProperty('--studio-scale');
-                    studioCard.style.removeProperty('--studio-shift');
-                    return;
-                }
-                const listRect = studioList.getBoundingClientRect();
-                const centerX = listRect.left + listRect.width / 2;
-                const halfSpan = Math.max(120, listRect.width * 0.45);
-                let closestBtn = null;
-                let closestOffset = 0;
-                let minDiff = Infinity;
-                studioThemeBtns.forEach((btn) => {
-                    const r = btn.getBoundingClientRect();
-                    const rawOffset = (r.left + r.width / 2) - centerX;
-                    const diff = Math.abs(rawOffset);
-                    if (diff < minDiff) {
-                        minDiff = diff;
-                        closestBtn = btn;
-                        closestOffset = rawOffset / halfSpan;
-                    }
-                });
-                const clamped = Math.max(-1, Math.min(1, closestOffset));
-                studioCard.style.setProperty('--studio-tilt', `${(clamped * -14).toFixed(2)}deg`);
-                studioCard.style.setProperty('--studio-scale', (1 - Math.abs(clamped) * 0.08).toFixed(3));
-                studioCard.style.setProperty('--studio-shift', `${(clamped * -10).toFixed(1)}px`);
-                if (closestBtn && closestBtn.dataset.studioTheme !== studioState.theme) {
-                    studioState.theme = closestBtn.dataset.studioTheme || 'default';
-                    studioThemeBtns.forEach((b) => b.classList.toggle('is-active', b === closestBtn));
-                    renderThemeStudio();
-                }
-            };
-            studioList.addEventListener('scroll', () => {
-                if (!themeScrollRaf) {
-                    themeScrollRaf = requestAnimationFrame(syncThemeFromScroll);
-                }
-            }, { passive: true });
-        }
         studioSwatchBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 studioState.accent = btn.dataset.studioAccent || '#2ee5c5';

@@ -7,6 +7,9 @@ export const TouchGestureManager = {
     startTime: 0,
     lastX: 0,
     lastY: 0,
+    _lastMoveX: 0,
+    _lastMoveTime: 0,
+    _velocityX: 0,
     isTracking: false,
     hasSwiped: false,
     dragActive: false,
@@ -70,6 +73,39 @@ export const TouchGestureManager = {
         return false;
     },
 
+    cancelActiveGesture({ snapBack = false } = {}) {
+        this._detachActiveTouchListeners();
+        const wasDragActive = this.dragActive;
+        const dragEl = this.dragEl;
+        const neighborEl = this.neighborEl;
+        const neighborDir = this.neighborDir;
+        const deltaX = this.lastX - this.startX;
+
+        this.isTracking = false;
+        this.hasSwiped = false;
+        this.dragActive = false;
+        this.dragEl = null;
+        this.neighborEl = null;
+        this.neighborDir = 0;
+        this.lockedAxis = null;
+        this._velocityX = 0;
+
+        if (wasDragActive && dragEl) {
+            if (snapBack) {
+                this._snapBackDrag(dragEl, deltaX, neighborEl, neighborDir);
+            } else {
+                dragEl.classList.remove('is-deck-visible');
+                dragEl.style.transform = '';
+                dragEl.style.opacity = '';
+                if (neighborEl && neighborEl !== dragEl) {
+                    neighborEl.classList.remove('is-deck-visible');
+                    neighborEl.style.transform = '';
+                    neighborEl.style.opacity = '';
+                }
+            }
+        }
+    },
+
     _snapBackDrag(el, fromX, neighborEl = null, dir = 0) {
         if (!el) return;
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,7 +121,11 @@ export const TouchGestureManager = {
             }
             return;
         }
-        const fromOpacity = Math.max(0.75, 1 - Math.abs(fromX) / (stepPx * 2));
+        if (!Array.isArray(Router._activeDeckAnims)) {
+            Router._activeDeckAnims = [];
+        }
+        const isMainCard = el.id === 'cardContainer';
+        const fromOpacity = isMainCard ? 1 : Math.max(0.75, 1 - Math.abs(fromX) / (stepPx * 2));
         el.style.transform = '';
         el.style.opacity = '';
         if (Router._activeDragResetAnim) {
@@ -95,12 +135,16 @@ export const TouchGestureManager = {
             { transform: `translate3d(${fromX}px, 0, 0)`, opacity: fromOpacity },
             { transform: 'translate3d(0, 0, 0)', opacity: 1 }
         ], {
+            id: 'nook-mobile-deck',
             duration: 240,
             easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
         });
         Router._activeDragResetAnim = anim;
+        Router._activeDeckAnims.push(anim);
         anim.onfinish = () => {
-            el.classList.remove('is-deck-visible');
+            if (this.dragEl !== el && Router.getActiveDeckElement() !== el) {
+                el.classList.remove('is-deck-visible');
+            }
             if (Router._activeDragResetAnim === anim) {
                 Router._activeDragResetAnim = null;
             }
@@ -118,12 +162,16 @@ export const TouchGestureManager = {
                 { transform: `translate3d(${neighborFromX}px, 0, 0)`, opacity: 1 },
                 { transform: `translate3d(${neighborToX}px, 0, 0)`, opacity: 0 }
             ], {
+                id: 'nook-mobile-deck',
                 duration: 240,
                 easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
             });
             Router._activeNeighborResetAnim = nAnim;
+            Router._activeDeckAnims.push(nAnim);
             nAnim.onfinish = () => {
-                neighborEl.classList.remove('is-deck-visible');
+                if (this.dragEl !== neighborEl && this.neighborEl !== neighborEl && Router.getActiveDeckElement() !== neighborEl) {
+                    neighborEl.classList.remove('is-deck-visible');
+                }
                 if (Router._activeNeighborResetAnim === nAnim) {
                     Router._activeNeighborResetAnim = null;
                 }
@@ -134,6 +182,7 @@ export const TouchGestureManager = {
     handleTouchStart(e) {
         if (!this.isTouchDevice()) return;
         if (document.body.classList.contains('is-pointer-dragging')) return;
+        if (AppState.suruklemeBitti && (Date.now() - AppState.suruklemeBitti < 350)) return;
 
         // Yalnızca sahne veya kartlar içerisindeki dokunuşları takip et
         const stage = document.getElementById('profileStage');
@@ -160,7 +209,9 @@ export const TouchGestureManager = {
         }
 
         if (e.touches.length !== 1) {
-            this.isTracking = false;
+            if (this.isTracking || this.dragActive) {
+                this.cancelActiveGesture({ snapBack: true });
+            }
             return;
         }
 
@@ -170,11 +221,15 @@ export const TouchGestureManager = {
         this.isScrollableEl = !!(scroller && scroller.scrollHeight > scroller.clientHeight + 2);
 
         const touch = e.touches[0];
+        const now = Date.now();
         this.startX = touch.clientX;
         this.startY = touch.clientY;
         this.lastX = touch.clientX;
         this.lastY = touch.clientY;
-        this.startTime = Date.now();
+        this._lastMoveX = touch.clientX;
+        this._lastMoveTime = now;
+        this._velocityX = 0;
+        this.startTime = now;
         this.isTracking = true;
         this.hasSwiped = false;
         this.dragActive = false;
@@ -186,9 +241,24 @@ export const TouchGestureManager = {
     },
 
     handleTouchMove(e) {
-        if (!this.isTracking || e.touches.length !== 1) return;
+        if (!this.isTracking) return;
+        if (document.body.classList.contains('is-pointer-dragging')) {
+            this.cancelActiveGesture({ snapBack: false });
+            return;
+        }
+        if (e.touches.length !== 1) {
+            this.cancelActiveGesture({ snapBack: true });
+            return;
+        }
 
         const touch = e.touches[0];
+        const now = Date.now();
+        const dt = now - this._lastMoveTime;
+        if (dt > 0) {
+            this._velocityX = (touch.clientX - this._lastMoveX) / dt;
+            this._lastMoveX = touch.clientX;
+            this._lastMoveTime = now;
+        }
         this.lastX = touch.clientX;
         this.lastY = touch.clientY;
         const deltaX = touch.clientX - this.startX;
@@ -211,6 +281,9 @@ export const TouchGestureManager = {
             if (deckOrder.length > 1 && absX > 8) {
                 if (e.cancelable) {
                     e.preventDefault();
+                }
+                if (!this.dragActive && typeof Router.finalizePendingMobileTransition === 'function') {
+                    Router.finalizePendingMobileTransition();
                 }
                 const activeEl = Router.getActiveDeckElement();
                 if (activeEl) {
@@ -253,7 +326,9 @@ export const TouchGestureManager = {
 
                     activeEl.classList.add('is-deck-visible');
                     activeEl.style.transform = `translate3d(${deltaX}px, 0, 0)`;
-                    activeEl.style.opacity = String(Math.max(0.75, 1 - absX / (stepPx * 2)));
+                    activeEl.style.opacity = activeEl.id === 'cardContainer'
+                        ? '1'
+                        : String(Math.max(0.75, 1 - absX / (stepPx * 2)));
                 }
             }
             return;
@@ -279,6 +354,10 @@ export const TouchGestureManager = {
     handleTouchCancel(e) {
         this._detachActiveTouchListeners();
         if (!this.isTracking) return;
+        if (document.body.classList.contains('is-pointer-dragging') || (AppState.suruklemeBitti && (Date.now() - AppState.suruklemeBitti < 350))) {
+            this.cancelActiveGesture({ snapBack: false });
+            return;
+        }
         const deltaX = this.lastX - this.startX;
         const deltaY = this.lastY - this.startY;
         this.evaluateSwipe(deltaX, deltaY);
@@ -291,12 +370,16 @@ export const TouchGestureManager = {
         this.neighborEl = null;
         this.neighborDir = 0;
         this.lockedAxis = null;
-        this._attachActiveTouchListeners();
+        this._velocityX = 0;
     },
 
     handleTouchEnd(e) {
         this._detachActiveTouchListeners();
         if (!this.isTracking) return;
+        if (document.body.classList.contains('is-pointer-dragging') || (AppState.suruklemeBitti && (Date.now() - AppState.suruklemeBitti < 350))) {
+            this.cancelActiveGesture({ snapBack: false });
+            return;
+        }
         this.isTracking = false;
 
         let endX = this.lastX;
@@ -317,58 +400,60 @@ export const TouchGestureManager = {
         this.neighborEl = null;
         this.neighborDir = 0;
         this.lockedAxis = null;
-        this._attachActiveTouchListeners();
+        this._velocityX = 0;
     },
 
     evaluateSwipe(deltaX, deltaY) {
         if (this.hasSwiped) return;
+        if (document.body.classList.contains('is-pointer-dragging')) return;
+        if (AppState.suruklemeBitti && (Date.now() - AppState.suruklemeBitti < 350)) return;
         const absX = Math.abs(deltaX);
         const absY = Math.abs(deltaY);
         const elapsed = Date.now() - this.startTime;
-
-        // 800ms üzeri uzun dokunuşlar swipe sayılmaz
-        if (elapsed > 800) return;
 
         const stage = document.getElementById('profileStage');
         const isShowcaseOpen = stage && stage.classList.contains('is-showcase-active');
         const isTrophiesOpen = stage && stage.classList.contains('is-trophies-active');
         const isAnyOpen = stage && stage.classList.contains('has-companion-open');
 
-        // [0. Liste İçeriğinin / Detayın İçindeyken Yukarı Kaydırma -> Master Listeye Geri Dön]
-        if (isAnyOpen && !this.canScrollVertically(deltaY) && absY >= 50 && absY > absX * 1.3 && deltaY < 0) {
-            if (isShowcaseOpen && typeof kartVerisi !== 'undefined' && kartVerisi.tops && kartVerisi.tops.aktifListeId) {
-                this.hasSwiped = true;
-                kartVerisi.tops.aktifListeId = null;
-                kartVerisi.tops._manualMaster = true;
-                if (typeof RenderEngine !== 'undefined') RenderEngine.companionCiz(kartVerisi.tops);
-                return;
-            } else if (isTrophiesOpen && AppState.activeTrophyDetail) {
-                this.hasSwiped = true;
-                AppState.activeTrophyDetail = null;
-                AppState.manualTrophyMaster = true;
-                if (typeof RenderEngine !== 'undefined') RenderEngine.trophiesCiz(kartVerisi);
-                return;
-            }
-        }
-
-        // [1. Profil Bloğunun Üstündeyken Dikey Kaydırma (Yukarı -> Arkaya / Aşağı -> Ön Yüze)]
-        if (!isAnyOpen && this.lockedAxis !== 'x') {
-            if (!Router.isFlipped) {
-                // Ön yüzdeyken Yukarı Kaydırma (Swipe-Up, deltaY < -50) -> Kartı arkaya çevir
-                if (!this.canScrollVertically(deltaY) && absY > 50 && absY > absX * 1.5 && deltaY < 0) {
+        // 800ms üzeri uzun dokunuşlar dikey/sürüklemesiz jest sayılmaz (aktif yatay sürükleme hariç)
+        if (!this.dragActive && elapsed <= 800) {
+            // [0. Liste İçeriğinin / Detayın İçindeyken Yukarı Kaydırma -> Master Listeye Geri Dön]
+            if (isAnyOpen && !this.canScrollVertically(deltaY) && absY >= 50 && absY > absX * 1.3 && deltaY < 0) {
+                if (isShowcaseOpen && typeof kartVerisi !== 'undefined' && kartVerisi.tops && kartVerisi.tops.aktifListeId) {
                     this.hasSwiped = true;
-                    Router.setFlipped(true);
+                    kartVerisi.tops.aktifListeId = null;
+                    kartVerisi.tops._manualMaster = true;
+                    if (typeof RenderEngine !== 'undefined') RenderEngine.companionCiz(kartVerisi.tops);
+                    return;
+                } else if (isTrophiesOpen && AppState.activeTrophyDetail) {
+                    this.hasSwiped = true;
+                    AppState.activeTrophyDetail = null;
+                    AppState.manualTrophyMaster = true;
+                    if (typeof RenderEngine !== 'undefined') RenderEngine.trophiesCiz(kartVerisi);
                     return;
                 }
-            } else {
-                // Arka yüzdeyken: kaydırılabilir liste varsa sadece en üstteyken aşağı çekince ön yüze dön
-                const canFlipBack = this.isScrollableEl
-                    ? (deltaY > 50 && absY > absX * 1.5 && !this.canScrollVertically(deltaY))
-                    : (absY > 50 && absY > absX * 1.5);
-                if (canFlipBack) {
-                    this.hasSwiped = true;
-                    Router.setFlipped(false);
-                    return;
+            }
+
+            // [1. Profil Bloğunun Üstündeyken Dikey Kaydırma (Yukarı -> Arkaya / Aşağı -> Ön Yüze)]
+            if (!isAnyOpen && this.lockedAxis !== 'x') {
+                if (!Router.isFlipped) {
+                    // Ön yüzdeyken Yukarı Kaydırma (Swipe-Up, deltaY < -50) -> Kartı arkaya çevir
+                    if (!this.canScrollVertically(deltaY) && absY > 50 && absY > absX * 1.5 && deltaY < 0) {
+                        this.hasSwiped = true;
+                        Router.setFlipped(true);
+                        return;
+                    }
+                } else {
+                    // Arka yüzdeyken: kaydırılabilir liste varsa sadece en üstteyken aşağı çekince ön yüze dön
+                    const canFlipBack = this.isScrollableEl
+                        ? (deltaY > 50 && absY > absX * 1.5 && !this.canScrollVertically(deltaY))
+                        : (absY > 50 && absY > absX * 1.5);
+                    if (canFlipBack) {
+                        this.hasSwiped = true;
+                        Router.setFlipped(false);
+                        return;
+                    }
                 }
             }
         }
@@ -377,10 +462,21 @@ export const TouchGestureManager = {
         if (this.lockedAxis === 'y') return;
 
         // 2. Yatay swipe eşiği (mesafe veya hızlı flick ivmesi)
-        const vx = deltaX / Math.max(1, elapsed);
-        const passedThreshold = absX >= this.threshold || (absX >= 24 && Math.abs(vx) >= 0.35);
-        if (!passedThreshold) return;
-        if (absY > this.maxVerticalTolerance || absX < absY * 1.35) return;
+        const stepPx = Router._getMobileDeckStepPx(this.dragEl || Router.getActiveDeckElement());
+        const avgVx = deltaX / Math.max(1, elapsed);
+        const instVx = this._velocityX;
+        const vx = (instVx * deltaX > 0 && Math.abs(instVx) > Math.abs(avgVx)) ? instVx : avgVx;
+
+        if (this.dragActive) {
+            const commitDist = Math.min(72, Math.round(stepPx * 0.22));
+            const passedDragCommit = absX >= commitDist || (absX >= 24 && Math.abs(vx) >= 0.32 && (vx * deltaX) > 0);
+            if (!passedDragCommit) return;
+        } else {
+            if (elapsed > 800) return;
+            const passedThreshold = absX >= this.threshold || (absX >= 24 && Math.abs(vx) >= 0.35);
+            if (!passedThreshold) return;
+            if (absY > this.maxVerticalTolerance || absX < absY * 1.35) return;
+        }
 
         const deckOrder = Router.getDeckOrder();
         // Profilde hiç ek alan yoksa yatay kaydırma yapılacak bir deste yok

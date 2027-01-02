@@ -9,6 +9,7 @@ export const Router = {
     isFlipping: false,
     _flipTimeout: null,
     _cancelPending: null,
+    _activeDeckAnims: [],
     _historyDepth: 0,
     _navStack: [],
     _ignoringPopstateCount: 0,
@@ -643,6 +644,14 @@ export const Router = {
 
     _cancelMobileAnimations(preserveDeckStyles = false) {
         const stage = document.getElementById('profileStage');
+        if (Array.isArray(this._activeDeckAnims) && this._activeDeckAnims.length > 0) {
+            this._activeDeckAnims.forEach((anim) => {
+                try { anim.cancel(); } catch (err) {}
+            });
+            this._activeDeckAnims = [];
+        } else {
+            this._activeDeckAnims = [];
+        }
         const animProps = ['_activeCompanionAnim', '_activeCompanionCardAnim', '_activeGhostAnim', '_activeDragResetAnim', '_activeNeighborResetAnim', '_activeFlagsAnim'];
         animProps.forEach((prop) => {
             if (this[prop]) {
@@ -650,11 +659,23 @@ export const Router = {
                 this[prop] = null;
             }
         });
+        const deckIds = ['cardContainer', 'topsCompanionCard', 'trophiesCompanionCard', 'addSectionCompanionCard'];
+        deckIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el || typeof el.getAnimations !== 'function') return;
+            try {
+                el.getAnimations().forEach((anim) => {
+                    if (anim && anim.id === 'nook-mobile-deck') {
+                        try { anim.cancel(); } catch (err) {}
+                    }
+                });
+            } catch (err) {}
+        });
         if (stage) {
             stage.querySelectorAll('.deck-swipe-ghost-card').forEach(el => el.remove());
         }
         if (!preserveDeckStyles) {
-            ['cardContainer', 'topsCompanionCard', 'trophiesCompanionCard', 'addSectionCompanionCard'].forEach((id) => {
+            deckIds.forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) {
                     el.classList.remove('is-deck-visible');
@@ -665,6 +686,31 @@ export const Router = {
                 }
             });
         }
+    },
+
+    finalizePendingMobileTransition() {
+        if (window.innerWidth >= 900) return;
+        const stage = document.getElementById('profileStage');
+        if (this._companionTimer) {
+            clearTimeout(this._companionTimer);
+            this._companionTimer = null;
+        }
+        this._companionOpToken = (this._companionOpToken || 0) + 1;
+        if (stage && stage.classList.contains('is-companion-closing')) {
+            stage.classList.remove(
+                'has-companion-open',
+                'is-companion-closing',
+                'is-add-card-active',
+                'is-showcase-active',
+                'is-trophies-active',
+                'is-gaming-mode',
+                'is-widgets-mode',
+                'is-achievements-mode'
+            );
+            this.syncMobileDeckDots();
+        }
+        this._cancelMobileAnimations(false);
+        this._companionTransitioning = false;
     },
 
     _animateMobileDeckTransition(outgoingEl, incomingEl, dir, dragOffsetX = 0) {
@@ -679,23 +725,34 @@ export const Router = {
             ? Math.max(0.75, 1 - Math.abs(dragOffsetX) / (stepPx * 2))
             : 1;
 
+        if (!Array.isArray(this._activeDeckAnims)) {
+            this._activeDeckAnims = [];
+        }
+
+        const animOptions = { id: 'nook-mobile-deck', duration, easing, fill: 'forwards' };
+
         if (outgoingEl) {
             outgoingEl.classList.add('is-deck-visible');
             outgoingEl.style.transform = '';
             outgoingEl.style.opacity = '';
+            const isMainCard = outgoingEl.id === 'cardContainer';
             const outFrames = reducedMotion
                 ? [{ opacity: startOpacity }, { opacity: 0 }]
-                : [
-                    { transform: `translate3d(${startX}px, 0, 0)`, opacity: startOpacity },
-                    { transform: `translate3d(${outEndX}px, 0, 0)`, opacity: 0 }
-                ];
-            const anim = outgoingEl.animate(outFrames, { duration, easing, fill: 'forwards' });
+                : (isMainCard
+                    ? [
+                        { transform: `translate3d(${startX}px, 0, 0)`, opacity: 1 },
+                        { transform: `translate3d(${outEndX}px, 0, 0)`, opacity: 1 }
+                    ]
+                    : [
+                        { transform: `translate3d(${startX}px, 0, 0)`, opacity: startOpacity },
+                        { transform: `translate3d(${outEndX}px, 0, 0)`, opacity: 0 }
+                    ]);
+            const anim = outgoingEl.animate(outFrames, animOptions);
+            this._activeDeckAnims.push(anim);
             if (outgoingEl.classList.contains('deck-swipe-ghost-card')) {
                 this._activeGhostAnim = anim;
-            } else if (outgoingEl.id === 'cardContainer') {
+            } else if (isMainCard) {
                 this._activeCompanionAnim = anim;
-            } else {
-                this._activeCompanionCardAnim = anim;
             }
         }
 
@@ -709,7 +766,8 @@ export const Router = {
                     { transform: `translate3d(${inStartX}px, 0, 0)`, opacity: 1 },
                     { transform: 'translate3d(0, 0, 0)', opacity: 1 }
                 ];
-            const anim = incomingEl.animate(inFrames, { duration, easing, fill: 'forwards' });
+            const anim = incomingEl.animate(inFrames, animOptions);
+            this._activeDeckAnims.push(anim);
             if (incomingEl.id === 'cardContainer') {
                 this._activeCompanionAnim = anim;
             } else {
@@ -920,8 +978,9 @@ export const Router = {
             }
 
             // 3. ANİMASYONLARI BAŞLAT (Masaüstü FLIP + WAAPI / Mobil Birleşik Deck Swipe)
-            let animDuration = 420;
-            if (isDesktop && cardContainer) {
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let animDuration = reducedMotion ? 0 : 420;
+            if (isDesktop && cardContainer && !reducedMotion) {
                 // Tüm son konum ölçümlerini herhangi bir WAAPI animasyonu başlatmadan ÖNCE al
                 const lastRect = cardContainer.getBoundingClientRect();
                 const flagsLastRect = (flagsWrapper && flagsFirstRect) ? flagsWrapper.getBoundingClientRect() : null;
@@ -1009,14 +1068,38 @@ export const Router = {
 
             this.syncMobileDeckDots();
 
-            this._companionTimer = setTimeout(() => {
-                this._cancelMobileAnimations();
-                this._companionTransitioning = false;
-                this._companionTimer = null;
-                if (typeof SpotlightEngine !== 'undefined' && typeof SpotlightEngine.wake === 'function') {
-                    SpotlightEngine.wake();
+            const opToken = this._companionOpToken;
+            if (!isDesktop) {
+                const mobileAnims = Array.isArray(this._activeDeckAnims) ? this._activeDeckAnims.slice() : [];
+                let openFinished = false;
+                const finalizeOpen = () => {
+                    if (openFinished || this._companionOpToken !== opToken) return;
+                    openFinished = true;
+                    if (this._companionTimer) {
+                        clearTimeout(this._companionTimer);
+                        this._companionTimer = null;
+                    }
+                    this._cancelMobileAnimations();
+                    this._companionTransitioning = false;
+                    if (typeof SpotlightEngine !== 'undefined' && typeof SpotlightEngine.wake === 'function') {
+                        SpotlightEngine.wake();
+                    }
+                };
+                if (mobileAnims.length > 0) {
+                    Promise.all(mobileAnims.map(a => a.finished.catch(() => {}))).then(finalizeOpen);
                 }
-            }, isDesktop ? 430 : animDuration + 20);
+                this._companionTimer = setTimeout(finalizeOpen, animDuration + 80);
+            } else {
+                this._companionTimer = setTimeout(() => {
+                    if (this._companionOpToken !== opToken) return;
+                    this._cancelMobileAnimations();
+                    this._companionTransitioning = false;
+                    this._companionTimer = null;
+                    if (typeof SpotlightEngine !== 'undefined' && typeof SpotlightEngine.wake === 'function') {
+                        SpotlightEngine.wake();
+                    }
+                }, reducedMotion ? 0 : 430);
+            }
 
         } else {
             // ==========================================
@@ -1045,9 +1128,10 @@ export const Router = {
             const currentCard = isAddCardOpen ? addSectionCard : (isShowcaseOpen ? topsCard : trophiesCard);
             stage.classList.add('is-companion-closing');
 
-            let animDuration = 380;
+            const reducedMotionClose = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let animDuration = reducedMotionClose ? 0 : 380;
             const desktopAnims = [];
-            if (isDesktop && cardContainer) {
+            if (isDesktop && cardContainer && !reducedMotionClose) {
                 cardContainer.style.transform = '';
 
                 // Tüm başlangıç ölçümlerini herhangi bir WAAPI animasyonu başlatmadan ÖNCE al
@@ -1108,12 +1192,24 @@ export const Router = {
                         desktopAnims.push(this._activeFlagsAnim);
                     }
                 }
-            } else {
-                // Mobilde ana profil kartına geri dönüş
-                stage.classList.remove('has-companion-open');
+            }
+            let mobileCloseAnims = [];
+            if (!isDesktop) {
+                // Mobilde ana profil kartına geri dönüş: eski kanat sınıflarını hemen temizle,
+                // çıkan kart animasyon sırasında is-deck-visible + WAAPI ile ekranda kalır
+                stage.classList.remove(
+                    'has-companion-open',
+                    'is-add-card-active',
+                    'is-showcase-active',
+                    'is-trophies-active',
+                    'is-gaming-mode',
+                    'is-widgets-mode',
+                    'is-achievements-mode'
+                );
                 if (cardContainer && currentCard) {
                     const dir = swipeDir !== 0 ? swipeDir : ((isShowcaseOpen || isAddCardOpen) ? 1 : -1);
                     animDuration = this._animateMobileDeckTransition(currentCard, cardContainer, dir, dragOffsetX);
+                    mobileCloseAnims = Array.isArray(this._activeDeckAnims) ? this._activeDeckAnims.slice() : [];
                 }
                 this.syncMobileDeckDots();
             }
@@ -1159,8 +1255,11 @@ export const Router = {
             if (isDesktop && desktopAnims.length > 0) {
                 Promise.all(desktopAnims.map(a => a.finished.catch(() => {}))).then(finalizeClose);
                 this._companionTimer = setTimeout(finalizeClose, 450);
+            } else if (!isDesktop && mobileCloseAnims.length > 0) {
+                Promise.all(mobileCloseAnims.map(a => a.finished.catch(() => {}))).then(finalizeClose);
+                this._companionTimer = setTimeout(finalizeClose, animDuration + 80);
             } else {
-                this._companionTimer = setTimeout(finalizeClose, isDesktop ? 380 : animDuration + 20);
+                this._companionTimer = setTimeout(finalizeClose, isDesktop ? (reducedMotionClose ? 0 : 380) : animDuration + 80);
             }
         }
     }

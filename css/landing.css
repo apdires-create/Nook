@@ -64,7 +64,7 @@
 
 /* #region 2: LANDING SAHNE VE AKIŞKAN DENİZ ARKA PLANI */
 .landing-screen {
-    width: 100vw;
+    width: 100%;
     height: 100vh;
     height: 100dvh;
     overflow-y: auto; 
@@ -885,6 +885,7 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    container-type: inline-size;
     border-radius: var(--landing-radius-panel);
     background: linear-gradient(
         165deg,
@@ -1105,7 +1106,6 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    flex: 1;
     min-height: 0;
 }
 
@@ -1211,6 +1211,14 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     display: flex;
     flex-direction: column;
     gap: 9px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.demo-back-links::-webkit-scrollbar {
+    display: none;
 }
 
 .demo-back-link-row {
@@ -1895,11 +1903,16 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     width: 100%;
     min-height: 360px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: opacity, transform;
+}
+
+.discover-deck-dots {
+    display: none;
 }
 
 /* 7.1.1 5:7 Hareketli Kart Destesi (Deck) */
@@ -2549,12 +2562,12 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     display: flex;
     justify-content: space-between;
     gap: 4px;
-    padding: 2px 2px;
+    padding: 2px;
 }
 
 .deck-widget-streak-dots span {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     border: 1px solid currentColor;
     display: inline-flex;
@@ -2595,24 +2608,6 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     border-radius: 11px;
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-.deck-widget-streak-dots {
-    display: flex;
-    gap: 5px;
-}
-
-.deck-widget-streak-dots span {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 1px solid currentColor;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 700;
 }
 
 .deck-widget-sub {
@@ -3190,7 +3185,7 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
 /* #endregion */
 
 /* #region 9: MASAÜSTÜ SNAP & MOBİL/TABLET DUYARLILIK (@media) */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
     .landing-screen {
         scroll-snap-type: y mandatory;
     }
@@ -3207,7 +3202,17 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
 
 @media (max-width: 900px), ((hover: none) and (pointer: coarse) and (max-width: 1380px)), ((max-width: 1120px) and (orientation: portrait)) {
     .landing-screen {
-        scroll-snap-type: y mandatory;
+        scroll-snap-type: none;
+    }
+
+    /* Mobil Okyanus Performansı: yalnızca 2 hafif dalga animasyonu */
+    .ocean-cloud-back,
+    .ocean-cloud-front,
+    .ocean-wave-back,
+    .ocean-horizon-mist,
+    .ocean-ambient-reflection {
+        animation: none !important;
+        will-change: auto;
     }
 
     .landing-main-wrap {
@@ -3223,6 +3228,11 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        min-width: 0;
+        max-width: 34vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-family: var(--landing-font-display);
         font-size: 0.92rem;
         font-weight: 600;
@@ -3238,6 +3248,10 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         transform: translateY(0);
     }
 
+    .landing-nav-user-name {
+        max-width: 84px;
+    }
+
     .landing-nav-links {
         display: none;
     }
@@ -3246,12 +3260,12 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         flex-direction: column;
         justify-content: flex-start;
         align-items: center;
-        height: 100dvh;
-        min-height: 100dvh;
-        scroll-snap-align: start;
-        padding: 74px 4% 18px;
-        gap: 10px;
-        overflow: hidden;
+        height: auto;
+        min-height: 0;
+        scroll-snap-align: none;
+        padding: 84px 0 36px;
+        gap: 14px;
+        overflow: visible;
     }
 
     .landing-hero-left {
@@ -3272,7 +3286,7 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         order: 1;
         text-align: center;
         font-size: 2.05rem;
-        margin-top: auto;
+        margin-top: 0;
         margin-bottom: 0;
     }
 
@@ -3305,7 +3319,7 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         flex: 0 1 auto;
         width: 100%;
         justify-content: center;
-        margin-block: auto;
+        margin-block: 6px 8px;
     }
 
     #hero-start-btn {
@@ -3341,7 +3355,7 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     }
 
     #hero-card-slot .tilted-visual-wrapper {
-        width: min(300px, 76vw, calc(45dvh * 5 / 7));
+        width: min(310px, 82vw);
         aspect-ratio: 5 / 7;
         height: auto;
         transform: none;
@@ -3353,15 +3367,15 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     }
 
     #hero-card-slot .user-card-preview-banner {
-        min-height: 76px;
+        min-height: 0;
         height: 24%;
     }
 
     #hero-card-slot .user-card-preview-avatar {
-        width: 56px;
-        height: 56px;
-        margin-top: -28px;
-        font-size: 1.35rem;
+        width: clamp(50px, 20cqw, 64px);
+        height: clamp(50px, 20cqw, 64px);
+        margin-top: calc(clamp(50px, 20cqw, 64px) / -2);
+        font-size: clamp(1.15rem, 6.5cqw, 1.5rem);
     }
 
     #hero-card-slot .user-card-preview-body {
@@ -3369,12 +3383,73 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         gap: 4px;
     }
 
+    #hero-card-slot .user-card-preview-name {
+        font-size: clamp(1.1rem, 6cqw, 1.38rem);
+    }
+
+    #hero-card-slot .user-card-preview-role {
+        font-size: clamp(0.68rem, 3.4cqw, 0.78rem);
+    }
+
+    #hero-card-slot .user-card-preview-bio {
+        font-size: clamp(0.76rem, 4cqw, 0.88rem);
+        line-height: 1.45;
+        max-height: none;
+    }
+
+    #hero-card-slot .user-card-preview-tags {
+        margin-top: auto;
+        padding-top: 10px;
+        gap: 5px;
+    }
+
+    #hero-card-slot .user-card-preview-pill {
+        padding: 3px 8px;
+        font-size: 9.5px;
+    }
+
+    #hero-card-slot .demo-back-inner {
+        padding: 16px 14px 14px;
+        gap: 10px;
+    }
+
+    #hero-card-slot .demo-back-header {
+        padding-bottom: 8px;
+        gap: 10px;
+    }
+
+    #hero-card-slot .demo-back-title {
+        font-size: 1.1rem;
+    }
+
+    #hero-card-slot .demo-back-links {
+        gap: 7px;
+    }
+
+    #hero-card-slot .demo-back-link-row {
+        padding: 7px 10px;
+        gap: 10px;
+    }
+
+    #hero-card-slot .demo-back-link-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    #hero-card-slot .demo-back-link-copy strong {
+        font-size: 0.8rem;
+    }
+
+    #hero-card-slot .demo-back-link-copy span {
+        font-size: 0.65rem;
+    }
+
     .landing-section {
-        height: 100dvh;
-        min-height: 100dvh;
-        scroll-snap-align: start;
-        padding: 68px 2% 18px;
-        gap: 18px;
+        height: auto;
+        min-height: 0;
+        scroll-snap-align: none;
+        padding: 64px 0 40px;
+        gap: 20px;
         overflow: visible;
         justify-content: center;
     }
@@ -3395,7 +3470,7 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         line-height: 1.48;
     }
 
-    /* Keşfet Mobil: 2x2 Sekmeler + Eşit Boyutlu Yatay Swipe Kartlar */
+    /* Keşfet Mobil: 2x2 Sekmeler + Doğal Yatay Scroll-Snap Karusel + Alt Noktalar */
     .discover-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 16px;
@@ -3450,56 +3525,33 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         min-width: 0;
         max-width: 100%;
         min-height: 0;
+        flex-direction: column;
     }
 
     .discover-deck-stage {
         width: 100vw;
         max-width: none;
-        height: 324px;
-        align-items: center;
+        height: auto;
+        align-items: stretch;
         justify-content: flex-start;
-        overflow-x: hidden;
-        touch-action: pan-y;
+        overflow-x: auto;
+        overflow-y: visible;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
         gap: 14px;
         margin-inline: calc(50% - 50vw);
-        padding: 8px 18px;
+        padding: 10px max(18px, calc(50vw - min(276px, 68vw) / 2));
         box-sizing: border-box;
         scrollbar-width: none;
     }
 
     .discover-deck-stage::after {
-        content: '';
-        flex: 0 0 4px;
-        height: 1px;
+        display: none;
     }
 
     .discover-deck-stage.is-centered {
         justify-content: center;
-    }
-
-    .discover-deck-stage.is-centered::after {
-        display: none;
-    }
-
-    @keyframes discoverMobileGlide {
-        0%, 6% {
-            transform: translate3d(0, 0, 0);
-        }
-        96%, 100% {
-            transform: translate3d(var(--deck-glide-x, -276px), 0, 0);
-        }
-    }
-
-    .discover-deck-stage.is-gliding {
-        overflow-x: hidden;
-    }
-
-    .discover-deck-stage.is-gliding .deck-card {
-        animation: discoverMobileGlide 5.2s linear forwards;
-    }
-
-    .discover-deck-stage.is-held .deck-card {
-        animation-play-state: paused;
     }
 
     .discover-deck-stage::-webkit-scrollbar {
@@ -3516,86 +3568,142 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     .discover-deck-stage .deck-card.is-next.is-active-front,
     .discover-deck-stage .deck-card:hover {
         position: relative;
-        flex: 0 0 218px;
-        width: 218px;
-        height: 305px;
+        flex: 0 0 clamp(236px, 68vw, 276px);
+        width: clamp(236px, 68vw, 276px);
+        height: auto;
         aspect-ratio: 5 / 7;
         scroll-snap-align: center;
+        scroll-snap-stop: always;
         transform: none;
         opacity: 1;
         z-index: auto;
     }
 
-    /* Temalar Mobil: Büyük Önizleme + Kaydırmaya Bağlı Dönüşüm + Yatay Snap-Slider */
+    .discover-deck-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 12px;
+    }
+
+    .discover-deck-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        border: none;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.24);
+        cursor: pointer;
+        transition: width 0.22s ease, background-color 0.22s ease;
+    }
+
+    .discover-deck-dot.is-active {
+        width: 22px;
+        background: var(--landing-teal);
+    }
+
+    /* Temalar Mobil: Görünür Başlık + 2x2 Kompakt Seçici + Oranlı 5:7 Önizleme */
     .themes-studio-grid {
         grid-template-columns: 1fr;
-        gap: 14px;
-    }
-
-    .themes-studio-preview {
-        order: -1;
-    }
-
-    .themes-preview-frame {
-        width: min(290px, 64vw);
-        aspect-ratio: 5 / 7;
-        height: auto;
-        max-height: 41dvh;
-    }
-
-    .themes-preview-frame .user-card-preview-banner {
-        min-height: 82px;
-    }
-
-    #theme-studio-card {
-        transform: perspective(900px) translateX(var(--studio-shift, 0px)) rotateY(var(--studio-tilt, 0deg)) scale(var(--studio-scale, 1));
-        transition: transform 0.08s linear;
-        will-change: transform;
+        gap: 18px;
     }
 
     .themes-studio-controls {
-        gap: 10px;
+        gap: 14px;
         min-width: 0;
     }
 
     .themes-studio-controls .landing-section-head {
-        display: none;
+        display: block;
+        text-align: center;
+        margin-inline: auto;
+    }
+
+    .themes-studio-preview {
+        order: 0;
+    }
+
+    .themes-preview-frame {
+        width: min(290px, 78vw);
+        aspect-ratio: 5 / 7;
+        height: auto;
+        max-height: none;
+    }
+
+    .themes-preview-frame .user-card-preview-banner {
+        min-height: 0;
+        height: 24%;
+    }
+
+    .themes-preview-frame .user-card-preview-avatar {
+        width: clamp(50px, 20cqw, 64px);
+        height: clamp(50px, 20cqw, 64px);
+        margin-top: calc(clamp(50px, 20cqw, 64px) / -2);
+        font-size: clamp(1.15rem, 6.5cqw, 1.5rem);
+    }
+
+    .themes-preview-frame .user-card-preview-body {
+        padding: 10px 16px 14px;
+        gap: 4px;
+    }
+
+    .themes-preview-frame .user-card-preview-bio {
+        font-size: clamp(0.76rem, 4cqw, 0.88rem);
+        line-height: 1.45;
+        max-height: none;
+    }
+
+    #theme-studio-card {
+        transform: none;
+        will-change: auto;
+        transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
 
     .themes-list {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
-        margin-inline: -4vw;
-        padding: 4px 12%;
-        scrollbar-width: none;
-    }
-
-    .themes-list::-webkit-scrollbar {
-        display: none;
+        overflow: visible;
+        margin-inline: 0;
+        padding: 0;
     }
 
     .theme-choice-card {
-        flex: 0 0 78%;
-        scroll-snap-align: center;
-        padding: 11px 13px;
+        flex: none;
+        padding: 11px 12px;
+        gap: 9px;
+        align-items: center;
+    }
+
+    .theme-choice-card:hover {
+        transform: none;
+    }
+
+    .theme-choice-info strong {
+        font-size: 0.84rem;
+        line-height: 1.25;
+    }
+
+    .theme-choice-info span {
+        display: none;
     }
 
     .themes-accent-bar {
-        padding: 10px 12px;
-        gap: 8px;
+        justify-content: center;
+        padding: 12px 14px;
+        gap: 10px 14px;
     }
 
-    /* Başla Mobil: Açıklama + Aksiyon Butonu + Taşınmış 3D Kart */
+    /* Başla Mobil: Açıklama + Doğal Yükseklikli Auth Kartı */
     .landing-about-wrap {
-        padding-bottom: 16px;
-        gap: 12px;
+        padding-bottom: 36px;
+        gap: 16px;
     }
 
     .landing-about-grid {
         grid-template-columns: 1fr;
-        gap: 14px;
+        gap: 18px;
     }
 
     .landing-about-content {
@@ -3609,44 +3717,51 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
         justify-content: center;
     }
 
-    #about-card-slot .tilted-visual-wrapper {
-        width: min(300px, 74vw);
-        aspect-ratio: 5 / 7;
-        height: calc(min(300px, 74vw) * 1.4);
-        max-height: 45dvh;
+    #about-card-slot .tilted-visual-wrapper,
+    #about-card-slot .tilted-visual-wrapper.is-auth-only,
+    #about-card-slot .tilted-visual-wrapper.is-flat {
+        width: min(390px, 100%);
+        height: auto;
+        max-height: none;
+        aspect-ratio: auto;
         transform: none;
-        transition: transform var(--landing-transition-flip),
-                    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                    height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #about-card-slot .tilted-visual-wrapper.is-flat {
+    #about-card-slot .tilted-visual-wrapper.is-auth-only .flip-card-inner {
+        height: auto;
         transform: none;
-        width: min(355px, 92vw);
-        aspect-ratio: auto;
-        height: 470px;
-        max-height: 60dvh;
+    }
+
+    #about-card-slot .tilted-visual-wrapper.is-auth-only .flip-card-front {
+        display: none;
+    }
+
+    #about-card-slot .tilted-visual-wrapper.is-auth-only .flip-card-back {
+        position: relative;
+        height: auto;
+        transform: none;
     }
 
     .landing-box {
-        padding: 20px 16px 14px;
-        overflow-y: auto;
+        height: auto;
+        padding: 22px 18px 18px;
+        overflow-y: visible;
     }
 
     .landing-title {
         font-size: 1.45rem;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
 
     .landing-form-container {
-        gap: 8px;
+        gap: 10px;
     }
 
     .landing-alfa-footer {
         grid-template-columns: 1fr;
         gap: 18px;
         padding: 28px 4% 28px;
-        scroll-snap-align: end;
+        scroll-snap-align: none;
     }
 }
 
@@ -3661,8 +3776,8 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     }
 
     .landing-hero {
-        padding: 74px 0 18px;
-        gap: 10px;
+        padding: 74px 0 32px;
+        gap: 12px;
     }
 
     .landing-nav-brand {
@@ -3719,11 +3834,26 @@ html.is-page-hidden .landing-nav-audio-btn.is-playing .audio-eq-bars span {
     }
 
     .landing-section {
-        padding: 64px 0 16px;
+        padding: 56px 0 32px;
     }
 
     .themes-list {
-        margin-inline: -14px;
+        margin-inline: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .landing-nav-badge {
+        display: none;
+    }
+
+    .landing-nav-user-name {
+        max-width: 72px;
+    }
+
+    .landing-nav-login-btn {
+        padding: 6px 11px;
+        font-size: 0.78rem;
     }
 }
 /* #endregion */

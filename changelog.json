@@ -1,18 +1,28 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "schemaVersion": 1,
   "major": false,
-  "date": "2026-12-31",
+  "date": "2027-01-02",
   "title": {
-    "tr": "Ziyaretçi Sayısı",
-    "en": "Profile Views"
+    "tr": "Mobil Deneyim & Landing Yenilemesi",
+    "en": "Mobile Experience & Landing Refresh"
   },
   "summary": {
-    "tr": "Profil sayfalarının sol altına sade bir ziyaretçi sayısı rozeti eklendi. Varsayılan olarak sadece sana görünür; rozetin üzerine gelip \"Ziyaretçilere göster\" anahtarıyla dilediğin zaman herkese açabilirsin.",
-    "en": "Added a minimal profile view counter to the bottom-left corner of profile pages. It is private to you by default — hover over the badge and toggle \"Show to visitors\" whenever you want to make it public."
+    "tr": "Landing sayfası ve profil kartlarının mobil düzeni, dokunmatik kaydırma ve animasyon akıcılığı baştan ele alındı.",
+    "en": "Refreshed the mobile layout, touch gestures, and animation smoothness across the landing page and profile cards."
   },
   "notes": {
-    "tr": [],
-    "en": []
+    "tr": [
+      "Landing sayfasında mobilde kesilen kart ve form alanları düzeltildi; doğal dikey kaydırmaya geçildi.",
+      "Keşfet bölümüne parmakla kaydırılabilen doğal yatay kart karuseli ve alt nokta göstergesi eklendi.",
+      "Temalar bölümü mobilde 2×2 kompakt seçiciye ve 5:7 oranlı önizlemeye taşındı.",
+      "Profil kartlarında dokunmatik kaydırma, 3D geçişler, Bento görsel yükleme akışı ve mobil performans iyileştirildi."
+    ],
+    "en": [
+      "Fixed clipped cards and forms on mobile landing with natural vertical scrolling.",
+      "Added a native touch-swipeable horizontal card carousel with pagination dots in Discover.",
+      "Updated mobile Themes to a compact 2×2 selector with a proper 5:7 preview card.",
+      "Improved profile touch gestures, 3D transitions, Bento image loading flow, and mobile performance."
+    ]
   }
 }

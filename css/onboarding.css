@@ -171,45 +171,36 @@ body.is-theme-previewing .has-empty-plus-spin {
     0%, 74% {
         transform: rotate(0deg) scale(1);
         color: var(--text-secondary);
-        filter: none;
     }
     79% {
         color: #2ee5c5;
-        filter: drop-shadow(0 0 6px rgba(46, 229, 197, 0.6));
     }
     84% {
         transform: rotate(280deg) scale(1.14);
         color: #a855f7;
-        filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.65));
     }
     89% {
         color: #f472b6;
-        filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.65));
     }
     93% {
         color: #f59e0b;
-        filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.6));
     }
     96% {
         transform: rotate(720deg) scale(1.06);
         color: #10b981;
-        filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.5));
     }
     100% {
         transform: rotate(720deg) scale(1);
         color: var(--text-secondary);
-        filter: none;
     }
 }
 
 @keyframes nookAddFlagNudge {
     0%, 72%, 100% {
         transform: translateX(0) scale(1);
-        box-shadow: var(--shadow-row);
     }
     82% {
         transform: translateX(7px) scale(1.05);
-        box-shadow: 0 4px 16px var(--accent-glow, rgba(46, 229, 197, 0.32));
     }
     90% {
         transform: translateX(3px) scale(1.02);
@@ -304,12 +295,9 @@ body.is-owner:not(.is-theme-previewing) #nav-item-appearance.has-theme-morph[dat
 @keyframes nookShareBtnPulse {
     0%, 68%, 100% {
         transform: scale(1);
-        box-shadow: none;
     }
     80% {
         transform: scale(1.09);
-        box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent-color, #2ee5c5) 22%, transparent),
-                    0 4px 14px var(--accent-glow, rgba(46, 229, 197, 0.28));
     }
     88% {
         transform: scale(1.03);
@@ -601,10 +589,11 @@ body.is-theme-previewing .nook-checklist {
     display: none;
 }
 
-@media (max-width: 899px) {
-    .nook-checklist {
-        top: 62px;
-        left: max(12px, env(safe-area-inset-left, 12px));
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    .mobile-flip-hint {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(10, 12, 16, 0.86);
     }
 
     .nook-checklist-pill,
@@ -612,6 +601,13 @@ body.is-theme-previewing .nook-checklist {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
         background: color-mix(in oklch, var(--bg-card) 96%, transparent);
+    }
+}
+
+@media (max-width: 899px) {
+    .nook-checklist {
+        top: 62px;
+        left: max(12px, env(safe-area-inset-left, 12px));
     }
 }
 } /* end @layer components */

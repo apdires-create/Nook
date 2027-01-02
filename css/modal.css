@@ -496,7 +496,7 @@
     font-family: inherit;
     cursor: pointer;
     border: none;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     white-space: nowrap;
 }
 
@@ -971,7 +971,7 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
     border: 1px solid var(--border-soft);
     border-radius: 12px;
     padding: 0 12px;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .trophy-search-input-wrap:focus-within {
@@ -1875,6 +1875,32 @@ body:has(:is(.auth-modal, .image-cropper-modal, .tag-picker-modal,
         flex: 0 0 42px;
         width: 100%;
         min-height: 42px;
+    }
+}
+
+@media (max-width: 899px), (hover: none) and (pointer: coarse) {
+    .auth-modal-backdrop,
+    .cropper-backdrop,
+    .tag-picker-backdrop,
+    .tops-modal-backdrop,
+    .block-delete-backdrop,
+    .trophy-picker-backdrop,
+    .theme-market-backdrop,
+    .share-profile-backdrop,
+    .nook-confirm-backdrop,
+    .nook-update-backdrop,
+    .nook-major-backdrop,
+    .theme-preview-bar,
+    .preview-color-popover,
+    .nook-update-toast {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .theme-preview-bar,
+    .preview-color-popover,
+    .nook-update-toast {
+        background: color-mix(in oklch, var(--bg-card) 98%, #000000);
     }
 }
 /* #endregion */
